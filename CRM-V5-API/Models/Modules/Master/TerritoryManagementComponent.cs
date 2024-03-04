@@ -1,0 +1,593 @@
+﻿using System;
+using System.ComponentModel.Design;
+using System.Data;
+using System.Data.SqlClient;
+using System.Reflection.Emit;
+using System.Text.RegularExpressions;
+using CRM_V5_API.Models.Modules.Setup;
+using Softronic.ERP.DbCommon;
+using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
+using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+
+namespace CRM_V5_API.Models.Modules.Master
+{
+    public class TerritoryManagementComponent
+    {
+        string result = "";
+        // commentsddgsdgsdsdfsdfsdgsd
+
+        private static bool IsHexadecimal(string input)
+        {
+            // Define a regular expression pattern for hexadecimal
+            string pattern = @"^0x[0-9A-Fa-f]+$";
+
+            // Use Regex.IsMatch to check if the input matches the pattern
+            return Regex.IsMatch(input, pattern);
+        }
+
+        public static DataTable SaveTerritorySPOs(DataTable TerritorySPOs,string Operation,int Approvallevel, string Connectionstring, out string Message)
+        {
+            Message = "";
+         //   int recordsAffected = 0;
+        //    SqlTransaction oTransaction = null;
+
+            DataSet dsTerritorySPOs = new DataSet("ds");
+            dsTerritorySPOs.Tables.Add(TerritorySPOs);
+            dsTerritorySPOs.Tables[0].TableName = "tblTerritorySPODetailNew";
+            string DetailXML = dsTerritorySPOs.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPOs_Insert";
+                   // oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Approvallevel", Approvallevel),
+                            new SqlParameter("@Operation", Operation),
+                            new SqlParameter("@DetailXML", DetailXML)
+                         }
+                    );
+                    if (1 == 1)
+                    {
+                        // If rows were affected, retrieve data (if needed)
+                        DataSet savedData = new DataSet();
+                        objStoredProc.Execute(savedData, "SavedData");
+
+                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                    }
+                    else
+                    {
+                        // Handle the case where no rows were affected
+                        return new DataTable();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                // oTransaction.Rollback();
+                return new DataTable();
+            }
+        }
+        //public static bool UpdateApprovalStatusTerritoryBricks(DataTable TerritoryBricks, string Connectionstring, out string Message)
+        //{
+        //    Message = "";
+        //    int recordsAffected = 0;
+        //    SqlTransaction oTransaction = null;
+
+        //    DataSet dsTerritoryBricks = new DataSet("ds");
+        //    dsTerritoryBricks.Tables.Add(TerritoryBricks);
+        //    dsTerritoryBricks.Tables[0].TableName = "tblTerritoryBricksDetail";
+        //    string DetailXML = dsTerritoryBricks.GetXml();
+        //    //SqlConnection conn = new SqlConnection(Connectionstring);
+        //    //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+        //    try
+        //    {
+        //        using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+        //        {
+        //            if (objStoredProc.Connection == null)
+        //                objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+        //            objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBricks_Update";
+        //            oTransaction = objStoredProc.BeginTransaction();
+
+        //            objStoredProc.AddParameterRange(
+        //                new SqlParameter[]
+        //                {
+
+        //                    new SqlParameter("@DetailXML", DetailXML),
+        //                    new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+        //                 }
+        //            );
+        //            SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+        //            paramDepartment.Direction = ParameterDirection.Output;
+        //            recordsAffected = objStoredProc.Execute();
+        //            Message = paramDepartment.Value.ToString().Trim();
+        //            oTransaction.Commit();
+        //            return true;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        oTransaction.Rollback();
+        //        return false;
+        //    }
+        //}
+        public static DataTable SaveTerritoryBricks(DataTable TerritoryBricks, string Operation, int Approvallevel,string Connectionstring, out string Message)
+        {
+            Message = "";
+           // int recordsAffected = 0;
+          //  SqlTransaction oTransaction = null;
+
+            DataSet dsTerritoryBricks = new DataSet("ds");
+            dsTerritoryBricks.Tables.Add(TerritoryBricks);
+            dsTerritoryBricks.Tables[0].TableName = "tblTerritoryBricksDetailNew";
+            string DetailXML = dsTerritoryBricks.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    //objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBricks_Insert";
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritortBricks_Insert";
+                 //   oTransaction = objStoredProc.BeginTransaction();
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+                            new SqlParameter("@Approvallevel", Approvallevel),
+                            new SqlParameter("@Operation", Operation),
+                            new SqlParameter("@DetailXML", DetailXML)
+                         }
+                    );
+                    if (1 == 1)
+                    {
+                        // If rows were affected, retrieve data (if needed)
+                        DataSet savedData = new DataSet();
+                        objStoredProc.Execute(savedData, "SavedData");
+
+                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                    }
+                    else
+                    {
+                        // Handle the case where no rows were affected
+                        return new DataTable();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                //oTransaction.Rollback();
+                return new DataTable();
+            }
+        }
+        public static DataTable GetDistributor(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorsDataSet = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributor";
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid)
+                    });
+                billsStoredProc.Execute(DistributorsDataSet, "Teams");
+                if (DistributorsDataSet.Tables.Count > 0)
+                {
+                    return DistributorsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID, string ConnectionString)
+        {
+            using (SqlStoredProcedure DistributorBricksStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (DistributorBricksStoredProc.Connection == null)
+                    DistributorBricksStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorBricks = new DataSet();
+                DistributorBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetBricks";
+                DistributorBricksStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyId),
+                    new SqlParameter("@TeamId", TeamId),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@DistributorID", DistributorID),
+                    new SqlParameter("@BrickID", BrickID)
+                    });
+                DistributorBricksStoredProc.Execute(DistributorBricks, "DistributorBricks");
+                if (DistributorBricks.Tables.Count > 0)
+                {
+                    return DistributorBricks.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID,string Operation,string ConnectionString)
+        {
+            using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (TeamTerritoriesBricksStoredProc.Connection == null)
+                    TeamTerritoriesBricksStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamTerritoriesBricks = new DataSet();
+                //TeamTerritoriesBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricks";
+                TeamTerritoriesBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoryBrick";
+                TeamTerritoriesBricksStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@Operation", Operation)
+                    });
+                TeamTerritoriesBricksStoredProc.Execute(TeamTerritoriesBricks, "TeamTerritoriesBricks");
+                if (TeamTerritoriesBricks.Tables.Count > 0)
+                {
+                    return TeamTerritoriesBricks.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, string ConnectionString)
+        {
+            using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (TeamTerritoriesSPOsStoredProc.Connection == null)
+                    TeamTerritoriesSPOsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamTerritoriesSPOs = new DataSet();
+                //TeamTerritoriesSPOsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPOs";
+                TeamTerritoriesSPOsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritorySPO";
+                TeamTerritoriesSPOsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@Operation", Operation)
+                    });
+                TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
+                if (TeamTerritoriesSPOs.Tables.Count > 0)
+                {
+                    return TeamTerritoriesSPOs.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataSet GetTeamTerritories(string companyid, string teamId,string LoginEmpid,int Approvallevel,string UserID,string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoryBricks";
+                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetTeamTerritoriesSPO(string companyid, string teamId, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamTerritories = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPO";
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId)
+                    });
+                billsStoredProc.Execute(TeamTerritories, "TeamTerritories");
+                if (TeamTerritories.Tables.Count > 0)
+                {
+                    return TeamTerritories.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public class DistributorModel
+        {
+            public string? DistributorID { get; set; }
+            public string? Distributor { get; set; }
+
+
+
+        }
+     
+        public class DistributorBricksModel
+        {
+            public string? BrickID { get; set; }
+            public string? Brick { get; set; }
+
+
+
+        }
+
+        public class TerritoryBricksModel
+        {
+            public string? Compcode { get; set; }
+            public string? Teamid { get; set; }
+            public string? TerritoryID { get; set; }
+            public string? DistributoriId { get; set; }
+            public string? Distributor { get; set; }
+            public int DID { get; set; }
+            public string? BrickId { get; set; }
+            public string? Brick { get; set; }
+            public string? Allocatedwef { get; set; }
+            public string? Deallocatedwef { get; set; }
+            public bool UpCountryBrick { get; set; }
+
+            public bool Active { get; set; }
+
+            public string? EntUser { get; set; }
+            public string? EntUserCode { get; set; }
+            public string? EntUserEmpID { get; set; }
+            public string? EntUserEmpName { get; set; }
+            public string? EntTerm { get; set; }
+            public string? EntTermIP { get; set; }
+            public string? Operation { get; set; }
+            public string? UserRole { get; set; }
+            public string? AllStatus { get; set; }
+            public string? AllBrickID { get; set; }
+            public string? AllBrick { get; set; }
+            public string? LastSavedon { get; set; }
+            public string? LastSavedby { get; set; }
+
+            public string? Status { get; set; }
+            public string? DSMComments { get; set; }
+            public string? RequestCreatedByEmpName { get; set; }
+            public string? RequestCreatedOn { get; set; }
+            public string? RequestCreatedByUser { get; set; }
+            public string? RequestCreatedByUserCode { get; set; }
+            public string? RequestCreatedByUserEmpID { get; set; }
+            public string? ApprovedByEmpName { get; set; }
+            public string? ApprovalComments { get; set; }
+            public string? Approvedon { get; set; }
+            public string? ApprovedByUser { get; set; }
+            public string? ApprovedByUserCode { get; set; }
+            public string? ApprovedByEmpID { get; set; }
+
+            public string? ApprovedByTerm { get; set; }
+            public string? ApprovedByTermIP { get; set; }
+
+            public string? RequestCreatedByTerm { get; set; }
+            public string? RequestCreatedByTermIP { get; set; }
+            public string? LastSavedDate { get; set; }
+        }
+
+
+        public class TerritorySPOModel
+        {
+            public string? Compcode { get; set; }
+            public string? Teamid { get; set; }
+            public string? TerritoryID { get; set; }
+            public string? SPOEmpCode { get; set; }
+            public string? SPOEmpName { get; set; }
+            public int DID { get; set; }
+            public string? Allocatedwef { get; set; }
+            public string? Deallocatedwef { get; set; }
+            public bool Active { get; set; }
+
+
+            public string? DSMComments { get; set; }
+
+            public string? EntUser { get; set; }
+            public string? EntUserCode { get; set; }
+
+            public string? EntUserEmpID { get; set; }
+            public string? EntUserEmpName { get; set; }
+
+            public string? EntdateTime { get; set; }
+            public string? EntTerm { get; set; }
+            public string? EntTermIP { get; set; }
+            public string? Operation { get; set; }
+            public string? UserRole { get; set; }
+            public string? AllStatus { get; set; }
+
+            public string? AllSPOID { get; set; }
+            public string? AllSPO { get; set; }
+            public string? Allallocatedwef { get; set; }
+            public string? Alldeallocatedwef { get; set; }
+
+            public string? LastSavedon { get; set; }
+            public string? LastSavedby { get; set; }
+
+            public string? Status { get; set; }
+            public string? Comments { get; set; }
+            public string? RequestCreatedByEmpName { get; set; }
+            public string? RequestCreatedOn { get; set; }
+            public string? RequestCreatedByUser { get; set; }
+            public string? RequestCreatedByUserCode { get; set; }
+            public string? RequestCreatedByUserEmpID { get; set; }
+            public string? ApprovedByEmpName { get; set; }
+            public string? ApprovalComments { get; set; }
+            public string? Approvedon { get; set; }
+            public string? ApprovedByUser { get; set; }
+            public string? ApprovedByUserCode { get; set; }
+            public string? ApprovedByEmpID { get; set; }
+
+            public string? ApprovedByTerm { get; set; }
+            public string? ApprovedByTermIP { get; set; }
+
+            public string? RequestCreatedByTerm { get; set; }
+            public string? RequestCreatedByTermIP { get; set; }
+            public string? LastSavedDate { get; set; }
+        }
+
+
+        public class TeamTerritoriesModel
+        {
+            public string? Compcode { get; set; }
+            public string? Teamid { get; set; }
+            public string? TerritoryID { get; set; }
+            public string? TerritoryName { get; set; }
+            public string? BrickId { get; set; }
+            public string? Brick { get; set; }
+
+            public string? BrickAssignedto { get; set; }
+
+            public string? ChangeDescriptionSystemGenerated { get; set; }
+
+            public string? DSMComments { get; set; }
+
+            public string? RequestCreatedByDSMName { get; set; }
+
+            public string? RequestCreatedOn { get; set; }
+
+            public int ApprovedBySM { get; set; }
+
+            public string? ApprovedDisapprovedOnSM { get; set; }
+
+            public string? SMComments { get; set; }
+
+            public string? SMName { get; set; }
+
+
+            public int ApprovedByBUH { get; set; }
+
+
+            public string? ApprovedDisapprovedOnBUH { get; set; }
+
+            public string? BUHComments { get; set; }
+
+            public string? BUHName { get; set; }
+            public int Approvallevel { get; set; }
+            public int DID { get; set; }
+            public string? EntUser { get; set; }
+            public string? EntTerm { get; set; }
+
+            public string? EntUserEmpID { get; set; }
+            public string? EntTermIP { get; set; }
+            public string? EntUserCode { get; set; }
+            public string? UserRole { get; set; }
+            public string? EntUserEmpName { get; set; }
+
+            public string? Active { get; set; }
+            public string? Status { get; set; }
+
+
+
+        }
+
+
+
+        public class TeamTerritoriesSPOsModel
+        {
+            public string? Compcode { get; set; }
+            public string? Teamid { get; set; }
+            public string? TerritoryId { get; set; }
+            public string? TerritoryName { get; set; }
+
+            public string? SPOId { get; set; }
+            public string? SPO { get; set; }
+
+            public string? Allocatedwef { get; set; }
+
+            public string? Deallocatedwef { get; set; }
+
+            public string? DSMComments { get; set; }
+
+            public string? RequestCreatedByDSMName { get; set; }
+
+            public string? RequestCreatedOn { get; set; }
+
+            public string? ChangeDescriptionSystemGenerated { get; set; }
+
+            public string? ApprovedBySM { get; set; }
+
+            public string? ApprovedDisapprovedOnSM { get; set; }
+
+            public string? SMComments { get; set; }
+
+            public string? SMName { get; set; }
+
+
+            public string? ApprovalbyBUH { get; set; }
+
+
+            public string? ApprovedDisapprovedOnBUH { get; set; }
+
+            public string? BUHComments { get; set; }
+
+            public string? BUHName { get; set; }
+            public int Approvallevel { get; set; }
+            public int DID { get; set; }
+
+            public string? EntUser { get; set; }
+            public string? EntTerm { get; set; }
+
+            public string? EntUserEmpID { get; set; }
+            public string? EntTermIP { get; set; }
+            public string? EntUserCode { get; set; }
+            public string? UserRole { get; set; }
+            public string? EntUserEmpName { get; set; }
+
+            public string? Active { get; set; }
+            public string? Status { get; set; }
+
+
+
+        }
+
+        public class SaveTerritoryBricksResponse
+        {
+            public APIResponse Response { get; set; }
+            public List<TerritoryBricksModel> TeamTerritoryBrickList { get; set; }
+        }
+        public class SaveTerritorySPOResponse
+        {
+            public APIResponse Response { get; set; }
+            public List<TerritorySPOModel> TeamTerritorySPOList { get; set; }
+        }
+    }
+}

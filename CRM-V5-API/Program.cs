@@ -1,0 +1,181 @@
+using CRM_V5_API.App_Start;
+using CRM_V5_API.Models.Security;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Cors;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using StackExchange.Redis;
+using Newtonsoft.Json.Serialization;
+using Prometheus;
+using System.Diagnostics;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Read CORS settings from configuration
+var corsSettings = builder.Configuration.GetSection("CorsSettings");
+var allowedOrigins = corsSettings.GetSection("AllowedOrigins").Get<string[]>();
+
+string redisConnectionString = builder.Configuration.GetConnectionString("RedisConnectionString");
+
+// Configure Redis
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+{
+    return ConnectionMultiplexer.Connect(redisConnectionString);
+});
+
+// Add Antiforgery
+builder.Services.AddAntiforgery();
+//builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+
+// Use global registration for the filter
+builder.Services.AddScoped<ValidateAntiForgeryTokenFilter>();
+
+
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = false;
+        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+    });
+
+// Add CORS services
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowSpecificOrigin",
+        builder => builder
+            .WithOrigins(allowedOrigins) // Ensure allowedOrigins is correctly loaded
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+
+var swaggerEndpoint = builder.Configuration.GetSection("Swagger:Endpoint").Value;
+var apiName = builder.Configuration.GetSection("Swagger:ApiName").Value;
+
+swaggerEndpoint = swaggerEndpoint.Replace("{BaseUrl}", builder.Configuration["ApiSettings:BaseUrl"]);
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint(swaggerEndpoint, apiName);
+    });
+}
+
+// Use CORS middleware (before both UseAuthorization and UseHttpsRedirection)
+app.UseCors("AllowSpecificOrigin");
+
+// Expose Prometheus metrics endpoint
+app.UseMetricServer();
+
+app.UseAuthorization();
+app.UseHttpsRedirection();
+
+// Create histogram for measuring the duration of HTTP requests
+var httpRequestDuration = Metrics.CreateHistogram(
+    "http_request_duration_seconds",
+    "Duration of HTTP requests in seconds",
+    new HistogramConfiguration
+    {
+        Buckets = Histogram.LinearBuckets(start: 0.1, width: 0.2, count: 5),
+    });
+
+// Create counter for successful login requests
+var loginCounter = Metrics.CreateCounter(
+    "security_requests_total",
+    "Total number of successful login requests");
+
+// Gauge metric for monitoring process working set
+var processWorkingSetGauge = Metrics.CreateGauge(
+    "process_working_set_bytes",
+    "Process working set in bytes");
+
+// Summary metric for measuring GC collection count
+var dotnetCollectionCountSummary = Metrics.CreateSummary(
+    "dotnet_collection_count_summary",
+    "GC collection count summary",
+    new SummaryConfiguration
+    {
+        LabelNames = new[] { "generation" },
+    });
+
+// Standard metrics for monitoring process CPU usage
+var processCpuUsage = Metrics.CreateGauge(
+    "process_cpu_usage",
+    "Total user and system CPU time spent in seconds");
+
+// Standard metric for monitoring process start time
+var processStartTime = Metrics.CreateGauge(
+    "process_start_time_seconds",
+    "Start time of the process since unix epoch in seconds");
+
+// Standard metric for monitoring total number of threads
+var processNumThreads = Metrics.CreateGauge(
+    "process_num_threads",
+    "Total number of threads");
+
+// Standard metric for monitoring virtual memory size
+var processVirtualMemory = Metrics.CreateGauge(
+    "process_virtual_memory_bytes",
+    "Virtual memory size in bytes");
+
+// Standard metric for monitoring total allocated memory in .NET
+var dotnetTotalMemory = Metrics.CreateGauge(
+    "dotnet_total_memory_bytes",
+    "Total known allocated memory");
+
+app.Use(async (context, next) =>
+{
+    var startTime = Stopwatch.GetTimestamp();
+
+    try
+    {
+        await next();
+    }
+    finally
+    {
+        var endTime = Stopwatch.GetTimestamp();
+        var elapsedSeconds = (endTime - startTime) / (double)Stopwatch.Frequency;
+
+        // Observe the duration of the HTTP request
+        httpRequestDuration.Observe(elapsedSeconds);
+
+        // Increment the counter for all successful requests
+        if (context.Response.StatusCode == 200)
+        {
+            loginCounter.Inc();
+        }
+
+        // Update the gauge for process working set
+        processWorkingSetGauge.Set(Process.GetCurrentProcess().WorkingSet64);
+
+        // Update the summary for GC collection count
+        var collectionCount = GC.CollectionCount(0);
+        dotnetCollectionCountSummary.WithLabels("gen_0").Observe(collectionCount);
+
+        collectionCount = GC.CollectionCount(1);
+        dotnetCollectionCountSummary.WithLabels("gen_1").Observe(collectionCount);
+
+        collectionCount = GC.CollectionCount(2);
+        dotnetCollectionCountSummary.WithLabels("gen_2").Observe(collectionCount);
+
+        // Update standard metrics
+        processCpuUsage.Set(Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds);
+        processStartTime.Set((long)(Process.GetCurrentProcess().StartTime.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds);
+        processNumThreads.Set(Process.GetCurrentProcess().Threads.Count);
+        processVirtualMemory.Set(Process.GetCurrentProcess().VirtualMemorySize64);
+        dotnetTotalMemory.Set(GC.GetTotalMemory(false));
+    }
+});
+
+app.MapControllers();
+
+app.Run();
