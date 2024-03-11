@@ -15,6 +15,12 @@ using System.Dynamic;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
+using System.Security.Cryptography;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+using System.Data.SqlClient;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -1101,15 +1107,35 @@ namespace CRM_V5_API.Controllers.Security
                 return StatusCode(500, ex.Message);
             }
         }
-        
+       
+        [HttpPost("DASMobileLogin")]
+        public IActionResult DASMobileLogin(Users user)
+        {
+            LoginComponent connectivity = new LoginComponent(_configuration);
+            string message = "Token Generated Successfully";
 
-
-
-
-
-
-
-
+            IActionResult response = Unauthorized();                       
+            var user_ = connectivity.AuthenticateUserForMobileLogin(user.UserId, user.Password);
+            if (user_ != null)
+            {
+                var token = LoginComponent.GenerateTokenForMobileLogin(user_);
+                response = Ok(new { token = token,user_ = user_ ,message = message});
+                return response;
+            }
+            else
+            {
+                response = Ok(new { response = response,message = "Unauthorized User" });
+                return response;
+            }
+            
+        }
+        public class Users
+        {
+            public string UserId { get; set; }
+            public string Username { get; set; }
+            public string Password { get; set; }          
+        }
+       
         public class clsHeader
         {
             public string? formName { get; set; }
