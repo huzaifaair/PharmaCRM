@@ -10,14 +10,16 @@ using System.Security.Cryptography;
 using System.Text;
 using SoftronicServices;
 using System.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace CRM_V5_API.Models.Security
 {
     public class LoginComponent
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-        static DataServices dataService = new DataServices(_configuration);
-
+        static DataServices dataService = new DataServices(_configuration);       
         //static readonly DataServices dataService = new DataServices(_configuration);
 
         public LoginComponent(IConfiguration configuration)
@@ -1191,7 +1193,28 @@ namespace CRM_V5_API.Models.Security
         }
 
 
+        private static string GenerateToken(DASMobileLogin user)
+        {
+            var jwtKey = _configuration["Jwt:Key"];
 
+            if (jwtKey.Length < 32)
+            {
+                var keyBytes = new byte[32];
+                using (var rng = new RNGCryptoServiceProvider())
+                {
+                    rng.GetBytes(keyBytes);
+                }
+                jwtKey = Convert.ToBase64String(keyBytes);
+                _configuration["Jwt:Key"] = jwtKey;
+            }
+
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: DateTime.Now.AddMinutes(30), signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
 
 
         private string GenerateUniqueKey(string _UserId)
@@ -1220,9 +1243,148 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
-        
+
+        public static string GenerateTokenForMobileLogin(DASMobileLogin user)
+        {
+            var jwtKey = _configuration["Jwt:Key"];
+
+            if (jwtKey.Length < 32)
+            {
+                var keyBytes = new byte[32];
+                using (var rng = new RNGCryptoServiceProvider())
+                {
+                    rng.GetBytes(keyBytes);
+                }
+                jwtKey = Convert.ToBase64String(keyBytes);
+                _configuration["Jwt:Key"] = jwtKey;
+            }
+
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: DateTime.Now.AddMinutes(30), signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+        public DASMobileLogin AuthenticateUserForMobileLogin(string userId, string password)
+        {
+
+            string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            DASMobileLogin securityUserData = new DASMobileLogin();
+            
+            password = SoftronicCrypto.Encrypt(password, password, userId.ToLower());
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(SecurityconnectionString))
+                {
+                    string GetUserSP = "DD_SP_GetUserData";
+                    string GetUserMappingSP = "DD_SP_GetUserMappingData";
+                    
+                    SqlCommand cmd = new SqlCommand(GetUserSP, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    cmd.Parameters.AddWithValue("@Password", password);
+
+                    con.Open();
+                    SqlDataReader reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        securityUserData.UserId = reader["UserId"].ToString();
+                        securityUserData.Password = reader["Password"].ToString();
+                        securityUserData.UserName = reader["Username"].ToString();
+                    }
+                    reader.Close();
+
+                    if (!string.IsNullOrEmpty(securityUserData.UserId))
+                    {
+                        SqlCommand cmd1 = new SqlCommand(GetUserMappingSP, con);
+                        cmd1.CommandType = CommandType.StoredProcedure;
+                        cmd1.Parameters.AddWithValue("@UserId", securityUserData.UserId);
+
+                        SqlDataReader reader1 = cmd1.ExecuteReader(); // Use a separate reader variable
+                        if (reader1.Read())
+                        {
+                            securityUserData.CompanyCode = reader1["CCode"].ToString();
+                            securityUserData.EmployeeId = reader1["EmployeeId"].ToString();
+                        }
+                        reader1.Close();
+                    }
+                }
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string GetEmployeeData = "DD_SP_GetEmployeeData";
+                    string GetRoleData = "DD_SP_GetRoleDesignationData";
+                    SqlCommand cmd = new SqlCommand(GetEmployeeData, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
 
 
+                    con.Open();
+                    SqlDataReader reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        securityUserData.DesignationId = reader["dsgId"].ToString();
+                        securityUserData.FirstName = reader["FirstName"].ToString();
+                        securityUserData.MiddleName = reader["MidName"].ToString();
+                        securityUserData.LastName = reader["LastName"].ToString();
+                        securityUserData.Email = reader["Email"].ToString();
+                        securityUserData.Mobile = reader["Mobile"].ToString();
+                        securityUserData.JobId = reader["JobId"].ToString();
+                    }
+
+                    reader.Close();
+                    if (!string.IsNullOrEmpty(securityUserData.DesignationId))
+                    {
+                        SqlCommand cmd1 = new SqlCommand(GetRoleData, con);
+                        cmd1.CommandType = CommandType.StoredProcedure;
+
+                        cmd1.Parameters.AddWithValue("@DesignationId", securityUserData.DesignationId);
+
+
+                        SqlDataReader reader1 = cmd1.ExecuteReader();
+                        if (reader1.Read())
+                        {
+                            securityUserData.RoleId = reader1["RoleId"].ToString();
+                            securityUserData.RoleName = reader1["Role"].ToString();
+                        }
+                        reader1.Close();
+                    }
+
+                }
+
+                return securityUserData;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error: " + ex.Message);
+            }
+            return securityUserData;
+        }
+
+        public static string Encrypt(string originalString)
+        {
+            if (String.IsNullOrEmpty(originalString))
+            {
+                throw new ArgumentNullException
+                       ("The string which needs to be encrypted can not be null.");
+            }
+            DESCryptoServiceProvider cryptoProvider = new DESCryptoServiceProvider();
+            MemoryStream memoryStream = new MemoryStream();
+            CryptoStream cryptoStream = new CryptoStream(memoryStream,
+                cryptoProvider.CreateEncryptor(bytes, bytesOther), CryptoStreamMode.Write);
+            StreamWriter writer = new StreamWriter(cryptoStream);
+            writer.Write(originalString);
+            writer.Flush();
+            cryptoStream.FlushFinalBlock();
+            writer.Flush();
+            return Convert.ToBase64String(memoryStream.GetBuffer(), 0, (int)memoryStream.Length);
+        }
 
         public void YourMethod()
         {
