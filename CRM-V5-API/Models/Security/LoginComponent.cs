@@ -1288,15 +1288,15 @@ namespace CRM_V5_API.Models.Security
                     cmd.Parameters.AddWithValue("@Password", password);
 
                     con.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataReader GetUserReader = cmd.ExecuteReader();
 
-                    if (reader.Read())
+                    if (GetUserReader.Read())
                     {
-                        securityUserData.UserId = reader["UserId"].ToString();
-                        securityUserData.Password = reader["Password"].ToString();
-                        securityUserData.UserName = reader["Username"].ToString();
+                        securityUserData.UserId = GetUserReader["UserId"].ToString();
+                        securityUserData.Password = GetUserReader["Password"].ToString();
+                        securityUserData.UserName = GetUserReader["Username"].ToString();
                     }
-                    reader.Close();
+                    GetUserReader.Close();
 
                     if (!string.IsNullOrEmpty(securityUserData.UserId))
                     {
@@ -1304,13 +1304,13 @@ namespace CRM_V5_API.Models.Security
                         cmd1.CommandType = CommandType.StoredProcedure;
                         cmd1.Parameters.AddWithValue("@UserId", securityUserData.UserId);
 
-                        SqlDataReader reader1 = cmd1.ExecuteReader(); // Use a separate reader variable
-                        if (reader1.Read())
+                        SqlDataReader GetUserMappingReader = cmd1.ExecuteReader(); // Use a separate reader variable
+                        if (GetUserMappingReader.Read())
                         {
-                            securityUserData.CompanyCode = reader1["CCode"].ToString();
-                            securityUserData.EmployeeId = reader1["EmployeeId"].ToString();
+                            securityUserData.CompanyCode = GetUserMappingReader["CCode"].ToString();
+                            securityUserData.EmployeeId = GetUserMappingReader["EmployeeId"].ToString();
                         }
-                        reader1.Close();
+                        GetUserMappingReader.Close();
                     }
                 }
 
@@ -1325,20 +1325,20 @@ namespace CRM_V5_API.Models.Security
 
 
                     con.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataReader GetEmployeeReader = cmd.ExecuteReader();
 
-                    if (reader.Read())
+                    if (GetEmployeeReader.Read())
                     {
-                        securityUserData.DesignationId = reader["dsgId"].ToString();
-                        securityUserData.FirstName = reader["FirstName"].ToString();
-                        securityUserData.MiddleName = reader["MidName"].ToString();
-                        securityUserData.LastName = reader["LastName"].ToString();
-                        securityUserData.Email = reader["Email"].ToString();
-                        securityUserData.Mobile = reader["Mobile"].ToString();
-                        securityUserData.JobId = reader["JobId"].ToString();
+                        securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
+                        securityUserData.FirstName = GetEmployeeReader["FirstName"].ToString();
+                        securityUserData.MiddleName = GetEmployeeReader["MidName"].ToString();
+                        securityUserData.LastName = GetEmployeeReader["LastName"].ToString();
+                        securityUserData.Email = GetEmployeeReader["Email"].ToString();
+                        securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
+                        securityUserData.JobId = GetEmployeeReader["JobId"].ToString();
                     }
 
-                    reader.Close();
+                    GetEmployeeReader.Close();
                     if (!string.IsNullOrEmpty(securityUserData.DesignationId))
                     {
                         SqlCommand cmd1 = new SqlCommand(GetRoleData, con);
@@ -1347,13 +1347,13 @@ namespace CRM_V5_API.Models.Security
                         cmd1.Parameters.AddWithValue("@DesignationId", securityUserData.DesignationId);
 
 
-                        SqlDataReader reader1 = cmd1.ExecuteReader();
-                        if (reader1.Read())
+                        SqlDataReader GetRoleDesignationReader = cmd1.ExecuteReader();
+                        if (GetRoleDesignationReader.Read())
                         {
-                            securityUserData.RoleId = reader1["RoleId"].ToString();
-                            securityUserData.RoleName = reader1["Role"].ToString();
+                            securityUserData.RoleId = GetRoleDesignationReader["RoleId"].ToString();
+                            securityUserData.RoleName = GetRoleDesignationReader["Role"].ToString();
                         }
-                        reader1.Close();
+                        GetRoleDesignationReader.Close();
                     }
 
                 }
