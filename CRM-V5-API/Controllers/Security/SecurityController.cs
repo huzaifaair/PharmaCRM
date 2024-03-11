@@ -1120,8 +1120,14 @@ namespace CRM_V5_API.Controllers.Security
             {
                 var token = LoginComponent.GenerateTokenForMobileLogin(user_);
                 response = Ok(new { token = token,user_ = user_ ,message = message});
+                return response;
             }
-            return response;
+            else
+            {
+                response = Ok(new { response = response,message = "Unauthorized User" });
+                return response;
+            }
+            
         }
         public class Users
         {
