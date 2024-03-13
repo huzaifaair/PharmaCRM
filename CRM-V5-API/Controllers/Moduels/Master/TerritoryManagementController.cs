@@ -30,7 +30,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             DataTable Territories = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TeamTerritoriesModel> TeamTerritoriesList = new List<TeamTerritoriesModel>();
             if (Territories.Rows.Count > 0)
-            {
+            {  
                 for (int i = 0; i < Territories.Rows.Count; i++)
                 {
                     TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
