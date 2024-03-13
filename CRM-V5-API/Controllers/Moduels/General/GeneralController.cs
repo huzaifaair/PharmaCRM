@@ -24,11 +24,11 @@ namespace CRM_V5_API.Controllers.Moduels.General
             _configuration = configuration;
         }
 
-        [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}")]
-        public IActionResult GetEmployees(string companyId,int Type, string TeamId)
+        [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}/{Empid}")]
+        public IActionResult GetEmployees(string companyId,int Type, string TeamId, string Empid = "")
         {
             
-            DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, Empid, _configuration.GetConnectionString("ConnectionString").ToString());
             List<EmployeeModel> EmployeeList = new List<EmployeeModel>();
             if (Employees.Rows.Count > 0)
             {

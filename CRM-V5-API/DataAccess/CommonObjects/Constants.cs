@@ -1609,6 +1609,7 @@ public class Constants
     public const string RegionManagementSetup = "regionmanagementregionsandsmallocation";
     public const string DistrictManagementSetup = "districtmanagementterritorydsmallocation";
     public const string IncentivePolicy = "IncentivePolicy";
+    
     public const string IncentivePolicyManagementSetups = "IncentivePolicyManagementSetups";
     public const String ZakatExemptionCertificateSetups = "ZakatExemptionCertificateSetups";
     public const String AccountHeadsMappingSetups = "AccountHeadsMappingSetups";

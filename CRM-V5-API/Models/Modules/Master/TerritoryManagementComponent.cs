@@ -175,7 +175,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
-        public static DataTable GetDistributor(string companyid, string ConnectionString)
+        public static DataTable GetDistributor(string companyid,string teamId, string TerritoryID, string DistributorID, string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -185,7 +185,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet DistributorsDataSet = new DataSet();
                 billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributor";
                 billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid)
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@teamId", teamId),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@DistributorID", DistributorID)
                     });
                 billsStoredProc.Execute(DistributorsDataSet, "Teams");
                 if (DistributorsDataSet.Tables.Count > 0)
@@ -279,6 +282,93 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetTeamTerritoryDSM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DSGeneral = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDSM";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@LoginUserid", LoginUserid),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(DSGeneral, "GetTeamTerritoryDSM");
+                if (DSGeneral.Tables.Count > 0)
+                {
+                    return DSGeneral.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPOsParent";
+                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricksParent";
+                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
 
 
         public static DataSet GetTeamTerritories(string companyid, string teamId,string LoginEmpid,int Approvallevel,string UserID,string LoginUserRole, string ConnectionString)
@@ -348,6 +438,16 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             public string? BrickID { get; set; }
             public string? Brick { get; set; }
+
+
+
+        }
+        public class TeamDSMModel
+        {
+            public string? CompCode { get; set; }
+            public string? EmpCode { get; set; }
+            public string? EmpName { get; set; }
+            public string? EmpRole { get; set; }
 
 
 
@@ -525,7 +625,7 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             public string? Compcode { get; set; }
             public string? Teamid { get; set; }
-            public string? TerritoryId { get; set; }
+            public string? TerritoryID { get; set; }
             public string? TerritoryName { get; set; }
 
             public string? SPOId { get; set; }
@@ -543,7 +643,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? ChangeDescriptionSystemGenerated { get; set; }
 
-            public string? ApprovedBySM { get; set; }
+            public int ApprovedBySM { get; set; }
 
             public string? ApprovedDisapprovedOnSM { get; set; }
 
@@ -552,7 +652,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? SMName { get; set; }
 
 
-            public string? ApprovalbyBUH { get; set; }
+            public int ApprovedByBUH { get; set; }
 
 
             public string? ApprovedDisapprovedOnBUH { get; set; }
@@ -587,7 +687,7 @@ namespace CRM_V5_API.Models.Modules.Master
         public class SaveTerritorySPOResponse
         {
             public APIResponse Response { get; set; }
-            public List<TerritorySPOModel> TeamTerritorySPOList { get; set; }
+            public List<TerritorySPOModel> TeamTerritorySPOsList { get; set; }
         }
     }
 }

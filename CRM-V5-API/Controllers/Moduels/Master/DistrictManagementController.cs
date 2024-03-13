@@ -197,7 +197,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjDistrictTerritoriesModel.LastSavedby = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedby"]);
                     ObjDistrictTerritoriesModel.LastSavedon = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedon"]);
                     ObjDistrictTerritoriesModel.LastSavedDate = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedDate"]);
-                    
                     ObjDistrictTerritoriesModel.Status = Convert.ToString(TeamDistrictTerritories.Rows[i]["Status"]);
                     ObjDistrictTerritoriesModel.Comments = Convert.ToString(TeamDistrictTerritories.Rows[i]["Comments"]);
                     ObjDistrictTerritoriesModel.RequestCreatedByEmpName = Convert.ToString(TeamDistrictTerritories.Rows[i]["RequestCreatedByEmpName"]);
@@ -269,11 +268,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamRegionDSMs.LastSavedby = Convert.ToString(TeamTerritoryDSM.Rows[i]["LastSavedby"]);
                     ObjTeamRegionDSMs.LastSavedon = Convert.ToString(TeamTerritoryDSM.Rows[i]["LastSavedon"]);
                     ObjTeamRegionDSMs.LastSavedDate = Convert.ToString(TeamTerritoryDSM.Rows[i]["LastSavedDate"]);
-                    
-
+                    ObjTeamRegionDSMs.Status = Convert.ToString(TeamTerritoryDSM.Rows[i]["Status"]);
                     ObjTeamRegionDSMs.Allallocatedwef = Convert.ToString(TeamTerritoryDSM.Rows[i]["Allallocatedwef"]);
                     ObjTeamRegionDSMs.Alldeallocatedwef = Convert.ToString(TeamTerritoryDSM.Rows[i]["Alldeallocatedwef"]);
-                    ObjTeamRegionDSMs.Status = Convert.ToString(TeamTerritoryDSM.Rows[i]["Status"]);
+                    ObjTeamRegionDSMs.AllStatus = Convert.ToString(TeamTerritoryDSM.Rows[i]["AllStatus"]);
                     ObjTeamRegionDSMs.Comments = Convert.ToString(TeamTerritoryDSM.Rows[i]["Comments"]);
                     ObjTeamRegionDSMs.RequestCreatedByEmpName = Convert.ToString(TeamTerritoryDSM.Rows[i]["RequestCreatedByEmpName"]);
                     ObjTeamRegionDSMs.RequestCreatedOn = Convert.ToString(TeamTerritoryDSM.Rows[i]["RequestCreatedOn"]);
@@ -290,11 +288,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamRegionDSMs.ApprovedByUserCode = Convert.ToString(TeamTerritoryDSM.Rows[i]["ApprovedByUserCode"]);
                     ObjTeamRegionDSMs.ApprovedByTerm = Convert.ToString(TeamTerritoryDSM.Rows[i]["ApprovedByTerm"]);
                     ObjTeamRegionDSMs.ApprovedByTermIP = Convert.ToString(TeamTerritoryDSM.Rows[i]["ApprovedByTermIP"]);
-
-
-
-
-
                     TeamTerritoryDSMsList.Add(ObjTeamRegionDSMs);
 
                 }
@@ -350,11 +343,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntTermIP = Utilities.GetTerminalIP(HttpContext);
             EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
             UserRole = Utilities.GetUserRole(Prefix);
-            UserRole = "BUH";
+          //  UserRole = "BUH";
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-
-
-
             // Create a DataTable
             DataTable dataTable = new DataTable();
 

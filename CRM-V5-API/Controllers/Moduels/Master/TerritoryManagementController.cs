@@ -24,6 +24,112 @@ namespace CRM_V5_API.Controllers.Modules.Master
             _configuration = configuration;
         }
 
+        [HttpGet("GetTeamTerritoriesBricksParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}")]
+        public IActionResult GetTeamTerritoriesBricksParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole)
+        {
+            DataTable Territories = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<TeamTerritoriesModel> TeamTerritoriesList = new List<TeamTerritoriesModel>();
+            if (Territories.Rows.Count > 0)
+            {
+                for (int i = 0; i < Territories.Rows.Count; i++)
+                {
+                    TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
+                    TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
+                    TeamTerritories.Teamid = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                    TeamTerritories.TerritoryID = Convert.ToString(Territories.Rows[i]["TerritoryID"]);
+                    TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
+                    TeamTerritories.BrickId = Convert.ToString(Territories.Rows[i]["BrickId"]);
+                    TeamTerritories.Brick = Convert.ToString(Territories.Rows[i]["Brick"]);
+                    TeamTerritories.BrickAssignedto = Convert.ToString(Territories.Rows[i]["BrickAssignedto"]);
+                    TeamTerritories.ChangeDescriptionSystemGenerated = Convert.ToString(Territories.Rows[i]["ChangeDescriptionSystemGenerated"]);
+                    TeamTerritories.DSMComments = Convert.ToString(Territories.Rows[i]["DSMComments"]);
+                    TeamTerritories.RequestCreatedByDSMName = Convert.ToString(Territories.Rows[i]["RequestCreatedByDSMName"]);
+                    TeamTerritories.RequestCreatedOn = Convert.ToString(Territories.Rows[i]["RequestCreatedOn"]);
+                    TeamTerritories.ApprovedBySM = Convert.ToInt32(Territories.Rows[i]["ApprovedBySM"]);
+                    TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(Territories.Rows[i]["ApprovedDisapprovedOnSM"]);
+                    TeamTerritories.SMComments = Convert.ToString(Territories.Rows[i]["SMComments"]);
+                    TeamTerritories.SMName = Convert.ToString(Territories.Rows[i]["SMName"]);
+                    TeamTerritories.ApprovedByBUH = Convert.ToInt32(Territories.Rows[i]["ApprovedByBUH"]);
+                    TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(Territories.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                    TeamTerritories.BUHComments = Convert.ToString(Territories.Rows[i]["BUHComments"]);
+                    TeamTerritories.BUHName = Convert.ToString(Territories.Rows[i]["BUHName"]);
+                    TeamTerritories.Approvallevel = Convert.ToInt32(Territories.Rows[i]["Approvallevel"]);
+                    TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
+                    TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
+                    TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                    TeamTerritoriesList.Add(TeamTerritories);
+
+                }
+
+                if (TeamTerritoriesList.Count > 0)
+                {
+
+                    return Ok(TeamTerritoriesList);
+                }
+                else
+                {
+                    return Ok(TeamTerritoriesList);
+                }
+
+            }
+            else
+                return Ok(TeamTerritoriesList);
+
+        }
+        [HttpGet("GetTeamTerritoriesSPOsParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}")]
+        public IActionResult GetTeamTerritoriesSPOsParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole)
+        {
+            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOsParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<TeamTerritoriesSPOsModel> TeamTerritoriesSPOsList = new List<TeamTerritoriesSPOsModel>();
+            if (TerritoriesSPOs.Rows.Count > 0)
+            {
+                for (int i = 0; i < TerritoriesSPOs.Rows.Count; i++)
+                {
+                    TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
+                    TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
+                    TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                    TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
+                    TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
+                    TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
+                    TeamTerritories.SPO = Convert.ToString(TerritoriesSPOs.Rows[i]["SPO"]);
+                    TeamTerritories.Allocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allocatedwef"]);
+                    TeamTerritories.Deallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Deallocatedwef"]);
+                    TeamTerritories.DSMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["DSMComments"]);
+                    TeamTerritories.RequestCreatedByDSMName = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByDSMName"]);
+                    TeamTerritories.RequestCreatedOn = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedOn"]);
+                    TeamTerritories.ApprovedBySM = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedBySM"]);
+                    TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnSM"]);
+                    TeamTerritories.SMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["SMComments"]);
+                    TeamTerritories.SMName = Convert.ToString(TerritoriesSPOs.Rows[i]["SMName"]);
+                    TeamTerritories.ApprovedByBUH = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedByBUH"]);
+                    TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                    TeamTerritories.BUHComments = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHComments"]);
+                    TeamTerritories.BUHName = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHName"]);
+                    TeamTerritories.Approvallevel = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Approvallevel"]);
+                    TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
+                    TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
+                    TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                    TeamTerritoriesSPOsList.Add(TeamTerritories);
+
+                }
+
+                if (TeamTerritoriesSPOsList.Count > 0)
+                {
+
+                    return Ok(TeamTerritoriesSPOsList);
+                }
+                else
+                {
+                    return Ok(TeamTerritoriesSPOsList);
+                }
+
+            }
+            else
+                return Ok(TeamTerritoriesSPOsList);
+
+        }
+
+
         [HttpGet("GetTeamTerritories/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}")]
         public IActionResult GetTeamTerritories(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole)
         {
@@ -73,7 +179,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         for (int i = 0; i < TerritoriesSPOs.Rows.Count; i++)
                         {
                             TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
-                            TeamTerritories.TerritoryId = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryId"]);
+                            TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                             TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
                             TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
                             TeamTerritories.SPO = Convert.ToString(TerritoriesSPOs.Rows[i]["SPO"]);
@@ -82,11 +188,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                             TeamTerritories.DSMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["DSMComments"]);
                             TeamTerritories.RequestCreatedByDSMName = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByDSMName"]);
                             TeamTerritories.RequestCreatedOn = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedOn"]);
-                            TeamTerritories.ApprovedBySM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedBySM"]);
+                            TeamTerritories.ApprovedBySM = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedBySM"]);
                             TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnSM"]);
                             TeamTerritories.SMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["SMComments"]);
                             TeamTerritories.SMName = Convert.ToString(TerritoriesSPOs.Rows[i]["SMName"]);
-                            TeamTerritories.ApprovalbyBUH = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovalbyBUH"]);
+                            TeamTerritories.ApprovedByBUH = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovalbyBUH"]);
                             TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnBUH"]);
                             TeamTerritories.BUHComments = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHComments"]);
                             TeamTerritories.BUHName = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHName"]);
@@ -133,12 +239,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 for (int i = 0; i < TerritoriesBricks.Rows.Count; i++)
                 {
                     TerritoryBricksModel TeamTerritories = new TerritoryBricksModel();
+                    TeamTerritories.Compcode = Convert.ToString(TerritoriesBricks.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(TerritoriesBricks.Rows[i]["Teamid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesBricks.Rows[i]["TerritoryID"]);
                     TeamTerritories.DistributoriId = Convert.ToString(TerritoriesBricks.Rows[i]["DistributoriId"]);
                     TeamTerritories.Distributor = Convert.ToString(TerritoriesBricks.Rows[i]["Distributor"]);
                     TeamTerritories.BrickId = Convert.ToString(TerritoriesBricks.Rows[i]["BrickId"]);
-
                     TeamTerritories.Brick = Convert.ToString(TerritoriesBricks.Rows[i]["Brick"]);
                     TeamTerritories.Allocatedwef = Convert.ToString(TerritoriesBricks.Rows[i]["Allocatedwef"]);
                     TeamTerritories.Deallocatedwef = Convert.ToString(TerritoriesBricks.Rows[i]["Deallocatedwef"]);
@@ -147,6 +253,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.EntUser = Convert.ToString(TerritoriesBricks.Rows[i]["EntUser"]);
                     TeamTerritories.EntTerm = Convert.ToString(TerritoriesBricks.Rows[i]["EntTerm"]);
                     TeamTerritories.Active = Convert.ToBoolean(TerritoriesBricks.Rows[i]["Active"]);
+                    TeamTerritories.UpCountryBrick = Convert.ToBoolean(TerritoriesBricks.Rows[i]["UpCountryBrick"]);
                     TeamTerritories.Operation = Convert.ToString(TerritoriesBricks.Rows[i]["Operation"]);
                     TeamTerritories.AllStatus = Convert.ToString(TerritoriesBricks.Rows[i]["AllStatus"]);
                     //TeamTerritories.ChangeDescriptionSystemGenerated = Convert.ToString(TerritoriesBricks.Rows[i]["ChangeDescriptionSystemGenerated"]);
@@ -191,18 +298,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-
-
         [HttpGet("GetTeamTerritoriesSPOs/{companyId}/{teamId}/{TerritoryID}/{Operation}")]
         public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID,string Operation)
         {
-            string apiKey = HttpContext.Request.Headers["ApiKey"];
-            string Message = "";
-            bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
-            if (!res)
-            {
-                return Unauthorized("Unauthorized access.");
-            }
             DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOs(companyId, teamId, TerritoryID, Operation, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritorySPOModel> TeamTerritoriesSPOsList = new List<TerritorySPOModel>();
             if (TerritoriesSPOs.Rows.Count > 0)
@@ -210,19 +308,18 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 for (int i = 0; i < TerritoriesSPOs.Rows.Count; i++)
                 {
                     TerritorySPOModel TeamTerritories = new TerritorySPOModel();
-
+                    TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                     TeamTerritories.SPOEmpCode = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOEmpCode"]);
                     TeamTerritories.SPOEmpName = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOEmpName"]);
-                    TeamTerritories.Allallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allallocatedwef"]);
+                    TeamTerritories.Allocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allocatedwef"]);
                     TeamTerritories.Deallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Deallocatedwef"]);
                     TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
 
                     TeamTerritories.EntUser = Convert.ToString(TerritoriesSPOs.Rows[i]["EntUser"]);
                     TeamTerritories.EntdateTime = Convert.ToString(TerritoriesSPOs.Rows[i]["EntdateTime"]);
                     TeamTerritories.DSMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["DSMComments"]);
-
                     TeamTerritories.EntTerm = Convert.ToString(TerritoriesSPOs.Rows[i]["EntTerm"]);
                     TeamTerritories.Active = Convert.ToBoolean(TerritoriesSPOs.Rows[i]["Active"]);
                     TeamTerritories.Operation = Convert.ToString(TerritoriesSPOs.Rows[i]["Operation"]);
@@ -231,8 +328,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.LastSavedby = Convert.ToString(TerritoriesSPOs.Rows[i]["LastSavedby"]);
                     TeamTerritories.LastSavedon = Convert.ToString(TerritoriesSPOs.Rows[i]["LastSavedon"]);
                     TeamTerritories.LastSavedDate = Convert.ToString(TerritoriesSPOs.Rows[i]["LastSavedDate"]);
-
-
                     TeamTerritories.Allallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allallocatedwef"]);
                     TeamTerritories.Alldeallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Alldeallocatedwef"]);
                     TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
@@ -261,12 +356,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 else
                 {
-                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+                    return Ok(TeamTerritoriesSPOsList);
                 }
 
             }
             else
-                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+                return Ok(TeamTerritoriesSPOsList);
 
 
         }
@@ -381,12 +476,13 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("BrickId", typeof(string));
             dataTable.Columns.Add("Allocatedwef", typeof(string));
             dataTable.Columns.Add("Deallocatedwef", typeof(string));
-            
+            dataTable.Columns.Add("DSMComments", typeof(string));
             dataTable.Columns.Add("EntUser", typeof(string));
             dataTable.Columns.Add("EntUserEmpID", typeof(string));
             dataTable.Columns.Add("EntTerm", typeof(string));
             dataTable.Columns.Add("EntTermIP", typeof(string));
             dataTable.Columns.Add("Active", typeof(bool));
+            dataTable.Columns.Add("UpCountryBrick", typeof(bool));
             dataTable.Columns.Add("Operation", typeof(string));
             dataTable.Columns.Add("EntUserCode", typeof(string));
             dataTable.Columns.Add("UserRole", typeof(string));
@@ -408,6 +504,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["Deallocatedwef"] = territoryBrick.Deallocatedwef;
                 row["EntUser"] = EntUser;
                 row["EntTerm"] = EntTerm;
+                row["Active"] = territoryBrick.Active;
+                row["DSMComments"] = territoryBrick.DSMComments;
+                row["UpCountryBrick"] = territoryBrick.UpCountryBrick;
                 row["Active"] = territoryBrick.Active;
                 row["Operation"] = territoryBrick.Operation;
                 row["Status"] = territoryBrick.Status;
@@ -433,12 +532,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.TerritoryID = Convert.ToString(TeamDistrictTerritory.Rows[i]["TerritoryID"]);
                     ObjTeamTerritoryBrick.DistributoriId = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributoriId"]);
                     ObjTeamTerritoryBrick.Distributor = Convert.ToString(TeamDistrictTerritory.Rows[i]["Distributor"]);
+                    ObjTeamTerritoryBrick.BrickId = Convert.ToString(TeamDistrictTerritory.Rows[i]["BrickId"]);
+                    ObjTeamTerritoryBrick.Brick = Convert.ToString(TeamDistrictTerritory.Rows[i]["Brick"]);
+
                     ObjTeamTerritoryBrick.Allocatedwef = Convert.ToString(TeamDistrictTerritory.Rows[i]["Allocatedwef"]);
                     ObjTeamTerritoryBrick.Deallocatedwef = Convert.ToString(TeamDistrictTerritory.Rows[i]["Deallocatedwef"]);
                     ObjTeamTerritoryBrick.DID = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["DID"]);
                     ObjTeamTerritoryBrick.EntUser = Convert.ToString(TeamDistrictTerritory.Rows[i]["EntUser"]);
                     ObjTeamTerritoryBrick.EntTerm = Convert.ToString(TeamDistrictTerritory.Rows[i]["EntTerm"]);
                     ObjTeamTerritoryBrick.Active = Convert.ToBoolean(TeamDistrictTerritory.Rows[i]["Active"]);
+                    ObjTeamTerritoryBrick.UpCountryBrick = Convert.ToBoolean(TeamDistrictTerritory.Rows[i]["UpCountryBrick"]);
                     ObjTeamTerritoryBrick.Operation = Convert.ToString(TeamDistrictTerritory.Rows[i]["Operation"]);
                     ObjTeamTerritoryBrick.AllStatus = Convert.ToString(TeamDistrictTerritory.Rows[i]["AllStatus"]);
                     ObjTeamTerritoryBrick.AllBrickID = Convert.ToString(TeamDistrictTerritory.Rows[i]["AllBrickID"]);
@@ -520,6 +623,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("DID", typeof(int));
             dataTable.Columns.Add("Allocatedwef", typeof(string));
             dataTable.Columns.Add("Deallocatedwef", typeof(string));
+            dataTable.Columns.Add("DSMComments", typeof(string));
             dataTable.Columns.Add("EntUser", typeof(string));
             dataTable.Columns.Add("EntUserEmpID", typeof(string));
             dataTable.Columns.Add("EntTerm", typeof(string));
@@ -543,6 +647,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["DID"] = TerritorySPO.DID;
                 row["Allocatedwef"] = TerritorySPO.Allocatedwef;
                 row["Deallocatedwef"] = TerritorySPO.Deallocatedwef;
+                row["DSMComments"] = TerritorySPO.DSMComments;
                 row["EntUser"] = EntUser;
                 row["EntTerm"] = EntTerm;
                 row["Active"] = TerritorySPO.Active;
@@ -559,7 +664,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             DataTable TeamTerritorySPO = TerritoryManagementComponent.SaveTerritorySPOs(dataTable, Operation, Approvallevel, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
 
-            List<TerritorySPOModel> TeamTerritorySPOList = new List<TerritorySPOModel>();
+            List<TerritorySPOModel> TeamTerritorySPOsList = new List<TerritorySPOModel>();
             if (TeamTerritorySPO.Rows.Count >= 0)
             {
 
@@ -573,6 +678,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTerritoryBricks.SPOEmpName = Convert.ToString(TeamTerritorySPO.Rows[i]["SPOEmpName"]);
                     ObjTerritoryBricks.Allocatedwef = Convert.ToString(TeamTerritorySPO.Rows[i]["Allocatedwef"]);
                     ObjTerritoryBricks.Deallocatedwef = Convert.ToString(TeamTerritorySPO.Rows[i]["Deallocatedwef"]);
+                    ObjTerritoryBricks.Allallocatedwef = Convert.ToString(TeamTerritorySPO.Rows[i]["Allallocatedwef"]);
+                    ObjTerritoryBricks.Alldeallocatedwef = Convert.ToString(TeamTerritorySPO.Rows[i]["Alldeallocatedwef"]);
                     ObjTerritoryBricks.DID = Convert.ToInt32(TeamTerritorySPO.Rows[i]["DID"]);
                     ObjTerritoryBricks.EntUser = Convert.ToString(TeamTerritorySPO.Rows[i]["EntUser"]);
                     ObjTerritoryBricks.EntTerm = Convert.ToString(TeamTerritorySPO.Rows[i]["EntTerm"]);
@@ -600,31 +707,66 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTerritoryBricks.ApprovedByTerm = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByTerm"]);
                     ObjTerritoryBricks.ApprovedByTermIP = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByTermIP"]);
                     ObjTerritoryBricks.LastSavedDate = Convert.ToString(TeamTerritorySPO.Rows[i]["LastSavedDate"]);
-                    TeamTerritorySPOList.Add(ObjTerritoryBricks);
+                    TeamTerritorySPOsList.Add(ObjTerritoryBricks);
 
                 }
 
                 response.IsValid = true;
                 response.Message = "Successful";
-                return Ok(new SaveTerritorySPOResponse { Response = response, TeamTerritorySPOList = TeamTerritorySPOList });
+                return Ok(new SaveTerritorySPOResponse { Response = response, TeamTerritorySPOsList = TeamTerritorySPOsList });
                 // return Ok(response, TeamRegionDistrictsList);
             }
             else
             {
                 response.IsValid = false;
                 response.Message = "Failed";
-                return Ok(new SaveTerritorySPOResponse { Response = response, TeamTerritorySPOList = TeamTerritorySPOList });
+                return Ok(new SaveTerritorySPOResponse { Response = response, TeamTerritorySPOsList = TeamTerritorySPOsList });
                 //return Ok("Failed to insert/update District");
             }
 
 
         }
 
-        [HttpGet("GetDistributors/{companyId}")]
-        public IActionResult GetDistributors(string companyId)
+
+
+        //[CheckSecurityRights(Constants.DistrictManagementSetup, Rights.View)]
+        [HttpGet("GetTeamTerritoryDSM/{companyId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}")]
+        public IActionResult GetTeamTerritoryDSM(string companyId, int LoginEmpid, string LoginUserid, string LoginUserRole)
+
+        {
+            DataTable TeamTerritoryDSM = TerritoryManagementComponent.GetTeamTerritoryDSM(companyId, LoginEmpid, LoginUserid, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<TeamDSMModel> TeamDSMModelList = new List<TeamDSMModel>();
+
+            if (TeamTerritoryDSM.Rows.Count > 0) // Ensure there are at least two tables
+            {
+                for (int i = 0; i < TeamTerritoryDSM.Rows.Count; i++)
+                {
+                    TeamDSMModel TeamDSMModelObj = new TeamDSMModel();
+                    TeamDSMModelObj.CompCode = Convert.ToString(TeamTerritoryDSM.Rows[i]["Compcode"]);
+                    TeamDSMModelObj.EmpCode = Convert.ToString(TeamTerritoryDSM.Rows[i]["EmpCode"]);
+                    TeamDSMModelObj.EmpName = Convert.ToString(TeamTerritoryDSM.Rows[i]["EmpName"]);
+                    TeamDSMModelObj.EmpRole = Convert.ToString(TeamTerritoryDSM.Rows[i]["EmpRole"]);
+                    TeamDSMModelList.Add(TeamDSMModelObj);
+
+                }
+                if (TeamDSMModelList.Count > 0)
+                {
+                    return Ok(TeamDSMModelList);
+                }
+                else
+                {
+                    return NotFound(new APIResponse { StatusCode = 100, Message = "No data found" });
+                }
+            }
+            else
+                return Ok(TeamDSMModelList);
+        }
+
+        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}")]
+        public IActionResult GetDistributors(string companyId,string teamId,string TerritoryID,string DistributorID)
         {
             
-            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorModel> DistributorList = new List<DistributorModel>();
             if (Distributors.Rows.Count > 0)
             {
