@@ -21,6 +21,7 @@ using System.Text;
 using System.Security.Cryptography;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using System.Data.SqlClient;
+using System.ComponentModel.DataAnnotations;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -1118,9 +1119,13 @@ namespace CRM_V5_API.Controllers.Security
             var user_ = connectivity.AuthenticateUserForMobileLogin(user.UserId, user.Password);
             if (user_ != null)
             {
-                var token = LoginComponent.GenerateTokenForMobileLogin(user_);
-                response = Ok(new { token = token,user_ = user_ ,message = message});
+                var tokenInfo = LoginComponent.GenerateTokenForMobileLogin(user_);
+                var token = tokenInfo.Token;
+                var expireTime = tokenInfo.ExpirationTime;
+
+                response = Ok(new { token = token, user_ = user_, expireTime = expireTime, message = message });
                 return response;
+
             }
             else
             {
@@ -1131,8 +1136,11 @@ namespace CRM_V5_API.Controllers.Security
         }
         public class Users
         {
+            [Required]
             public string UserId { get; set; }
+            [Required]
             public string Username { get; set; }
+            [Required]
             public string Password { get; set; }          
         }
        
