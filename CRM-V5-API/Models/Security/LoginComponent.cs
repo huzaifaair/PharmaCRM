@@ -1244,7 +1244,7 @@ namespace CRM_V5_API.Models.Security
         }
 
 
-        public static string GenerateTokenForMobileLogin(DASMobileLogin user)
+        public static (string Token, DateTime ExpirationTime) GenerateTokenForMobileLogin(DASMobileLogin user)
         {
             var jwtKey = _configuration["Jwt:Key"];
 
@@ -1262,10 +1262,15 @@ namespace CRM_V5_API.Models.Security
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: DateTime.Now.AddMinutes(30), signingCredentials: credentials);
+            var expirationTime = DateTime.Now.AddMinutes(30); // Define expiration time
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: expirationTime, signingCredentials: credentials);
+
+            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
+
+            return (tokenString, expirationTime);
         }
+
         public DASMobileLogin AuthenticateUserForMobileLogin(string userId, string password)
         {
 
@@ -1304,7 +1309,7 @@ namespace CRM_V5_API.Models.Security
                         cmd1.CommandType = CommandType.StoredProcedure;
                         cmd1.Parameters.AddWithValue("@UserId", securityUserData.UserId);
 
-                        SqlDataReader GetUserMappingReader = cmd1.ExecuteReader(); // Use a separate reader variable
+                        SqlDataReader GetUserMappingReader = cmd1.ExecuteReader(); 
                         if (GetUserMappingReader.Read())
                         {
                             securityUserData.CompanyCode = GetUserMappingReader["CCode"].ToString();
@@ -1316,45 +1321,33 @@ namespace CRM_V5_API.Models.Security
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    string GetEmployeeData = "DD_SP_GetEmployeeData";
-                    string GetRoleData = "DD_SP_GetRoleDesignationData";
+                    //string GetEmployeeData = "DD_SP_GetEmployeeData";
+                    string GetEmployeeData = "select * from vEmployeeAll where @EmployeeId ='" + securityUserData.EmployeeId+"' ";
+
                     SqlCommand cmd = new SqlCommand(GetEmployeeData, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    //cmd.CommandType = CommandType.StoredProcedure;
 
                     cmd.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
 
 
                     con.Open();
                     SqlDataReader GetEmployeeReader = cmd.ExecuteReader();
-
+                   
                     if (GetEmployeeReader.Read())
                     {
-                        securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
-                        securityUserData.FirstName = GetEmployeeReader["FirstName"].ToString();
-                        securityUserData.MiddleName = GetEmployeeReader["MidName"].ToString();
-                        securityUserData.LastName = GetEmployeeReader["LastName"].ToString();
+                        securityUserData.Name = GetEmployeeReader["Name"].ToString();                       
                         securityUserData.Email = GetEmployeeReader["Email"].ToString();
                         securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
-                        securityUserData.JobId = GetEmployeeReader["JobId"].ToString();
-                    }
+                        securityUserData.DepartmentId = GetEmployeeReader["dptId"].ToString();
+                        securityUserData.DepartmentName = GetEmployeeReader["Department"].ToString();
+                        securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
+                        securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
+                        securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
+                        securityUserData.City = GetEmployeeReader["city"].ToString();
+                        securityUserData.TeamId = GetEmployeeReader["TeamId"].ToString();
 
+                    }
                     GetEmployeeReader.Close();
-                    if (!string.IsNullOrEmpty(securityUserData.DesignationId))
-                    {
-                        SqlCommand cmd1 = new SqlCommand(GetRoleData, con);
-                        cmd1.CommandType = CommandType.StoredProcedure;
-
-                        cmd1.Parameters.AddWithValue("@DesignationId", securityUserData.DesignationId);
-
-
-                        SqlDataReader GetRoleDesignationReader = cmd1.ExecuteReader();
-                        if (GetRoleDesignationReader.Read())
-                        {
-                            securityUserData.RoleId = GetRoleDesignationReader["RoleId"].ToString();
-                            securityUserData.RoleName = GetRoleDesignationReader["Role"].ToString();
-                        }
-                        GetRoleDesignationReader.Close();
-                    }
 
                 }
 

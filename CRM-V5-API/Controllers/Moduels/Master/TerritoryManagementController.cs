@@ -690,5 +690,46 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+
+
+        [HttpGet("GetTerritoryByEmployeeId/{EmpId}")]
+        public IActionResult GetTerritoryByEmployeeId(string EmpId)
+        {
+            APIResponse response = new APIResponse();
+            TerritoryManagementComponent tmc = new TerritoryManagementComponent();
+            var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId,_configuration.GetConnectionString("ConnectionString").ToString());
+            
+            if (territoryData != null)
+            {
+                return Ok(territoryData);
+            }
+            else
+            {
+                return NotFound(new APIResponse { StatusCode = 100, Message = "Insufficient data tables found" });
+            }
+
+        }
+
+        [HttpGet("GetSPOByTerritoryId/{TerritoryId}")]
+        public IActionResult GetSPOByTerritoryId(string TerritoryId)
+        {
+            APIResponse response = new APIResponse();
+            TerritoryManagementComponent tmc = new TerritoryManagementComponent();
+            var SPOData = tmc.GetSPODetailsByTerritoryId(TerritoryId,_configuration.GetConnectionString("ConnectionString").ToString());
+
+            if (SPOData != null)
+            {
+                return Ok(SPOData);
+            }
+            else
+            {
+                return NotFound(new APIResponse { StatusCode = 100, Message = "Data not found " });
+            }
+
+        }
+
+
+
+
     }
 }
