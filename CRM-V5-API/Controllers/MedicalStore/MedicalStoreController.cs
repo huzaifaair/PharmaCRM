@@ -1,0 +1,38 @@
+﻿using CRM_V5_API.Models.MedicalStore;
+using CRM_V5_API.Models.Product;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CRM_V5_API.Controllers.MedicalStore
+{
+    [Produces("application/json")]
+    [Route("api/MedicalStoreManagement")]
+    public class MedicalStoreController : ControllerBase
+    {
+        public readonly IConfiguration _configuration;
+
+        public MedicalStoreController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        [HttpGet("GetMedicalStore")]
+        public IActionResult GetMedicalStore()
+        {
+
+            MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+            var MedicalStoreData = ms.GetMedicalStoreList();
+            return Ok(MedicalStoreData);
+        }
+
+        [HttpGet("GetCustomerDetails")]
+        public IActionResult GetCustomerDetails()
+        {
+
+            MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+            var customerDetail = ms.GetCustomerDetails();
+            return Ok(customerDetail);
+        }
+
+    }
+}

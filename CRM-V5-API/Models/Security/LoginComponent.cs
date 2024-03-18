@@ -1321,14 +1321,11 @@ namespace CRM_V5_API.Models.Security
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    //string GetEmployeeData = "DD_SP_GetEmployeeData";
-                    string GetEmployeeData = "select * from vEmployeeAll where @EmployeeId ='" + securityUserData.EmployeeId+"' ";
-
+                    string GetEmployeeData = "DD_SP_GetEmployeeData";
+                    
                     SqlCommand cmd = new SqlCommand(GetEmployeeData, con);
-                    //cmd.CommandType = CommandType.StoredProcedure;
-
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
-
 
                     con.Open();
                     SqlDataReader GetEmployeeReader = cmd.ExecuteReader();
@@ -1349,7 +1346,15 @@ namespace CRM_V5_API.Models.Security
                     }
                     GetEmployeeReader.Close();
 
-                }
+                    string GetClosingLastMonth = "SELECT TOP 1 * FROM ss_DataImport_Log ORDER BY FinalizationDate DESC";
+                    SqlCommand cmd1 = new SqlCommand(GetClosingLastMonth, con);
+                    SqlDataReader closingMonthReader = cmd1.ExecuteReader();
+                    if (closingMonthReader.Read())
+                    {
+                        securityUserData.LastCLosingMonth = Convert.ToDateTime(closingMonthReader["FinalizationDate"]);
+                    }
+                    closingMonthReader.Close();
+                }            
 
                 return securityUserData;
             }

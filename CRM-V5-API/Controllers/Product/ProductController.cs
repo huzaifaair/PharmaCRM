@@ -1,0 +1,88 @@
+﻿using CRM_V5_API.Models.Product;
+using CRM_V5_API.Models.Security;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+
+namespace CRM_V5_API.Controllers.Product
+{
+
+    [Produces("application/json")]
+    [Route("api/ProductManagement")]
+    public class ProductController : Controller
+    {
+
+        public readonly IConfiguration _configuration;
+
+        public ProductController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+
+        [HttpGet("GetProduct")]
+        public IActionResult GetProduct()
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var productData = pc.GetAllProducts();
+            if (productData != null)
+            {
+                return Ok(productData);
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+
+        [HttpGet("GetFelloApprover/{designationCode}")]
+        public IActionResult GetFelloApprover(string designationCode)
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var productData = pc.GetFellowApprovers(designationCode);
+            if (productData != null)
+            {
+                return Ok(productData);
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+
+
+        [HttpGet("GetTeams")]
+        public IActionResult GetTeam()
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var productData = pc.GetAllTeams();
+            if (productData != null)
+            {
+                return Ok(productData);
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpGet("GetProductUnitsAndRate")]
+        public IActionResult GetProductUnitsAndRate(string productId)
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var productData = pc.GetProductUnitsAndRate(productId);
+            if (productData != null)
+            {
+                return Ok(productData);
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+
+    }
+}
