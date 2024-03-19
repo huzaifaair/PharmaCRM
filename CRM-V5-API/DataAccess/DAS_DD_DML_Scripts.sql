@@ -118,3 +118,19 @@ CREATE TABLE DAS_DD_ProjectStatus(
 Id int primary key identity(1,1),
 [Status] varchar(20)
 )
+
+
+
+--added by : Muhammad Shoaib on 19 March 2024 
+
+
+CREATE PROCEDURE DD_SP_GETPROJECTBYSTATUS
+	@Status int 
+AS
+BEGIN
+	select * from DAS_DD_Project where ProjectStatusId = @Status
+END
+
+
+
+

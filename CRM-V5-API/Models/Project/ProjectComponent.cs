@@ -3,6 +3,7 @@ using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Security;
 using SoftronicServices;
+using System.Data;
 using System.Data.SqlClient;
 
 namespace CRM_V5_API.Models.Project
@@ -141,8 +142,10 @@ namespace CRM_V5_API.Models.Project
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT * FROM DAS_DD_Project WHERE ProjectStatusId = @Status";
-                SqlCommand cmd = new SqlCommand(query, con);
+                string getProjectByStatus = "DD_SP_GETPROJECTBYSTATUS";
+
+                SqlCommand cmd = new SqlCommand(getProjectByStatus, con);
+                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Status", status);
 
                 con.Open();
