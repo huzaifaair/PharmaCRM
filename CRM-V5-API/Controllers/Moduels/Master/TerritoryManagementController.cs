@@ -228,11 +228,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
-        [HttpGet("GetTeamTerritoriesBricks/{companyId}/{teamId}/{TerritoryID}/{Operation}")]
-        public IActionResult GetTeamTerritoriesBricks(string companyId, string teamId, string TerritoryID,string Operation)
+        [HttpGet("GetTeamTerritoriesBricks/{companyId}/{teamId}/{TerritoryID}/{Operation}/{ApprovalLevel}")]
+        public IActionResult GetTeamTerritoriesBricks(string companyId, string teamId, string TerritoryID,string Operation, int ApprovalLevel)
         {
             
-            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricks(companyId, teamId, TerritoryID, Operation,_configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricks(companyId, teamId, TerritoryID, Operation, ApprovalLevel,_configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritoryBricksModel> TeamTerritoriesBricksList = new List<TerritoryBricksModel>();
             if (TerritoriesBricks.Rows.Count > 0)
             {
@@ -256,7 +256,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.UpCountryBrick = Convert.ToBoolean(TerritoriesBricks.Rows[i]["UpCountryBrick"]);
                     TeamTerritories.Operation = Convert.ToString(TerritoriesBricks.Rows[i]["Operation"]);
                     TeamTerritories.AllStatus = Convert.ToString(TerritoriesBricks.Rows[i]["AllStatus"]);
-                    //TeamTerritories.ChangeDescriptionSystemGenerated = Convert.ToString(TerritoriesBricks.Rows[i]["ChangeDescriptionSystemGenerated"]);
+
+                    TeamTerritories.AllDID = Convert.ToString(TerritoriesBricks.Rows[i]["AllDID"]);
+                    TeamTerritories.ChangeDescriptionSystemGenerated = Convert.ToString(TerritoriesBricks.Rows[i]["ChangeDescriptionSystemGenerated"]);
                     TeamTerritories.AllBrickID = Convert.ToString(TerritoriesBricks.Rows[i]["AllBrickID"]);
                     TeamTerritories.AllBrick = Convert.ToString(TerritoriesBricks.Rows[i]["AllBrick"]);
                     TeamTerritories.LastSavedby = Convert.ToString(TerritoriesBricks.Rows[i]["LastSavedby"]);
@@ -272,14 +274,24 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.RequestCreatedByUserEmpID = Convert.ToString(TerritoriesBricks.Rows[i]["RequestCreatedByUserEmpID"]);
                     TeamTerritories.RequestCreatedByTerm = Convert.ToString(TerritoriesBricks.Rows[i]["RequestCreatedByTerm"]);
                     TeamTerritories.RequestCreatedByTermIP = Convert.ToString(TerritoriesBricks.Rows[i]["RequestCreatedByTermIP"]);
-                    TeamTerritories.ApprovedByEmpName = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByEmpName"]);
-                    TeamTerritories.ApprovalComments = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovalComments"]);
-                    TeamTerritories.Approvedon = Convert.ToString(TerritoriesBricks.Rows[i]["Approvedon"]);
-                    TeamTerritories.ApprovedByUser = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByUser"]);
-                    TeamTerritories.ApprovedByUserCode = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByUserCode"]);
-                    TeamTerritories.ApprovedByUserCode = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByUserCode"]);
-                    TeamTerritories.ApprovedByTerm = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByTerm"]);
-                    TeamTerritories.ApprovedByTermIP = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByTermIP"]);
+                    TeamTerritories.ApprovedBySM = Convert.ToInt32(TerritoriesBricks.Rows[i]["ApprovedBySM"]);
+                    TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedDisapprovedOnSM"]);
+                    TeamTerritories.SMComments = Convert.ToString(TerritoriesBricks.Rows[i]["SMComments"]);
+                    TeamTerritories.SMName = Convert.ToString(TerritoriesBricks.Rows[i]["SMName"]);
+                    TeamTerritories.ApprovedBySMTerm = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedBySMTerm"]);
+                    TeamTerritories.ApprovedBySMTermIP = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedBySMTermIP"]);
+                    TeamTerritories.ApprovedBySMUser = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedBySMUser"]);
+                    TeamTerritories.ApprovedBySMUserCode = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedBySMUserCode"]);
+
+                    TeamTerritories.ApprovedByBUH = Convert.ToInt32(TerritoriesBricks.Rows[i]["ApprovedByBUH"]);
+                    TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                    TeamTerritories.BUHComments = Convert.ToString(TerritoriesBricks.Rows[i]["BUHComments"]);
+                    TeamTerritories.BUHName = Convert.ToString(TerritoriesBricks.Rows[i]["BUHName"]);
+                    TeamTerritories.ApprovedByBUHTerm = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByBUHTerm"]);
+                    TeamTerritories.ApprovedByBUHTermIP = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByBUHTermIP"]);
+                    TeamTerritories.ApprovedByBUHUser = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByBUHUser"]);
+                    TeamTerritories.ApprovedByBUHUserCode = Convert.ToString(TerritoriesBricks.Rows[i]["ApprovedByBUHUserCode"]);
+
                     TeamTerritoriesBricksList.Add(TeamTerritories);
 
                 }
@@ -325,6 +337,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.Operation = Convert.ToString(TerritoriesSPOs.Rows[i]["Operation"]);
                     TeamTerritories.AllSPOID = Convert.ToString(TerritoriesSPOs.Rows[i]["AllSPOID"]);
                     TeamTerritories.AllSPO = Convert.ToString(TerritoriesSPOs.Rows[i]["AllSPO"]);
+                    TeamTerritories.AllDID = Convert.ToString(TerritoriesSPOs.Rows[i]["AllDID"]);
                     TeamTerritories.LastSavedby = Convert.ToString(TerritoriesSPOs.Rows[i]["LastSavedby"]);
                     TeamTerritories.LastSavedon = Convert.ToString(TerritoriesSPOs.Rows[i]["LastSavedon"]);
                     TeamTerritories.LastSavedDate = Convert.ToString(TerritoriesSPOs.Rows[i]["LastSavedDate"]);
@@ -339,14 +352,21 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.RequestCreatedByUserEmpID = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByUserEmpID"]);
                     TeamTerritories.RequestCreatedByTerm = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByTerm"]);
                     TeamTerritories.RequestCreatedByTermIP = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByTermIP"]);
-                    TeamTerritories.ApprovedByEmpName = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByEmpName"]);
-                    TeamTerritories.ApprovalComments = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovalComments"]);
-                    TeamTerritories.Approvedon = Convert.ToString(TerritoriesSPOs.Rows[i]["Approvedon"]);
-                    TeamTerritories.ApprovedByUser = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByUser"]);
-                    TeamTerritories.ApprovedByUserCode = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByUserCode"]);
-                    TeamTerritories.ApprovedByUserCode = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByUserCode"]);
-                    TeamTerritories.ApprovedByTerm = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByTerm"]);
-                    TeamTerritories.ApprovedByTermIP = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByTermIP"]);
+                    TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnSM"]);
+                    TeamTerritories.SMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["SMComments"]);
+                    TeamTerritories.SMName = Convert.ToString(TerritoriesSPOs.Rows[i]["SMName"]);
+                    TeamTerritories.ApprovedBySMTerm = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedBySMTerm"]);
+                    TeamTerritories.ApprovedBySMTermIP = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedBySMTermIP"]);
+                    TeamTerritories.ApprovedBySMUser = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedBySMUser"]);
+                    TeamTerritories.ApprovedBySMUserCode = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedBySMUserCode"]);
+                    TeamTerritories.ApprovedByBUH = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedByBUH"]);
+                    TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                    TeamTerritories.BUHComments = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHComments"]);
+                    TeamTerritories.BUHName = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHName"]);
+                    TeamTerritories.ApprovedByBUHTerm = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByBUHTerm"]);
+                    TeamTerritories.ApprovedByBUHTermIP = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByBUHTermIP"]);
+                    TeamTerritories.ApprovedByBUHUser = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByBUHUser"]);
+                    TeamTerritories.ApprovedByBUHUserCode = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedByBUHUserCode"]);
                     TeamTerritoriesSPOsList.Add(TeamTerritories);
 
                 }
@@ -544,9 +564,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.UpCountryBrick = Convert.ToBoolean(TeamDistrictTerritory.Rows[i]["UpCountryBrick"]);
                     ObjTeamTerritoryBrick.Operation = Convert.ToString(TeamDistrictTerritory.Rows[i]["Operation"]);
                     ObjTeamTerritoryBrick.AllStatus = Convert.ToString(TeamDistrictTerritory.Rows[i]["AllStatus"]);
+                    ObjTeamTerritoryBrick.AllDID = Convert.ToString(TeamDistrictTerritory.Rows[i]["AllDID"]);
                     ObjTeamTerritoryBrick.AllBrickID = Convert.ToString(TeamDistrictTerritory.Rows[i]["AllBrickID"]);
                     ObjTeamTerritoryBrick.AllBrick = Convert.ToString(TeamDistrictTerritory.Rows[i]["AllBrick"]);
                     ObjTeamTerritoryBrick.LastSavedby = Convert.ToString(TeamDistrictTerritory.Rows[i]["LastSavedby"]);
+                    ObjTeamTerritoryBrick.ChangeDescriptionSystemGenerated = Convert.ToString(TeamDistrictTerritory.Rows[i]["ChangeDescriptionSystemGenerated"]);
                     ObjTeamTerritoryBrick.LastSavedon = Convert.ToString(TeamDistrictTerritory.Rows[i]["LastSavedon"]);
                     ObjTeamTerritoryBrick.Status = Convert.ToString(TeamDistrictTerritory.Rows[i]["Status"]);
                     ObjTeamTerritoryBrick.DSMComments = Convert.ToString(TeamDistrictTerritory.Rows[i]["DSMComments"]);
@@ -557,13 +579,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.RequestCreatedByUserEmpID = Convert.ToString(TeamDistrictTerritory.Rows[i]["RequestCreatedByUserEmpID"]);
                     ObjTeamTerritoryBrick.RequestCreatedByTerm = Convert.ToString(TeamDistrictTerritory.Rows[i]["RequestCreatedByTerm"]);
                     ObjTeamTerritoryBrick.RequestCreatedByTermIP = Convert.ToString(TeamDistrictTerritory.Rows[i]["RequestCreatedByTermIP"]);
-                    ObjTeamTerritoryBrick.ApprovedByEmpName = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByEmpName"]);
-                    ObjTeamTerritoryBrick.ApprovalComments = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovalComments"]);
-                    ObjTeamTerritoryBrick.Approvedon = Convert.ToString(TeamDistrictTerritory.Rows[i]["Approvedon"]);
-                    ObjTeamTerritoryBrick.ApprovedByUser = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByUser"]);
-                    ObjTeamTerritoryBrick.ApprovedByUserCode = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByUserCode"]);
-                    ObjTeamTerritoryBrick.ApprovedByTerm = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByTerm"]);
-                    ObjTeamTerritoryBrick.ApprovedByTermIP = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByTermIP"]);
+                    ObjTeamTerritoryBrick.ApprovedBySM = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["ApprovedBySM"]);
+                    ObjTeamTerritoryBrick.ApprovedDisapprovedOnSM = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedDisapprovedOnSM"]);
+                    ObjTeamTerritoryBrick.SMComments = Convert.ToString(TeamDistrictTerritory.Rows[i]["SMComments"]);
+                    ObjTeamTerritoryBrick.SMName = Convert.ToString(TeamDistrictTerritory.Rows[i]["SMName"]);
+                    ObjTeamTerritoryBrick.ApprovedBySMTerm= Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMTerm"]);
+                    ObjTeamTerritoryBrick.ApprovedBySMTermIP = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMTermIP"]);
+                    ObjTeamTerritoryBrick.ApprovedBySMUser = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMUser"]);
+                    ObjTeamTerritoryBrick.ApprovedBySMUserCode = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMUserCode"]);
+                    ObjTeamTerritoryBrick.ApprovedByBUH = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["ApprovedByBUH"]);
+                    ObjTeamTerritoryBrick.ApprovedDisapprovedOnBUH = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                    ObjTeamTerritoryBrick.BUHComments = Convert.ToString(TeamDistrictTerritory.Rows[i]["BUHComments"]);
+                    ObjTeamTerritoryBrick.BUHName = Convert.ToString(TeamDistrictTerritory.Rows[i]["BUHName"]);
+                    ObjTeamTerritoryBrick.ApprovedByBUHTerm = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByBUHTerm"]);
+                    ObjTeamTerritoryBrick.ApprovedByBUHTermIP = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByBUHTermIP"]);
+                    ObjTeamTerritoryBrick.ApprovedByBUHUser = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByBUHUser"]);
+                    ObjTeamTerritoryBrick.ApprovedByBUHUserCode = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedByBUHUserCode"]);
                     ObjTeamTerritoryBrick.LastSavedDate = Convert.ToString(TeamDistrictTerritory.Rows[i]["LastSavedDate"]);
                     TeamTerritoryBrickList.Add(ObjTeamTerritoryBrick);
 
@@ -686,6 +717,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTerritoryBricks.Active = Convert.ToBoolean(TeamTerritorySPO.Rows[i]["Active"]);
                     ObjTerritoryBricks.Operation = Convert.ToString(TeamTerritorySPO.Rows[i]["Operation"]);
                     ObjTerritoryBricks.AllStatus = Convert.ToString(TeamTerritorySPO.Rows[i]["AllStatus"]);
+                    ObjTerritoryBricks.AllDID = Convert.ToString(TeamTerritorySPO.Rows[i]["AllDID"]);
                     ObjTerritoryBricks.AllSPOID = Convert.ToString(TeamTerritorySPO.Rows[i]["AllSPOID"]);
                     ObjTerritoryBricks.AllSPO = Convert.ToString(TeamTerritorySPO.Rows[i]["AllSPO"]);
                     ObjTerritoryBricks.LastSavedby = Convert.ToString(TeamTerritorySPO.Rows[i]["LastSavedby"]);
@@ -699,13 +731,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTerritoryBricks.RequestCreatedByUserEmpID = Convert.ToString(TeamTerritorySPO.Rows[i]["RequestCreatedByUserEmpID"]);
                     ObjTerritoryBricks.RequestCreatedByTerm = Convert.ToString(TeamTerritorySPO.Rows[i]["RequestCreatedByTerm"]);
                     ObjTerritoryBricks.RequestCreatedByTermIP = Convert.ToString(TeamTerritorySPO.Rows[i]["RequestCreatedByTermIP"]);
-                    ObjTerritoryBricks.ApprovedByEmpName = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByEmpName"]);
-                    ObjTerritoryBricks.ApprovalComments = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovalComments"]);
-                    ObjTerritoryBricks.Approvedon = Convert.ToString(TeamTerritorySPO.Rows[i]["Approvedon"]);
-                    ObjTerritoryBricks.ApprovedByUser = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByUser"]);
-                    ObjTerritoryBricks.ApprovedByUserCode = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByUserCode"]);
-                    ObjTerritoryBricks.ApprovedByTerm = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByTerm"]);
-                    ObjTerritoryBricks.ApprovedByTermIP = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByTermIP"]);
+                    ObjTerritoryBricks.ApprovedBySM = Convert.ToInt32(TeamTerritorySPO.Rows[i]["ApprovedBySM"]);
+                    ObjTerritoryBricks.ApprovedDisapprovedOnSM = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedDisapprovedOnSM"]);
+                    ObjTerritoryBricks.SMComments = Convert.ToString(TeamTerritorySPO.Rows[i]["SMComments"]);
+                    ObjTerritoryBricks.SMName = Convert.ToString(TeamTerritorySPO.Rows[i]["SMName"]);
+                    ObjTerritoryBricks.ApprovedBySMTerm = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedBySMTerm"]);
+                    ObjTerritoryBricks.ApprovedBySMTermIP = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedBySMTermIP"]);
+                    ObjTerritoryBricks.ApprovedBySMUser = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedBySMUser"]);
+                    ObjTerritoryBricks.ApprovedBySMUserCode = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedBySMUserCode"]);
+                    ObjTerritoryBricks.ApprovedByBUH = Convert.ToInt32(TeamTerritorySPO.Rows[i]["ApprovedByBUH"]);
+                    ObjTerritoryBricks.ApprovedDisapprovedOnBUH = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                    ObjTerritoryBricks.BUHComments = Convert.ToString(TeamTerritorySPO.Rows[i]["BUHComments"]);
+                    ObjTerritoryBricks.BUHName = Convert.ToString(TeamTerritorySPO.Rows[i]["BUHName"]);
+                    ObjTerritoryBricks.ApprovedByBUHTerm = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByBUHTerm"]);
+                    ObjTerritoryBricks.ApprovedByBUHTermIP = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByBUHTermIP"]);
+                    ObjTerritoryBricks.ApprovedByBUHUser = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByBUHUser"]);
+                    ObjTerritoryBricks.ApprovedByBUHUserCode = Convert.ToString(TeamTerritorySPO.Rows[i]["ApprovedByBUHUserCode"]);
                     ObjTerritoryBricks.LastSavedDate = Convert.ToString(TeamTerritorySPO.Rows[i]["LastSavedDate"]);
                     TeamTerritorySPOsList.Add(ObjTerritoryBricks);
 
@@ -722,6 +763,144 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 response.Message = "Failed";
                 return Ok(new SaveTerritorySPOResponse { Response = response, TeamTerritorySPOsList = TeamTerritorySPOsList });
                 //return Ok("Failed to insert/update District");
+            }
+
+
+        }
+
+
+        [HttpPost("UpdateApprovalStatusTerritoryBrick")]
+        public IActionResult UpdateApprovalStatusTerritoryBrick([FromBody] List<TeamTerritoriesModel> TeamRegionTerritoryBrickList, string Text)
+
+        {
+            APIResponse response = new APIResponse();
+            string Message = "";
+
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+            
+            if (TeamRegionTerritoryBrickList == null || TeamRegionTerritoryBrickList.Count == 0)
+            {
+                return BadRequest("No data received.");
+            }
+            List<TeamTerritoriesModel> filteredList = null;
+            if (Text == "SUBMIT CHANGES FOR APPROVAL")
+            {
+                filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "" && item.Brick != "" && item.ApprovedBySM == 0 && item.ApprovedByBUH == 0).ToList();
+            }
+            else if (Text == "APPROVE" && UserRole=="SM")
+            {
+                filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "P" && item.Brick != "" && (item.ApprovedBySM == 2 || item.ApprovedBySM == 3 || item.ApprovedBySM == 4)).ToList();
+            }
+            else if (Text == "APPROVE" && (UserRole == "BUH" || UserRole == "Admin"))
+            {
+                filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "P" && item.Brick != "" && (item.ApprovedBySM == 2 || item.ApprovedBySM == 3)).ToList();
+            }
+            else
+            {
+                response.Message = "Invalid User";
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+            
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("TerritoryID", typeof(string));
+            dataTable.Columns.Add("TerritoryName", typeof(string));
+            dataTable.Columns.Add("BrickId", typeof(string));
+            dataTable.Columns.Add("Brick", typeof(string));
+            dataTable.Columns.Add("BrickAssignedto", typeof(string));
+            dataTable.Columns.Add("ChangeDescriptionSystemGenerated", typeof(string));
+            dataTable.Columns.Add("DSMComments", typeof(string));
+            dataTable.Columns.Add("RequestCreatedByDSMName", typeof(string));
+            dataTable.Columns.Add("RequestCreatedOn", typeof(string));
+            dataTable.Columns.Add("DID", typeof(int));
+            dataTable.Columns.Add("ApprovedBySM", typeof(int));
+            dataTable.Columns.Add("ApprovedDisapprovedOnSM", typeof(string));
+            dataTable.Columns.Add("SMComments", typeof(string));
+            dataTable.Columns.Add("SMName", typeof(string));
+
+            dataTable.Columns.Add("ApprovedByBUH", typeof(int));
+            dataTable.Columns.Add("ApprovedDisapprovedOnBUH", typeof(string));
+            dataTable.Columns.Add("BUHComments", typeof(string));
+            dataTable.Columns.Add("BUHName", typeof(string));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("UserRole", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            dataTable.Columns.Add("ApprovalLevel", typeof(int));
+
+
+
+
+            // Add rows to the DataTable
+            foreach (var TeamDistrictTerritory in filteredList)
+            {
+
+                DataRow row = dataTable.NewRow();
+                row["Compcode"] = TeamDistrictTerritory.Compcode;
+                row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
+                row["TerritoryName"] = TeamDistrictTerritory.TerritoryName;
+                row["BrickId"] = TeamDistrictTerritory.BrickId;
+                row["Brick"] = TeamDistrictTerritory.Brick;
+                row["BrickAssignedto"] = TeamDistrictTerritory.BrickAssignedto;
+                row["ChangeDescriptionSystemGenerated"] = TeamDistrictTerritory.ChangeDescriptionSystemGenerated;
+                row["DSMComments"] = TeamDistrictTerritory.DSMComments;
+                row["RequestCreatedByDSMName"] = TeamDistrictTerritory.RequestCreatedByDSMName;
+                row["RequestCreatedOn"] = TeamDistrictTerritory.RequestCreatedOn;
+                row["DID"] = TeamDistrictTerritory.DID;
+                row["ApprovedBySM"] = TeamDistrictTerritory.ApprovedBySM;
+                row["ApprovedDisapprovedOnSM"] = TeamDistrictTerritory.ApprovedDisapprovedOnSM;
+                row["SMComments"] = TeamDistrictTerritory.SMComments;
+                row["SMName"] = TeamDistrictTerritory.SMName;
+                row["ApprovedByBUH"] = TeamDistrictTerritory.ApprovedByBUH;
+                row["ApprovedDisapprovedOnBUH"] = TeamDistrictTerritory.ApprovedDisapprovedOnBUH;
+                row["BUHComments"] = TeamDistrictTerritory.BUHComments;
+                row["BUHName"] = TeamDistrictTerritory.BUHName;
+
+
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
+                row["EntUserEmpID"] = EntUserEmpID;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["UserRole"] = UserRole;
+                row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
+                row["Approvallevel"] = Convert.ToInt16(TeamDistrictTerritory.Approvallevel);
+                dataTable.Rows.Add(row);
+
+            }
+            if (TerritoryManagementComponent.UpdateApprovalStatusTerritoryBrick(dataTable, Text, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+
+            {
+                response.IsValid = true;
+                response.Message = "SuccessFul";
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
             }
 
 

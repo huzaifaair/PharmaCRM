@@ -404,7 +404,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
                     LookupController obj = new LookupController(_configuration);
                     list = obj.GetLookupQuery("1=1 order by EmpCode", "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "','"+ EmpId + "')"
                           , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
-                          , "Compcode"
+                          , "Compcode", "EmpId"
                           );
                 });
 
@@ -439,8 +439,8 @@ namespace CRM_V5_API.Controllers.Moduels.General
                     LookupController obj = new LookupController(_configuration);
                     list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "','"+ EmpId + "')"
                              , ColumnsToHide
-                             , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
-                             , "Compcode"
+                             ,"EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
+                             , "Compcode", "EmpId"
                             );
                 });
 
