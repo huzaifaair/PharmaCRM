@@ -537,6 +537,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["UserRole"] = UserRole;
                 row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
                 dataTable.Rows.Add(row);
+                ////////////////////////
             }
 
             DataTable TeamDistrictTerritory = TerritoryManagementComponent.SaveTerritoryBricks(dataTable, Operation,Approvallevel,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
@@ -554,7 +555,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.Distributor = Convert.ToString(TeamDistrictTerritory.Rows[i]["Distributor"]);
                     ObjTeamTerritoryBrick.BrickId = Convert.ToString(TeamDistrictTerritory.Rows[i]["BrickId"]);
                     ObjTeamTerritoryBrick.Brick = Convert.ToString(TeamDistrictTerritory.Rows[i]["Brick"]);
-
                     ObjTeamTerritoryBrick.Allocatedwef = Convert.ToString(TeamDistrictTerritory.Rows[i]["Allocatedwef"]);
                     ObjTeamTerritoryBrick.Deallocatedwef = Convert.ToString(TeamDistrictTerritory.Rows[i]["Deallocatedwef"]);
                     ObjTeamTerritoryBrick.DID = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["DID"]);
@@ -806,7 +806,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
             else if (Text == "APPROVE" && (UserRole == "BUH" || UserRole == "Admin"))
             {
-                filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "P" && item.Brick != "" && (item.ApprovedBySM == 2 || item.ApprovedBySM == 3)).ToList();
+                filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "P" && item.Brick != "" && (item.ApprovedByBUH == 2 || item.ApprovedByBUH == 3)).ToList();
             }
             else
             {
