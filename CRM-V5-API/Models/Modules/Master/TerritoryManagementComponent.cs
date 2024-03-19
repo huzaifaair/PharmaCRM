@@ -256,7 +256,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation,int ApprovalLevel,string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -270,7 +270,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
                     });
                 TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
                 if (TeamTerritoriesSPOs.Tables.Count > 0)
@@ -399,6 +400,53 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     return null;
                 }
+            }
+        }
+
+        public static bool UpdateApprovalStatusTerritorySPO(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            DataSet dsTerritoryBrick = new DataSet("ds");
+            dsTerritoryBrick.Tables.Add(TerritoryBrick);
+            dsTerritoryBrick.Tables[0].TableName = "tblTerritorySPOmasterNew";
+            string DetailXML = dsTerritoryBrick.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_Update";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Text", Text),
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    oTransaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
             }
         }
 

@@ -310,10 +310,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        [HttpGet("GetTeamTerritoriesSPOs/{companyId}/{teamId}/{TerritoryID}/{Operation}")]
-        public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID,string Operation)
+        [HttpGet("GetTeamTerritoriesSPOs/{companyId}/{teamId}/{TerritoryID}/{ApprovalLevel}/{Operation}")]
+        public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID, int ApprovalLevel,string Operation)
         {
-            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOs(companyId, teamId, TerritoryID, Operation, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOs(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritorySPOModel> TeamTerritoriesSPOsList = new List<TerritorySPOModel>();
             if (TerritoriesSPOs.Rows.Count > 0)
             {
@@ -344,7 +344,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.Allallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allallocatedwef"]);
                     TeamTerritories.Alldeallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Alldeallocatedwef"]);
                     TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
-                    TeamTerritories.Comments = Convert.ToString(TerritoriesSPOs.Rows[i]["Comments"]);
                     TeamTerritories.RequestCreatedByEmpName = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByEmpName"]);
                     TeamTerritories.RequestCreatedOn = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedOn"]);
                     TeamTerritories.RequestCreatedByUser = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByUser"]);
@@ -352,6 +351,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.RequestCreatedByUserEmpID = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByUserEmpID"]);
                     TeamTerritories.RequestCreatedByTerm = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByTerm"]);
                     TeamTerritories.RequestCreatedByTermIP = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByTermIP"]);
+                    TeamTerritories.ApprovedBySM = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedBySM"]);
                     TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnSM"]);
                     TeamTerritories.SMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["SMComments"]);
                     TeamTerritories.SMName = Convert.ToString(TerritoriesSPOs.Rows[i]["SMName"]);
@@ -763,6 +763,141 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 response.Message = "Failed";
                 return Ok(new SaveTerritorySPOResponse { Response = response, TeamTerritorySPOsList = TeamTerritorySPOsList });
                 //return Ok("Failed to insert/update District");
+            }
+
+
+        }
+
+
+        [HttpPost("UpdateApprovalStatusTerritorySPO")]
+        public IActionResult UpdateApprovalStatusTerritorySPO([FromBody] List<TeamTerritoriesSPOsModel> TeamTerritorySPOList, string Text)
+
+        {
+            APIResponse response = new APIResponse();
+            string Message = "";
+
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            if (TeamTerritorySPOList == null || TeamTerritorySPOList.Count == 0)
+            {
+                return BadRequest("No data received.");
+            }
+            List<TeamTerritoriesSPOsModel> filteredList = null;
+            if (Text == "SUBMIT CHANGES FOR APPROVAL")
+            {
+                filteredList = TeamTerritorySPOList.Where(item => item.Status == "" && item.SPO != "" && item.ApprovedBySM == 0 && item.ApprovedByBUH == 0).ToList();
+            }
+            else if (Text == "APPROVE" && UserRole == "SM")
+            {
+                filteredList = TeamTerritorySPOList.Where(item => item.Status == "P" && item.SPO != "" && (item.ApprovedBySM == 2 || item.ApprovedBySM == 3 || item.ApprovedBySM == 4)).ToList();
+            }
+            else if (Text == "APPROVE" && (UserRole == "BUH" || UserRole == "Admin"))
+            {
+                filteredList = TeamTerritorySPOList.Where(item => item.Status == "P" && item.SPO != "" && (item.ApprovedByBUH == 2 || item.ApprovedByBUH == 3)).ToList();
+            }
+            else
+            {
+                response.Message = "Invalid User";
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("TerritoryID", typeof(string));
+            dataTable.Columns.Add("TerritoryName", typeof(string));
+            dataTable.Columns.Add("SPOId", typeof(string));
+            dataTable.Columns.Add("SPO", typeof(string));
+            dataTable.Columns.Add("Allocatedwef", typeof(string));
+            dataTable.Columns.Add("Deallocatedwef", typeof(string));
+            dataTable.Columns.Add("DSMComments", typeof(string));
+            dataTable.Columns.Add("RequestCreatedByDSMName", typeof(string));
+            dataTable.Columns.Add("RequestCreatedOn", typeof(string));
+            dataTable.Columns.Add("DID", typeof(int));
+            dataTable.Columns.Add("ApprovedBySM", typeof(int));
+            dataTable.Columns.Add("ApprovedDisapprovedOnSM", typeof(string));
+            dataTable.Columns.Add("SMComments", typeof(string));
+            dataTable.Columns.Add("SMName", typeof(string));
+            dataTable.Columns.Add("ApprovedByBUH", typeof(int));
+            dataTable.Columns.Add("ApprovedDisapprovedOnBUH", typeof(string));
+            dataTable.Columns.Add("BUHComments", typeof(string));
+            dataTable.Columns.Add("BUHName", typeof(string));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("UserRole", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            dataTable.Columns.Add("ApprovalLevel", typeof(int));
+
+
+
+
+            // Add rows to the DataTable
+            foreach (var TeamDistrictTerritory in filteredList)
+            {
+
+                DataRow row = dataTable.NewRow();
+                row["Compcode"] = TeamDistrictTerritory.Compcode;
+                row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
+                row["TerritoryName"] = TeamDistrictTerritory.TerritoryName;
+                row["SPOId"] = TeamDistrictTerritory.SPOId;
+                row["SPO"] = TeamDistrictTerritory.SPO;
+                row["Allocatedwef"] = TeamDistrictTerritory.Allocatedwef;
+                row["Deallocatedwef"] = TeamDistrictTerritory.Deallocatedwef;
+                row["DSMComments"] = TeamDistrictTerritory.DSMComments;
+                row["RequestCreatedByDSMName"] = TeamDistrictTerritory.RequestCreatedByDSMName;
+                row["RequestCreatedOn"] = TeamDistrictTerritory.RequestCreatedOn;
+                row["DID"] = TeamDistrictTerritory.DID;
+                row["ApprovedBySM"] = TeamDistrictTerritory.ApprovedBySM;
+                row["ApprovedDisapprovedOnSM"] = TeamDistrictTerritory.ApprovedDisapprovedOnSM;
+                row["SMComments"] = TeamDistrictTerritory.SMComments;
+                row["SMName"] = TeamDistrictTerritory.SMName;
+                row["ApprovedByBUH"] = TeamDistrictTerritory.ApprovedByBUH;
+                row["ApprovedDisapprovedOnBUH"] = TeamDistrictTerritory.ApprovedDisapprovedOnBUH;
+                row["BUHComments"] = TeamDistrictTerritory.BUHComments;
+                row["BUHName"] = TeamDistrictTerritory.BUHName;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
+                row["EntUserEmpID"] = EntUserEmpID;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["UserRole"] = UserRole;
+                row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
+                row["Approvallevel"] = Convert.ToInt16(TeamDistrictTerritory.Approvallevel);
+                dataTable.Rows.Add(row);
+
+            }
+            if (TerritoryManagementComponent.UpdateApprovalStatusTerritorySPO(dataTable, Text, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+
+            {
+                response.IsValid = true;
+                response.Message = "SuccessFul";
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
             }
 
 
