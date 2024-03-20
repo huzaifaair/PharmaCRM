@@ -1,5 +1,7 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
+using CRM_V5_API.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,7 +19,8 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
         [HttpGet("GetMedicalStore")]
-        public IActionResult GetMedicalStore()
+        [Service.AuthorizeAttribute]
+        public IActionResult GetMedicalStore(string token)
         {
 
             MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
@@ -26,6 +29,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
         [HttpGet("GetCustomerDetails")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetCustomerDetails()
         {
 

@@ -38,25 +38,42 @@ namespace CRM_V5_API.Models.Product
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    string GetProductDataSP = "DD_SP_GETPRODUCTDATA";
+                    con.Open();
+                    // Enable Multiple Active Result Sets (MARS)
+                    con.FireInfoMessageEventOnUserErrors = true;
 
+                    string GetProductDataSP = "DD_SP_GETPRODUCTDATA";
                     SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
                     cmd.CommandType = CommandType.StoredProcedure;
 
-                    con.Open();
-                    SqlDataReader GetUserReader = cmd.ExecuteReader();
-
-                    while (GetUserReader.Read())
+                    using (SqlDataReader GetUserReader = cmd.ExecuteReader())
                     {
-                        ProductList productData = new ProductList();
-                        productData.ProductId = GetUserReader["ProductID"].ToString();
-                        productData.ProductName = GetUserReader["Product"].ToString();
-                        productData.FiscalYearToDate = Convert.ToDateTime(GetUserReader["FiscalYearToDate"]);
+                        while (GetUserReader.Read())
+                        {
+                            ProductList productData = new ProductList();
+                            productData.ProductId = GetUserReader["ProductID"].ToString();
+                            productData.ProductName = GetUserReader["Product"].ToString();
+                            productData.FiscalYearToDate = Convert.ToDateTime(GetUserReader["FiscalYearToDate"]);
 
-                        productList.Add(productData);
+                            string productId = productData.ProductId;
+                            string GetUnits = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId ORDER BY InvoiceDate DESC";
+
+                            using (SqlCommand salesCmd = new SqlCommand(GetUnits, con))
+                            {
+                                salesCmd.Parameters.AddWithValue("@ProductId", productId);
+                                using (SqlDataReader salesReader = salesCmd.ExecuteReader())
+                                {
+                                    if (salesReader.Read())
+                                    {
+                                        productData.Units = Convert.ToInt32(salesReader["Units"]);
+                                        productData.Rate = Convert.ToDecimal(salesReader["Rate"]);
+                                    }
+                                }
+                            }
+
+                            productList.Add(productData);
+                        }
                     }
-
-                    GetUserReader.Close();
                 }
 
                 return productList;
@@ -172,7 +189,9 @@ namespace CRM_V5_API.Models.Product
     {
         public string ProductId { get; set; }
         public string ProductName { get; set; }
-        public DateTime FiscalYearToDate { get; set; }    
+        public DateTime FiscalYearToDate { get; set; }
+        public int Units { get; set; }
+        public decimal Rate { get; set; }
     }
     public class Product
     {

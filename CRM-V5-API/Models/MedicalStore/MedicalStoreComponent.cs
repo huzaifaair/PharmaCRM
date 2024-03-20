@@ -27,7 +27,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    string getMedicalStoresQuery = @"SELECT R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
+                    string getMedicalStoresQuery = @"SELECT top(5) R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
 
                     SqlCommand cmd = new SqlCommand(getMedicalStoresQuery, con);
                     con.Open();

@@ -21,6 +21,7 @@ namespace CRM_V5_API.Controllers.Product
 
 
         [HttpGet("GetProduct")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetProduct()
         {
             ProductComponent pc = new ProductComponent(_configuration);
@@ -37,6 +38,7 @@ namespace CRM_V5_API.Controllers.Product
 
 
         [HttpGet("GetFelloApprover/{designationCode}")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetFelloApprover(string designationCode)
         {
             ProductComponent pc = new ProductComponent(_configuration);
@@ -54,6 +56,7 @@ namespace CRM_V5_API.Controllers.Product
 
 
         [HttpGet("GetTeams")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetTeam()
         {
             ProductComponent pc = new ProductComponent(_configuration);
@@ -69,6 +72,7 @@ namespace CRM_V5_API.Controllers.Product
         }
 
         [HttpGet("GetProductUnitsAndRate")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetProductUnitsAndRate(string productId)
         {
             ProductComponent pc = new ProductComponent(_configuration);

@@ -1243,34 +1243,6 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
-
-        public static (string Token, DateTime ExpirationTime) GenerateTokenForMobileLogin(DASMobileLogin user)
-        {
-            var jwtKey = _configuration["Jwt:Key"];
-
-            if (jwtKey.Length < 32)
-            {
-                var keyBytes = new byte[32];
-                using (var rng = new RNGCryptoServiceProvider())
-                {
-                    rng.GetBytes(keyBytes);
-                }
-                jwtKey = Convert.ToBase64String(keyBytes);
-                _configuration["Jwt:Key"] = jwtKey;
-            }
-
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
-            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-            var expirationTime = DateTime.Now.AddMinutes(30); // Define expiration time
-
-            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: expirationTime, signingCredentials: credentials);
-
-            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
-
-            return (tokenString, expirationTime);
-        }
-
         public DASMobileLogin AuthenticateUserForMobileLogin(string userId, string password)
         {
 

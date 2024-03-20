@@ -18,6 +18,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("CreateProject")]
+        [Service.AuthorizeAttribute]
         public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
         {
             try
@@ -46,6 +47,7 @@ namespace CRM_V5_API.Controllers.Project
 
 
         [HttpGet("GetPendingProjects")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetPendingProjects()
         {
             try
@@ -71,6 +73,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpGet("GetRejectProjects")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetRejectProjects()
         {
             try
@@ -98,6 +101,7 @@ namespace CRM_V5_API.Controllers.Project
 
 
         [HttpGet("GetApprovedProjects")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetApprovedProjects()
         {
             try

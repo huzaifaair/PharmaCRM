@@ -8,6 +8,7 @@ using System.Reflection;
 using CRM_V5_API.Models.Modules.Setup;
 using System.Security.Cryptography;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
+using CRM_V5_API.Service;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -693,6 +694,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpGet("GetTerritoryByEmployeeId/{EmpId}")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetTerritoryByEmployeeId(string EmpId)
         {
             APIResponse response = new APIResponse();
@@ -711,6 +713,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpGet("GetSPOByTerritoryId/{TerritoryId}")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetSPOByTerritoryId(string TerritoryId)
         {
             APIResponse response = new APIResponse();
