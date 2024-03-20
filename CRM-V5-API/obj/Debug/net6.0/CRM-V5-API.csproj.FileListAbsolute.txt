@@ -371,13 +371,14 @@ D:\GitHub\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\refint\CRM-V5-API.dll
 D:\GitHub\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\CRM-V5-API.pdb
 D:\GitHub\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\CRM-V5-API.genruntimeconfig.cache
 D:\GitHub\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\ref\CRM-V5-API.dll
-D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\appsettings.Development.json
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\appsettings.json
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.staticwebassets.runtime.json
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.exe
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.deps.json
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.runtimeconfig.json
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.pdb
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Azure.Core.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Azure.Identity.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Azure.Storage.Blobs.dll
@@ -475,5 +476,4 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\CRM-V5-API.
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\refint\CRM-V5-API.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\CRM-V5-API.pdb
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\CRM-V5-API.genruntimeconfig.cache
-D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\CRM-V5-API.pdb
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Debug\net6.0\ref\CRM-V5-API.dll
