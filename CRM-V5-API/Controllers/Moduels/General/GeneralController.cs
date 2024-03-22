@@ -24,11 +24,11 @@ namespace CRM_V5_API.Controllers.Moduels.General
             _configuration = configuration;
         }
 
-        [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}")]
-        public IActionResult GetEmployees(string companyId,int Type, string TeamId)
+        [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}/{Empid}")]
+        public IActionResult GetEmployees(string companyId,int Type, string TeamId, string Empid = "")
         {
             
-            DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, Empid, _configuration.GetConnectionString("ConnectionString").ToString());
             List<EmployeeModel> EmployeeList = new List<EmployeeModel>();
             if (Employees.Rows.Count > 0)
             {
@@ -385,7 +385,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         [HttpPost("EmployeeLookup")]
-        public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID)
+        public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID, string EmpId="")
         {
             try
             {
@@ -402,9 +402,9 @@ namespace CRM_V5_API.Controllers.Moduels.General
                 {
 
                     LookupController obj = new LookupController(_configuration);
-                    list = obj.GetLookupQuery("1=1 order by EmpCode", "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "')"
+                    list = obj.GetLookupQuery("1=1 order by EmpCode", "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "','"+ EmpId + "')"
                           , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
-                          , "Compcode"
+                          , "Compcode", "EmpId"
                           );
                 });
 
@@ -416,7 +416,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
             }
         }
         [HttpPost("EmployeeLookupSearch")]
-        public async Task<ActionResult<List<object>>> EmployeeLookupSearch([FromBody] object value,int employeeType,string TeamID)
+        public async Task<ActionResult<List<object>>> EmployeeLookupSearch([FromBody] object value,int employeeType,string TeamID, string EmpId = "")
         {
             try
             {
@@ -437,10 +437,10 @@ namespace CRM_V5_API.Controllers.Moduels.General
                 await Task.Run(() =>
                 {
                     LookupController obj = new LookupController(_configuration);
-                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "')"
+                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "','"+ EmpId + "')"
                              , ColumnsToHide
-                             , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
-                             , "Compcode"
+                             ,"EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
+                             , "Compcode", "EmpId"
                             );
                 });
 

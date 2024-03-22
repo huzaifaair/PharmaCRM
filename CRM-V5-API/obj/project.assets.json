@@ -8219,11 +8219,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
+      "projectUniqueName": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
       "projectName": "CRM-V5-API",
-      "projectPath": "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
+      "projectPath": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
       "packagesPath": "C:\\Users\\nadeem.ahmed\\.nuget\\packages\\",
-      "outputPath": "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\obj\\",
+      "outputPath": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
