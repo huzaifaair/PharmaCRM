@@ -177,7 +177,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
-        public static DataTable GetDistributor(string companyid, string ConnectionString)
+        public static DataTable GetDistributor(string companyid,string teamId, string TerritoryID, string DistributorID, string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -187,7 +187,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet DistributorsDataSet = new DataSet();
                 billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributor";
                 billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid)
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@teamId", teamId),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@DistributorID", DistributorID)
                     });
                 billsStoredProc.Execute(DistributorsDataSet, "Teams");
                 if (DistributorsDataSet.Tables.Count > 0)
@@ -227,7 +230,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID, string Operation, string ConnectionString)
+        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID,string Operation,int ApprovalLevel,string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -241,7 +244,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
                     });
                 TeamTerritoriesBricksStoredProc.Execute(TeamTerritoriesBricks, "TeamTerritoriesBricks");
                 if (TeamTerritoriesBricks.Tables.Count > 0)
@@ -254,7 +258,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation,int ApprovalLevel,string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -268,7 +272,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
                     });
                 TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
                 if (TeamTerritoriesSPOs.Tables.Count > 0)
@@ -281,6 +286,93 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetTeamTerritoryDSM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DSGeneral = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDSM";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@LoginUserid", LoginUserid),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(DSGeneral, "GetTeamTerritoryDSM");
+                if (DSGeneral.Tables.Count > 0)
+                {
+                    return DSGeneral.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPOsParent";
+                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricksParent";
+                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
 
 
         public static DataSet GetTeamTerritories(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
@@ -312,6 +404,101 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+
+        public static bool UpdateApprovalStatusTerritorySPO(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            DataSet dsTerritoryBrick = new DataSet("ds");
+            dsTerritoryBrick.Tables.Add(TerritoryBrick);
+            dsTerritoryBrick.Tables[0].TableName = "tblTerritorySPOmasterNew";
+            string DetailXML = dsTerritoryBrick.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_Update";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Text", Text),
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    oTransaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+
+        public static bool UpdateApprovalStatusTerritoryBrick(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            DataSet dsTerritoryBrick = new DataSet("ds");
+            dsTerritoryBrick.Tables.Add(TerritoryBrick);
+            dsTerritoryBrick.Tables[0].TableName = "tblTerritoryBrickmasterNew";
+            string DetailXML = dsTerritoryBrick.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBrick_Update";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Text", Text),
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    oTransaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+
 
         public static DataTable GetTeamTerritoriesSPO(string companyid, string teamId, string ConnectionString)
         {
@@ -427,6 +614,16 @@ namespace CRM_V5_API.Models.Modules.Master
             public string SPOId { get; set; }
             public string SPOName { get; set; }
         }
+        public class TeamDSMModel
+        {
+            public string? CompCode { get; set; }
+            public string? EmpCode { get; set; }
+            public string? EmpName { get; set; }
+            public string? EmpRole { get; set; }
+
+
+
+        }
 
         public class TerritoryBricksModel
         {
@@ -453,10 +650,14 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Operation { get; set; }
             public string? UserRole { get; set; }
             public string? AllStatus { get; set; }
+            public string? AllDID { get; set; }
             public string? AllBrickID { get; set; }
             public string? AllBrick { get; set; }
             public string? LastSavedon { get; set; }
             public string? LastSavedby { get; set; }
+
+
+            public string? ChangeDescriptionSystemGenerated { get; set; }
 
             public string? Status { get; set; }
             public string? DSMComments { get; set; }
@@ -465,18 +666,30 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? RequestCreatedByUser { get; set; }
             public string? RequestCreatedByUserCode { get; set; }
             public string? RequestCreatedByUserEmpID { get; set; }
-            public string? ApprovedByEmpName { get; set; }
-            public string? ApprovalComments { get; set; }
-            public string? Approvedon { get; set; }
-            public string? ApprovedByUser { get; set; }
-            public string? ApprovedByUserCode { get; set; }
-            public string? ApprovedByEmpID { get; set; }
-
-            public string? ApprovedByTerm { get; set; }
-            public string? ApprovedByTermIP { get; set; }
-
             public string? RequestCreatedByTerm { get; set; }
             public string? RequestCreatedByTermIP { get; set; }
+            public int ApprovedBySM { get; set; }
+            public string? ApprovedDisapprovedOnSM { get; set; }
+            public string? SMComments { get; set; }
+            public string? SMName { get; set; }
+            public string? ApprovedBySMTerm { get; set; }
+            public string? ApprovedBySMTermIP { get; set; }
+
+            public string? ApprovedBySMUser { get; set; }
+            public string? ApprovedBySMUserCode { get; set; }
+
+            public int ApprovedByBUH { get; set; }
+            public string? ApprovedDisapprovedOnBUH { get; set; }
+
+            public string? BUHComments { get; set; }
+            public string? BUHName { get; set; }
+
+
+            public string? ApprovedByBUHTerm { get; set; }
+            public string? ApprovedByBUHTermIP { get; set; }
+
+            public string? ApprovedByBUHUser { get; set; }
+            public string? ApprovedByBUHUserCode { get; set; }
             public string? LastSavedDate { get; set; }
         }
 
@@ -509,6 +722,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? UserRole { get; set; }
             public string? AllStatus { get; set; }
 
+            public string? AllDID { get; set; }
+
             public string? AllSPOID { get; set; }
             public string? AllSPO { get; set; }
             public string? Allallocatedwef { get; set; }
@@ -524,18 +739,32 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? RequestCreatedByUser { get; set; }
             public string? RequestCreatedByUserCode { get; set; }
             public string? RequestCreatedByUserEmpID { get; set; }
-            public string? ApprovedByEmpName { get; set; }
-            public string? ApprovalComments { get; set; }
-            public string? Approvedon { get; set; }
-            public string? ApprovedByUser { get; set; }
-            public string? ApprovedByUserCode { get; set; }
-            public string? ApprovedByEmpID { get; set; }
-
-            public string? ApprovedByTerm { get; set; }
-            public string? ApprovedByTermIP { get; set; }
 
             public string? RequestCreatedByTerm { get; set; }
             public string? RequestCreatedByTermIP { get; set; }
+            public int? ApprovedBySM { get; set; }
+            public string? ApprovedDisapprovedOnSM { get; set; }
+            public string? SMComments { get; set; }
+            public string? SMName { get; set; }
+            public string? ApprovedBySMTerm { get; set; }
+            public string? ApprovedBySMTermIP { get; set; }
+
+
+            public string? ApprovedBySMUser { get; set; }
+            public string? ApprovedBySMUserCode { get; set; }
+
+            public int? ApprovedByBUH { get; set; }
+            public string? ApprovedDisapprovedOnBUH { get; set; }
+
+            public string? BUHComments { get; set; }
+            public string? BUHName { get; set; }
+
+
+            public string? ApprovedByBUHTerm { get; set; }
+            public string? ApprovedByBUHTermIP { get; set; }
+
+            public string? ApprovedByBUHUser { get; set; }
+            public string? ApprovedByBUHUserCode { get; set; }
             public string? LastSavedDate { get; set; }
         }
 
@@ -600,7 +829,7 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             public string? Compcode { get; set; }
             public string? Teamid { get; set; }
-            public string? TerritoryId { get; set; }
+            public string? TerritoryID { get; set; }
             public string? TerritoryName { get; set; }
 
             public string? SPOId { get; set; }
@@ -618,7 +847,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? ChangeDescriptionSystemGenerated { get; set; }
 
-            public string? ApprovedBySM { get; set; }
+            public int ApprovedBySM { get; set; }
 
             public string? ApprovedDisapprovedOnSM { get; set; }
 
@@ -627,7 +856,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? SMName { get; set; }
 
 
-            public string? ApprovalbyBUH { get; set; }
+            public int ApprovedByBUH { get; set; }
 
 
             public string? ApprovedDisapprovedOnBUH { get; set; }
@@ -662,7 +891,7 @@ namespace CRM_V5_API.Models.Modules.Master
         public class SaveTerritorySPOResponse
         {
             public APIResponse Response { get; set; }
-            public List<TerritorySPOModel> TeamTerritorySPOList { get; set; }
+            public List<TerritorySPOModel> TeamTerritorySPOsList { get; set; }
         }
     }
 }

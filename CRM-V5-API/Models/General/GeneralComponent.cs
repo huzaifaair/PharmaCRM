@@ -190,7 +190,7 @@ namespace CRM_V5_API.Models.General
             }
         }
 
-        public static DataTable GetEmployees(string companyid,int Type,string TeamId,string ConnectionString)
+        public static DataTable GetEmployees(string companyid,int Type,string TeamId,string Empid,string ConnectionString)
         {
             using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -203,6 +203,7 @@ namespace CRM_V5_API.Models.General
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@Type", Type),
                     new SqlParameter("@TeamId", TeamId),
+                    new SqlParameter("@Empid", Empid),
                     });
                 SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
                 if (EmployeesDataSet.Tables.Count > 0)
