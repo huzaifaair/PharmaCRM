@@ -9,6 +9,9 @@ using StackExchange.Redis;
 using Newtonsoft.Json.Serialization;
 using Prometheus;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +20,24 @@ var corsSettings = builder.Configuration.GetSection("CorsSettings");
 var allowedOrigins = corsSettings.GetSection("AllowedOrigins").Get<string[]>();
 
 string redisConnectionString = builder.Configuration.GetConnectionString("RedisConnectionString");
+
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+        };
+    });
+
+
+
 
 // Configure Redis
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
@@ -76,6 +97,7 @@ app.UseCors("AllowSpecificOrigin");
 // Expose Prometheus metrics endpoint
 app.UseMetricServer();
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 

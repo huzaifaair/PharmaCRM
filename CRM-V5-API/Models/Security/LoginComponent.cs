@@ -10,14 +10,16 @@ using System.Security.Cryptography;
 using System.Text;
 using SoftronicServices;
 using System.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace CRM_V5_API.Models.Security
 {
     public class LoginComponent
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-        static DataServices dataService = new DataServices(_configuration);
-
+        static DataServices dataService = new DataServices(_configuration);       
         //static readonly DataServices dataService = new DataServices(_configuration);
 
         public LoginComponent(IConfiguration configuration)
@@ -1191,7 +1193,28 @@ namespace CRM_V5_API.Models.Security
         }
 
 
+        private static string GenerateToken(DASMobileLogin user)
+        {
+            var jwtKey = _configuration["Jwt:Key"];
 
+            if (jwtKey.Length < 32)
+            {
+                var keyBytes = new byte[32];
+                using (var rng = new RNGCryptoServiceProvider())
+                {
+                    rng.GetBytes(keyBytes);
+                }
+                jwtKey = Convert.ToBase64String(keyBytes);
+                _configuration["Jwt:Key"] = jwtKey;
+            }
+
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: DateTime.Now.AddMinutes(30), signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
 
 
         private string GenerateUniqueKey(string _UserId)
@@ -1220,9 +1243,122 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
+
+        public static (string Token, DateTime ExpirationTime) GenerateTokenForMobileLogin(DASMobileLogin user)
+        {
+            var jwtKey = _configuration["Jwt:Key"];
+
+            if (jwtKey.Length < 32)
+            {
+                var keyBytes = new byte[32];
+                using (var rng = new RNGCryptoServiceProvider())
+                {
+                    rng.GetBytes(keyBytes);
+                }
+                jwtKey = Convert.ToBase64String(keyBytes);
+                _configuration["Jwt:Key"] = jwtKey;
+            }
+
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var expirationTime = DateTime.Now.AddMinutes(30); // Define expiration time
+
+            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: expirationTime, signingCredentials: credentials);
+
+            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
+
+            return (tokenString, expirationTime);
+        }
+
+        public DASMobileLogin AuthenticateUserForMobileLogin(string userId, string password)
+        {
+
+            string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            DASMobileLogin securityUserData = new DASMobileLogin();
+            
+            password = SoftronicCrypto.Encrypt(password, password, userId.ToLower());
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(SecurityconnectionString))
+                {
+                    string GetUserSP = "DD_SP_GetUserData";
+                    string GetUserMappingSP = "DD_SP_GetUserMappingData";
+                    
+                    SqlCommand cmd = new SqlCommand(GetUserSP, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    cmd.Parameters.AddWithValue("@Password", password);
+
+                    con.Open();
+                    SqlDataReader GetUserReader = cmd.ExecuteReader();
+
+                    if (GetUserReader.Read())
+                    {
+                        securityUserData.UserId = GetUserReader["UserId"].ToString();
+                        securityUserData.Password = GetUserReader["Password"].ToString();
+                        securityUserData.UserName = GetUserReader["Username"].ToString();
+                    }
+                    GetUserReader.Close();
+
+                    if (!string.IsNullOrEmpty(securityUserData.UserId))
+                    {
+                        SqlCommand cmd1 = new SqlCommand(GetUserMappingSP, con);
+                        cmd1.CommandType = CommandType.StoredProcedure;
+                        cmd1.Parameters.AddWithValue("@UserId", securityUserData.UserId);
+
+                        SqlDataReader GetUserMappingReader = cmd1.ExecuteReader(); 
+                        if (GetUserMappingReader.Read())
+                        {
+                            securityUserData.CompanyCode = GetUserMappingReader["CCode"].ToString();
+                            securityUserData.EmployeeId = GetUserMappingReader["EmployeeId"].ToString();
+                        }
+                        GetUserMappingReader.Close();
+                    }
+                }
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    //string GetEmployeeData = "DD_SP_GetEmployeeData";
+                    string GetEmployeeData = "select * from vEmployeeAll where @EmployeeId ='" + securityUserData.EmployeeId+"' ";
+
+                    SqlCommand cmd = new SqlCommand(GetEmployeeData, con);
+                    //cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
+
+
+                    con.Open();
+                    SqlDataReader GetEmployeeReader = cmd.ExecuteReader();
+                   
+                    if (GetEmployeeReader.Read())
+                    {
+                        securityUserData.Name = GetEmployeeReader["Name"].ToString();                       
+                        securityUserData.Email = GetEmployeeReader["Email"].ToString();
+                        securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
+                        securityUserData.DepartmentId = GetEmployeeReader["dptId"].ToString();
+                        securityUserData.DepartmentName = GetEmployeeReader["Department"].ToString();
+                        securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
+                        securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
+                        securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
+                        securityUserData.City = GetEmployeeReader["city"].ToString();
+                        securityUserData.TeamId = GetEmployeeReader["TeamId"].ToString();
+
+                    }
+                    GetEmployeeReader.Close();
+
+                }
+
+                return securityUserData;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }           
+        }
         
-
-
 
         public void YourMethod()
         {
