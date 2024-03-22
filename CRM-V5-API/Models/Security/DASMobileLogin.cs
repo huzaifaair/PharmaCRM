@@ -24,6 +24,7 @@
         public string DesignationCode { get; set; }
         public string Designation { get; set; }
         public string City { get; set; }
+        public DateTime LastCLosingMonth { get; set; }
 
     }
 }

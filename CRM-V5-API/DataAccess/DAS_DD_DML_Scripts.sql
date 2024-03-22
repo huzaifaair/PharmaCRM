@@ -70,3 +70,67 @@ BEGIN
     LEFT JOIN tblTerritorySPOmasterNew TSM ON TS.SPOEmpCode = TSM.SPOId
     WHERE TS.TerritoryID = @TerritoryId
 END
+
+
+
+
+--added by : Muhammad Shoaib on 15 March 2024
+
+CREATE TABLE DAS_DD_ProjMedical (
+    DAS_DD_ProjMedicalId INT PRIMARY KEY IDENTITY(1,1),
+	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
+    MedicalStoreId VARCHAR(8) ,
+    SalesShare DECIMAL(5, 2) 
+);
+
+CREATE TABLE DAS_DD_ProjProduct (
+    DAS_DD_ProjProduct INT PRIMARY KEY IDENTITY(1,1),   
+	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
+	ProductId VARCHAR(10) ,
+	Units int,
+	[Value]  DECIMAL(5, 2)
+);
+
+CREATE TABLE DAS_DD_ProjTeams (
+     DAS_DD_ProjTeams INT PRIMARY KEY IDENTITY(1,1),   
+	 FK_TeamId INT foreign key references  SS_Team(TeamId),   
+	 FK_DAS_DD_ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),  		
+	 EmployeeId int 
+);
+
+CREATE TABLE DAS_DD_Project (
+    ProjectId INT PRIMARY KEY IDENTITY(1,1),
+    TerritoryId VARCHAR(50),
+    SPO_Name VARCHAR(50),
+	CustomerName VARCHAR(50),
+    CustomerCode VARCHAR(50),
+    CustomerSpeciality VARCHAR(50),
+    CustomerCity VARCHAR(50),
+    LastClosingMonth DATETIME,
+    TrackingRequest DATETIME,
+    ProjectDuration INT,	    
+    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
+);
+
+--added by : Muhammad Shoaib on 18 March 2024 
+
+CREATE TABLE DAS_DD_ProjectStatus(
+Id int primary key identity(1,1),
+[Status] varchar(20)
+)
+
+
+
+--added by : Muhammad Shoaib on 19 March 2024 
+
+
+CREATE PROCEDURE DD_SP_GETPROJECTBYSTATUS
+	@Status int 
+AS
+BEGIN
+	select * from DAS_DD_Project where ProjectStatusId = @Status
+END
+
+
+
+
