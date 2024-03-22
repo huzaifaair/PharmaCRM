@@ -218,7 +218,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 else
                 {
-                    return NotFound(new APIResponse { StatusCode = 100, Message = "No data found" });
+                    return Ok(TeamDistrictTerritoriesList);
                 }
 
             }
@@ -292,7 +292,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 else
                 {
-                    return NotFound(new APIResponse { StatusCode = 100, Message = "No data found" });
+                    return Ok(TeamTerritoryDSMsList);
                 }
 
             }
