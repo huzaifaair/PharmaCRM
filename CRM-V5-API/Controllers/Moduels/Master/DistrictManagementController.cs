@@ -75,7 +75,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     {
                         TeamDistrictDSMModel ObjTeamDistrictDSM = new TeamDistrictDSMModel();
                         ObjTeamDistrictDSM.Compcode = Convert.ToString(DSM.Rows[i]["Compcode"]);
-                        ObjTeamDistrictDSM.Teamid = Convert.ToString(Territory.Rows[i]["Teamid"]);
+                        ObjTeamDistrictDSM.Teamid = Convert.ToString(DSM.Rows[i]["Teamid"]);
                         ObjTeamDistrictDSM.DistrictId = Convert.ToString(DSM.Rows[i]["DistrictId"]);
                         ObjTeamDistrictDSM.DistrictName = Convert.ToString(DSM.Rows[i]["DistrictName"]);
                         ObjTeamDistrictDSM.DSM = Convert.ToString(DSM.Rows[i]["DSM"]);

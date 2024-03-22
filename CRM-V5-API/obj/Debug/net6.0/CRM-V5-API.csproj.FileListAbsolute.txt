@@ -384,6 +384,7 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Azure.Ident
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Azure.Storage.Blobs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Azure.Storage.Common.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Humanizer.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Microsoft.AspNetCore.JsonPatch.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Microsoft.AspNetCore.Mvc.NewtonsoftJson.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Debug\net6.0\Microsoft.Bcl.AsyncInterfaces.dll
