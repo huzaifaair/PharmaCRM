@@ -2,9 +2,12 @@
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Security;
+using Microsoft.AspNetCore.Mvc;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
+using System.Reflection.PortableExecutable;
+using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Models.Project
 {
@@ -26,7 +29,7 @@ namespace CRM_V5_API.Models.Project
         {
             var custDetails = new CustomerDetails();
 
-            projectByStatus pro = new projectByStatus();
+            ProjectDetails pro = new ProjectDetails();
 
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -37,7 +40,7 @@ namespace CRM_V5_API.Models.Project
 
                 SqlCommand cmd = new SqlCommand(insertQuery, con);
 
-                pro.ProjectStatus = (int)enProjectStatus.Pending;
+                pro.ProjectStatus = (int)enProjectStatus.PendingAtSM;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
@@ -116,29 +119,43 @@ namespace CRM_V5_API.Models.Project
                 cmd.ExecuteNonQuery();
             }
         }
-
         private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
         {
-            string insertQuery = @"INSERT INTO DAS_DD_ProjTeams (FK_TeamId, FK_DAS_DD_ProjectId, EmployeeId)
-                           VALUES (@FK_TeamId, @FK_DAS_DD_ProjectId, @EmployeeId)";
-            SqlCommand cmd = new SqlCommand(insertQuery, con);
-
-            foreach (var team in teams)
+            if (teams == null || teams.Count == 0)
             {
-                cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@FK_TeamId", team.TeamId);
-                cmd.Parameters.AddWithValue("@FK_DAS_DD_ProjectId", projectId);
-                cmd.Parameters.AddWithValue("@EmployeeId", team.FellowApproverId);
+                return;
+            }
 
-                cmd.ExecuteNonQuery();
+            string insertQuery = @" INSERT INTO DAS_DD_ProjTeams (FK_TeamId, FK_DAS_DD_ProjectId, EmployeeId) VALUES (@FK_TeamId, @FK_DAS_DD_ProjectId, @EmployeeId)";
+
+            using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+            {
+                cmd.Parameters.Add("@FK_DAS_DD_ProjectId", SqlDbType.Int).Value = projectId;
+                cmd.Parameters.Add("@EmployeeId", SqlDbType.Int);
+
+                SqlParameter teamIdParam = cmd.Parameters.Add("@FK_TeamId", SqlDbType.Int);
+
+                foreach (var team in teams)
+                {
+                    teamIdParam.Value = team.TeamId;
+                    if (team.FellowApproverId == null)
+                    {
+                        cmd.Parameters["@EmployeeId"].Value = DBNull.Value;
+                    }
+                    else
+                    {
+                        cmd.Parameters["@EmployeeId"].Value = team.FellowApproverId;
+                    }
+
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 
-
-        public List<projectByStatus> GetProjectByStatus(int status)
+        public List<ProjectDetails> GetProjectByStatus(int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<projectByStatus> projects = new List<projectByStatus>();
+            List<ProjectDetails> projects = new List<ProjectDetails>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -153,7 +170,7 @@ namespace CRM_V5_API.Models.Project
 
                 while (reader.Read())
                 {
-                    projectByStatus project = new projectByStatus();
+                    ProjectDetails project = new ProjectDetails();
                     project.ProjectId = (int)reader["ProjectId"];
                     project.TerritoryId = reader["TerritoryId"].ToString();
                     project.SPO_Name = reader["SPO_Name"].ToString();
@@ -175,58 +192,178 @@ namespace CRM_V5_API.Models.Project
             return projects;
         }
 
+        public ProjectDetails GetProjectDetails(int projectId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            ProjectDetails projectDetails = new ProjectDetails();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                //string getProjectByStatus = "DD_SP_GETPROJECTBYSTATUS";
+                string getProjectByStatus = "select * from DAS_DD_Project where @ProjectId='" + projectId + "'";
 
-    }
+                SqlCommand cmd = new SqlCommand(getProjectByStatus, con);
+                //cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+
+                con.Open();
+                SqlDataReader projectReader = cmd.ExecuteReader();
+                if (projectReader.Read())
+                {
+                    projectDetails.ProjectId = Convert.ToInt32(projectReader["ProjectId"]);
+                    projectDetails.TerritoryId = projectReader["TerritoryId"].ToString();
+                    projectDetails.SPO_Name = projectReader["SPO_Name"].ToString();
+                    projectDetails.CustomerName = projectReader["CustomerName"].ToString();
+                    projectDetails.CustomerCode = projectReader["CustomerCode"].ToString();
+                    projectDetails.Speciality = projectReader["CustomerSpeciality"].ToString();
+                    projectDetails.City = projectReader["CustomerCity"].ToString();
+                    projectDetails.LastClosingMonth = Convert.ToDateTime(projectReader["LastClosingMonth"]);
+                    projectDetails.TrackingRequest = Convert.ToDateTime(projectReader["TrackingRequest"]);
+                    projectDetails.ProjectDuration = Convert.ToInt32(projectReader["ProjectDuration"]);
+                }
+                projectReader.Close();
+            }
+            return projectDetails;
+        }
+
+        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, int teamId)
+        {
+            List<ProjectDetails> projectDetails = new List<ProjectDetails>();
+
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+
+                string query = @"SELECT P.*, PT.FK_TeamId, T.Name AS TeamName
+            FROM DAS_DD_Project AS P
+            JOIN DAS_DD_ProjTeams AS PT ON P.ProjectId = PT.FK_DAS_DD_ProjectId
+            LEFT JOIN SS_Team AS T ON PT.FK_TeamId = T.TeamId
+            WHERE P.ProjectStatusId = @ProjectStatusId AND PT.FK_TeamId IS NOT NULL AND PT.FK_DAS_DD_ProjectId IS NOT NULL AND PT.FK_TeamId = @TeamId";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@ProjectStatusId", projectStatusId);
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            ProjectDetails project = new ProjectDetails
+                            {
+                                ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
+                                TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId")),
+                                SPO_Name = reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                CustomerName = reader["CustomerName"].ToString(),
+                                CustomerCode = reader["CustomerCode"].ToString(),
+                                Speciality = reader["CustomerSpeciality"].ToString(),
+                                City = reader["CustomerCity"].ToString(),
+                                LastClosingMonth = reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
+                                TrackingRequest = reader.GetDateTime(reader.GetOrdinal("TrackingRequest")),
+                                ProjectDuration = reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
+                                ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
+                                TeamId = reader.IsDBNull(reader.GetOrdinal("FK_TeamId")) ? 0 : reader.GetInt32(reader.GetOrdinal("FK_TeamId")),
+                                TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? "" : reader.GetString(reader.GetOrdinal("TeamName"))
+                            };
+
+                            projectDetails.Add(project);
+                        }
+                    }
+                }
+            }
+
+            return projectDetails;
+        }
+
+        public List<Territory> GetPendingProjectInMyTerritories(int TeamID)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<Territory> projectDetails = new List<Territory>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string getPendingProjectsQuery = "SELECT * FROM tblTerritoryMasterNew WHERE TeamId = @TeamId";
+                SqlCommand cmdPendingProjects = new SqlCommand(getPendingProjectsQuery, con);
+                cmdPendingProjects.Parameters.AddWithValue("@TeamId", TeamID);
+
+                SqlDataReader readerPendingProjects = cmdPendingProjects.ExecuteReader();
+                while (readerPendingProjects.Read())
+                {
+                    Territory project = new Territory();
+                    project.TerritoryId = readerPendingProjects["TerritoryId"].ToString();
+                    project.TerritoryName = readerPendingProjects["TerritoryName"].ToString();
 
 
-    public class DAS_DD_Project
-    {
-        public int ProjectId { get; set; }
-        public string TerritoryId { get; set; }
-        public string SPO_Name { get; set; }
-        public CustomerDetails CustomerDetail { get; set; }
-        public DateTime LastClosingMonth { get; set; }
-        public DateTime TrackingRequest { get; set; }
-        public int ProjectDuration { get; set; }
-        public List<ProjectMedicalStore> MedicalStores { get; set; }
-        public List<ProjectProduct> Products { get; set; }
-        public List<ProjectTeam> Teams { get; set; }       
-    }
-
-    public class ProjectMedicalStore
-    {
-        public string MedicalStoreId { get; set; }
-        public decimal SalesShare { get; set; }
+                    projectDetails.Add(project);
+                }
+                readerPendingProjects.Close();
+            }
+            return projectDetails;
+        }
 
 
-    }
+        public class DAS_DD_Project
+        {
+            public int ProjectId { get; set; }
+            public string TerritoryId { get; set; }
+            public string SPO_Name { get; set; }
+            public CustomerDetails CustomerDetail { get; set; }
+            public DateTime LastClosingMonth { get; set; }
+            public DateTime TrackingRequest { get; set; }
+            public int ProjectDuration { get; set; }
+            public List<ProjectMedicalStore> MedicalStores { get; set; }
+            public List<ProjectProduct> Products { get; set; }
+            public List<ProjectTeam> Teams { get; set; }
+            public int ProjectStatus { get; set; }
+            public int TeamId { get; set; }
+            public string TeamName { get; set; }
+        }
 
-    public class ProjectProduct
-    {
-        public string ProductId { get; set; }
-        public int Units { get; set; }
-        public decimal Value { get; set; }
+        public class ProjectMedicalStore
+        {
+            public string MedicalStoreId { get; set; }
+            public decimal SalesShare { get; set; }
 
-    }
 
-    public class ProjectTeam
-    {
-        public string TeamId { get; set; }
-        public string FellowApproverId { get; set; }
-    }
+        }
 
-    public class projectByStatus
-    {
-        public int ProjectId { get; set; }
-        public string TerritoryId { get; set; }
-        public string SPO_Name { get; set; }
-        public string CustomerName { get; set; }
-        public string CustomerCode { get; set; }
-        public string Speciality { get; set; }
-        public string City { get; set; } 
-        public DateTime LastClosingMonth { get; set; }
-        public DateTime TrackingRequest { get; set; }
-        public int ProjectDuration { get; set; }
-        public int ProjectStatus { get; set; }
+        public class ProjectProduct
+        {
+            public string ProductId { get; set; }
+            public int Units { get; set; }
+            public decimal Value { get; set; }
+
+        }
+
+        public class ProjectTeam
+        {
+            public string TeamId { get; set; }
+            public string FellowApproverId { get; set; }
+        }
+
+        public class ProjectDetails
+        {
+            public int ProjectId { get; set; }
+            public string TerritoryId { get; set; }
+            public string SPO_Name { get; set; }
+            public string CustomerName { get; set; }
+            public string CustomerCode { get; set; }
+            public string Speciality { get; set; }
+            public string City { get; set; }
+            public DateTime LastClosingMonth { get; set; }
+            public DateTime TrackingRequest { get; set; }
+            public int ProjectDuration { get; set; }
+            public int ProjectStatus { get; set; }
+            public int TeamId { get; set; }
+            public string TeamName { get; set; }
+        }
+
+        public class Territory
+        {
+            public string TerritoryId { get; set; }
+            public string TerritoryName { get; set; }
+        }
     }
 }

@@ -19,7 +19,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
+        public IActionResult CreateProject([FromBody] ProjectComponent.DAS_DD_Project projectList)
         {
             try
             {
@@ -37,7 +37,7 @@ namespace CRM_V5_API.Controllers.Project
                 else
                 {
                     return BadRequest();
-                }               
+                }
             }
             catch (Exception ex)
             {
@@ -46,73 +46,20 @@ namespace CRM_V5_API.Controllers.Project
         }
 
 
-        [HttpGet("GetPendingProjects")]
+        [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetPendingProjects()
+        public IActionResult PendingRequestAtMyEnd(int projectStatusId, int TeamId)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var pendingProjects = PC.GetProjectByStatus((int)enProjectStatus.Pending);
+
+                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, TeamId);
                 if (pendingProjects != null)
                 {
                     return Ok(new
                     {
-                        pendingProjects = pendingProjects
-                    });
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"An error occurred while Getting the Pending project: {ex.Message}");
-            }
-        }
-
-        [HttpGet("GetRejectProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetRejectProjects()
-        {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var rejectProjects = PC.GetProjectByStatus((int)enProjectStatus.Reject);
-                if (rejectProjects != null)
-                {
-                    return Ok(new
-                    {
-                        rejectProjects = rejectProjects
-                    });
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"An error occurred while Getting the Reject project: {ex.Message}");
-            }
-        }
-
-
-
-        [HttpGet("GetApprovedProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetApprovedProjects()
-        {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var approvedProjects = PC.GetProjectByStatus((int)enProjectStatus.Approved);
-                if (approvedProjects != null)
-                {
-                    return Ok(new
-                    {
-                        approvedProjects = approvedProjects
+                        approvedProjects = pendingProjects
                     });
                 }
                 else
@@ -126,6 +73,32 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
+        [HttpGet("PendingRequestInMyTerritories")]
+        [Service.AuthorizeAttribute]
+        public IActionResult PendingRequestInMyTerritories(int TeamId)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+
+                var pendingProjects = PC.GetPendingProjectInMyTerritories(TeamId);
+                if (pendingProjects != null)
+                {
+                    return Ok(new
+                    {
+                        approvedProjects = pendingProjects
+                    });
+                }
+                else
+                {
+                    return BadRequest();
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Getting the Approved project: {ex.Message}");
+            }
+        }
 
     }
 }
