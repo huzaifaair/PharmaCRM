@@ -344,6 +344,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.Allallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allallocatedwef"]);
                     TeamTerritories.Alldeallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Alldeallocatedwef"]);
                     TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                    TeamTerritories.AllStatus = Convert.ToString(TerritoriesSPOs.Rows[i]["AllStatus"]);
                     TeamTerritories.RequestCreatedByEmpName = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByEmpName"]);
                     TeamTerritories.RequestCreatedOn = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedOn"]);
                     TeamTerritories.RequestCreatedByUser = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByUser"]);
