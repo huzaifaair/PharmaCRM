@@ -5,7 +5,7 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
 <Project>
   <PropertyGroup>
     <_PublishTargetUrl>D:\PharmaCRMAPIPublish</_PublishTargetUrl>
-    <History>True|2024-03-20T10:27:11.4738237Z;True|2024-03-20T15:26:41.7421467+05:00;</History>
+    <History>True|2024-03-21T07:43:13.7548138Z;True|2024-03-21T12:42:59.8411258+05:00;True|2024-03-20T15:27:11.4738237+05:00;True|2024-03-20T15:26:41.7421467+05:00;</History>
     <LastFailureDetails />
   </PropertyGroup>
 </Project>

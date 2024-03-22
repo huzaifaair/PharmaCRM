@@ -68,52 +68,47 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamRegionDistrictTerritoriesList.Add(ObjTeamRegionDistrict);
 
                     }
-                    if (DSM.Rows.Count > 0)
+                }
+                if (DSM.Rows.Count > 0)
+                {
+                    for (int i = 0; i < DSM.Rows.Count; i++)
                     {
-                        for (int i = 0; i < DSM.Rows.Count; i++)
-                        {
-                            TeamDistrictDSMModel ObjTeamDistrictDSM = new TeamDistrictDSMModel();
-                            ObjTeamDistrictDSM.Compcode = Convert.ToString(DSM.Rows[i]["Compcode"]);
-                            ObjTeamDistrictDSM.Teamid = Convert.ToString(Territory.Rows[i]["Teamid"]);
-                            ObjTeamDistrictDSM.DistrictId = Convert.ToString(DSM.Rows[i]["DistrictId"]);
-                            ObjTeamDistrictDSM.DistrictName = Convert.ToString(DSM.Rows[i]["DistrictName"]);
-                            ObjTeamDistrictDSM.DSM = Convert.ToString(DSM.Rows[i]["DSM"]);
-                            ObjTeamDistrictDSM.DSMId = Convert.ToString(DSM.Rows[i]["DSMId"]);
-                            ObjTeamDistrictDSM.Allocatedwef = Convert.ToString(DSM.Rows[i]["Allocatedwef"]);
-                            ObjTeamDistrictDSM.Deallocatedwef = Convert.ToString(DSM.Rows[i]["Deallocatedwef"]);
-                            ObjTeamDistrictDSM.SMComments = Convert.ToString(DSM.Rows[i]["SMComments"]);
-                            ObjTeamDistrictDSM.BUHComments = Convert.ToString(DSM.Rows[i]["BUHComments"]);
-                            ObjTeamDistrictDSM.BUHName = Convert.ToString(DSM.Rows[i]["BUHName"]);
-                            ObjTeamDistrictDSM.RequestCreatedBySMName = Convert.ToString(DSM.Rows[i]["RequestCreatedBySMName"]);
-                            ObjTeamDistrictDSM.RequestCreatedOn = Convert.ToString(DSM.Rows[i]["RequestCreatedOn"]);
-                            ObjTeamDistrictDSM.ApprovedDisapprovedOn = Convert.ToString(DSM.Rows[i]["ApprovedDisapprovedOn"]);
-                            ObjTeamDistrictDSM.ApprovedByBUH = Convert.ToInt32(DSM.Rows[i]["ApprovedByBUH"]);
-                            ObjTeamDistrictDSM.ApprovalLevel = Convert.ToInt32(DSM.Rows[i]["ApprovalLevel"]);
-                            ObjTeamDistrictDSM.DID = Convert.ToString(DSM.Rows[i]["DID"]);
-                            ObjTeamDistrictDSM.Active = Convert.ToString(DSM.Rows[i]["Active"]);
-                            ObjTeamDistrictDSM.Status = Convert.ToString(DSM.Rows[i]["Status"]);
-                            TeamDistrictDSMList.Add(ObjTeamDistrictDSM);
+                        TeamDistrictDSMModel ObjTeamDistrictDSM = new TeamDistrictDSMModel();
+                        ObjTeamDistrictDSM.Compcode = Convert.ToString(DSM.Rows[i]["Compcode"]);
+                        ObjTeamDistrictDSM.Teamid = Convert.ToString(Territory.Rows[i]["Teamid"]);
+                        ObjTeamDistrictDSM.DistrictId = Convert.ToString(DSM.Rows[i]["DistrictId"]);
+                        ObjTeamDistrictDSM.DistrictName = Convert.ToString(DSM.Rows[i]["DistrictName"]);
+                        ObjTeamDistrictDSM.DSM = Convert.ToString(DSM.Rows[i]["DSM"]);
+                        ObjTeamDistrictDSM.DSMId = Convert.ToString(DSM.Rows[i]["DSMId"]);
+                        ObjTeamDistrictDSM.Allocatedwef = Convert.ToString(DSM.Rows[i]["Allocatedwef"]);
+                        ObjTeamDistrictDSM.Deallocatedwef = Convert.ToString(DSM.Rows[i]["Deallocatedwef"]);
+                        ObjTeamDistrictDSM.SMComments = Convert.ToString(DSM.Rows[i]["SMComments"]);
+                        ObjTeamDistrictDSM.BUHComments = Convert.ToString(DSM.Rows[i]["BUHComments"]);
+                        ObjTeamDistrictDSM.BUHName = Convert.ToString(DSM.Rows[i]["BUHName"]);
+                        ObjTeamDistrictDSM.RequestCreatedBySMName = Convert.ToString(DSM.Rows[i]["RequestCreatedBySMName"]);
+                        ObjTeamDistrictDSM.RequestCreatedOn = Convert.ToString(DSM.Rows[i]["RequestCreatedOn"]);
+                        ObjTeamDistrictDSM.ApprovedDisapprovedOn = Convert.ToString(DSM.Rows[i]["ApprovedDisapprovedOn"]);
+                        ObjTeamDistrictDSM.ApprovedByBUH = Convert.ToInt32(DSM.Rows[i]["ApprovedByBUH"]);
+                        ObjTeamDistrictDSM.ApprovalLevel = Convert.ToInt32(DSM.Rows[i]["ApprovalLevel"]);
+                        ObjTeamDistrictDSM.DID = Convert.ToString(DSM.Rows[i]["DID"]);
+                        ObjTeamDistrictDSM.Active = Convert.ToString(DSM.Rows[i]["Active"]);
+                        ObjTeamDistrictDSM.Status = Convert.ToString(DSM.Rows[i]["Status"]);
+                        TeamDistrictDSMList.Add(ObjTeamDistrictDSM);
 
 
 
-                        }
-
-                    }
-                    if (TeamRegionDistrictTerritoriesList.Count > 0 && TeamDistrictDSMList.Count > 0)
-                    {
-
-                        return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
-                    }
-                    else
-                    {
-                        return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
                     }
 
                 }
+                if (TeamRegionDistrictTerritoriesList.Count >= 0 || TeamDistrictDSMList.Count >= 0)
+                {
+
+                        return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
+                }
                 else
-                    return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
-
-
+                {
+                        return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
+                 }
             }
             else
             {
