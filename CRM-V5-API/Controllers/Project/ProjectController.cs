@@ -19,7 +19,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("CreateProject")]
-        //[Service.AuthorizeAttribute]
+        [Service.AuthorizeAttribute]
         public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
         {
             try
