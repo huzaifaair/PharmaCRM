@@ -70,7 +70,7 @@ namespace CRM_V5_API.Controllers.Project
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"An error occurred while Getting the pending reques at  project: {ex.Message}");
+                return StatusCode(500, $"An error occurred while Getting the pending reques at my end project: {ex.Message}");
             }
         }
 
