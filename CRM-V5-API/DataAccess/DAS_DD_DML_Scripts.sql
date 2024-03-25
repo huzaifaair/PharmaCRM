@@ -109,7 +109,8 @@ CREATE TABLE DAS_DD_Project (
     LastClosingMonth DATETIME,
     TrackingRequest DATETIME,
     ProjectDuration INT,	    
-    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
+    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
+    RequestCreatedOn DATE
 );
 
 --added by : Muhammad Shoaib on 18 March 2024 
@@ -133,4 +134,100 @@ END
 
 
 
+-- added by : Muhammad Shoaib on 22 March 2024
+CREATE PROCEDURE DD_SP_InsertProject
+    @TerritoryId INT,
+    @SPO_Name NVARCHAR(100),
+    @CustomerName NVARCHAR(100),
+    @CustomerCode NVARCHAR(50),
+    @CustomerSpeciality NVARCHAR(50),
+    @CustomerCity NVARCHAR(50),
+    @LastClosingMonth DATE,
+    @TrackingRequest DATE,
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @RequestCreatedOn DATE
+AS
+BEGIN
+    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, RequestCreatedOn)
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @RequestCreatedOn);
 
+    SELECT SCOPE_IDENTITY() AS ProjectId;
+END;
+GO
+
+
+CREATE PROCEDURE DD_SP_InsertProjProduct
+    @ProjectId INT,
+    @ProductId INT,
+    @Units INT,
+    @Value DECIMAL(18, 2),
+    @InsertedProductId INT OUTPUT
+AS
+BEGIN
+     SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value)
+    VALUES (@ProjectId, @ProductId, @Units, @Value);
+
+    SET @InsertedProductId = SCOPE_IDENTITY();
+END;
+
+
+CREATE PROCEDURE DD_SP_InsertProjTeam
+    @FK_TeamId INT,
+    @FK_DAS_DD_ProjectId INT,
+    @EmployeeId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_ProjTeams (FK_TeamId, FK_DAS_DD_ProjectId, EmployeeId)
+    VALUES (@FK_TeamId, @FK_DAS_DD_ProjectId, @EmployeeId);
+END;
+
+
+CREATE TABLE DAS_DD_CompetitorProduct(
+     Id INT PRIMARY KEY IDENTITY(1,1),   
+	 ProductId INT foreign key references DAS_DD_ProjProduct(DAS_DD_ProjProduct),   
+	 ProductName varchar(50),  		
+	 Units int 
+);
+
+CREATE PROCEDURE DD_SP_GETTeams
+AS
+BEGIN   
+    SELECT * FROM SS_Team;
+END;
+
+
+
+CREATE PROCEDURE DD_SP_InsertCompetitorProduct
+    @ProductId INT,
+    @ProductName NVARCHAR(100),
+    @Units INT
+AS
+BEGIN
+    INSERT INTO DAS_DD_CompetitorProduct (ProductId, ProductName, Units)
+    VALUES (@ProductId, @ProductName, @Units);
+END;
+
+
+
+CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
+    @ProjectStatusId INT,
+    @TeamId INT
+AS
+BEGIN
+    SELECT P.ProjectId, P.TerritoryId, P.SPO_Name,
+           CD.CustomerName, CD.CustomerCode, CD.Speciality AS CustomerSpeciality, CD.City AS CustomerCity,
+           P.LastClosingMonth, P.TrackingRequest, P.ProjectDuration,
+           P.ProjectStatusId,
+           PT.FK_TeamId,
+           ISNULL(T.Name, '') AS TeamName
+    FROM DAS_DD_Project AS P
+    JOIN DAS_DD_ProjTeams AS PT ON P.ProjectId = PT.FK_DAS_DD_ProjectId
+    LEFT JOIN SS_Team AS T ON PT.FK_TeamId = T.TeamId
+    WHERE P.ProjectStatusId = @ProjectStatusId
+      AND PT.FK_TeamId = @TeamId;
+END;

@@ -3,6 +3,7 @@ using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Microsoft.AspNetCore.Mvc;
+using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Controllers.Project
 {
@@ -37,7 +38,7 @@ namespace CRM_V5_API.Controllers.Project
                 else
                 {
                     return BadRequest();
-                }               
+                }
             }
             catch (Exception ex)
             {
@@ -46,19 +47,20 @@ namespace CRM_V5_API.Controllers.Project
         }
 
 
-        [HttpGet("GetPendingProjects")]
+        [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetPendingProjects()
+        public IActionResult PendingRequestAtMyEnd(int projectStatusId, int TeamId)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var pendingProjects = PC.GetProjectByStatus((int)enProjectStatus.Pending);
+
+                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, TeamId);
                 if (pendingProjects != null)
                 {
                     return Ok(new
                     {
-                        pendingProjects = pendingProjects
+                        approvedProjects = pendingProjects
                     });
                 }
                 else
@@ -68,64 +70,9 @@ namespace CRM_V5_API.Controllers.Project
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"An error occurred while Getting the Pending project: {ex.Message}");
+                return StatusCode(500, $"An error occurred while Getting the pending reques at my end project: {ex.Message}");
             }
         }
-
-        [HttpGet("GetRejectProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetRejectProjects()
-        {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var rejectProjects = PC.GetProjectByStatus((int)enProjectStatus.Reject);
-                if (rejectProjects != null)
-                {
-                    return Ok(new
-                    {
-                        rejectProjects = rejectProjects
-                    });
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"An error occurred while Getting the Reject project: {ex.Message}");
-            }
-        }
-
-
-
-        [HttpGet("GetApprovedProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetApprovedProjects()
-        {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var approvedProjects = PC.GetProjectByStatus((int)enProjectStatus.Approved);
-                if (approvedProjects != null)
-                {
-                    return Ok(new
-                    {
-                        approvedProjects = approvedProjects
-                    });
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"An error occurred while Getting the Approved project: {ex.Message}");
-            }
-        }
-
 
     }
 }
