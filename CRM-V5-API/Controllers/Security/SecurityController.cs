@@ -1126,7 +1126,7 @@ namespace CRM_V5_API.Controllers.Security
             }
             else
             {
-                response = Ok(new { response = response,message = "Unauthorized User" });
+                response = Ok(new { response = response, message = "Invalid Username or Password" });
                 return response;
             }
             

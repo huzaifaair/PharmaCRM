@@ -3,6 +3,7 @@ using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Microsoft.AspNetCore.Mvc;
+using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Controllers.Project
 {
@@ -18,8 +19,8 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("CreateProject")]
-        [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody] ProjectComponent.DAS_DD_Project projectList)
+        //[Service.AuthorizeAttribute]
+        public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
         {
             try
             {
@@ -69,34 +70,7 @@ namespace CRM_V5_API.Controllers.Project
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"An error occurred while Getting the Approved project: {ex.Message}");
-            }
-        }
-
-        [HttpGet("PendingRequestInMyTerritories")]
-        [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestInMyTerritories(int TeamId)
-        {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-
-                var pendingProjects = PC.GetPendingProjectInMyTerritories(TeamId);
-                if (pendingProjects != null)
-                {
-                    return Ok(new
-                    {
-                        approvedProjects = pendingProjects
-                    });
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"An error occurred while Getting the Approved project: {ex.Message}");
+                return StatusCode(500, $"An error occurred while Getting the pending reques at  project: {ex.Message}");
             }
         }
 

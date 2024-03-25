@@ -144,9 +144,10 @@ namespace CRM_V5_API.Models.Product
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT * FROM SS_Team";
-
+                string query = "DD_SP_GETTeams";
                 SqlCommand cmd = new SqlCommand(query, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
