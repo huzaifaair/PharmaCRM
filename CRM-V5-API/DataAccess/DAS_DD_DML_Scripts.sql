@@ -231,3 +231,37 @@ BEGIN
     WHERE P.ProjectStatusId = @ProjectStatusId
       AND PT.FK_TeamId = @TeamId;
 END;
+
+
+
+-- added by : Muhammad Shoaib on 25 March 2024
+
+CREATE PROCEDURE DD_SP_UpdateProject
+    @ProjectId INT,
+    @TerritoryId VARCHAR(100), 
+    @SPO_Name VARCHAR(100),
+    @CustomerName VARCHAR(100),
+    @CustomerCode VARCHAR(100),
+    @CustomerSpeciality VARCHAR(100),
+    @CustomerCity VARCHAR(100),
+    @LastClosingMonth DATETIME,
+    @TrackingRequest DATETIME,
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @RequestCreatedOn DATETIME
+AS
+BEGIN
+    UPDATE DAS_DD_Project
+    SET TerritoryId = @TerritoryId,
+        SPO_Name = @SPO_Name,
+        CustomerName = @CustomerName,
+        CustomerCode = @CustomerCode,
+        CustomerSpeciality = @CustomerSpeciality,
+        CustomerCity = @CustomerCity,
+        LastClosingMonth = @LastClosingMonth,
+        TrackingRequest = @TrackingRequest,
+        ProjectDuration = @ProjectDuration,
+        ProjectStatusId = @ProjectStatusId,
+        RequestCreatedOn = @RequestCreatedOn
+    WHERE ProjectId = @ProjectId;
+END;

@@ -38,6 +38,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.Configure<Jwt>(builder.Configuration.GetSection("Jwt"));
 
 // Configure Redis

@@ -1335,8 +1335,19 @@ namespace CRM_V5_API.Models.Security
                 return null;
             }           
         }
-        
 
+        public string GetRole(string designation)
+        {
+            string[] names = designation.Split(' ');
+
+            StringBuilder initials = new StringBuilder();
+
+            foreach (string name in names)
+                if (!string.IsNullOrEmpty(name))
+                    initials.Append(name[0]);
+
+            return initials.ToString().ToLower();
+        }
         public void YourMethod()
         {
             // Example: Reading a connection string
