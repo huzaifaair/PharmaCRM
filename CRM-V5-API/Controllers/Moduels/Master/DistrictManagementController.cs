@@ -27,12 +27,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
             _configuration = configuration;
         }
 
-        [HttpGet("GetTeamDistrictTerritories/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}")]
-        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId,string LoginEmpid,int Approvallevel, string UserID, string LoginUserRole)
+        [HttpGet("GetTeamDistrictTerritories/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmpID}")]
+        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId,string LoginEmpid,int Approvallevel, string UserID, string LoginUserRole,string SelectedEmpID)
         {
             APIResponse response = new APIResponse();
 
-            DataSet TeamDistrictTerritoryDSM = DistrictManagement.GetTeamDistrictTerritories(companyId, teamId, LoginEmpid, Approvallevel,UserID,LoginUserRole,_configuration.GetConnectionString("ConnectionString").ToString());
+            DataSet TeamDistrictTerritoryDSM = DistrictManagement.GetTeamDistrictTerritories(companyId, teamId, LoginEmpid, Approvallevel,UserID,LoginUserRole, SelectedEmpID,_configuration.GetConnectionString("ConnectionString").ToString());
             List<TeamDistrictTerritoriesModel> TeamRegionDistrictTerritoriesList = new List<TeamDistrictTerritoriesModel>();
             List<TeamDistrictDSMModel> TeamDistrictDSMList = new List<TeamDistrictDSMModel>();
 

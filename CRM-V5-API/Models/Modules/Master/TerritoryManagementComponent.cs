@@ -312,7 +312,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmployee, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -328,7 +328,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@LoginEmpid", LoginEmpid),
                     new SqlParameter("@Approvallevel", Approvallevel),
                     new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
+                    
                     });
                 GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
                 if (GeneralDS.Tables.Count > 0)
@@ -343,7 +345,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataTable GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
+        public static DataTable GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -359,7 +361,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@LoginEmpid", LoginEmpid),
                     new SqlParameter("@Approvallevel", Approvallevel),
                     new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
                     });
                 GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
                 if (GeneralDS.Tables.Count > 0)

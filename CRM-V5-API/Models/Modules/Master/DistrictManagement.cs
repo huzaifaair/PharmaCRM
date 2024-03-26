@@ -281,7 +281,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataSet GetTeamDistrictTerritories(string companyid, string teamId,string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string ConnectionString)
+        public static DataSet GetTeamDistrictTerritories(string companyid, string teamId,string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -296,7 +296,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@LoginEmpid", LoginEmpid),
                     new SqlParameter("@Approvallevel", Approvallevel),
                     new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(GetTeamDistrictTerritories, "GetTeamDistrictTerritories");
                 if (GetTeamDistrictTerritories.Tables.Count > 0)
