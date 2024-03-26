@@ -36,11 +36,10 @@ namespace CRM_V5_API.Models.Product
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 List<ProductList> productList = new List<ProductList>();
 
+
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    // Enable Multiple Active Result Sets (MARS)
-                    con.FireInfoMessageEventOnUserErrors = true;
 
                     string GetProductDataSP = "DD_SP_GETPRODUCTDATA";
                     SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
@@ -55,6 +54,15 @@ namespace CRM_V5_API.Models.Product
                             productData.ProductName = GetUserReader["Product"].ToString();
                             productData.FiscalYearToDate = Convert.ToDateTime(GetUserReader["FiscalYearToDate"]);
 
+                            productList.Add(productData);
+                        }
+
+                        // Close the data reader before proceeding
+                        GetUserReader.Close();
+
+                        // Perform additional actions after closing the data reader
+                        foreach (var productData in productList)
+                        {
                             string productId = productData.ProductId;
                             string GetUnits = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId ORDER BY InvoiceDate DESC";
 
@@ -70,8 +78,6 @@ namespace CRM_V5_API.Models.Product
                                     }
                                 }
                             }
-
-                            productList.Add(productData);
                         }
                     }
                 }
@@ -138,9 +144,10 @@ namespace CRM_V5_API.Models.Product
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT * FROM SS_Team";
-
+                string query = "DD_SP_GETTeams";
                 SqlCommand cmd = new SqlCommand(query, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -162,7 +169,7 @@ namespace CRM_V5_API.Models.Product
             Product prod = new Product();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = '"+productId+"' ORDER BY InvoiceDate DESC";
+                string query = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = '" + productId + "' ORDER BY InvoiceDate DESC";
 
                 SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@ProductId", productId);
@@ -203,7 +210,7 @@ namespace CRM_V5_API.Models.Product
         public string DesignationId { get; set; }
         public string DesignationCode { get; set; }
         public string Designation { get; set; }
-        public string Name { get; set; }       
+        public string Name { get; set; }
     }
 
     public class Team

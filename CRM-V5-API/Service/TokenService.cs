@@ -2,19 +2,28 @@
 using CRM_V5_API.Models.Security;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 
 
 namespace CRM_V5_API.Service
 {
-    public class TokenService :ITokenService
+    public class TokenService : ITokenService
     {
-        public Jwt JwtTokenSetting { get;}     
-        public TokenService(IOptions<Jwt> jwtTokenSettings)
+
+        public Jwt JwtTokenSetting { get;}
+
+        private IHttpContextAccessor _httpContextAccessor;
+
+        public TokenService(IOptions<Jwt> jwtTokenSettings, IHttpContextAccessor httpContextAccessor)
         {
             JwtTokenSetting = jwtTokenSettings.Value;
+            _httpContextAccessor = httpContextAccessor;
         }
         public TokenApiModel CreateToken()
         {
@@ -33,10 +42,12 @@ namespace CRM_V5_API.Service
             };
         }
 
-        public TokenApiModel CreateToken(string UserId)
+        public TokenApiModel CreateToken(string UserId,string UserRole, string TeamId)
         {
             UserSessionHelper user = new UserSessionHelper();
             user.UserId = UserId;
+            user.UserRole = UserRole;
+            user.TeamId = TeamId;
 
             var claims = ClaimType.GetClaims(user);
 
@@ -90,6 +101,23 @@ namespace CRM_V5_API.Service
             bool isTokenExpired = comparison > 0 ? false : true;
             return isTokenExpired;
         }
+        public UserData GetUserData()
+        {
+            try
+            {
+                var jwtToken = _httpContextAccessor.HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+                JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
+                JwtSecurityToken parsedToken = tokenHandler.ReadJwtToken(jwtToken);
 
+                // Extract UserData claim value
+                Claim userDataClaim = parsedToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.UserData);
+                return JsonConvert.DeserializeObject<UserData>(userDataClaim?.Value);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Invalid Token ");
+            }
+
+        }
     }   
 }

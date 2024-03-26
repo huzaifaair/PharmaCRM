@@ -1118,15 +1118,16 @@ namespace CRM_V5_API.Controllers.Security
             IActionResult response = Unauthorized();                       
             var user_ = connectivity.AuthenticateUserForMobileLogin(user.UserId, user.Password);
             if (user_ != null)
-            {                
-                var token = _tokenService.CreateToken(user.UserId);
+            {
+                var role = connectivity.GetRole(user_.Designation);
+                var token = _tokenService.CreateToken(user_.UserId, role, user_.TeamId);
                 response = Ok(new { token = token, user_ = user_, message = message });
                 return response;
 
             }
             else
             {
-                response = Ok(new { response = response,message = "Unauthorized User" });
+                response = Ok(new { response = response, message = "Invalid Username or Password" });
                 return response;
             }
             
