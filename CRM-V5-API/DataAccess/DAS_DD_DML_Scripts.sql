@@ -237,23 +237,23 @@ END;
 -- added by : Muhammad Shoaib on 25 March 2024
 
 CREATE PROCEDURE DD_SP_UpdateProject
-    @ProjectId INT,
-    @TerritoryId VARCHAR(100), 
-    @SPO_Name VARCHAR(100),
-    @CustomerName VARCHAR(100),
-    @CustomerCode VARCHAR(100),
-    @CustomerSpeciality VARCHAR(100),
-    @CustomerCity VARCHAR(100),
-    @LastClosingMonth DATETIME,
-    @TrackingRequest DATETIME,
+    @SPO_Name NVARCHAR(100),
+    @TerritoryId INT,
+    @CustomerName NVARCHAR(100),
+    @CustomerCode NVARCHAR(50),
+    @CustomerSpeciality NVARCHAR(50),
+    @CustomerCity NVARCHAR(50),
+    @LastClosingMonth DATE,
+    @TrackingRequest DATE,
     @ProjectDuration INT,
     @ProjectStatusId INT,
-    @RequestCreatedOn DATETIME
+    @RequestCreatedOn DATE,
+    @ProjectId INT
 AS
 BEGIN
     UPDATE DAS_DD_Project
-    SET TerritoryId = @TerritoryId,
-        SPO_Name = @SPO_Name,
+    SET SPO_Name = @SPO_Name,
+        TerritoryId = @TerritoryId,
         CustomerName = @CustomerName,
         CustomerCode = @CustomerCode,
         CustomerSpeciality = @CustomerSpeciality,
@@ -265,3 +265,61 @@ BEGIN
         RequestCreatedOn = @RequestCreatedOn
     WHERE ProjectId = @ProjectId;
 END;
+
+
+
+
+CREATE PROCEDURE DD_SP_UpdateProjMedical
+    @SalesShare DECIMAL(18, 2),
+    @MedicalStoreId INT,
+    @ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_ProjMedical
+    SET SalesShare = @SalesShare,
+        MedicalStoreId = @MedicalStoreId
+    WHERE ProjectId = @ProjectId;
+END;
+
+CREATE PROCEDURE DD_SP_UpdateProjProduct
+    @ProductId INT,
+    @Units INT,
+    @Value DECIMAL(18, 2),
+    @ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_ProjProduct
+    SET ProductId = @ProductId,
+        Units = @Units,
+        Value = @Value
+    WHERE ProjectId = @ProjectId;
+END;
+
+CREATE PROCEDURE DD_SP_UpdateCompetitorProduct
+    @ProductName NVARCHAR(100),
+    @Units INT,
+    @ProductId INT
+AS
+BEGIN
+    UPDATE DAS_DD_CompetitorProduct
+    SET ProductName = @ProductName,
+        Units = @Units
+    WHERE ProductId = @ProductId;
+END;
+
+
+CREATE PROCEDURE DD_SP_UpdateProjTeams
+    @FK_TeamId INT,
+    @EmployeeId INT,
+    @FK_DAS_DD_ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_ProjTeams
+    SET FK_TeamId = @FK_TeamId,
+        EmployeeId = @EmployeeId
+    WHERE FK_DAS_DD_ProjectId = @FK_DAS_DD_ProjectId;
+END;
+
+
+
+
