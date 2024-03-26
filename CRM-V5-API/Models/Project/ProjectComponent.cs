@@ -2,9 +2,11 @@
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Security;
+using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 
 namespace CRM_V5_API.Models.Project
 {
@@ -37,7 +39,7 @@ namespace CRM_V5_API.Models.Project
 
                 SqlCommand cmd = new SqlCommand(insertQuery, con);
 
-                pro.ProjectStatus = (int)enProjectStatus.Pending;
+                pro.ProjectStatus = (int)enProjectStatus.PendingAtSM;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
@@ -175,6 +177,30 @@ namespace CRM_V5_API.Models.Project
             return projects;
         }
 
+        public int ProjectDuration(int projectId)
+        {
+            int projectDuration = 0;
+
+            string getProjectByStatus = "SELECT ProjectDuration FROM DAS_DD_Project WHERE ProjectId = @ProjectId";
+
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(getProjectByStatus, con))
+                {
+                    cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                    con.Open();
+
+                    object result = cmd.ExecuteScalar();
+                    if (result != null && result != DBNull.Value)
+                    {
+                        projectDuration = Convert.ToInt32(result);
+                    }
+                }
+            }
+
+            return projectDuration;
+        }
 
     }
 
@@ -190,7 +216,7 @@ namespace CRM_V5_API.Models.Project
         public int ProjectDuration { get; set; }
         public List<ProjectMedicalStore> MedicalStores { get; set; }
         public List<ProjectProduct> Products { get; set; }
-        public List<ProjectTeam> Teams { get; set; }       
+        public List<ProjectTeam> Teams { get; set; }
     }
 
     public class ProjectMedicalStore
@@ -223,7 +249,7 @@ namespace CRM_V5_API.Models.Project
         public string CustomerName { get; set; }
         public string CustomerCode { get; set; }
         public string Speciality { get; set; }
-        public string City { get; set; } 
+        public string City { get; set; }
         public DateTime LastClosingMonth { get; set; }
         public DateTime TrackingRequest { get; set; }
         public int ProjectDuration { get; set; }

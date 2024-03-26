@@ -132,5 +132,76 @@ BEGIN
 END
 
 
+-- added by : S.M.Owais on 21 March 2024
 
+CREATE TABLE DAS_DD_DASProject (
+    DASId INT PRIMARY KEY IDENTITY(1,1),
+    TerritoryId VARCHAR(50),
+    SPO_Name VARCHAR(50),
+	CustomerName VARCHAR(50),
+    CustomerCode VARCHAR(50),
+    CustomerSpeciality VARCHAR(50),
+    CustomerCity VARCHAR(50),
+    AcademicSpeciality VARCHAR(50),
+    PlannedExecutionDate DATETIME,
+    CreatedOn DATETIME,
+    Honorarium DECIMAL(18, 2),
+    NoofMonths INT,	    
+    MonthlyInstallments DECIMAL(18, 2),
+    PaymentMode INT,	    
+    Beneficiary VARCHAR(50),	    
+    Bankname VARCHAR(50),	    
+    IBAN VARCHAR(100),	    
+    TitleofAccount VARCHAR(100),	    
+    ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),
+    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
+);
+
+CREATE TABLE DAS_DD_DASVendorQuotation(
+    Id int primary key identity(1,1),
+    [Vendorname] varchar(20),
+    [Amount] decimal(18,2),
+    [FilePath] NVARCHAR(max),
+    DASId INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+);
+
+
+CREATE PROCEDURE DD_SP_GETDAS
+    @DASId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT d.*, t.TeamId, team.Name
+    FROM [DAS_DD_DASProject] AS d
+    INNER JOIN [tblTerritoryMasterNew] AS t ON d.TerritoryId = t.TerritoryId
+	INNER JOIN [SS_Team] as team ON t.TeamId = team.TeamId
+    WHERE d.DASId = @DASId;
+END;
+
+
+CREATE PROCEDURE DD_SP_UPDATEDASSTATUS
+    @DASId INT,
+    @ProjectStatusId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @RowCount INT;
+
+    UPDATE [DAS_DD_DASProject]
+    SET ProjectStatusId = @ProjectStatusId
+    WHERE DASId = @DASId;
+
+    SET @RowCount = @@ROWCOUNT;
+
+    IF @RowCount > 0
+    BEGIN
+        EXEC DD_SP_GETDAS @DASId
+    END
+    ELSE
+    BEGIN
+       SELECT TOP 0 * FROM [DAS_DD_DASProject]
+    END
+END;
 

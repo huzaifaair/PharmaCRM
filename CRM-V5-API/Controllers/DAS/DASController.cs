@@ -1,0 +1,87 @@
+﻿using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Service;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CRM_V5_API.Controllers.DAS;
+
+[Produces("application/json")]
+[Route("api/DASManagement")]
+public class DASController : ControllerBase
+{
+    public readonly IConfiguration _configuration;
+    public readonly ITokenService _tokenService;
+
+    public DASController(IConfiguration configuration, ITokenService tokenService)
+    {
+        _configuration = configuration;
+        _tokenService = tokenService;
+    }
+
+    [HttpPost("CreateDAS")]
+    //[Service.Authorize]
+    public IActionResult CreateDAS([FromBody] DAS_DD_DAS request)
+    {
+        try
+        {
+            var createProject = new DASComponent(_configuration).CreateDAS(request);
+            if (createProject != null)
+                return Ok(new
+                {
+                    createProject = createProject,
+                    successMessage = "DAS Has Been Created"
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+
+
+    [HttpGet("GetDAS")]
+    //[Service.Authorize]
+    public IActionResult GetDAS(int dasId)
+    {
+        try
+        {
+            var das = new DASComponent(_configuration).GetDAS(dasId);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+
+
+
+    [HttpGet("ApproveRejectDAS")]
+    //[Service.Authorize]
+    public IActionResult ApproveRejectDAS(int dasId)
+    {
+        try
+        {
+            var das = new DASComponent(_configuration).ApproveRejectDAS(ProjectStatusId, dasId);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das,
+                    successMessage = "DAS has been Updated"
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+}

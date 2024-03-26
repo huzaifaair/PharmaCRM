@@ -46,45 +46,71 @@ namespace CRM_V5_API.Controllers.Project
         }
 
 
-        [HttpGet("GetPendingProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetPendingProjects()
-        {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var pendingProjects = PC.GetProjectByStatus((int)enProjectStatus.Pending);
-                if (pendingProjects != null)
-                {
-                    return Ok(new
-                    {
-                        pendingProjects = pendingProjects
-                    });
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"An error occurred while Getting the Pending project: {ex.Message}");
-            }
-        }
+        //[HttpGet("GetPendingProjects")]
+        //[Service.AuthorizeAttribute]
+        //public IActionResult GetPendingProjects()
+        //{
+        //    try
+        //    {
+        //        ProjectComponent PC = new ProjectComponent(_configuration);
+        //        var pendingProjects = PC.GetProjectByStatus((int)enProjectStatus.Pending);
+        //        if (pendingProjects != null)
+        //        {
+        //            return Ok(new
+        //            {
+        //                pendingProjects = pendingProjects
+        //            });
+        //        }
+        //        else
+        //        {
+        //            return BadRequest();
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, $"An error occurred while Getting the Pending project: {ex.Message}");
+        //    }
+        //}
 
-        [HttpGet("GetRejectProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetRejectProjects()
+        //[HttpGet("GetRejectProjects")]
+        //[Service.AuthorizeAttribute]
+        //public IActionResult GetRejectProjects()
+        //{
+        //    try
+        //    {
+        //        ProjectComponent PC = new ProjectComponent(_configuration);
+        //        var rejectProjects = PC.GetProjectByStatus((int)enProjectStatus.Reject);
+        //        if (rejectProjects != null)
+        //        {
+        //            return Ok(new
+        //            {
+        //                rejectProjects = rejectProjects
+        //            });
+        //        }
+        //        else
+        //        {
+        //            return BadRequest();
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, $"An error occurred while Getting the Reject project: {ex.Message}");
+        //    }
+        //}
+
+        [HttpGet("ProjectDuration/{id}")]
+        //[Service.Authorize]
+        public IActionResult ProjectDuration(int id)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var rejectProjects = PC.GetProjectByStatus((int)enProjectStatus.Reject);
-                if (rejectProjects != null)
+                var projectDuration = PC.ProjectDuration(id);
+                if (projectDuration != 0)
                 {
                     return Ok(new
                     {
-                        rejectProjects = rejectProjects
+                        projectDuration = projectDuration
                     });
                 }
                 else
@@ -97,7 +123,6 @@ namespace CRM_V5_API.Controllers.Project
                 return StatusCode(500, $"An error occurred while Getting the Reject project: {ex.Message}");
             }
         }
-
 
 
         [HttpGet("GetApprovedProjects")]
