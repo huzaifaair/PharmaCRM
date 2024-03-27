@@ -7,7 +7,9 @@ using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
+using System.Drawing;
 using System.Reflection.PortableExecutable;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Project.ProjectComponent;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -27,12 +29,9 @@ namespace CRM_V5_API.Models.Project
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
-        public DAS_DD_Project CreateProject(DAS_DD_Project project)
+        public DAS_DD_Project CreateProject(DAS_DD_Project project,string role)
         {
-            ProjectDetails pro = new ProjectDetails();
-            CustomerDetails custDetails = new CustomerDetails();
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string insertProcedure = "DD_SP_InsertProject";
@@ -40,17 +39,19 @@ namespace CRM_V5_API.Models.Project
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 project.ProjectStatus = (int)enProjectStatus.PendingAtSM;
+                project.CreatedBy = role;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
-                cmd.Parameters.AddWithValue("@CustomerName", custDetails.CustomerName);
-                cmd.Parameters.AddWithValue("@CustomerCode", custDetails.CustomerCode);
-                cmd.Parameters.AddWithValue("@CustomerSpeciality", custDetails.Speciality);
-                cmd.Parameters.AddWithValue("@CustomerCity", custDetails.City);
+                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
+                cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.CustomerCode);
+                cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
+                cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
                 cmd.Parameters.AddWithValue("@LastClosingMonth", project.LastClosingMonth);
                 cmd.Parameters.AddWithValue("@TrackingRequest", project.TrackingRequest);
                 cmd.Parameters.AddWithValue("@ProjectDuration", project.ProjectDuration);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
+                cmd.Parameters.AddWithValue("@CreatedBy", role);
 
                 if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
                     throw new ArgumentException("RequestCreatedOn is not within valid range.");
@@ -214,48 +215,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-
-        public List<ProjectDetails> GetProjectByStatus(int status)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<ProjectDetails> projects = new List<ProjectDetails>();
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string getProjectByStatus = "DD_SP_GETPROJECTBYSTATUS";
-
-                SqlCommand cmd = new SqlCommand(getProjectByStatus, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Status", status);
-
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    ProjectDetails project = new ProjectDetails();
-                    project.ProjectId = (int)reader["ProjectId"];
-                    project.TerritoryId = reader["TerritoryId"].ToString();
-                    project.SPO_Name = reader["SPO_Name"].ToString();
-                    project.CustomerName = reader["CustomerName"].ToString();
-                    project.CustomerCode = reader["CustomerCode"].ToString();
-                    project.Speciality = reader["CustomerSpeciality"].ToString();
-                    project.City = reader["CustomerCity"].ToString();
-                    project.LastClosingMonth = Convert.ToDateTime(reader["LastClosingMonth"]);
-                    project.TrackingRequest = Convert.ToDateTime(reader["TrackingRequest"]);
-                    project.ProjectDuration = (int)reader["ProjectDuration"];
-                    project.ProjectStatus = (int)reader["ProjectStatusId"];
-
-                    projects.Add(project);
-                }
-
-                reader.Close();
-            }
-
-            return projects;
-        }
-
-        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, int teamId)
+        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, string teamId)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
 
@@ -265,7 +225,7 @@ namespace CRM_V5_API.Models.Project
             {
                 con.Open();
 
-                using (SqlCommand cmd = new SqlCommand("GetPendingProjectsAtMyEnd", con))
+                using (SqlCommand cmd = new SqlCommand("DD_SP_GetPendingProjectsAtMyEnd", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@ProjectStatusId", projectStatusId);
@@ -277,19 +237,22 @@ namespace CRM_V5_API.Models.Project
                         {
                             ProjectDetails project = new ProjectDetails
                             {
+                                
                                 ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
-                                TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId")),
-                                SPO_Name = reader.GetString(reader.GetOrdinal("SPO_Name")),
-                                CustomerName = reader["CustomerName"].ToString(),
-                                CustomerCode = reader["CustomerCode"].ToString(),
-                                Speciality = reader["CustomerSpeciality"].ToString(),
-                                City = reader["CustomerCity"].ToString(),
-                                LastClosingMonth = reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
-                                TrackingRequest = reader.GetDateTime(reader.GetOrdinal("TrackingRequest")),
-                                ProjectDuration = reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
+                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString(),
+                                SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                LastClosingMonth = reader.IsDBNull(reader.GetOrdinal("LastClosingMonth")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
+                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("TrackingRequest")),
+                                ProjectDuration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
                                 ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
+                                RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
                                 TeamId = reader.IsDBNull(reader.GetOrdinal("FK_TeamId")) ? 0 : reader.GetInt32(reader.GetOrdinal("FK_TeamId")),
-                                TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? "" : reader.GetString(reader.GetOrdinal("TeamName"))
+                                TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? "" : reader.GetString(reader.GetOrdinal("TeamName")),
+                                CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? "" : reader.GetString(reader.GetOrdinal("CreatedBy"))
                             };
 
                             projectDetails.Add(project);
@@ -324,6 +287,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@ProjectDuration", projectData.ProjectDuration);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", projectData.ProjectStatus);
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@CreatedBy", projectData.CreatedBy);
 
                 if (projectData.RequestCreatedOn < SqlDateTime.MinValue.Value || projectData.RequestCreatedOn > SqlDateTime.MaxValue.Value)
                     throw new ArgumentException("RequestCreatedOn is not within valid range.");
@@ -481,6 +445,127 @@ namespace CRM_V5_API.Models.Project
                 }
             }
         }
+        
+     
+        public List<ProjectDetails> GetProjectList(string teamId, string roleUser, int status)
+        {
+            List<ProjectDetails> projectDetails = new List<ProjectDetails>();
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string query = "";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+
+                var pendingStatusCodes = string.Join(", ", new[]
+                {
+                    ((int)enProjectStatus.PendingAtSM).ToString(),
+                    ((int)enProjectStatus.PendingAtDSM).ToString(),
+                    ((int)enProjectStatus.PendingAtPM).ToString(),
+                    ((int)enProjectStatus.PendingAtBUH).ToString(),
+                    ((int)enProjectStatus.PendingAtTH).ToString(),
+                    ((int)enProjectStatus.PendingAtTD).ToString()
+                });
+
+                var rejectStatusCodes = string.Join(", ", new[]
+                {
+                    ((int)enProjectStatus.RejectBySM).ToString(),
+                    ((int)enProjectStatus.RejectByDSM).ToString(),
+                    ((int)enProjectStatus.RejectByPM).ToString(),
+                    ((int)enProjectStatus.RejectByBUH).ToString(),
+                    ((int)enProjectStatus.RejectByTH).ToString(),
+                    ((int)enProjectStatus.RejectByTD).ToString()
+                });
+
+                con.Open();
+
+                if (status == (int)enStatusList.PendingAtMyTerritories)
+                {
+                    if (roleUser == "spo")
+                    {
+                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
+                        $"IN ( {pendingStatusCodes}) AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo';";
+                    }
+                    else if (roleUser == "dsm")
+                    {
+                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
+                        $"IN ( {pendingStatusCodes})  AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo' OR AND p.CreatedBy = 'dsm';";
+                    }
+                    else if (roleUser == "sm")
+                    {
+                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
+                        $"IN ( {pendingStatusCodes})  AND t.FK_TeamId = @FK_TeamId;";
+                    }
+                }
+                else if (status == (int)enStatusList.Approved)
+                {
+                    if (roleUser == "spo")
+                    {
+                        query = "SELECT * FROM DAS_DD_Project AS p " + "INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                    "WHERE p.ProjectStatusId = 3 AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo';";
+                    }
+                    else if (roleUser == "dsm")
+                    {
+                        query = "SELECT * FROM DAS_DD_Project AS p " + "INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                   "WHERE p.ProjectStatusId = 3 AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo' OR p.CreatedBy = 'dsm';";
+                    }
+                    else if (roleUser == "sm")
+                    {
+                        query = "SELECT * FROM DAS_DD_Project AS p " + "INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                   "WHERE p.ProjectStatusId = 3 AND t.FK_TeamId = @FK_TeamId;";
+                    }
+                }
+                else if (status == (int)enStatusList.Rejected)
+                {
+                    if (roleUser == "spo")
+                    {
+                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
+                        $"IN ( {rejectStatusCodes}) AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo';";
+                    }
+                    else if (roleUser == "dsm")
+                    {
+                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
+                       $"IN ( {rejectStatusCodes}) AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo' OR AND p.CreatedBy = 'dsm';";
+                    }
+                    else if (roleUser == "sm")
+                    {
+                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
+                       $"IN ( {rejectStatusCodes}) AND t.FK_TeamId = @FK_TeamId;";
+                    }
+                }
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@FK_TeamId", teamId);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            ProjectDetails project = new ProjectDetails
+                            {
+                                ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
+                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetString(reader.GetOrdinal("TerritoryId")).ToString(),
+                                SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                LastClosingMonth = reader.IsDBNull(reader.GetOrdinal("LastClosingMonth")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
+                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("TrackingRequest")),
+                                ProjectDuration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
+                                ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
+                                CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? "" : reader.GetString(reader.GetOrdinal("CreatedBy")),
+                            };
+
+                            projectDetails.Add(project);
+                        }
+                    }
+
+                }
+            }
+
+            return projectDetails;
+        }
+
 
         public int ApprovedStatusByRole(string role)
         {
@@ -536,6 +621,7 @@ namespace CRM_V5_API.Models.Project
             public List<ProjectTeam> Teams { get; set; }
             public int ProjectStatus { get; set; }            
             public DateTime RequestCreatedOn { get; set; }
+            public string CreatedBy { get; set; }
         }
 
         public class ProjectMedicalStore
@@ -570,7 +656,7 @@ namespace CRM_V5_API.Models.Project
         public class ProjectDetails
         {
             public int ProjectId { get; set; }
-            public string TerritoryId { get; set; }
+            public string? TerritoryId { get; set; }
             public string SPO_Name { get; set; }
             public string CustomerName { get; set; }
             public string CustomerCode { get; set; }
@@ -583,6 +669,7 @@ namespace CRM_V5_API.Models.Project
             public int TeamId { get; set; }
             public string TeamName { get; set; }
             public DateTime RequestCreatedOn { get; set; }
+            public string CreatedBy { get; set; }
         }
 
         public class Territory

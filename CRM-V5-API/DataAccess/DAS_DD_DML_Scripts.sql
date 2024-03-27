@@ -100,7 +100,7 @@ CREATE TABLE DAS_DD_ProjTeams (
 
 CREATE TABLE DAS_DD_Project (
     ProjectId INT PRIMARY KEY IDENTITY(1,1),
-    TerritoryId VARCHAR(50),
+    TerritoryId nvarchar(50),
     SPO_Name VARCHAR(50),
 	CustomerName VARCHAR(50),
     CustomerCode VARCHAR(50),
@@ -110,7 +110,8 @@ CREATE TABLE DAS_DD_Project (
     TrackingRequest DATETIME,
     ProjectDuration INT,	    
     ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
-    RequestCreatedOn DATE
+    RequestCreatedOn DATE,
+    CreatedBy VARCHAR(100)
 );
 
 --added by : Muhammad Shoaib on 18 March 2024 
@@ -136,7 +137,7 @@ END
 
 -- added by : Muhammad Shoaib on 22 March 2024
 CREATE PROCEDURE DD_SP_InsertProject
-    @TerritoryId INT,
+    @TerritoryId NVARCHAR(50),
     @SPO_Name NVARCHAR(100),
     @CustomerName NVARCHAR(100),
     @CustomerCode NVARCHAR(50),
@@ -146,11 +147,12 @@ CREATE PROCEDURE DD_SP_InsertProject
     @TrackingRequest DATE,
     @ProjectDuration INT,
     @ProjectStatusId INT,
-    @RequestCreatedOn DATE
+    @RequestCreatedOn DATE,
+    @CreatedBy NVARCHAR(50) -- Add the CreatedBy parameter here
 AS
 BEGIN
-    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, RequestCreatedOn)
-    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @RequestCreatedOn);
+    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, RequestCreatedOn, CreatedBy) 
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @RequestCreatedOn, @CreatedBy);
 
     SELECT SCOPE_IDENTITY() AS ProjectId;
 END;
@@ -213,16 +215,15 @@ BEGIN
 END;
 
 
-
 CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
     @ProjectStatusId INT,
     @TeamId INT
 AS
 BEGIN
-    SELECT P.ProjectId, P.TerritoryId, P.SPO_Name,
-           CD.CustomerName, CD.CustomerCode, CD.Speciality AS CustomerSpeciality, CD.City AS CustomerCity,
+     SELECT P.ProjectId, P.TerritoryId, P.SPO_Name,
+           p.CustomerName, p.CustomerCode, p.CustomerSpeciality, p.CustomerCity,
            P.LastClosingMonth, P.TrackingRequest, P.ProjectDuration,
-           P.ProjectStatusId,
+           P.ProjectStatusId, P.RequestCreatedOn, P.CreatedBy,
            PT.FK_TeamId,
            ISNULL(T.Name, '') AS TeamName
     FROM DAS_DD_Project AS P
@@ -231,6 +232,7 @@ BEGIN
     WHERE P.ProjectStatusId = @ProjectStatusId
       AND PT.FK_TeamId = @TeamId;
 END;
+
 
 
 
@@ -248,6 +250,7 @@ CREATE PROCEDURE DD_SP_UpdateProject
     @ProjectDuration INT,
     @ProjectStatusId INT,
     @RequestCreatedOn DATE,
+    @CreatedBy NVARCHAR(50),
     @ProjectId INT
 AS
 BEGIN
@@ -262,13 +265,15 @@ BEGIN
         TrackingRequest = @TrackingRequest,
         ProjectDuration = @ProjectDuration,
         ProjectStatusId = @ProjectStatusId,
-        RequestCreatedOn = @RequestCreatedOn
+        RequestCreatedOn = @RequestCreatedOn,
+         CreatedBy = @CreatedBy
     WHERE ProjectId = @ProjectId;
 END;
 
 
 
 
+-- added by : Muhammad Shoaib on 26 March 2024
 CREATE PROCEDURE DD_SP_UpdateProjMedical
     @SalesShare DECIMAL(18, 2),
     @MedicalStoreId INT,
