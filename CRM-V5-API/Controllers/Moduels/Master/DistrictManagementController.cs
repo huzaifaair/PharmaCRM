@@ -182,14 +182,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjDistrictTerritoriesModel.Active = Convert.ToBoolean(TeamDistrictTerritories.Rows[i]["Active"]);
                     ObjDistrictTerritoriesModel.Operation = Convert.ToString(TeamDistrictTerritories.Rows[i]["Operation"]);
                     ObjDistrictTerritoriesModel.AllStatus = Convert.ToString(TeamDistrictTerritories.Rows[i]["AllStatus"]);
-                    ObjDistrictTerritoriesModel.ChangeDescriptionSystemGenerated = Convert.ToString(TeamDistrictTerritories.Rows[i]["ChangeDescriptionSystemGenerated"]);
                     ObjDistrictTerritoriesModel.AllTerritoryID = Convert.ToString(TeamDistrictTerritories.Rows[i]["AllTerritoryID"]);
                     ObjDistrictTerritoriesModel.AllDID = Convert.ToString(TeamDistrictTerritories.Rows[i]["AllDID"]);
-                    ObjDistrictTerritoriesModel.ApprovedByBUH = Convert.ToInt32(TeamDistrictTerritories.Rows[i]["ApprovedByBUH"]);
                     ObjDistrictTerritoriesModel.AllTerritory = Convert.ToString(TeamDistrictTerritories.Rows[i]["AllTerritory"]);
                     ObjDistrictTerritoriesModel.LastSavedby = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedby"]);
                     ObjDistrictTerritoriesModel.LastSavedon = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedon"]);
-                    ObjDistrictTerritoriesModel.LastSavedDate = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedDate"]);
+                    ObjDistrictTerritoriesModel.ChangeDescriptionSystemGenerated = Convert.ToString(TeamDistrictTerritories.Rows[i]["ChangeDescriptionSystemGenerated"]);
                     ObjDistrictTerritoriesModel.Status = Convert.ToString(TeamDistrictTerritories.Rows[i]["Status"]);
                     ObjDistrictTerritoriesModel.Comments = Convert.ToString(TeamDistrictTerritories.Rows[i]["Comments"]);
                     ObjDistrictTerritoriesModel.RequestCreatedByEmpName = Convert.ToString(TeamDistrictTerritories.Rows[i]["RequestCreatedByEmpName"]);
@@ -199,14 +197,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjDistrictTerritoriesModel.RequestCreatedByUserEmpID = Convert.ToString(TeamDistrictTerritories.Rows[i]["RequestCreatedByUserEmpID"]);
                     ObjDistrictTerritoriesModel.RequestCreatedByTerm = Convert.ToString(TeamDistrictTerritories.Rows[i]["RequestCreatedByTerm"]);
                     ObjDistrictTerritoriesModel.RequestCreatedByTermIP = Convert.ToString(TeamDistrictTerritories.Rows[i]["RequestCreatedByTermIP"]);
+                    ObjDistrictTerritoriesModel.ApprovedByBUH = Convert.ToInt32(TeamDistrictTerritories.Rows[i]["ApprovedByBUH"]);
                     ObjDistrictTerritoriesModel.ApprovedByEmpName = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovedByEmpName"]);
                     ObjDistrictTerritoriesModel.ApprovalComments = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovalComments"]);
                     ObjDistrictTerritoriesModel.Approvedon = Convert.ToString(TeamDistrictTerritories.Rows[i]["Approvedon"]);
                     ObjDistrictTerritoriesModel.ApprovedByUser = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovedByUser"]);
                     ObjDistrictTerritoriesModel.ApprovedByUserCode = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovedByUserCode"]);
-                    ObjDistrictTerritoriesModel.ApprovedByUserCode = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovedByUserCode"]);
                     ObjDistrictTerritoriesModel.ApprovedByTerm = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovedByTerm"]);
                     ObjDistrictTerritoriesModel.ApprovedByTermIP = Convert.ToString(TeamDistrictTerritories.Rows[i]["ApprovedByTermIP"]);
+                    ObjDistrictTerritoriesModel.LastSavedDate = Convert.ToString(TeamDistrictTerritories.Rows[i]["LastSavedDate"]);
 
 
                     TeamDistrictTerritoriesList.Add(ObjDistrictTerritoriesModel);
