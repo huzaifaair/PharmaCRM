@@ -45,8 +45,7 @@ namespace CRM_V5_API.Service
                 }
 
                 if (this.tokenService.IsTokenExpired(jwtToken))
-                {
-                    //await UnauthorizedRsp("Invalid Access Token "); 
+                {                   
                     context.Result = new ContentResult
                     {
                         StatusCode = StatusCodes.Status401Unauthorized,
