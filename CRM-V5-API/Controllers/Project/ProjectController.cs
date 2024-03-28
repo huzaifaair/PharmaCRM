@@ -4,6 +4,7 @@ using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
+using StackExchange.Redis;
 using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Controllers.Project
@@ -28,20 +29,28 @@ namespace CRM_V5_API.Controllers.Project
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                _tokenService.GetUserData();
-                var createProject = PC.CreateProject(projectList);
-                if (createProject != null)
+                var data = _tokenService.GetUserData();
+                var role = data.UserRole;
+                if (data != null && role!=null)
                 {
-                    string successMessage = "Project Has Been Created ";
-                    return Ok(new
+                    var createProject = PC.CreateProject(projectList, role);
+                    if (createProject != null)
                     {
-                        createProject = createProject,
-                        successMessage = successMessage
-                    });
+                        string successMessage = "Project Has Been Created ";
+                        return Ok(new
+                        {
+                            createProject = createProject,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return BadRequest();
+                    }
                 }
                 else
                 {
-                    return BadRequest();
+                    return BadRequest("Invalid Token");
                 }
             }
             catch (Exception ex)
@@ -52,33 +61,44 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId , [FromBody] DAS_DD_Project projectData)
+        public IActionResult EditProject(int projectId , [FromBody] DAS_DD_Project projectData, bool IsApproved)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var role = _tokenService.GetUserData();                
-                int projectStatus = PC.ApprovedStatusByRole(role.UserRole);
-                projectData.ProjectStatus = projectStatus;
-
-                if (projectData == null)                
-                    return BadRequest("Project data is missing in the request body.");
-                
-                var UpdatedProject = PC.EditProject(projectId, projectData);
-                
-                if (UpdatedProject != null)
-                {
-                    string successMessage = "Project has been updated successfully.";
-                    return Ok(new
+                var data = _tokenService.GetUserData();
+                if (data != null && projectData!=null) {
+                    if (IsApproved)
                     {
-                        updatedProject = UpdatedProject,
-                        successMessage = successMessage
-                    });
+                        int projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                        projectData.ProjectStatus = projectStatus;
+                    }
+                    else
+                    {
+                        int projectStatus = PC.RejectStatusByRole(data.UserRole);
+                        projectData.ProjectStatus = projectStatus;
+                    }
+
+                    var UpdatedProject = PC.EditProject(projectId, projectData);
+
+                    if (UpdatedProject != null)
+                    {
+                        string successMessage = "Project has been updated successfully.";
+                        return Ok(new
+                        {
+                            updatedProject = UpdatedProject,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return BadRequest("Failed to update project.");
+                    }
                 }
                 else
                 {
-                    return BadRequest("Failed to update project.");
-                }
+                    return BadRequest("Invalid Token.");
+                }               
             }
             catch (Exception ex)
             {
@@ -89,29 +109,81 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestAtMyEnd(int projectStatusId, int TeamId)
+        public IActionResult PendingRequestAtMyEnd(int projectStatusId)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-
-                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, TeamId);
-                if (pendingProjects != null)
+                var data = _tokenService.GetUserData();
+               
+                if (data != null)
                 {
-                    return Ok(new
+                    var role = data.UserRole;
+                    var teamId = data.TeamId;
+
+                    var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
+                    if (pendingProjects != null)
                     {
-                        approvedProjects = pendingProjects
-                    });
+                        return Ok(new
+                        {
+                            approvedProjects = pendingProjects
+                        });
+                    }
+                    else
+                    {
+                        return BadRequest();
+                    }
                 }
                 else
                 {
-                    return BadRequest();
+                    return BadRequest("Invalid Token");
                 }
+                
             }
             catch (Exception ex)
             {
                 return StatusCode(500, $"An error occurred while Getting the pending reques at my end project: {ex.Message}");
             }
+        }
+
+        [HttpGet("GetProjects")]
+        [Service.Authorize]
+        public IActionResult GetProjects(int status)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+                if (data != null)
+                {
+                    var teamId = data.TeamId;
+                    var roleUser = data.UserRole;
+
+                    var GetProjects = PC.GetProjectList(teamId, roleUser, status);
+
+                    if (GetProjects != null)
+                    {
+                        return Ok(new
+                        {
+                            rejectProjectList = GetProjects
+                        });
+                    }
+                    else
+                    {
+                        return BadRequest("Failed to fetch the Details of Projects");
+                    }
+                }
+                else
+                {
+                    return BadRequest("Invalid Token");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Getting the Details of project: {ex.Message}");
+            }
+
+
         }
 
     }

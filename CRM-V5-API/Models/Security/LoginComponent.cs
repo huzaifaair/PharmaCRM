@@ -1313,7 +1313,7 @@ namespace CRM_V5_API.Models.Security
                         securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
                         securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
                         securityUserData.City = GetEmployeeReader["city"].ToString();
-                        securityUserData.TeamId = GetEmployeeReader["TeamId"].ToString();
+                        securityUserData.TeamId = securityUserData.DepartmentId;
 
                     }
                     GetEmployeeReader.Close();
