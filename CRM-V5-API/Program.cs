@@ -12,6 +12,8 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using CRM_V5_API.Service;
+using System.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,23 +23,23 @@ var allowedOrigins = corsSettings.GetSection("AllowedOrigins").Get<string[]>();
 
 string redisConnectionString = builder.Configuration.GetConnectionString("RedisConnectionString");
 
-
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidateAudience = true,
-            ValidateLifetime = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))            
         };
     });
 
-
-
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<Jwt>(builder.Configuration.GetSection("Jwt"));
 
 // Configure Redis
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
@@ -52,6 +54,12 @@ builder.Services.AddAntiforgery();
 
 // Use global registration for the filter
 builder.Services.AddScoped<ValidateAntiForgeryTokenFilter>();
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+builder.Services.AddScoped<SessionHelper>();
+
+
 
 
 builder.Services.AddControllers()

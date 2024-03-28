@@ -15,13 +15,12 @@ using System.Dynamic;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Text;
 using System.Security.Cryptography;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using System.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
+using CRM_V5_API.Service;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -37,16 +36,17 @@ namespace CRM_V5_API.Controllers.Security
         private readonly IAntiforgery _antiforgery;
 
         //private readonly IHttpContextAccessor _httpContextAccessor;
-
+        private readonly ITokenService _tokenService;
 
 
 
         public SecurityController(IConfiguration configuration, ValidateAntiForgeryTokenFilter validateAntiForgeryTokenFilter,
-            IAntiforgery antiforgery)
+            IAntiforgery antiforgery, ITokenService tokenService)
         {
             _configuration = configuration;
             _validateAntiForgeryTokenFilter = validateAntiForgeryTokenFilter;
             _antiforgery = antiforgery;
+            _tokenService = tokenService;
             
 
 
@@ -1110,26 +1110,24 @@ namespace CRM_V5_API.Controllers.Security
         }
        
         [HttpPost("DASMobileLogin")]
-        public IActionResult DASMobileLogin(Users user)
+        public IActionResult DASMobileLogin([FromBody] Users user)
         {
-            LoginComponent connectivity = new LoginComponent(_configuration);
+            LoginComponent connectivity = new LoginComponent(_configuration);          
             string message = "Token Generated Successfully";
 
             IActionResult response = Unauthorized();                       
             var user_ = connectivity.AuthenticateUserForMobileLogin(user.UserId, user.Password);
             if (user_ != null)
             {
-                var tokenInfo = LoginComponent.GenerateTokenForMobileLogin(user_);
-                var token = tokenInfo.Token;
-                var expireTime = tokenInfo.ExpirationTime;
-
-                response = Ok(new { token = token, user_ = user_, expireTime = expireTime, message = message });
+                var role = connectivity.GetRole(user_.Designation);
+                var token = _tokenService.CreateToken(user_.UserId, role, user_.TeamId);
+                response = Ok(new { token = token, user_ = user_, message = message });
                 return response;
 
             }
             else
             {
-                response = Ok(new { response = response,message = "Unauthorized User" });
+                response = BadRequest(new { response = response, message = "Invalid Username or Password" });
                 return response;
             }
             

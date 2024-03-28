@@ -1243,34 +1243,6 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
-
-        public static (string Token, DateTime ExpirationTime) GenerateTokenForMobileLogin(DASMobileLogin user)
-        {
-            var jwtKey = _configuration["Jwt:Key"];
-
-            if (jwtKey.Length < 32)
-            {
-                var keyBytes = new byte[32];
-                using (var rng = new RNGCryptoServiceProvider())
-                {
-                    rng.GetBytes(keyBytes);
-                }
-                jwtKey = Convert.ToBase64String(keyBytes);
-                _configuration["Jwt:Key"] = jwtKey;
-            }
-
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
-            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-            var expirationTime = DateTime.Now.AddMinutes(30); // Define expiration time
-
-            var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Issuer"], null, expires: expirationTime, signingCredentials: credentials);
-
-            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
-
-            return (tokenString, expirationTime);
-        }
-
         public DASMobileLogin AuthenticateUserForMobileLogin(string userId, string password)
         {
 
@@ -1321,14 +1293,11 @@ namespace CRM_V5_API.Models.Security
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    //string GetEmployeeData = "DD_SP_GetEmployeeData";
-                    string GetEmployeeData = "select * from vEmployeeAll where @EmployeeId ='" + securityUserData.EmployeeId+"' ";
-
+                    string GetEmployeeData = "DD_SP_GetEmployeeData";
+                    
                     SqlCommand cmd = new SqlCommand(GetEmployeeData, con);
-                    //cmd.CommandType = CommandType.StoredProcedure;
-
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
-
 
                     con.Open();
                     SqlDataReader GetEmployeeReader = cmd.ExecuteReader();
@@ -1344,12 +1313,20 @@ namespace CRM_V5_API.Models.Security
                         securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
                         securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
                         securityUserData.City = GetEmployeeReader["city"].ToString();
-                        securityUserData.TeamId = GetEmployeeReader["TeamId"].ToString();
+                        securityUserData.TeamId = securityUserData.DepartmentId;
 
                     }
                     GetEmployeeReader.Close();
 
-                }
+                    string GetClosingLastMonth = "SELECT TOP 1 * FROM ss_DataImport_Log ORDER BY FinalizationDate DESC";
+                    SqlCommand cmd1 = new SqlCommand(GetClosingLastMonth, con);
+                    SqlDataReader closingMonthReader = cmd1.ExecuteReader();
+                    if (closingMonthReader.Read())
+                    {
+                        securityUserData.LastCLosingMonth = Convert.ToDateTime(closingMonthReader["FinalizationDate"]);
+                    }
+                    closingMonthReader.Close();
+                }            
 
                 return securityUserData;
             }
@@ -1358,8 +1335,19 @@ namespace CRM_V5_API.Models.Security
                 return null;
             }           
         }
-        
 
+        public string GetRole(string designation)
+        {
+            string[] names = designation.Split(' ');
+
+            StringBuilder initials = new StringBuilder();
+
+            foreach (string name in names)
+                if (!string.IsNullOrEmpty(name))
+                    initials.Append(name[0]);
+
+            return initials.ToString().ToLower();
+        }
         public void YourMethod()
         {
             // Example: Reading a connection string

@@ -527,10 +527,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+ 
 
-        public TerritoryList GetTerritoryByUsingEmployeeId(string EmpId, string connectionString)
+        public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString)
         {
-            TerritoryList TL = new TerritoryList();
+            List<TerritoryList> TL = new List<TerritoryList>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -543,12 +544,10 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 while (TeamAndTerritoryDataReader.Read())
                 {
-                    if (TL.Teamid == null)
-                    {
-                        TL.Teamid = TeamAndTerritoryDataReader["TeamId"].ToString();
-                    }
-                    TL.TerritoryID.Add(TeamAndTerritoryDataReader["TerritoryID"].ToString());
-                    TL.TerritoryName.Add(TeamAndTerritoryDataReader["TerritoryName"].ToString());
+                    TL.Add(new TerritoryList() {
+                        TerritoryID = TeamAndTerritoryDataReader["TerritoryID"].ToString(),
+                        TerritoryName = TeamAndTerritoryDataReader["TerritoryName"].ToString()
+                    });
                 }
 
                 TeamAndTerritoryDataReader.Close();
@@ -600,15 +599,8 @@ namespace CRM_V5_API.Models.Modules.Master
         }
         public class TerritoryList
         {
-            public string Teamid { get; set; }
-            public string TeamName { get; set; }
-            public List<string> TerritoryID { get; set; }
-            public List<string> TerritoryName { get; set; }
-            public TerritoryList()
-            {
-                TerritoryID = new List<string>();
-                TerritoryName = new List<string>();
-            }
+            public string TerritoryID { get; set; }
+            public string TerritoryName { get; set; }
         }
         public class GetSPOByTerritoryId
         {
