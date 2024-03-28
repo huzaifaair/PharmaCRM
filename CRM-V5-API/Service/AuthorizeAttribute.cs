@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using StackExchange.Redis;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CRM_V5_API.Service
 {
@@ -31,16 +33,25 @@ namespace CRM_V5_API.Service
                 try
                 {
                     tokenObj = this.tokenService.ValidateToken(jwtToken);
-
                 }
                 catch (Exception)
                 {
-                    throw new Exception("Jwt Token Not Found ");                    
+                    context.Result = new ContentResult
+                    { 
+                        StatusCode = StatusCodes.Status401Unauthorized, 
+                        Content = "Unauthorized Access " 
+                    };
+                    return;
                 }
 
                 if (this.tokenService.IsTokenExpired(jwtToken))
-                {
-                    await UnauthorizedRsp("Invalid Access Token ");
+                {                   
+                    context.Result = new ContentResult
+                    {
+                        StatusCode = StatusCodes.Status401Unauthorized,
+                        Content = "Unauthorized Access "
+                    };
+                    return;
                 }
 
                 if (tokenObj.Claims.Any(o => o.Type ==ClaimType.UserId))
@@ -49,22 +60,17 @@ namespace CRM_V5_API.Service
                 }
             }
             else
-            {
-                throw new Exception("Jwt Token Not Valid ");
+            {                              
+                context.Result = new ContentResult
+                {
+                    StatusCode = StatusCodes.Status500InternalServerError,
+                    Content = "Internal Server Error"                  
+                };
+                return;
             }
 
             await next();
-        }
-        public async Task OnAuthorization(ActionExecutingContext context)
-        {
-            sessionHelper = (SessionHelper)context.HttpContext.RequestServices.GetService(typeof(SessionHelper));           
-            await UnauthorizedRsp("UnauthorizedAccess");
-        }
-
-        public Task UnauthorizedRsp(string message)
-        {
-            throw new Exception("Unauthorized Token ");
-        }        
-
+        }       
+        
     }
 }
