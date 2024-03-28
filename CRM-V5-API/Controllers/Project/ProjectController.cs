@@ -45,12 +45,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return BadRequest();
+                        return StatusCode(404,"Failed to create a project.");
                     }
                 }
                 else
                 {
-                    return BadRequest("Invalid Token");
+                    return StatusCode(404, "Not Found");
                 }
             }
             catch (Exception ex)
@@ -92,12 +92,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return BadRequest("Failed to update project.");
+                        return StatusCode(404, "Failed to update project.");
                     }
                 }
                 else
                 {
-                    return BadRequest("Invalid Token.");
+                    return StatusCode(404, "Not Found.");
                 }               
             }
             catch (Exception ex)
@@ -131,12 +131,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return BadRequest();
+                        return StatusCode(404, "Failed to fetch the details");
                     }
                 }
                 else
                 {
-                    return BadRequest("Invalid Token");
+                    return StatusCode(404,"Not Found");
                 }
                 
             }
@@ -170,21 +170,22 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return BadRequest("Failed to fetch the Details of Projects");
+                        return StatusCode(404, "Failed to fetch the Details of Projects");
                     }
                 }
                 else
                 {
-                    return BadRequest("Invalid Token");
+                    return StatusCode(404, "Not Found");
                 }
             }
             catch (Exception ex)
             {
                 return StatusCode(500, $"An error occurred while Getting the Details of project: {ex.Message}");
             }
-
-
         }
+
+
+
 
     }
 }
