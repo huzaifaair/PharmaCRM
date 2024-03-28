@@ -9,6 +9,8 @@ using System.Data.SqlClient;
 using System.Data.SqlTypes;
 using System.Reflection.PortableExecutable;
 using static CRM_V5_API.Models.Project.ProjectComponent;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace CRM_V5_API.Models.Project
 {
@@ -164,7 +166,8 @@ namespace CRM_V5_API.Models.Project
         private int SaveProduct(SqlConnection con, int projectId, ProjectProduct product)
         {
             string insertProductQuery = "DD_SP_InsertProjProduct";
-            int insertedProductId = 0; 
+            int insertedProductId = 0;
+
             using (con)
             {
                 using (SqlCommand cmd = new SqlCommand(insertProductQuery, con))
@@ -175,15 +178,17 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@ProductId", product.ProductId);
                     cmd.Parameters.AddWithValue("@Units", product.Units);
                     cmd.Parameters.AddWithValue("@Value", product.Value);
+
                     SqlParameter insertedIdParameter = new SqlParameter("@InsertedProductId", SqlDbType.Int);
                     insertedIdParameter.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(insertedIdParameter);
 
-                    cmd.ExecuteNonQuery();                   
+
+                    cmd.ExecuteNonQuery();
                     insertedProductId = (int)insertedIdParameter.Value;
+                    cmd.ExecuteNonQuery();                   
                 }
             }
-
             return insertedProductId;
         }
 
@@ -295,6 +300,226 @@ namespace CRM_V5_API.Models.Project
 
             return projectDetails;
         }
+
+
+
+        public DAS_DD_Project EditProject(int projectId, DAS_DD_Project projectData)
+        {               
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string updateProject = "DD_SP_UpdateProject";
+              
+                SqlCommand cmd = new SqlCommand(updateProject, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@SPO_Name", projectData.SPO_Name);
+                cmd.Parameters.AddWithValue("@TerritoryId", projectData.TerritoryId);
+                cmd.Parameters.AddWithValue("@CustomerName", projectData.CustomerDetail.CustomerName);
+                cmd.Parameters.AddWithValue("@CustomerCode", projectData.CustomerDetail.CustomerCode);
+                cmd.Parameters.AddWithValue("@CustomerSpeciality", projectData.CustomerDetail.Speciality);
+                cmd.Parameters.AddWithValue("@CustomerCity", projectData.CustomerDetail.City);
+                cmd.Parameters.AddWithValue("@LastClosingMonth", projectData.LastClosingMonth);
+                cmd.Parameters.AddWithValue("@TrackingRequest", projectData.TrackingRequest);
+                cmd.Parameters.AddWithValue("@ProjectDuration", projectData.ProjectDuration);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", projectData.ProjectStatus);
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+
+                if (projectData.RequestCreatedOn < SqlDateTime.MinValue.Value || projectData.RequestCreatedOn > SqlDateTime.MaxValue.Value)
+                    throw new ArgumentException("RequestCreatedOn is not within valid range.");
+                else
+                    cmd.Parameters.AddWithValue("@RequestCreatedOn", projectData.RequestCreatedOn);
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+
+                projectData.ProjectId = projectId;
+
+                if (projectData.MedicalStores.Count() > 0)
+                {
+                    foreach (var medicalStore in projectData.MedicalStores)
+                    {
+                        UpdateMedicalStores(con, projectId, projectData.MedicalStores);
+                    }
+                }
+
+                if (projectData.Products.Count() > 0)
+                {
+                    foreach (var product in projectData.Products)
+                    {
+                        UpdateProjectProducts(con, projectData.ProjectId, projectData.Products);
+                    }
+                }
+
+                if (projectData.Teams.Count() > 0)
+                {
+                    foreach (var team in projectData.Teams)
+                    {
+                        string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
+                        using (SqlConnection con1 = new SqlConnection(connectionString1))
+                        {
+                            UpdateTeams(con1, projectId, projectData.Teams);
+                        }
+                    }
+                }
+
+            }
+            return projectData;
+        }
+        private void UpdateMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
+        {
+            string updateQuery = "DD_SP_UpdateProjMedical";
+
+            using (SqlCommand cmd = new SqlCommand(updateQuery, con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                foreach (var store in medicalStores)
+                {
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                    cmd.Parameters.AddWithValue("@MedicalStoreId", store.MedicalStoreId);
+                    cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+
+
+        public void UpdateProjectProducts(SqlConnection con, int projectId, List<ProjectProduct> products)
+        {
+            foreach (var product in products)
+            {
+                string productId = UpdateProduct(con, projectId, product);
+                if (product.CompetitorProducts != null && product.CompetitorProducts.Count > 0)
+                {
+                    foreach (var competitorProduct in product.CompetitorProducts)
+                    {
+                        UpdateCompetitorProduct(productId, competitorProduct);
+                    }
+                }
+            }
+        }
+
+        private string UpdateProduct(SqlConnection con, int projectId, ProjectProduct product)
+        {
+            string updateProductQuery = "DD_SP_UpdateProjProduct";
+
+            using (SqlCommand cmd = new SqlCommand(updateProductQuery, con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@ProductId", product.ProductId);
+                cmd.Parameters.AddWithValue("@Units", product.Units);
+                cmd.Parameters.AddWithValue("@Value", product.Value);
+
+                
+                cmd.ExecuteNonQuery();
+
+                return product.ProductId;
+            }
+        }
+
+        private void UpdateCompetitorProduct(string productId, CompetitorProducts competitorProduct)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string updateCompetitorProductQuery = "DD_SP_UpdateCompetitorProduct";
+
+                using (SqlCommand cmd = new SqlCommand(updateCompetitorProductQuery, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@ProductId", productId);
+                    cmd.Parameters.AddWithValue("@ProductName", competitorProduct.Name);
+                    cmd.Parameters.AddWithValue("@Units", competitorProduct.Units);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+
+        private void UpdateTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
+        {
+
+            if (teams == null || teams.Count == 0)
+            {
+                return;
+            }
+
+            if (con.State != ConnectionState.Open)
+            {
+                con.Open();
+            }
+            
+            string query = "DD_SP_UpdateProjTeams";
+
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                SqlParameter teamIdParam = cmd.Parameters.Add("@FK_TeamId", SqlDbType.Int);
+                cmd.Parameters.Add("@FK_DAS_DD_ProjectId", SqlDbType.Int).Value = projectId;
+                cmd.Parameters.Add("@EmployeeId", SqlDbType.Int);
+
+                foreach (var team in teams)
+                {
+                    teamIdParam.Value = team.TeamId;
+                    if (team.FellowApproverId == null)
+                    {
+                        cmd.Parameters["@EmployeeId"].Value = DBNull.Value;
+                    }
+                    else
+                    {
+                        cmd.Parameters["@EmployeeId"].Value = team.FellowApproverId;
+                    }
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public int ApprovedStatusByRole(string role)
+        {
+            role = role.ToLower();
+            if (role == "sm")
+                return (int)enProjectStatus.PendingAtDSM;
+            else if (role == "dsm")
+                return (int)enProjectStatus.PendingAtPM;
+            else if (role == "pm")
+                return (int)enProjectStatus.PendingAtBUH;
+            else if (role == "buh")
+                return (int)enProjectStatus.PendingAtTH;
+            else if (role == "th")
+                return (int)enProjectStatus.PendingAtTD;
+            else if (role == "td")
+                return (int)enProjectStatus.Approved;
+            else
+                return 0;
+        }
+        public int RejectStatusByRole(string role)
+        {
+            role = role.ToLower();
+            if (role == "sm")
+                return (int)enProjectStatus.RejectBySM;
+            else if (role == "dsm")
+                return (int)enProjectStatus.RejectByDSM;
+            else if (role == "pm")
+                return (int)enProjectStatus.RejectByPM;
+            else if (role == "buh")
+                return (int)enProjectStatus.RejectByBUH;
+            else if (role == "th")
+                return (int)enProjectStatus.RejectByTH;
+            else if (role == "td")
+                return (int)enProjectStatus.RejectByTD;
+            else
+                return 0;
+        }
+
+
 
 
         public class DAS_DD_Project

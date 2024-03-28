@@ -12,10 +12,12 @@ namespace CRM_V5_API.Controllers.MedicalStore
     public class MedicalStoreController : ControllerBase
     {
         public readonly IConfiguration _configuration;
+        private readonly ITokenService _tokenService;
 
-        public MedicalStoreController(IConfiguration configuration)
+        public MedicalStoreController(IConfiguration configuration, ITokenService tokenService)
         {
             _configuration = configuration;
+            _tokenService = tokenService;
         }
 
         [HttpGet("GetMedicalStore")]
@@ -34,6 +36,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
         {
 
             MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+            _tokenService.GetUserData();
             var customerDetail = ms.GetCustomerDetails();
             return Ok(customerDetail);
         }
