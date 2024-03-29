@@ -29,4 +29,11 @@
         online,
         cheque
     }
+    
+    public enum enStatusList
+    {
+        PendingAtMyTerritories =1,
+        Approved=2,
+        Rejected=3,
+    }
 }

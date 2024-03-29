@@ -19,10 +19,13 @@ namespace CRM_V5_API.Controllers.Modules.Master
     public class TerritoryManagementController : Controller
     {
         public readonly IConfiguration _configuration;
+        private readonly ITokenService _tokenService;
 
-        public TerritoryManagementController(IConfiguration configuration)
+
+        public TerritoryManagementController(IConfiguration configuration, ITokenService tokenService)
         {
             _configuration = configuration;
+            _tokenService = tokenService;
         }
 
         [HttpGet("GetTeamTerritoriesBricksParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}")]
@@ -1153,17 +1156,29 @@ namespace CRM_V5_API.Controllers.Modules.Master
         [Service.AuthorizeAttribute]
         public IActionResult GetTerritoryByEmployeeId(string EmpId)
         {
-            APIResponse response = new APIResponse();
-            TerritoryManagementComponent tmc = new TerritoryManagementComponent();
-            var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId,_configuration.GetConnectionString("ConnectionString").ToString());
-            
-            if (territoryData != null)
+            try
             {
-                return Ok(territoryData);
+                APIResponse response = new APIResponse();
+                TerritoryManagementComponent tmc = new TerritoryManagementComponent();
+                var data = _tokenService.GetUserData();
+
+                if (data == null)
+                    return Unauthorized();
+
+                var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId, _configuration.GetConnectionString("ConnectionString").ToString());
+
+                if (territoryData != null)
+                {
+                    return Ok(territoryData);
+                }
+                else
+                {
+                    return NotFound(new APIResponse { StatusCode = 100, Message = "Insufficient data tables found" });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return NotFound(new APIResponse { StatusCode = 100, Message = "Insufficient data tables found" });
+                return StatusCode(500, $"An error occurred while Getting the territories: {ex.Message}");
             }
 
         }
@@ -1172,23 +1187,30 @@ namespace CRM_V5_API.Controllers.Modules.Master
         [Service.AuthorizeAttribute]
         public IActionResult GetSPOByTerritoryId(string TerritoryId)
         {
-            APIResponse response = new APIResponse();
-            TerritoryManagementComponent tmc = new TerritoryManagementComponent();
-            var SPOData = tmc.GetSPODetailsByTerritoryId(TerritoryId,_configuration.GetConnectionString("ConnectionString").ToString());
+            try
+            {
+                APIResponse response = new APIResponse();
+                TerritoryManagementComponent tmc = new TerritoryManagementComponent();
+                var data = _tokenService.GetUserData();
+                if (data == null)
+                    return Unauthorized();
 
-            if (SPOData != null)
-            {
-                return Ok(SPOData);
+                var SPOData = tmc.GetSPODetailsByTerritoryId(TerritoryId, _configuration.GetConnectionString("ConnectionString").ToString());
+
+                if (SPOData != null)
+                {
+                    return Ok(SPOData);
+                }
+                else
+                {
+                    return NotFound(new APIResponse { StatusCode = 100, Message = "Data not found " });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return NotFound(new APIResponse { StatusCode = 100, Message = "Data not found " });
+                return StatusCode(500, $"An error occurred while Getting the SPO: {ex.Message}");
             }
 
         }
-
-
-
-
     }
 }

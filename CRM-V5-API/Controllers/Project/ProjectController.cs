@@ -2,7 +2,10 @@
 using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
+using StackExchange.Redis;
+using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Controllers.Project
 {
@@ -11,10 +14,12 @@ namespace CRM_V5_API.Controllers.Project
     public class ProjectController : ControllerBase
     {
         public readonly IConfiguration _configuration;
+        private readonly ITokenService _tokenService;
 
-        public ProjectController(IConfiguration configuration)
+        public ProjectController(IConfiguration configuration, ITokenService tokenService)
         {
             _configuration = configuration;
+            _tokenService = tokenService;
         }
 
         [HttpPost("CreateProject")]
@@ -24,20 +29,29 @@ namespace CRM_V5_API.Controllers.Project
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var createProject = PC.CreateProject(projectList);
-                if (createProject != null)
+                var data = _tokenService.GetUserData();
+                var role = data.UserRole;
+                if (data != null && role!=null)
                 {
-                    string successMessage = "Project Has Been Created ";
-                    return Ok(new
+                    var createProject = PC.CreateProject(projectList, role);
+                    if (createProject != null)
                     {
-                        createProject = createProject,
-                        successMessage = successMessage
-                    });
+                        string successMessage = "Project Has Been Created ";
+                        return Ok(new
+                        {
+                            createProject = createProject,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode(404,"Failed to create a project.");
+                    }
                 }
                 else
                 {
-                    return BadRequest();
-                }               
+                    return StatusCode(404, "Not Found");
+                }
             }
             catch (Exception ex)
             {
@@ -45,78 +59,86 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
-
-        //[HttpGet("GetPendingProjects")]
-        //[Service.AuthorizeAttribute]
-        //public IActionResult GetPendingProjects()
-        //{
-        //    try
-        //    {
-        //        ProjectComponent PC = new ProjectComponent(_configuration);
-        //        var pendingProjects = PC.GetProjectByStatus((int)enProjectStatus.Pending);
-        //        if (pendingProjects != null)
-        //        {
-        //            return Ok(new
-        //            {
-        //                pendingProjects = pendingProjects
-        //            });
-        //        }
-        //        else
-        //        {
-        //            return BadRequest();
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, $"An error occurred while Getting the Pending project: {ex.Message}");
-        //    }
-        //}
-
-        //[HttpGet("GetRejectProjects")]
-        //[Service.AuthorizeAttribute]
-        //public IActionResult GetRejectProjects()
-        //{
-        //    try
-        //    {
-        //        ProjectComponent PC = new ProjectComponent(_configuration);
-        //        var rejectProjects = PC.GetProjectByStatus((int)enProjectStatus.Reject);
-        //        if (rejectProjects != null)
-        //        {
-        //            return Ok(new
-        //            {
-        //                rejectProjects = rejectProjects
-        //            });
-        //        }
-        //        else
-        //        {
-        //            return BadRequest();
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, $"An error occurred while Getting the Reject project: {ex.Message}");
-        //    }
-        //}
-
-        [HttpGet("ProjectDuration/{id}")]
-        //[Service.Authorize]
-        public IActionResult ProjectDuration(int id)
+        [HttpPut("EditProject")]
+        [Service.AuthorizeAttribute]
+        public IActionResult EditProject(int projectId , [FromBody] DAS_DD_Project projectData, bool IsApproved)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var projectDuration = PC.ProjectDuration(id);
-                if (projectDuration != 0)
-                {
-                    return Ok(new
+                var data = _tokenService.GetUserData();
+                if (data != null && projectData!=null) {
+                    if (IsApproved)
                     {
-                        projectDuration = projectDuration
-                    });
+                        int projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                        projectData.ProjectStatus = projectStatus;
+                    }
+                    else
+                    {
+                        int projectStatus = PC.RejectStatusByRole(data.UserRole);
+                        projectData.ProjectStatus = projectStatus;
+                    }
+
+                    var UpdatedProject = PC.EditProject(projectId, projectData);
+
+                    if (UpdatedProject != null)
+                    {
+                        string successMessage = "Project has been updated successfully.";
+                        return Ok(new
+                        {
+                            updatedProject = UpdatedProject,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode(404, "Failed to update project.");
+                    }
                 }
                 else
                 {
-                    return BadRequest();
+                    return StatusCode(404, "Not Found.");
+                }               
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Edit the project: {ex.Message}");
+            }
+        }
+
+
+        [HttpGet("PendingRequestAtMyEnd")]
+        [Service.AuthorizeAttribute]
+        public IActionResult PendingRequestAtMyEnd(int projectStatusId)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+               
+                if (data != null)
+                {
+                    var role = data.UserRole;
+                    var teamId = data.TeamId;
+
+                    var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
+                    if (pendingProjects != null)
+                    {
+                        return Ok(new
+                        {
+                            approvedProjects = pendingProjects
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode(404, "Failed to fetch the details");
+                    }
                 }
+                else
+                {
+                    return StatusCode(404,"Not Found");
+                }
+                
             }
             catch (Exception ex)
             {
@@ -124,32 +146,45 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
-
-        [HttpGet("GetApprovedProjects")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetApprovedProjects()
+        [HttpGet("GetProjects")]
+        [Service.Authorize]
+        public IActionResult GetProjects(int status)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var approvedProjects = PC.GetProjectByStatus((int)enProjectStatus.Approved);
-                if (approvedProjects != null)
+                var data = _tokenService.GetUserData();
+                if (data != null)
                 {
-                    return Ok(new
+                    var teamId = data.TeamId;
+                    var roleUser = data.UserRole;
+
+                    var GetProjects = PC.GetProjectList(teamId, roleUser, status);
+
+                    if (GetProjects != null)
                     {
-                        approvedProjects = approvedProjects
-                    });
+                        return Ok(new
+                        {
+                            rejectProjectList = GetProjects
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode(404, "Failed to fetch the Details of Projects");
+                    }
                 }
                 else
                 {
-                    return BadRequest();
+                    return StatusCode(404, "Not Found");
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"An error occurred while Getting the Approved project: {ex.Message}");
+                return StatusCode(500, $"An error occurred while Getting the Details of project: {ex.Message}");
             }
         }
+
+
 
 
     }

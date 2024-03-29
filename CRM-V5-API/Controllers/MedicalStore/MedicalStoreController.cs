@@ -22,23 +22,50 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
         [HttpGet("GetMedicalStore")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetMedicalStore(string token)
+        public IActionResult GetMedicalStore()
         {
-
-            MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
-            var MedicalStoreData = ms.GetMedicalStoreList();
-            return Ok(MedicalStoreData);
+            try
+            {
+                MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+                var data = _tokenService.GetUserData();
+                
+                if (data == null)                
+                    return StatusCode(401, "Unauthorized Access");                
+                
+                var MedicalStoreData = ms.GetMedicalStoreList();
+                if (MedicalStoreData != null)
+                    return Ok(MedicalStoreData);
+                else
+                    return StatusCode(404, "Not Found");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while fetch the Medical Store details: {ex.Message}");
+            }
         }
 
         [HttpGet("GetCustomerDetails")]
         [Service.AuthorizeAttribute]
         public IActionResult GetCustomerDetails()
         {
+            try
+            {
+                MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+                var data = _tokenService.GetUserData();
 
-            MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
-            _tokenService.GetUserData();
-            var customerDetail = ms.GetCustomerDetails();
-            return Ok(customerDetail);
+                if (data == null)
+                    return StatusCode(401, "Unauthorized Access");
+
+                var customerDetail = ms.GetCustomerDetails();
+                if (customerDetail != null)
+                    return Ok(customerDetail);
+                else
+                    return StatusCode(404, "Not Found");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while fetch the Customer details: {ex.Message}");
+            }
         }
 
     }

@@ -24,16 +24,24 @@ namespace CRM_V5_API.Controllers.Product
         [Service.AuthorizeAttribute]
         public IActionResult GetProduct()
         {
-            ProductComponent pc = new ProductComponent(_configuration);
-            var productData = pc.GetAllProducts();
-            if (productData != null)
+            try
             {
-                return Ok(productData);
+                ProductComponent pc = new ProductComponent(_configuration);
+                var productData = pc.GetAllProducts();
+                if (productData != null)
+                {
+                    return Ok(productData);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
             }
-            else
+            catch(Exception ex)
             {
-                return BadRequest();
+                return StatusCode(500, $"An error occurred while fetch the product details: {ex.Message}");
             }
+            
         }
 
 
@@ -41,15 +49,22 @@ namespace CRM_V5_API.Controllers.Product
         [Service.AuthorizeAttribute]
         public IActionResult GetFelloApprover(string designationCode)
         {
-            ProductComponent pc = new ProductComponent(_configuration);
-            var productData = pc.GetFellowApprovers(designationCode);
-            if (productData != null)
+            try
             {
-                return Ok(productData);
+                ProductComponent pc = new ProductComponent(_configuration);
+                var productData = pc.GetFellowApprovers(designationCode);
+                if (productData != null)
+                {
+                    return Ok(productData);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return BadRequest();
+                return StatusCode(500, $"An error occurred while fetch the Fellow approver details: {ex.Message}");
             }
         }
 
@@ -59,15 +74,22 @@ namespace CRM_V5_API.Controllers.Product
         [Service.AuthorizeAttribute]
         public IActionResult GetTeam()
         {
-            ProductComponent pc = new ProductComponent(_configuration);
-            var productData = pc.GetAllTeams();
-            if (productData != null)
+            try
             {
-                return Ok(productData);
+                ProductComponent pc = new ProductComponent(_configuration);
+                var productData = pc.GetAllTeams();
+                if (productData != null)
+                {
+                    return Ok(productData);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return BadRequest();
+                return StatusCode(500, $"An error occurred while fetch the Fellow approver details: {ex.Message}");
             }
         }
 
@@ -75,15 +97,22 @@ namespace CRM_V5_API.Controllers.Product
         [Service.AuthorizeAttribute]
         public IActionResult GetProductUnitsAndRate(string productId)
         {
-            ProductComponent pc = new ProductComponent(_configuration);
-            var productData = pc.GetProductUnitsAndRate(productId);
-            if (productData != null)
+            try
             {
-                return Ok(productData);
+                ProductComponent pc = new ProductComponent(_configuration);
+                var productData = pc.GetProductUnitsAndRate(productId);
+                if (productData != null)
+                {
+                    return Ok(productData);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                return BadRequest();
+                return StatusCode(500, $"An error occurred while fetch the Fellow approver details: {ex.Message}");
             }
         }
 

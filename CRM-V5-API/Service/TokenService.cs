@@ -1,15 +1,17 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.Models.Security;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Claims;
 using System.Text;
 using static CRM_V5_API.Controllers.Security.SecurityController;
-
-
+using Microsoft.AspNetCore.Http;
+using System.Web.Http;
 
 namespace CRM_V5_API.Service
 {
@@ -89,9 +91,13 @@ namespace CRM_V5_API.Service
 
                 return (JwtSecurityToken)validatedToken;
             }
-            catch
+            catch (Exception ex)
             {
-                throw new Exception("Invalid Token ");
+                var response = new HttpResponseMessage(HttpStatusCode.Unauthorized)
+                {
+                    Content = new StringContent("Unauthorized Access")
+                };
+                throw new HttpResponseException(response);
             }
         }
         public bool IsTokenExpired(string token)
@@ -115,7 +121,11 @@ namespace CRM_V5_API.Service
             }
             catch (Exception ex)
             {
-                throw new Exception("Invalid Token ");
+                var response = new HttpResponseMessage(HttpStatusCode.InternalServerError)
+                {
+                    Content = new StringContent("Intername Server Error")
+                };
+                throw new HttpResponseException(response);
             }
 
         }
