@@ -1,14 +1,10 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
-using CRM_V5_API.Models.Modules.Setup;
-using CRM_V5_API.Models.Product;
-using CRM_V5_API.Models.Project;
-using CRM_V5_API.Models.Security;
-using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Drawing;
-using System.Net.NetworkInformation;
+using System.Collections.Generic;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -17,11 +13,9 @@ namespace CRM_V5_API.Models.DAS
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
         private readonly string connectionString;
-        //static readonly DataServices dataService = new DataServices(_configuration);
 
         public DASComponent(IConfiguration configuration)
         {
-            //_configuration = configuration;
             connectionString = configuration.GetConnectionString("ConnectionString");
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
@@ -90,20 +84,20 @@ namespace CRM_V5_API.Models.DAS
                 {
                     das.ProjectId = (int)reader["ProjectId"];
                     das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                    das.TerritoryId = reader["TerritoryId"].ToString();
-                    das.TeamId = reader["TeamId"].ToString();
-                    das.TeamName = reader["Name"].ToString();
-                    das.SPO_Name = reader["SPO_Name"].ToString();
+                    das.TerritoryId = reader["TerritoryId"].ToString()!;
+                    das.TeamId = reader["TeamId"].ToString()!;
+                    das.TeamName = reader["Name"].ToString()!;
+                    das.SPO_Name = reader["SPO_Name"].ToString()!;
                     das.CustomerDetail = new CustomerDetails
                     {
-                        CustomerName = reader["CustomerName"].ToString(),
-                        CustomerCode = reader["CustomerCode"].ToString(),
-                        Speciality = reader["CustomerSpeciality"].ToString(),
-                        City = reader["CustomerCity"].ToString()
+                        CustomerName = reader["CustomerName"].ToString()!,
+                        CustomerCode = reader["CustomerCode"].ToString()!,
+                        Speciality = reader["CustomerSpeciality"].ToString()!,
+                        City = reader["CustomerCity"].ToString()!
                     };
                     das.Honorarium = (decimal)reader["Honorarium"];
-                    das.AcademicSpeciality = reader["AcademicSpeciality"].ToString();
-                    das.Beneficiary = reader["Beneficiary"].ToString();
+                    das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
+                    das.Beneficiary = reader["Beneficiary"].ToString()!;
                     das.PaymentMode = (enPaymentMode)reader["PaymentMode"];
                     das.CreatedOn = (DateTime)reader["CreatedOn"];
                 }
@@ -113,14 +107,83 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public GET_DAS_DD_DAS ApproveRejectDAS(string role, int dasId)
+        public List<GET_DAS_DD_DAS> GeDASbyStatus(int teamId, enDASStatus status)
+        {
+            List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _query = @"SELECT * FROM DAS_DD_DASProject AS d
+                INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+                INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
+                WHERE team.TeamId = @TeamId AND d.ProjectStatusId = " + (int)enProjectStatus.Approved;
+
+                if (status == enDASStatus.Pending)
+                {
+                    _query = @"SELECT * FROM DAS_DD_DASProject AS d
+                    INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+                    INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
+                    WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN ({0}, {1}, {2}, {3}, {4}, {5})";
+                    _query = string.Format(_query, (int)enProjectStatus.PendingAtSM, (int)enProjectStatus.PendingAtDSM, (int)enProjectStatus.PendingAtPM, 
+                        (int)enProjectStatus.PendingAtBUH, (int)enProjectStatus.PendingAtTH, (int)enProjectStatus.PendingAtTD);
+                }
+                else if (status == enDASStatus.Rejected)
+                {
+                    _query = @"SELECT * FROM DAS_DD_DASProject AS d
+                    INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+                    INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
+                    WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN ({0}, {1}, {2}, {3}, {4}, {5})";
+                    _query = string.Format(_query, (int)enProjectStatus.RejectBySM, (int)enProjectStatus.RejectByDSM, (int)enProjectStatus.RejectByPM,
+                        (int)enProjectStatus.RejectByBUH, (int)enProjectStatus.RejectByTH, (int)enProjectStatus.RejectByTD);
+                }
+
+                using (SqlCommand cmd = new SqlCommand(_query, con))
+                {
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
+                            das.ProjectId = (int)reader["ProjectId"];
+                            das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
+                            das.TerritoryId = reader["TerritoryId"].ToString()!;
+                            das.TeamId = reader["TeamId"].ToString()!;
+                            das.TeamName = reader["Name"].ToString()!;
+                            das.SPO_Name = reader["SPO_Name"].ToString()!;
+                            das.CustomerDetail = new CustomerDetails
+                            {
+                                CustomerName = reader["CustomerName"].ToString()!,
+                                CustomerCode = reader["CustomerCode"].ToString()!,
+                                Speciality = reader["CustomerSpeciality"].ToString()!,
+                                City = reader["CustomerCity"].ToString()!
+                            };
+                            das.Honorarium = (decimal)reader["Honorarium"];
+                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
+                            das.Beneficiary = reader["Beneficiary"].ToString()!;
+                            das.PaymentMode = (enPaymentMode)reader["PaymentMode"];
+                            das.CreatedOn = (DateTime)reader["CreatedOn"];
+                            dasList.Add(das);
+                        }
+                    }
+                }
+            }
+            return dasList;
+        }
+
+        public GET_DAS_DD_DAS ApproveRejectDAS(string role, int dasId, bool isApproved)
         {
             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _sp = "DD_SP_UPDATEDASSTATUS";
+                int ProjectStatusId = 0;
 
-                int ProjectStatusId = ApprovedDASStatusByRole(role);
+                if (isApproved)
+                    ProjectStatusId = ApproveDASStatusByRole(role);
+                else
+                    ProjectStatusId = RejectDASStatusByRole(role);
+
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
@@ -135,20 +198,20 @@ namespace CRM_V5_API.Models.DAS
                         {
                             das.ProjectId = (int)reader["ProjectId"];
                             das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                            das.TerritoryId = reader["TerritoryId"].ToString();
-                            //das.TeamId = reader["TeamId"].ToString();
-                            //das.TeamName = reader["Name"].ToString();
-                            das.SPO_Name = reader["SPO_Name"].ToString();
+                            das.TerritoryId = reader["TerritoryId"].ToString()!;
+                            das.TeamId = reader["TeamId"].ToString()!;
+                            das.TeamName = reader["Name"].ToString()!;
+                            das.SPO_Name = reader["SPO_Name"].ToString()!;
                             das.CustomerDetail = new CustomerDetails
                             {
-                                CustomerName = reader["CustomerName"].ToString(),
-                                CustomerCode = reader["CustomerCode"].ToString(),
-                                Speciality = reader["CustomerSpeciality"].ToString(),
-                                City = reader["CustomerCity"].ToString()
+                                CustomerName = reader["CustomerName"].ToString()!,
+                                CustomerCode = reader["CustomerCode"].ToString()!,
+                                Speciality = reader["CustomerSpeciality"].ToString()!,
+                                City = reader["CustomerCity"].ToString()!
                             };
                             das.Honorarium = (decimal)reader["Honorarium"];
-                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString();
-                            das.Beneficiary = reader["Beneficiary"].ToString();
+                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
+                            das.Beneficiary = reader["Beneficiary"].ToString()!;
                             das.PaymentMode = (enPaymentMode)reader["PaymentMode"];
                             das.CreatedOn = (DateTime)reader["CreatedOn"];
                         }
@@ -157,6 +220,7 @@ namespace CRM_V5_API.Models.DAS
             }
             return das;
         }
+
 
 
         public void SaveQuotations(List<Quotation> quotations, int id, string connectionString)
@@ -193,11 +257,10 @@ namespace CRM_V5_API.Models.DAS
             File.WriteAllBytes(filePath, imageData);
 
             return fileName;
-            //return "";
         }
 
 
-        public int ApprovedDASStatusByRole(string role)
+        public int ApproveDASStatusByRole(string role)
         {
             role = role.ToLower();
             if (role == "sm")
@@ -212,6 +275,25 @@ namespace CRM_V5_API.Models.DAS
                 return (int)enProjectStatus.PendingAtTD;
             else if (role == "td")
                 return (int)enProjectStatus.Approved;
+            else
+                return 0;
+        }
+
+        public int RejectDASStatusByRole(string role)
+        {
+            role = role.ToLower();
+            if (role == "sm")
+                return (int)enProjectStatus.RejectBySM;
+            else if (role == "dsm")
+                return (int)enProjectStatus.RejectByDSM;
+            else if (role == "pm")
+                return (int)enProjectStatus.RejectByPM;
+            else if (role == "buh")
+                return (int)enProjectStatus.RejectByBUH;
+            else if (role == "th")
+                return (int)enProjectStatus.RejectByTH;
+            else if (role == "td")
+                return (int)enProjectStatus.RejectByTD;
             else
                 return 0;
         }

@@ -1,4 +1,5 @@
-﻿using CRM_V5_API.Models.DAS;
+﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,7 +19,7 @@ public class DASController : ControllerBase
     }
 
     [HttpPost("CreateDAS")]
-    //[Service.Authorize]
+    [Service.Authorize]
     public IActionResult CreateDAS([FromBody] DAS_DD_DAS request)
     {
         try
@@ -41,7 +42,7 @@ public class DASController : ControllerBase
 
 
     [HttpGet("GetDAS")]
-    //[Service.Authorize]
+    [Service.Authorize]
     public IActionResult GetDAS(int dasId)
     {
         try
@@ -61,15 +62,79 @@ public class DASController : ControllerBase
         }
     }
 
-
-
-    [HttpGet("ApproveRejectDAS")]
-    //[Service.Authorize]
-    public IActionResult ApproveRejectDAS(int dasId)
+    [HttpGet("GetPendingDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetPendingDAS(int teamId)
     {
         try
         {
-            var das = new DASComponent(_configuration).ApproveRejectDAS(ProjectStatusId, dasId);
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+
+    [HttpGet("GetApprovedDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetApprovedDAS(int teamId)
+    {
+        try
+        {
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+
+    [HttpGet("GetRejectedDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetRejectedDAS(int teamId)
+    {
+        try
+        {
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+
+
+
+    [HttpGet("ApproveRejectDAS/{dasId}/{isApproved}")]
+    [Service.Authorize]
+    public IActionResult ApproveRejectDAS(int dasId, bool isApproved)
+    {
+        try
+        {
+            var role = _tokenService.GetUserData().UserRole;
+            var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved);
             if (das != null)
                 return Ok(new
                 {
