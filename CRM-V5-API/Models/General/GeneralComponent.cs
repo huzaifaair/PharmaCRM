@@ -32,7 +32,118 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
-        
+
+
+        public static DataTable GetDistributor(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorsDataSet = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_GetDistributor";
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                billsStoredProc.Execute(DistributorsDataSet, "Teams");
+                if (DistributorsDataSet.Tables.Count > 0)
+                {
+                    return DistributorsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetDistributorRetailer(string companyid, string DistributorId, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorsDataSet = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_GetDistributorRetailer";
+
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+
+                            new SqlParameter("@compCode", companyid),
+                            new SqlParameter("@DistributorId", DistributorId)
+                     }
+                );
+
+                billsStoredProc.Execute(DistributorsDataSet, "Teams");
+                if (DistributorsDataSet.Tables.Count > 0)
+                {
+                    return DistributorsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetCity(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorsDataSet = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_GetCity";
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                billsStoredProc.Execute(DistributorsDataSet, "Teams");
+                if (DistributorsDataSet.Tables.Count > 0)
+                {
+                    return DistributorsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetBrick(string companyid, string CityId, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorsDataSet = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_GetBrick";
+
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+
+                            new SqlParameter("@compCode", companyid),
+                            new SqlParameter("@CityId", CityId)
+                     }
+                );
+
+                billsStoredProc.Execute(DistributorsDataSet, "Teams");
+                if (DistributorsDataSet.Tables.Count > 0)
+                {
+                    return DistributorsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetEmployeeType(string companyid, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
