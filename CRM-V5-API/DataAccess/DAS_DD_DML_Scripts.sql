@@ -162,9 +162,17 @@ CREATE TABLE DAS_DD_DASVendorQuotation(
     [Vendorname] varchar(20),
     [Amount] decimal(18,2),
     [FilePath] NVARCHAR(max),
+    [IsRecommended] bit,
     DASId INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
 );
 
+
+CREATE TABLE DAS_DD_AcademicService(
+    Id int primary key,
+    [Description] varchar(20),
+    [ApprovedBy] int,
+    [ApprovedOn] DATETIME
+);
 
 CREATE PROCEDURE DD_SP_GETDAS
     @DASId INT

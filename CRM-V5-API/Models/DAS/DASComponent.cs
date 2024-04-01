@@ -107,7 +107,7 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS> GeDASbyStatus(int teamId, enDASStatus status)
+        public List<GET_DAS_DD_DAS> GeDASbyStatus(string teamId, enDASStatus status)
         {
             List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -123,7 +123,7 @@ namespace CRM_V5_API.Models.DAS
                     INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                     INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
                     WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN ({0}, {1}, {2}, {3}, {4}, {5})";
-                    _query = string.Format(_query, (int)enProjectStatus.PendingAtSM, (int)enProjectStatus.PendingAtDSM, (int)enProjectStatus.PendingAtPM, 
+                    _query = string.Format(_query, (int)enProjectStatus.PendingAtSM, (int)enProjectStatus.PendingAtDSM, (int)enProjectStatus.PendingAtPM,
                         (int)enProjectStatus.PendingAtBUH, (int)enProjectStatus.PendingAtTH, (int)enProjectStatus.PendingAtTD);
                 }
                 else if (status == enDASStatus.Rejected)
@@ -221,14 +221,10 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-
-
-        public void SaveQuotations(List<Quotation> quotations, int id, string connectionString)
+        public void SaveQuotations(List<Quotation> quotations, int id)
         {
-            string insertQuery = @"
-        INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, DASId) 
-        VALUES (@Vendorname, @Amount, @FilePath, @DASId);
-    ";
+            string insertQuery = @"INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
+        VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);";
 
             foreach (Quotation quotation in quotations)
             {
@@ -240,6 +236,7 @@ namespace CRM_V5_API.Models.DAS
                     {
                         cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
                         cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
+                        cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
                         cmd.Parameters.AddWithValue("@FilePath", file);
                         cmd.Parameters.AddWithValue("@DASId", id);
                         cmd.ExecuteNonQuery();
@@ -340,6 +337,7 @@ namespace CRM_V5_API.Models.DAS
     {
         public string Vendorname { get; set; }
         public decimal Amount { get; set; }
+        public bool IsRecommended { get; set; }
         public string File { get; set; }
     }
 

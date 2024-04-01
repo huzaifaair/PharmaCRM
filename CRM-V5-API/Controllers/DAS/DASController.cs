@@ -64,10 +64,11 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDAS/{teamId}")]
     [Service.Authorize]
-    public IActionResult GetPendingDAS(int teamId)
+    public IActionResult GetPendingDAS()
     {
         try
         {
+            string teamId = _tokenService.GetUserData().TeamId ?? "";
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
             if (das != null)
                 return Ok(new
@@ -85,10 +86,11 @@ public class DASController : ControllerBase
 
     [HttpGet("GetApprovedDAS/{teamId}")]
     [Service.Authorize]
-    public IActionResult GetApprovedDAS(int teamId)
+    public IActionResult GetApprovedDAS()
     {
         try
         {
+            string teamId = _tokenService.GetUserData().TeamId ?? "";
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
             if (das != null)
                 return Ok(new
@@ -106,10 +108,11 @@ public class DASController : ControllerBase
 
     [HttpGet("GetRejectedDAS/{teamId}")]
     [Service.Authorize]
-    public IActionResult GetRejectedDAS(int teamId)
+    public IActionResult GetRejectedDAS()
     {
         try
         {
+            string teamId = _tokenService.GetUserData().TeamId ?? "";
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
             if (das != null)
                 return Ok(new
@@ -143,6 +146,26 @@ public class DASController : ControllerBase
                 });
             else
                 return BadRequest();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+        }
+    }
+
+    [HttpPost("CreateQuotation")]
+    [Service.Authorize]
+    public IActionResult CreateQuotation(int dasId, [FromBody] List<Quotation> request)
+    {
+        try
+        {
+            new DASComponent(_configuration).SaveQuotations(request, dasId);
+
+            return Ok(new
+            {
+                createProject = "Quotation added successfully.",
+                successMessage = "DAS Has Been Created"
+            });
         }
         catch (Exception ex)
         {
