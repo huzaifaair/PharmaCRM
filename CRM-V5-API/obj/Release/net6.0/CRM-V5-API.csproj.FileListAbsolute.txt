@@ -211,3 +211,5 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\CRM-V5-AP
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\CRM-V5-API.genruntimeconfig.cache
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\ref\CRM-V5-API.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Release\net6.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Release\net6.0\System.Net.Http.Formatting.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\bin\Release\net6.0\System.Web.Http.dll

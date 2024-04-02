@@ -174,20 +174,17 @@ namespace CRM_V5_API.Controllers.Security
                             child = AddChildMenuItems(drRootMenu["FormID"].ToString(), tblNonRootMenuItems)
                         };
 
-                        //if (obj.Text == "Favourites" || (obj.Child != null))
-                        //{
-                        //    list.Add(obj);
-                        //}
+                        
 
 
                         if (obj.Text == "Favourites" || (obj.child != null && !RemoveParent(obj)))
                         {
                             list.Add(obj);
                         }
-                       // break;
+                       
                     }
 
-                    // return new ObjectResult(list);
+                    
 
                     return Ok(list);
                 }
@@ -196,16 +193,6 @@ namespace CRM_V5_API.Controllers.Security
                     return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error in Code");
                 }
             }
-            //catch (SpecificException ex)
-            //{
-            //    // Handle SpecificException
-            //    return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
-            //}
-            //catch (AnotherSpecificException ex)
-            //{
-            //    // Handle AnotherSpecificException
-            //    return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
-            //}
             catch (Exception ex)
             {
                 // Handle any other unexpected exceptions

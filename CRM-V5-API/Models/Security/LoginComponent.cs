@@ -93,7 +93,7 @@ namespace CRM_V5_API.Models.Security
 
 
             DataSet UserDS = new DataSet();
-            string strQuery = "SELECT dbo.FN_GetUserIdBYuseridCode('" + _UserId + "') as UserId";
+            string strQuery = "SELECT dbo.FN_GetUserIdBYuseridCode('" + _UserIdCode + "') as UserId";
             string strTemp = dataservice.ExecuteReader(strQuery, ref UserDS);
             if (UserDS != null && UserDS.Tables[0].Rows.Count != 0)
             {
@@ -926,7 +926,8 @@ namespace CRM_V5_API.Models.Security
                 //string _TotalMenuChunks = utilities.GetTotalChunksInRedis($"{_UserId}PharmaCRMv2{_CompanyId}GenerateMenuTotalChunks",_configuration);
 
                 if (string.IsNullOrEmpty(_TotalMenuChunks))
-                {
+                //if (1==1)
+                    {
                     LoginComponent logComp = new LoginComponent(_configuration);
 
                     DataTable dtMenu = logComp.GetMenuData(applicationId, _UserId, _CompanyId, _Culture, _configuration);
