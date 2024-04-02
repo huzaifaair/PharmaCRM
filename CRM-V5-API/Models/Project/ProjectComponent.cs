@@ -604,6 +604,70 @@ namespace CRM_V5_API.Models.Project
                 return 0;
         }
 
+        public DASCreationForWeb DASCreationAndProject(DASCreationForWeb project, string role)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string insertProcedure = "DD_SP_InsertProject";
+                SqlCommand cmd = new SqlCommand(insertProcedure, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                project.ProjectStatus = (int)enProjectStatus.PendingAtSM;
+                project.CreatedBy = role;
+
+                cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
+                cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
+                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
+                cmd.Parameters.AddWithValue("@CustomerCode",project.CustomerDetail.CustomerCode);
+                cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
+                cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
+                cmd.Parameters.AddWithValue("@LastClosingMonth", project.LastClosingMonth);
+                cmd.Parameters.AddWithValue("@TrackingRequest", project.TrackingRequest);
+                cmd.Parameters.AddWithValue("@ProjectDuration", project.Duration);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
+                cmd.Parameters.AddWithValue("@CreatedBy", role);
+
+                if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
+                    throw new ArgumentException("RequestCreatedOn is not within valid range.");
+                else
+                    cmd.Parameters.AddWithValue("@RequestCreatedOn", project.RequestCreatedOn);
+
+                con.Open();
+                int projectId = Convert.ToInt32(cmd.ExecuteScalar());
+                project.ProjectId = projectId;
+
+                if (project.MedicalStores.Count() > 0)
+                {
+                    foreach (var medicalStore in project.MedicalStores)
+                    {
+                        SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
+                    }
+                }
+
+                if (project.Products.Count() > 0)
+                {
+                    foreach (var product in project.Products)
+                    {
+                        SaveProjectProducts(con, project.ProjectId, project.Products);
+                    }
+                }
+
+                if (project.Teams.Count() > 0)
+                {
+                    foreach (var team in project.Teams)
+                    {
+                        string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
+                        using (SqlConnection con1 = new SqlConnection(connectionString1))
+                        {
+                            SaveTeams(con1, projectId, project.Teams);
+                        }
+                    }
+                }
+            }
+            return project;
+        }
+
 
 
 
@@ -612,7 +676,7 @@ namespace CRM_V5_API.Models.Project
             public int ProjectId { get; set; }
             public string TerritoryId { get; set; }
             public string SPO_Name { get; set; }
-            public CustomerDetails CustomerDetail { get; set; }
+            public CustomerDetail CustomerDetail { get; set; }
             public DateTime LastClosingMonth { get; set; }
             public DateTime TrackingRequest { get; set; }
             public int ProjectDuration { get; set; }
