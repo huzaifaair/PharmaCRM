@@ -184,6 +184,44 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
+        [HttpPost("DASCreationForWeb")]
+        [Service.AuthorizeAttribute]
+        public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+                var role = data.UserRole;
+                
+                if (data != null && role != null)
+                {
+                    var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+
+                    if (DASCreationForWeb != null)
+                    {
+                        string successMessage = "DASCreationForWeb Project Has Been Created ";
+                        return Ok(new
+                        {
+                            createProject = DASCreationForWeb,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode(404, "Failed to create a DASCreationForWeb.");
+                    }
+                }
+                else
+                {
+                    return StatusCode(404, "Not Found");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while creating the DAS Creation For Web: {ex.Message}");
+            }
+        }
 
 
 
