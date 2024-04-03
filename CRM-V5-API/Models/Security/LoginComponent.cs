@@ -1115,7 +1115,6 @@ namespace CRM_V5_API.Models.Security
             {
                 // Additional logic related to CompanyName if needed
             }
-
             dtOthers.Rows.Add(_Culture, _Culture, _UserIdCode, _UserId, _UserId,
                               $"{_UserId.Trim()}.xml", "", Convert.ToString(Convert.ToInt32(_CompanyId.Trim())),
                               CompanyName, CompanyName_UserWise, _GetBaseCompanyId, strEmpId.Trim(), "",

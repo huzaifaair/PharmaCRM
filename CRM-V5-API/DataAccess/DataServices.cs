@@ -140,7 +140,7 @@ namespace SoftronicServices
         {
             ErrorHandler objErrorHandler = new ErrorHandler();
             DataProcess objDataProcess = new DataProcess(_configuration);
-            ConString=_configuration.GetConnectionString("SecurityConnectionString");
+            //ConString=_configuration.GetConnectionString("SecurityConnectionString");
 
             objDataProcess.Initialize(ConString, ref objErrorHandler);
 

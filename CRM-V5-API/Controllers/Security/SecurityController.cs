@@ -840,7 +840,7 @@ namespace CRM_V5_API.Controllers.Security
                                " from fn_General_GetFormHeader('" + Utilities.GetApplicationId() + "','" + Culture + "','" + UserId + "','" + CompanyId + "','" + UserEmpId + "','" + _URL + "','" + FormId + "')";
 
                 DataServices _dataService  = new DataServices(_configuration);
-                string result = _dataService.ExecuteReader(query, ref ds);
+                string result = _dataService.ExecuteSecurityReader(query, ref ds);
 
                 if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
                 {
