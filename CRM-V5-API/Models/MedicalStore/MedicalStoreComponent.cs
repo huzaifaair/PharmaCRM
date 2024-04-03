@@ -78,7 +78,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string SP_GetSPODetails = "SELECT top(7) d.*, ds.SpecialityId,  s.SpecialiityName, a.Latitude,  a.Longitude FROM  Doctors d INNER JOIN  DoctorSpeciality ds ON d.DoctorId = ds.DoctorId INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId INNER JOIN  tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID; ";
+                string SP_GetSPODetails = "SELECT top(7) d.*, ds.SpecialityId,  s.SpecialiityName, a.Latitude,  a.Longitude, d.Address1, d.Address2     FROM  Doctors d INNER JOIN  DoctorSpeciality ds ON d.DoctorId = ds.DoctorId INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId INNER JOIN  tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID; ";
                 SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
 
                 con.Open();
@@ -95,7 +95,8 @@ namespace CRM_V5_API.Models.MedicalStore
                         Latitude = Convert.ToDecimal(SPODetailsReader["Latitude"]),
                         Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
                         SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
-                        Speciality = SPODetailsReader["SpecialiityName"].ToString()
+                        Speciality = SPODetailsReader["SpecialiityName"].ToString(),
+                        Address = SPODetailsReader["Address1"].ToString()
                     };
                     spoDataList.Add(spoData);
                 }
@@ -122,15 +123,9 @@ namespace CRM_V5_API.Models.MedicalStore
         public string City { get; set; }
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
+        public string Address { get; set; }
 
     }
-
-
-
-
-
-
-
 
     public class MedicalStoreList
     {

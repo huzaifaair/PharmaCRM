@@ -4,12 +4,14 @@ using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc;
 using SoftronicServices;
+using StackExchange.Redis;
 using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
 using System.Drawing;
 using System.Reflection.PortableExecutable;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using static CRM_V5_API.Models.Project.ProjectComponent;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -29,7 +31,7 @@ namespace CRM_V5_API.Models.Project
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
-        public DAS_DD_Project CreateProject(DAS_DD_Project project,string role)
+        public DAS_DD_Project CreateProject(DAS_DD_Project project, string role)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -81,7 +83,7 @@ namespace CRM_V5_API.Models.Project
                 if (project.Teams.Count() > 0)
                 {
                     foreach (var team in project.Teams)
-                    {                       
+                    {
                         string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
                         using (SqlConnection con1 = new SqlConnection(connectionString1))
                         {
@@ -108,12 +110,12 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
 
                 cmd.ExecuteNonQuery();
-            }           
+            }
         }
 
         private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
         {
-            
+
             if (teams == null || teams.Count == 0)
             {
                 return;
@@ -187,7 +189,7 @@ namespace CRM_V5_API.Models.Project
 
                     cmd.ExecuteNonQuery();
                     insertedProductId = (int)insertedIdParameter.Value;
-                    cmd.ExecuteNonQuery();                   
+                    cmd.ExecuteNonQuery();
                 }
             }
             return insertedProductId;
@@ -199,7 +201,7 @@ namespace CRM_V5_API.Models.Project
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                con.Open(); 
+                con.Open();
                 string InsertCompetitorProduct = "DD_SP_InsertCompetitorProduct";
 
                 using (SqlCommand cmd = new SqlCommand(InsertCompetitorProduct, con))
@@ -237,7 +239,7 @@ namespace CRM_V5_API.Models.Project
                         {
                             ProjectDetails project = new ProjectDetails
                             {
-                                
+
                                 ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
                                 TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString(),
                                 SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
@@ -267,12 +269,12 @@ namespace CRM_V5_API.Models.Project
 
 
         public DAS_DD_Project EditProject(int projectId, DAS_DD_Project projectData)
-        {               
+        {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string updateProject = "DD_SP_UpdateProject";
-              
+
                 SqlCommand cmd = new SqlCommand(updateProject, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
@@ -378,7 +380,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@Units", product.Units);
                 cmd.Parameters.AddWithValue("@Value", product.Value);
 
-                
+
                 cmd.ExecuteNonQuery();
 
                 return product.ProductId;
@@ -418,7 +420,7 @@ namespace CRM_V5_API.Models.Project
             {
                 con.Open();
             }
-            
+
             string query = "DD_SP_UpdateProjTeams";
 
             using (SqlCommand cmd = new SqlCommand(query, con))
@@ -445,8 +447,8 @@ namespace CRM_V5_API.Models.Project
                 }
             }
         }
-        
-     
+
+
         public List<ProjectDetails> GetProjectList(string teamId, string roleUser, int status)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
@@ -613,20 +615,26 @@ namespace CRM_V5_API.Models.Project
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                project.ProjectStatus = (int)enProjectStatus.PendingAtSM;
+                project.ProjectStatusId = (int)enProjectStatus.PendingAtSM;
                 project.CreatedBy = role;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
-                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
-                cmd.Parameters.AddWithValue("@CustomerCode",project.CustomerDetail.CustomerCode);
+                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.Name);
+                cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.DoctorCode);
                 cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
                 cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
-                cmd.Parameters.AddWithValue("@LastClosingMonth", project.LastClosingMonth);
-                cmd.Parameters.AddWithValue("@TrackingRequest", project.TrackingRequest);
-                cmd.Parameters.AddWithValue("@ProjectDuration", project.Duration);
-                cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
+                cmd.Parameters.AddWithValue("@ProjectDuration", project.DasDuration);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatusId);
                 cmd.Parameters.AddWithValue("@CreatedBy", role);
+                cmd.Parameters.AddWithValue("@LastClosingMonth", DBNull.Value);
+                cmd.Parameters.AddWithValue("@TrackingRequest", DBNull.Value);
+
+                foreach (var team in project.Teams)
+                {
+                    cmd.Parameters.AddWithValue("@TeamId", team.TeamId);
+                    cmd.Parameters.AddWithValue("@TeamName", team.TeamName);
+                }
 
                 if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
                     throw new ArgumentException("RequestCreatedOn is not within valid range.");
@@ -636,6 +644,26 @@ namespace CRM_V5_API.Models.Project
                 con.Open();
                 int projectId = Convert.ToInt32(cmd.ExecuteScalar());
                 project.ProjectId = projectId;
+
+
+                int DASID = 0;
+
+                if (project.Benificiaries.Count() > 0 && project.AcademicServices.Count() > 0)
+                {
+                    foreach (var item in project.AcademicServices)
+                    {
+                        DASID = SaveAcademicAndBeneficiaries(con, projectId, project.ProjectStatusId, project.AcademicServices, project.Benificiaries);
+                    }
+                }
+
+
+                if (project.vendorQuotations.Count() > 0)
+                {
+                    foreach (var vendor in project.vendorQuotations)
+                    {
+                        SaveVendorQuotation(con, DASID, project.vendorQuotations);
+                    }
+                }
 
                 if (project.MedicalStores.Count() > 0)
                 {
@@ -653,14 +681,14 @@ namespace CRM_V5_API.Models.Project
                     }
                 }
 
-                if (project.Teams.Count() > 0)
+                if (project.SharedTeams.Count() > 0)
                 {
-                    foreach (var team in project.Teams)
+                    foreach (var team in project.SharedTeams)
                     {
                         string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
                         using (SqlConnection con1 = new SqlConnection(connectionString1))
                         {
-                            SaveTeams(con1, projectId, project.Teams);
+                            SaveTeams(con1, projectId, project.SharedTeams);
                         }
                     }
                 }
@@ -668,8 +696,87 @@ namespace CRM_V5_API.Models.Project
             return project;
         }
 
+        public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, List<AcademicService> academicServices, List<Benificiary> beneficiaries)
+        {
+            int dasId = 0;            
+            SqlTransaction transaction = con.BeginTransaction();
+
+            try
+            {
+                foreach (var service in academicServices)
+                {
+                    foreach (var beneficiary in beneficiaries)
+                    {
+                        using (SqlCommand cmd = con.CreateCommand())
+                        {
+                            cmd.Transaction = transaction;
+                            cmd.CommandText = "INSERT INTO DAS_DD_DASProject (ProjectId, ProjectStatusId, AcademicSpeciality, Honorarium, MonthlyInstallments, NoofMonths, PlannedExecutionDate, Beneficiary, Bankname, IBAN, TitleofAccount, PaymentMode) " +
+                                                "OUTPUT INSERTED.DASId VALUES (@ProjectId, @ProjectStatusId, @AcademicSpeciality, @Honorarium, @MonthlyInstallments, @NoofMonths, @PlannedExecutionDate, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @PaymentMode)";
+
+                            cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
+                            cmd.Parameters.AddWithValue("@AcademicSpeciality", service.AcademicSpeciality);
+                            cmd.Parameters.AddWithValue("@Honorarium", service.HonorariumAmount);
+                            cmd.Parameters.AddWithValue("@MonthlyInstallments", service.MonthlyInstallments);
+                            cmd.Parameters.AddWithValue("@NoofMonths", service.noOfMonths);                           
+                            cmd.Parameters.AddWithValue("@Beneficiary", beneficiary.BeneficiaryName);
+                            cmd.Parameters.AddWithValue("@PaymentMode", beneficiary.PaymentMode);
+
+                            if (service.PlannedExecutionDate < SqlDateTime.MinValue.Value || service.PlannedExecutionDate > SqlDateTime.MaxValue.Value)
+                                throw new ArgumentException("PlannedExecutionDate is not within valid range.");
+                            else
+                                cmd.Parameters.AddWithValue("@PlannedExecutionDate", service.PlannedExecutionDate);
 
 
+
+                            if (beneficiary.PaymentMode == enPaymentMode.Online.ToString())
+                            {
+                                cmd.Parameters.AddWithValue("@Bankname", beneficiary.BankName);
+                                cmd.Parameters.AddWithValue("@IBAN", beneficiary.IBAN);
+                                cmd.Parameters.AddWithValue("@TitleofAccount", DBNull.Value);
+                            }
+                            else
+                            {
+                                cmd.Parameters.AddWithValue("@Bankname", DBNull.Value);
+                                cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
+                                cmd.Parameters.AddWithValue("@TitleofAccount", beneficiary.TitleOfAccount);
+                            }
+                            dasId = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                    }
+                }
+
+                transaction.Commit();
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                throw;
+            }
+            return dasId;
+        }
+
+
+        private void SaveVendorQuotation(SqlConnection con, int DasId, List<VendorQuotation> vendorQuotations)
+        {
+
+            string insertQuery = "DD_SP_InsertDASVendorQuotation";
+           
+            SqlCommand cmd = new SqlCommand(insertQuery, con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            foreach (var vender in vendorQuotations)
+            {
+                cmd.Parameters.Clear();
+                cmd.Parameters.AddWithValue("@Vendorname", vender.VenderName);
+                cmd.Parameters.AddWithValue("@Amount", vender.QuotationRPs);
+                cmd.Parameters.AddWithValue("@FilePath", vender.Attacthments);
+                cmd.Parameters.AddWithValue("@DASId", DasId);
+                cmd.Parameters.AddWithValue("@IsRecommended", vender.IsRecommended);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         public class DAS_DD_Project
         {
@@ -683,7 +790,7 @@ namespace CRM_V5_API.Models.Project
             public List<ProjectMedicalStore> MedicalStores { get; set; }
             public List<ProjectProduct> Products { get; set; }
             public List<ProjectTeam> Teams { get; set; }
-            public int ProjectStatus { get; set; }            
+            public int ProjectStatus { get; set; }
             public DateTime RequestCreatedOn { get; set; }
             public string CreatedBy { get; set; }
         }
@@ -691,10 +798,10 @@ namespace CRM_V5_API.Models.Project
         public class ProjectMedicalStore
         {
             public string MedicalStoreId { get; set; }
-            public decimal SalesShare { get; set; }            
+            public decimal SalesShare { get; set; }
         }
 
-      
+
 
         public class ProjectProduct
         {

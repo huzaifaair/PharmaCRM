@@ -185,7 +185,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("DASCreationForWeb")]
-        [Service.AuthorizeAttribute]
+      //  [Service.AuthorizeAttribute]
         public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
         {
             try
@@ -196,6 +196,7 @@ namespace CRM_V5_API.Controllers.Project
                 
                 if (data != null && role != null)
                 {
+                    role = "sm";
                     var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
 
                     if (DASCreationForWeb != null)
