@@ -644,8 +644,7 @@ namespace CRM_V5_API.Models.Project
                 con.Open();
                 int projectId = Convert.ToInt32(cmd.ExecuteScalar());
                 project.ProjectId = projectId;
-
-
+             
                 int DASID = 0;
 
                 if (project.Benificiaries.Count() > 0 && project.AcademicServices.Count() > 0)
@@ -696,7 +695,7 @@ namespace CRM_V5_API.Models.Project
             return project;
         }
 
-        public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, List<AcademicService> academicServices, List<Benificiary> beneficiaries)
+        public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId,  List<AcademicService> academicServices, List<Benificiary> beneficiaries)
         {
             int dasId = 0;            
             SqlTransaction transaction = con.BeginTransaction();
@@ -709,26 +708,28 @@ namespace CRM_V5_API.Models.Project
                     {
                         using (SqlCommand cmd = con.CreateCommand())
                         {
+                            // Assign the ongoing transaction to the SqlCommand
                             cmd.Transaction = transaction;
-                            cmd.CommandText = "INSERT INTO DAS_DD_DASProject (ProjectId, ProjectStatusId, AcademicSpeciality, Honorarium, MonthlyInstallments, NoofMonths, PlannedExecutionDate, Beneficiary, Bankname, IBAN, TitleofAccount, PaymentMode) " +
-                                                "OUTPUT INSERTED.DASId VALUES (@ProjectId, @ProjectStatusId, @AcademicSpeciality, @Honorarium, @MonthlyInstallments, @NoofMonths, @PlannedExecutionDate, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @PaymentMode)";
 
-                            cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                            cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandText = "DD_SP_InsertDASProjectForWeb";
+
                             cmd.Parameters.AddWithValue("@AcademicSpeciality", service.AcademicSpeciality);
                             cmd.Parameters.AddWithValue("@Honorarium", service.HonorariumAmount);
                             cmd.Parameters.AddWithValue("@MonthlyInstallments", service.MonthlyInstallments);
-                            cmd.Parameters.AddWithValue("@NoofMonths", service.noOfMonths);                           
+                            cmd.Parameters.AddWithValue("@NoofMonths", service.noOfMonths);
                             cmd.Parameters.AddWithValue("@Beneficiary", beneficiary.BeneficiaryName);
                             cmd.Parameters.AddWithValue("@PaymentMode", beneficiary.PaymentMode);
+                            cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
 
+                            // Check if PlannedExecutionDate is within valid range
                             if (service.PlannedExecutionDate < SqlDateTime.MinValue.Value || service.PlannedExecutionDate > SqlDateTime.MaxValue.Value)
                                 throw new ArgumentException("PlannedExecutionDate is not within valid range.");
                             else
                                 cmd.Parameters.AddWithValue("@PlannedExecutionDate", service.PlannedExecutionDate);
 
-
-
+                            // Add parameters based on PaymentMode
                             if (beneficiary.PaymentMode == enPaymentMode.Online.ToString())
                             {
                                 cmd.Parameters.AddWithValue("@Bankname", beneficiary.BankName);
@@ -741,8 +742,20 @@ namespace CRM_V5_API.Models.Project
                                 cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                                 cmd.Parameters.AddWithValue("@TitleofAccount", beneficiary.TitleOfAccount);
                             }
-                            dasId = Convert.ToInt32(cmd.ExecuteScalar());
+
+                            // Add output parameter for DASId
+                            SqlParameter dasIdParam = new SqlParameter("@DASId", SqlDbType.Int);
+                            dasIdParam.Direction = ParameterDirection.Output;
+                            cmd.Parameters.Add(dasIdParam);
+
+                            // Execute the stored procedure
+                            cmd.ExecuteNonQuery();
+
+                            // Retrieve the value of DASId from the output parameter
+                            dasId = Convert.ToInt32(cmd.Parameters["@DASId"].Value);
                         }
+
+
                     }
                 }
 

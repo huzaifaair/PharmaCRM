@@ -340,3 +340,37 @@ BEGIN
     INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, DASId, IsRecommended)
     VALUES (@Vendorname, @Amount, @FilePath, @DASId, @IsRecommended)
 END
+
+
+
+
+CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
+    @AcademicSpeciality NVARCHAR(100),
+    @PlannedExecutionDate DATE,
+    @Honorarium DECIMAL(18, 2),
+    @NoofMonths INT,
+    @MonthlyInstallments DECIMAL(18, 2),
+    @PaymentMode NVARCHAR(50),
+    @Beneficiary NVARCHAR(100),
+    @Bankname NVARCHAR(100),
+    @IBAN NVARCHAR(50),
+    @TitleofAccount NVARCHAR(100),
+    @ProjectId INT,
+    @ProjectStatusId INT,
+    @DASId INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
+        AcademicSpeciality, PlannedExecutionDate, Honorarium, NoofMonths, MonthlyInstallments,
+        PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
+        ProjectStatusId
+    )
+    VALUES (
+        @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
+        @PaymentMode, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @ProjectId,
+        @ProjectStatusId
+    );
+    SET @DASId = SCOPE_IDENTITY();
+END
