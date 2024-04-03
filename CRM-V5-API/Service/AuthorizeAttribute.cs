@@ -27,8 +27,8 @@ namespace CRM_V5_API.Service
 
             var bearerAuth = context.HttpContext.Request.Headers[ApiKeyHeaderName].FirstOrDefault()?.ToLower().StartsWith(Bearer) ?? false;
             if (bearerAuth)
-            {
-                string jwtToken = context.HttpContext.Request.Headers[ApiKeyHeaderName].FirstOrDefault().Split(' ')[2];
+            {                
+                string jwtToken = context.HttpContext.Request.Headers[ApiKeyHeaderName].FirstOrDefault().Split(' ')[1];
                 JwtSecurityToken tokenObj = null;
                 try
                 {
