@@ -562,6 +562,14 @@ public class Utilities
             return null;
         return dataset.Tables[0];
     }
+    public static DataTable GetDataTableSecurity(string strQuery)
+    {
+        DataSet dataset = new DataSet();
+        string result = dataService.GetDataWithClauseSecurityDS(strQuery, ref dataset);
+        if (dataset == null || dataset.Tables.Count == 0)
+            return null;
+        return dataset.Tables[0];
+    }
 
     public static string GetTerminalId(HttpContext context)
     {
@@ -988,6 +996,14 @@ public class Utilities
     {
         object obj = null;
         string result = dataService.ExecuteStatement("select " + colName + " from  " + tableName + " where " + whereClause, ref obj, 1);
+        if (obj == null)
+            return "";
+        return obj;
+    }
+    public static object GetScalarSecurityData(string strQuery)
+    {
+        object obj = null;
+        string result = dataService.ExecuteSecurityStatement(strQuery, ref obj, 1);
         if (obj == null)
             return "";
         return obj;

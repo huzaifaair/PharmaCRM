@@ -74,7 +74,21 @@ namespace SoftronicServices
             else
                 return "successful";
         }
-        
+        public string GetDataWithClauseSecurityDS(string strQuery, ref DataSet dataset)
+        {
+            ErrorHandler objErrorHandler = new ErrorHandler();
+            DataProcess objDataProcess = new DataProcess(_configuration);
+            ConString= _configuration.GetConnectionString("SecurityConnectionString");
+            objDataProcess.Initialize(ConString, ref objErrorHandler);
+
+            dataset.Tables.Add(objDataProcess.GetRecordsDT(strQuery, ref objErrorHandler));
+
+            if (objErrorHandler.ErrorOccurred)
+                return objErrorHandler.ErrorMessage;
+            else
+                return "successful";
+        }
+
 
 
 
@@ -106,12 +120,47 @@ namespace SoftronicServices
             else
                 return "successful";
         }
+        public string GetDataWithClauseApplicationDB(string columnNames, string tableName, string whereClause, ref DataSet dataset)
+        {
+            ErrorHandler objErrorHandler = new ErrorHandler();
+            DataProcess objDataProcess = new DataProcess(_configuration);
+            ConString = _configuration.GetConnectionString("ConnectionString");
+            objDataProcess.Initialize(ConString, ref objErrorHandler);
+            
+            dataset = objDataProcess.GetRecords(columnNames, tableName, whereClause, ref objErrorHandler);
+
+            if (objErrorHandler.ErrorOccurred)
+                return objErrorHandler.ErrorMessage;
+            else
+                return "successful";
+        }
 
 
         public string ExecuteReader(string commandStatement, ref DataSet dataset)
         {
             ErrorHandler objErrorHandler = new ErrorHandler();
             DataProcess objDataProcess = new DataProcess(_configuration);
+            ConString=_configuration.GetConnectionString("SecurityConnectionString");
+
+            objDataProcess.Initialize(ConString, ref objErrorHandler);
+
+            DataTable datatable = objDataProcess.ExecuteDataReader(commandStatement, ref objErrorHandler);
+
+            if (objErrorHandler.ErrorOccurred)
+            {
+                return objErrorHandler.ErrorMessage;
+            }
+            else
+            {
+                dataset.Tables.Add(datatable);
+                return "successful";
+            }
+        }
+        public string ExecuteSecurityReader(string commandStatement, ref DataSet dataset)
+        {
+            ErrorHandler objErrorHandler = new ErrorHandler();
+            DataProcess objDataProcess = new DataProcess(_configuration);
+            ConString = _configuration.GetConnectionString("SecurityConnectionString");
 
             objDataProcess.Initialize(ConString, ref objErrorHandler);
 
@@ -136,6 +185,30 @@ namespace SoftronicServices
             ErrorHandler objErrorHandler = new ErrorHandler();
             DataProcess objDataProcess = new DataProcess(_configuration);
 
+            objDataProcess.Initialize(ConString, ref objErrorHandler);
+
+            switch (returnType)
+            {
+                case 1:
+                    returnObject = objDataProcess.ExecuteScalarValue(commandStatement, ref objErrorHandler);
+                    break;
+                case 2:
+                    returnObject = objDataProcess.ExecuteStatement(commandStatement, ref objErrorHandler);
+                    break;
+            }
+
+            if (objErrorHandler.ErrorOccurred)
+                return objErrorHandler.ErrorMessage;
+            else
+                return "successful";
+        }
+        public string ExecuteSecurityStatement(string commandStatement,
+            ref object returnObject,
+            int returnType)
+        {
+            ErrorHandler objErrorHandler = new ErrorHandler();
+            DataProcess objDataProcess = new DataProcess(_configuration);
+            ConString= _configuration.GetConnectionString("SecurityConnectionString");
             objDataProcess.Initialize(ConString, ref objErrorHandler);
 
             switch (returnType)
