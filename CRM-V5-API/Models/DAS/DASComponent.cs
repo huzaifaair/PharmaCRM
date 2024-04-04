@@ -61,7 +61,7 @@ namespace CRM_V5_API.Models.DAS
                 int id = Convert.ToInt32(cmd.ExecuteScalar());
 
                 if (request.Quotations.Count > 0)
-                    SaveQuotations(request.Quotations, id, connectionString);
+                    SaveQuotations(request.Quotations, id);
             }
             return request;
         }

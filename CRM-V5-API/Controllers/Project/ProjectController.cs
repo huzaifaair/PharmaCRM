@@ -24,7 +24,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
+        public IActionResult CreateProject([FromBody] ProjectComponent.DAS_DD_Project projectList)
         {
             try
             {
@@ -61,7 +61,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId , [FromBody] DAS_DD_Project projectData, bool IsApproved)
+        public IActionResult EditProject(int projectId , [FromBody] ProjectComponent.DAS_DD_Project projectData, bool IsApproved)
         {
             try
             {
