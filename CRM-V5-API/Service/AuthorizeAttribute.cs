@@ -27,7 +27,7 @@ namespace CRM_V5_API.Service
 
             var bearerAuth = context.HttpContext.Request.Headers[ApiKeyHeaderName].FirstOrDefault()?.ToLower().StartsWith(Bearer) ?? false;
             if (bearerAuth)
-            {
+            {                
                 string jwtToken = context.HttpContext.Request.Headers[ApiKeyHeaderName].FirstOrDefault().Split(' ')[1];
                 JwtSecurityToken tokenObj = null;
                 try
@@ -63,8 +63,8 @@ namespace CRM_V5_API.Service
             {                              
                 context.Result = new ContentResult
                 {
-                    StatusCode = StatusCodes.Status500InternalServerError,
-                    Content = "Internal Server Error"                  
+                    StatusCode = StatusCodes.Status401Unauthorized,
+                    Content = "Unauthorized Access"                  
                 };
                 return;
             }
