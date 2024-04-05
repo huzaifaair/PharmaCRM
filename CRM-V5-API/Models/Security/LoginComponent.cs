@@ -1243,100 +1243,88 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
-        public DASMobileLogin AuthenticateUserForMobileLogin(string userId, string password)
+        public DASMobileLogin AuthenticateUserForMobileLogin(string username, string password)
         {
 
             string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             DASMobileLogin securityUserData = new DASMobileLogin();
-            
-            password = SoftronicCrypto.Encrypt(password, password, userId.ToLower());
+            username = username.ToLower();
+            password = SoftronicCrypto.Encrypt(password, password, username.ToLower());
 
-            try
+            using (SqlConnection con = new SqlConnection(SecurityconnectionString))
             {
-                using (SqlConnection con = new SqlConnection(SecurityconnectionString))
+                string GetUserSP = "SP_EXTERNAL_SECURITY_USERMAPPING";
+                string Db = "HCMS";
+                SqlCommand cmd = new SqlCommand(GetUserSP, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@DBName", Db);
+                cmd.Parameters.AddWithValue("@UserId", username);
+
+                con.Open();
+                SqlDataReader GetUserReader = cmd.ExecuteReader();
+
+                if (GetUserReader.Read())
                 {
-                    string GetUserSP = "DD_SP_GetUserData";
-                    string GetUserMappingSP = "DD_SP_GetUserMappingData";
-                    
-                    SqlCommand cmd = new SqlCommand(GetUserSP, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@UserId", userId);
-                    cmd.Parameters.AddWithValue("@Password", password);
+                    securityUserData.UserId = GetUserReader["UserID"].ToString();
+                    securityUserData.UserName = GetUserReader["Username"].ToString();
+                    securityUserData.Password = GetUserReader["Password"].ToString();
+                    securityUserData.EmployeeId = GetUserReader["EmpId"].ToString();
+                    securityUserData.Name = GetUserReader["FullName"].ToString();
 
-                    con.Open();
-                    SqlDataReader GetUserReader = cmd.ExecuteReader();
+                }
+                GetUserReader.Close();
 
-                    if (GetUserReader.Read())
+                if (securityUserData.UserId == username && securityUserData.Password == password)
+                {
+                    using (SqlConnection con1 = new SqlConnection(connectionString))
                     {
-                        securityUserData.UserId = GetUserReader["UserId"].ToString();
-                        securityUserData.Password = GetUserReader["Password"].ToString();
-                        securityUserData.UserName = GetUserReader["Username"].ToString();
-                    }
-                    GetUserReader.Close();
+                        string GetEmployeeData = "DD_SP_GetEmployeeData";
 
-                    if (!string.IsNullOrEmpty(securityUserData.UserId))
-                    {
-                        SqlCommand cmd1 = new SqlCommand(GetUserMappingSP, con);
-                        cmd1.CommandType = CommandType.StoredProcedure;
-                        cmd1.Parameters.AddWithValue("@UserId", securityUserData.UserId);
+                        SqlCommand cmd1 = new SqlCommand(GetEmployeeData, con1);
+                        cmd1.CommandType = CommandType.StoredProcedure; // Change cmd to cmd1 here
+                        cmd1.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
 
-                        SqlDataReader GetUserMappingReader = cmd1.ExecuteReader(); 
-                        if (GetUserMappingReader.Read())
+                        con1.Open();
+                        SqlDataReader GetEmployeeReader = cmd1.ExecuteReader();
+
+                        if (GetEmployeeReader.Read())
                         {
-                            securityUserData.CompanyCode = GetUserMappingReader["CCode"].ToString();
-                            securityUserData.EmployeeId = GetUserMappingReader["EmployeeId"].ToString();
+                            securityUserData.Name = GetEmployeeReader["Name"].ToString();
+                            securityUserData.Email = GetEmployeeReader["Email"].ToString();
+                            securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
+                            securityUserData.DepartmentId = GetEmployeeReader["dptId"].ToString();
+                            securityUserData.DepartmentName = GetEmployeeReader["Department"].ToString();
+                            securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
+                            securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
+                            securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
+                            securityUserData.City = GetEmployeeReader["city"].ToString();
+                            securityUserData.TeamId = securityUserData.DepartmentId;
+
                         }
-                        GetUserMappingReader.Close();
+                        GetEmployeeReader.Close();
+
+                        string GetClosingLastMonth = "SELECT TOP 1 * FROM ss_DataImport_Log ORDER BY FinalizationDate DESC";
+                        SqlCommand cmd2 = new SqlCommand(GetClosingLastMonth, con1);
+                        SqlDataReader closingMonthReader = cmd2.ExecuteReader();
+                        if (closingMonthReader.Read())
+                        {
+                            securityUserData.LastCLosingMonth = Convert.ToDateTime(closingMonthReader["FinalizationDate"]);
+                        }
+                        closingMonthReader.Close();
                     }
+                    return securityUserData;
+                }
+                else
+                {
+                    return null;
                 }
 
-                using (SqlConnection con = new SqlConnection(connectionString))
-                {
-                    string GetEmployeeData = "DD_SP_GetEmployeeData";
-                    
-                    SqlCommand cmd = new SqlCommand(GetEmployeeData, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
-
-                    con.Open();
-                    SqlDataReader GetEmployeeReader = cmd.ExecuteReader();
-                   
-                    if (GetEmployeeReader.Read())
-                    {
-                        securityUserData.Name = GetEmployeeReader["Name"].ToString();                       
-                        securityUserData.Email = GetEmployeeReader["Email"].ToString();
-                        securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
-                        securityUserData.DepartmentId = GetEmployeeReader["dptId"].ToString();
-                        securityUserData.DepartmentName = GetEmployeeReader["Department"].ToString();
-                        securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
-                        securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
-                        securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
-                        securityUserData.City = GetEmployeeReader["city"].ToString();
-                        securityUserData.TeamId = securityUserData.DepartmentId;
-
-                    }
-                    GetEmployeeReader.Close();
-
-                    string GetClosingLastMonth = "SELECT TOP 1 * FROM ss_DataImport_Log ORDER BY FinalizationDate DESC";
-                    SqlCommand cmd1 = new SqlCommand(GetClosingLastMonth, con);
-                    SqlDataReader closingMonthReader = cmd1.ExecuteReader();
-                    if (closingMonthReader.Read())
-                    {
-                        securityUserData.LastCLosingMonth = Convert.ToDateTime(closingMonthReader["FinalizationDate"]);
-                    }
-                    closingMonthReader.Close();
-                }            
-
-                return securityUserData;
             }
-            catch (Exception ex)
-            {
-                return null;
-            }           
         }
 
-        public string GetRole(string designation)
+
+            public string GetRole(string designation)
         {
             string[] names = designation.Split(' ');
 
