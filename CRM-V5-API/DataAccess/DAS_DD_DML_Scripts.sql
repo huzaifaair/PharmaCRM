@@ -213,3 +213,161 @@ BEGIN
     END
 END;
 
+
+CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
+    @ProjectStatusId INT,
+    @TeamId INT
+AS
+BEGIN
+     SELECT P.ProjectId, P.TerritoryId, P.SPO_Name,
+           p.CustomerName, p.CustomerCode, p.CustomerSpeciality, p.CustomerCity,
+           P.LastClosingMonth, P.TrackingRequest, P.ProjectDuration,
+           P.ProjectStatusId, P.RequestCreatedOn, P.CreatedBy,
+           PT.FK_TeamId,
+           ISNULL(T.Name, '') AS TeamName
+    FROM DAS_DD_Project AS P
+    JOIN DAS_DD_ProjTeams AS PT ON P.ProjectId = PT.FK_DAS_DD_ProjectId
+    LEFT JOIN SS_Team AS T ON PT.FK_TeamId = T.TeamId
+    WHERE P.ProjectStatusId = @ProjectStatusId
+      AND PT.FK_TeamId = @TeamId;
+END;
+
+
+
+
+-- added by : Muhammad Shoaib on 25 March 2024
+
+CREATE PROCEDURE DD_SP_UpdateProject
+    @SPO_Name NVARCHAR(100),
+    @TerritoryId INT,
+    @CustomerName NVARCHAR(100),
+    @CustomerCode NVARCHAR(50),
+    @CustomerSpeciality NVARCHAR(50),
+    @CustomerCity NVARCHAR(50),
+    @LastClosingMonth DATE,
+    @TrackingRequest DATE,
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @RequestCreatedOn DATE,
+    @CreatedBy NVARCHAR(50),
+    @ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_Project
+    SET SPO_Name = @SPO_Name,
+        TerritoryId = @TerritoryId,
+        CustomerName = @CustomerName,
+        CustomerCode = @CustomerCode,
+        CustomerSpeciality = @CustomerSpeciality,
+        CustomerCity = @CustomerCity,
+        LastClosingMonth = @LastClosingMonth,
+        TrackingRequest = @TrackingRequest,
+        ProjectDuration = @ProjectDuration,
+        ProjectStatusId = @ProjectStatusId,
+        RequestCreatedOn = @RequestCreatedOn,
+         CreatedBy = @CreatedBy
+    WHERE ProjectId = @ProjectId;
+END;
+
+
+
+
+-- added by : Muhammad Shoaib on 26 March 2024
+CREATE PROCEDURE DD_SP_UpdateProjMedical
+    @SalesShare DECIMAL(18, 2),
+    @MedicalStoreId INT,
+    @ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_ProjMedical
+    SET SalesShare = @SalesShare,
+        MedicalStoreId = @MedicalStoreId
+    WHERE ProjectId = @ProjectId;
+END;
+
+CREATE PROCEDURE DD_SP_UpdateProjProduct
+    @ProductId INT,
+    @Units INT,
+    @Value DECIMAL(18, 2),
+    @ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_ProjProduct
+    SET ProductId = @ProductId,
+        Units = @Units,
+        Value = @Value
+    WHERE ProjectId = @ProjectId;
+END;
+
+CREATE PROCEDURE DD_SP_UpdateCompetitorProduct
+    @ProductName NVARCHAR(100),
+    @Units INT,
+    @ProductId INT
+AS
+BEGIN
+    UPDATE DAS_DD_CompetitorProduct
+    SET ProductName = @ProductName,
+        Units = @Units
+    WHERE ProductId = @ProductId;
+END;
+
+
+CREATE PROCEDURE DD_SP_UpdateProjTeams
+    @FK_TeamId INT,
+    @EmployeeId INT,
+    @FK_DAS_DD_ProjectId INT
+AS
+BEGIN
+    UPDATE DAS_DD_ProjTeams
+    SET FK_TeamId = @FK_TeamId,
+        EmployeeId = @EmployeeId
+    WHERE FK_DAS_DD_ProjectId = @FK_DAS_DD_ProjectId;
+END;
+
+
+-- added by : Muhammad Shoaib on 03 April 2024
+CREATE PROCEDURE DD_SP_InsertDASVendorQuotation
+    @Vendorname NVARCHAR(MAX),
+    @Amount DECIMAL(18, 2),
+    @FilePath NVARCHAR(MAX),
+    @DASId INT,
+    @IsRecommended BIT
+AS
+BEGIN
+    INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, DASId, IsRecommended)
+    VALUES (@Vendorname, @Amount, @FilePath, @DASId, @IsRecommended)
+END
+
+
+
+
+CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
+    @AcademicSpeciality NVARCHAR(100),
+    @PlannedExecutionDate DATE,
+    @Honorarium DECIMAL(18, 2),
+    @NoofMonths INT,
+    @MonthlyInstallments DECIMAL(18, 2),
+    @PaymentMode NVARCHAR(50),
+    @Beneficiary NVARCHAR(100),
+    @Bankname NVARCHAR(100),
+    @IBAN NVARCHAR(50),
+    @TitleofAccount NVARCHAR(100),
+    @ProjectId INT,
+    @ProjectStatusId INT,
+    @DASId INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
+        AcademicSpeciality, PlannedExecutionDate, Honorarium, NoofMonths, MonthlyInstallments,
+        PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
+        ProjectStatusId
+    )
+    VALUES (
+        @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
+        @PaymentMode, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @ProjectId,
+        @ProjectStatusId
+    );
+    SET @DASId = SCOPE_IDENTITY();
+END

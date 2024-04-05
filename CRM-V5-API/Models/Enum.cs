@@ -36,4 +36,9 @@
         Approved=2,
         Rejected=3,
     }
+    public enum enPaymentMode
+    {
+        Online = 1,
+        Cheque =2
+    }
 }
