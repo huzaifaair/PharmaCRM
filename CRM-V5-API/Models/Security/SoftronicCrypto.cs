@@ -11,11 +11,44 @@ namespace CRM_V5_API.Models.Security
     public class SoftronicCrypto
     {
         #region secret
-        private static string hashAlgorithm = "SHA1";
-        private static int passwordIterations = 7;
-        private static string initVector = "CinOrTFosSmeTsyS";
-        private static int keySize = 192;
+        private const string initVector = "CinOrTFosSmeTsyS";
+        private const int keySize = 192;
+        private const int passwordIterations = 7;
+        private const string hashAlgorithm = "SHA1";
+
+
         #endregion secret
+
+        //public static string Encrypt(string plainText, string passPhrase, string saltValue)
+        //{
+        //    byte[] initVectorBytes = Encoding.ASCII.GetBytes(initVector);
+        //    byte[] saltValueBytes = Encoding.ASCII.GetBytes(saltValue);
+        //    byte[] plainTextBytes = Encoding.UTF8.GetBytes(plainText);
+
+        //    using (Rfc2898DeriveBytes password = new Rfc2898DeriveBytes(passPhrase, saltValueBytes, passwordIterations, HashAlgorithmName.SHA1))
+        //    {
+        //        byte[] keyBytes = password.GetBytes(keySize / 8);
+
+        //        using (AesManaged symmetricKey = new AesManaged { Mode = CipherMode.CBC })
+        //        {
+        //            using (ICryptoTransform encryptor = symmetricKey.CreateEncryptor(keyBytes, initVectorBytes))
+        //            {
+        //                using (MemoryStream memoryStream = new MemoryStream())
+        //                {
+        //                    using (CryptoStream cryptoStream = new CryptoStream(memoryStream, encryptor, CryptoStreamMode.Write))
+        //                    {
+        //                        cryptoStream.Write(plainTextBytes, 0, plainTextBytes.Length);
+        //                        cryptoStream.FlushFinalBlock();
+
+        //                        byte[] cipherTextBytes = memoryStream.ToArray();
+        //                        string cipherText = Convert.ToBase64String(cipherTextBytes);
+        //                        return cipherText;
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //}
 
         public static string Encrypt(string plainText, string passPhrase, string saltValue)
         {
@@ -23,11 +56,11 @@ namespace CRM_V5_API.Models.Security
             byte[] saltValueBytes = Encoding.ASCII.GetBytes(saltValue);
             byte[] plainTextBytes = Encoding.UTF8.GetBytes(plainText);
 
-            using (Rfc2898DeriveBytes password = new Rfc2898DeriveBytes(passPhrase, saltValueBytes, passwordIterations, HashAlgorithmName.SHA1))
+            using (PasswordDeriveBytes password = new PasswordDeriveBytes(passPhrase, saltValueBytes, hashAlgorithm, passwordIterations))
             {
                 byte[] keyBytes = password.GetBytes(keySize / 8);
 
-                using (AesManaged symmetricKey = new AesManaged { Mode = CipherMode.CBC })
+                using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
                 {
                     using (ICryptoTransform encryptor = symmetricKey.CreateEncryptor(keyBytes, initVectorBytes))
                     {
@@ -47,6 +80,7 @@ namespace CRM_V5_API.Models.Security
                 }
             }
         }
+
         public static string DecryptPlain(string cipherText, string passPhrase, string saltValue)
         {
             byte[] initVectorBytes = Encoding.ASCII.GetBytes(initVector);
@@ -146,6 +180,52 @@ namespace CRM_V5_API.Models.Security
         //    }
         //}
 
+        //public static string Decrypt(string cipherText, string passPhrase, string saltValue)
+        //{
+        //    try
+        //    {
+        //        byte[] initVectorBytes = Encoding.ASCII.GetBytes(initVector);
+        //        byte[] saltValueBytes = Encoding.ASCII.GetBytes(saltValue);
+        //        byte[] cipherTextBytes = Convert.FromBase64String(cipherText);
+
+        //        using (Rfc2898DeriveBytes password = new Rfc2898DeriveBytes(passPhrase, saltValueBytes, passwordIterations, HashAlgorithmName.SHA1))
+        //        {
+        //            byte[] keyBytes = password.GetBytes(keySize / 8);
+
+        //            using (AesManaged symmetricKey = new AesManaged { Mode = CipherMode.CBC, Padding = PaddingMode.PKCS7 })
+        //            {
+        //                using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(keyBytes, initVectorBytes))
+        //                {
+        //                    using (MemoryStream memoryStream = new MemoryStream(cipherTextBytes))
+        //                    {
+        //                        using (CryptoStream cryptoStream = new CryptoStream(memoryStream, decryptor, CryptoStreamMode.Read))
+        //                        {
+        //                            using (StreamReader reader = new StreamReader(cryptoStream))
+        //                            {
+        //                                return reader.ReadToEnd();
+        //                            }
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (CryptographicException ex)
+        //    {
+        //        // Handle cryptographic exception (e.g., log, throw, return null)
+        //        // You can also inspect the exception details for more specific error information
+        //        Console.WriteLine($"CryptographicException: {ex.Message}");
+        //        return null;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Handle other exceptions
+        //        Console.WriteLine($"Exception: {ex.Message}");
+        //        return null;
+        //    }
+        //}
+
+
         public static string Decrypt(string cipherText, string passPhrase, string saltValue)
         {
             try
@@ -154,11 +234,11 @@ namespace CRM_V5_API.Models.Security
                 byte[] saltValueBytes = Encoding.ASCII.GetBytes(saltValue);
                 byte[] cipherTextBytes = Convert.FromBase64String(cipherText);
 
-                using (Rfc2898DeriveBytes password = new Rfc2898DeriveBytes(passPhrase, saltValueBytes, passwordIterations, HashAlgorithmName.SHA1))
+                using (PasswordDeriveBytes password = new PasswordDeriveBytes(passPhrase, saltValueBytes, hashAlgorithm, passwordIterations))
                 {
                     byte[] keyBytes = password.GetBytes(keySize / 8);
 
-                    using (AesManaged symmetricKey = new AesManaged { Mode = CipherMode.CBC, Padding = PaddingMode.PKCS7 })
+                    using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
                     {
                         using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(keyBytes, initVectorBytes))
                         {
@@ -190,7 +270,6 @@ namespace CRM_V5_API.Models.Security
                 return null;
             }
         }
-
 
 
 

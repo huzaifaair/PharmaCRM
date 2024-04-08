@@ -15,6 +15,12 @@ using System.Dynamic;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+using System.Data.SqlClient;
+using System.ComponentModel.DataAnnotations;
+using CRM_V5_API.Service;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -30,16 +36,17 @@ namespace CRM_V5_API.Controllers.Security
         private readonly IAntiforgery _antiforgery;
 
         //private readonly IHttpContextAccessor _httpContextAccessor;
-
+        private readonly ITokenService _tokenService;
 
 
 
         public SecurityController(IConfiguration configuration, ValidateAntiForgeryTokenFilter validateAntiForgeryTokenFilter,
-            IAntiforgery antiforgery)
+            IAntiforgery antiforgery, ITokenService tokenService)
         {
             _configuration = configuration;
             _validateAntiForgeryTokenFilter = validateAntiForgeryTokenFilter;
             _antiforgery = antiforgery;
+            _tokenService = tokenService;
             
 
 
@@ -833,7 +840,7 @@ namespace CRM_V5_API.Controllers.Security
                                " from fn_General_GetFormHeader('" + Utilities.GetApplicationId() + "','" + Culture + "','" + UserId + "','" + CompanyId + "','" + UserEmpId + "','" + _URL + "','" + FormId + "')";
 
                 DataServices _dataService  = new DataServices(_configuration);
-                string result = _dataService.ExecuteReader(query, ref ds);
+                string result = _dataService.ExecuteSecurityReader(query, ref ds);
 
                 if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
                 {
@@ -1101,15 +1108,40 @@ namespace CRM_V5_API.Controllers.Security
                 return StatusCode(500, ex.Message);
             }
         }
-        
+       
+        [HttpPost("DASMobileLogin")]
+        public IActionResult DASMobileLogin([FromBody] Users user)
+        {
+            LoginComponent connectivity = new LoginComponent(_configuration);          
+            string message = "Token Generated Successfully";
 
+            IActionResult response = Unauthorized();                       
+            var user_ = connectivity.AuthenticateUserForMobileLogin(user.UserId, user.Password);
+            if (user_ != null)
+            {
+                var role = connectivity.GetRole(user_.Designation);
+                var token = _tokenService.CreateToken(user_.UserId, role, user_.TeamId);
+                response = Ok(new { token = token, user_ = user_, message = message });
+                return response;
 
-
-
-
-
-
-
+            }
+            else
+            {
+                response = BadRequest(new { response = response, message = "Invalid Username or Password" });
+                return response;
+            }
+            
+        }
+        public class Users
+        {
+            [Required]
+            public string UserId { get; set; }
+            [Required]
+            public string Username { get; set; }
+            [Required]
+            public string Password { get; set; }          
+        }
+       
         public class clsHeader
         {
             public string? formName { get; set; }

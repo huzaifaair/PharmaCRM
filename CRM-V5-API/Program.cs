@@ -9,6 +9,12 @@ using StackExchange.Redis;
 using Newtonsoft.Json.Serialization;
 using Prometheus;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using CRM_V5_API.Service;
+using System.Configuration;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +23,24 @@ var corsSettings = builder.Configuration.GetSection("CorsSettings");
 var allowedOrigins = corsSettings.GetSection("AllowedOrigins").Get<string[]>();
 
 string redisConnectionString = builder.Configuration.GetConnectionString("RedisConnectionString");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))            
+        };
+    });
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<Jwt>(builder.Configuration.GetSection("Jwt"));
 
 // Configure Redis
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
@@ -31,6 +55,12 @@ builder.Services.AddAntiforgery();
 
 // Use global registration for the filter
 builder.Services.AddScoped<ValidateAntiForgeryTokenFilter>();
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+builder.Services.AddScoped<SessionHelper>();
+
+
 
 
 builder.Services.AddControllers()
@@ -51,7 +81,43 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(c => {
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "JWTToken_Auth_API",
+        Version = "v1"
+    });
+
+    // Define the security scheme
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "JWT Authorization header using the Bearer scheme. \r\n\r\n Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\nExample: \"Bearer 1safsfsdfdfd\"",
+    });
+
+    // Define the security requirement
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] {}
+        }
+    });
+});
+
+
 
 var app = builder.Build();
 
@@ -76,6 +142,7 @@ app.UseCors("AllowSpecificOrigin");
 // Expose Prometheus metrics endpoint
 app.UseMetricServer();
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 

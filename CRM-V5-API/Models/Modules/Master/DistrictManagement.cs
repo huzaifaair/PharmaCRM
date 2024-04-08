@@ -225,7 +225,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamDistrictTerritories(string companyid, string teamId, string DistrictID, string Operation, string ConnectionString)
+        public static DataTable GetTeamDistrictTerritories(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -238,7 +238,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
                     });
                 GeneralStoredProc.Execute(GeneralDSD, "TeamRegionDistricts");
                 if (GeneralDSD.Tables.Count > 0)
@@ -251,7 +252,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID,string Operation, string ConnectionString)
+        public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID,string Operation,int ApprovalLevel,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -264,7 +265,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
                     });
                 GeneralStoredProc.Execute(GetTeamDistrictDSM, "GetTeamDistrictDSM");
                 if (GetTeamDistrictDSM.Tables.Count > 0)
@@ -279,7 +281,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataSet GetTeamDistrictTerritories(string companyid, string teamId,string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string ConnectionString)
+        public static DataSet GetTeamDistrictTerritories(string companyid, string teamId,string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -294,7 +296,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@LoginEmpid", LoginEmpid),
                     new SqlParameter("@Approvallevel", Approvallevel),
                     new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(GetTeamDistrictTerritories, "GetTeamDistrictTerritories");
                 if (GetTeamDistrictTerritories.Tables.Count > 0)
@@ -521,6 +524,9 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? RequestCreatedByTermIP { get; set; }
             public string? LastSavedDate { get; set; }
 
+            public string? AllDID { get; set; }
+            public int? ApprovedByBUH { get; set; }
+
 
 
         }
@@ -582,6 +588,9 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? RequestCreatedByTerm { get; set; }
             public string? RequestCreatedByTermIP { get; set; }
             public string? LastSavedDate { get; set; }
+
+            public string? AllDID { get; set; }
+            public int? ApprovedByBUH { get; set; }
         }
 
 
@@ -610,7 +619,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? BUHName { get; set; }
 
-            public int DID { get; set; }
+            public string? DID { get; set; }
 
             public int ApprovalLevel { get; set; }
             public string? EntUser { get; set; }
@@ -651,7 +660,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? BUHName { get; set; }
 
-            public int DID { get; set; }
+            public string? DID { get; set; }
 
             public int ApprovalLevel { get; set; }
             public string? EntUser { get; set; }
