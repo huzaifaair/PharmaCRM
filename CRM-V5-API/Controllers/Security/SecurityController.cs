@@ -1108,37 +1108,38 @@ namespace CRM_V5_API.Controllers.Security
                 return StatusCode(500, ex.Message);
             }
         }
-       
+
         [HttpPost("DASMobileLogin")]
         public IActionResult DASMobileLogin([FromBody] Users user)
         {
-            LoginComponent connectivity = new LoginComponent(_configuration);          
-            string message = "Token Generated Successfully";
+            LoginComponent connectivity = new LoginComponent(_configuration);
+            string message = string.Empty;
+            IActionResult response = Unauthorized();
+            var userData_ = connectivity.AuthenticateUserForMobileLogin(user.Username, user.Password);
 
-            IActionResult response = Unauthorized();                       
-            var user_ = connectivity.AuthenticateUserForMobileLogin(user.UserId, user.Password);
-            if (user_ != null)
+            if (userData_ != null && userData_.UserName != null && userData_.Password != null)
             {
-                var role = connectivity.GetRole(user_.Designation);
-                var token = _tokenService.CreateToken(user_.UserId, role, user_.TeamId);
-                response = Ok(new { token = token, user_ = user_, message = message });
-                return response;
+                var role = connectivity.GetRole(userData_.Designation);
+                var token = _tokenService.CreateToken(userData_.UserId, role, userData_.TeamId);
 
+                response = Ok(new { token = token, user_ = userData_, message = "Login Successfully" });
+                return response;
+            }
+            else if (userData_ == null)
+            {
+                response = BadRequest(new { message = "Invalid Username or Password" });
+                return response;
             }
             else
             {
-                response = BadRequest(new { response = response, message = "Invalid Username or Password" });
+                response = BadRequest(new { message = "UserName does not exist " });
                 return response;
             }
-            
+
         }
         public class Users
         {
-            [Required]
-            public string UserId { get; set; }
-            [Required]
             public string Username { get; set; }
-            [Required]
             public string Password { get; set; }          
         }
        
