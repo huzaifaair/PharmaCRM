@@ -12,6 +12,7 @@ using System.Reflection.PortableExecutable;
 using Azure.Core.Serialization;
 using Newtonsoft.Json;
 
+
 namespace CRM_V5_API.Controllers.Moduels.Master
 {
     [Produces("application/json")]
@@ -55,7 +56,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             dataTable.Columns.Add("RetailerID", typeof(string));
             dataTable.Columns.Add("Userid", typeof(string));
 
-            
+
             dataTable.Columns.Add("ApplicationId", typeof(string));
             dataTable.Columns.Add("FormId", typeof(string));
             dataTable.Columns.Add("UserEmpId", typeof(int));
@@ -77,7 +78,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             {
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = territoryBrick.Compcode;
-                row["DistributorID"] = territoryBrick.DistributorID ;
+                row["DistributorID"] = territoryBrick.DistributorID;
                 row["RetailerID"] = territoryBrick.RetailerID;
                 row["Userid"] = territoryBrick.Userid;
                 row["ApplicationId"] = territoryBrick.ApplicationId;
@@ -89,9 +90,9 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 row["EntTerminalIP"] = territoryBrick.EntTerminalIP;
                 row["EntOperation"] = territoryBrick.EntOperation;
                 row["EntDate"] = territoryBrick.EntDate;
-                row["SRetailerID"] = territoryBrick.SRetailerID ;
+                row["SRetailerID"] = territoryBrick.SRetailerID;
                 row["SRetailerName"] = territoryBrick.SRetailerName;
-                row["CityID"] = territoryBrick.CityID ;
+                row["CityID"] = territoryBrick.CityID;
                 row["BrickID"] = territoryBrick.BrickID;
 
                 dataTable.Rows.Add(row);
@@ -99,7 +100,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
 
 
 
-            if (ChainPharmacyComponent.InsertChainPharmacy (dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            if (ChainPharmacyComponent.InsertChainPharmacy(dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
 
             {
                 return Ok("Record inserted/updated successfully");
@@ -155,8 +156,8 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             {
                 return Unauthorized("Unauthorized access.");
             }
-            DataSet TerritoriesBricks = ChainPharmacyComponent .GetChainPharmacies (companyId, DistributorId ,RetailerId , _configuration.GetConnectionString("ConnectionString").ToString());
-            List<ChainPharmacyGetModel > TeamTerritoriesList = new List<ChainPharmacyGetModel >();
+            DataSet TerritoriesBricks = ChainPharmacyComponent.GetChainPharmacies(companyId, DistributorId, RetailerId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<ChainPharmacyGetModel> TeamTerritoriesList = new List<ChainPharmacyGetModel>();
 
             if (TerritoriesBricks.Tables.Count >= 0) // Ensure there are at least two tables
             {
@@ -167,8 +168,8 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                     for (int i = 0; i < Territories.Rows.Count; i++)
                     {
                         ChainPharmacyGetModel TeamTerritories = new ChainPharmacyGetModel();
-                        TeamTerritories.CPDetailID  = Convert.ToString(Territories.Rows[i]["CPDetailID"]);
-                        TeamTerritories.Compcode  = Convert.ToString(Territories.Rows[i]["Compcode"]);
+                        TeamTerritories.CPDetailID = Convert.ToString(Territories.Rows[i]["CPDetailID"]);
+                        TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
 
                         TeamTerritories.RetailerID = Convert.ToString(Territories.Rows[i]["RetailerID"]);
                         TeamTerritories.RetailerName = Convert.ToString(Territories.Rows[i]["RetailerName"]);
@@ -182,7 +183,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                         TeamTerritoriesList.Add(TeamTerritories);
 
                     }
-                    if (TeamTerritoriesList.Count > 0 )
+                    if (TeamTerritoriesList.Count > 0)
                     {
 
                         return Ok(TeamTerritoriesList);
@@ -257,7 +258,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 return Unauthorized("Unauthorized access.");
             }
             DataSet TerritoriesBricks = ChainPharmacyComponent.GetChainPharmaciesProducts(companyId, DistributorId, RetailerId, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<ChainPharmacyProductsGetModel > TeamTerritoriesList = new List<ChainPharmacyProductsGetModel>();
+            List<ChainPharmacyProductsGetModel> TeamTerritoriesList = new List<ChainPharmacyProductsGetModel>();
 
             if (TerritoriesBricks.Tables.Count >= 0) // Ensure there are at least two tables
             {
@@ -322,10 +323,10 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                     for (int i = 0; i < Territories.Rows.Count; i++)
                     {
                         ChainPharmacyDealersGetModel TeamTerritories = new ChainPharmacyDealersGetModel();
-                        TeamTerritories.CPDetailID  = Convert.ToString(Territories.Rows[i]["CPDetailID"]);
-                        TeamTerritories.RetailerID  = Convert.ToString(Territories.Rows[i]["RetailerID"]);
+                        TeamTerritories.CPDetailID = Convert.ToString(Territories.Rows[i]["CPDetailID"]);
+                        TeamTerritories.RetailerID = Convert.ToString(Territories.Rows[i]["RetailerID"]);
 
-                        TeamTerritories.RetailerName  = Convert.ToString(Territories.Rows[i]["RetailerName"]);
+                        TeamTerritories.RetailerName = Convert.ToString(Territories.Rows[i]["RetailerName"]);
 
                         TeamTerritoriesList.Add(TeamTerritories);
 
