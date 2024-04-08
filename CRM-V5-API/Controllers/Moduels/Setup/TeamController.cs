@@ -69,5 +69,82 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
         }
 
+
+        [HttpGet("GetTeamForWeb/{EmpId}")]
+        public IActionResult GetTeamForWeb(string EmpId)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var teamlist = tc.GetTeamsByEmpId(EmpId);
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+            }
+        }
+
+
+
+
+
+        [HttpGet("GetTerritoryForWeb/{TeamId}")]
+        public IActionResult GetTerritoryForWeb(string TeamId)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var teamlist = tc.GetTerritoryByTeamId(TeamId);
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+            }
+        }
+
+
+
+        [HttpGet("GetSPOForWeb/{TerritoryId}")]
+        public IActionResult GetSPOForWeb(string TerritoryId)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var teamlist = tc.GetSPOByTerritoryId(TerritoryId);
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+            }
+        }
+        
+
+
+
+
     }
 }
