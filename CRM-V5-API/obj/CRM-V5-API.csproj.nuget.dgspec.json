@@ -1,30 +1,27 @@
 {
   "format": 1,
   "restore": {
-    "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {}
+    "C:\\Users\\DigitalDividend\\Documents\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {}
   },
   "projects": {
-    "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {
+    "C:\\Users\\DigitalDividend\\Documents\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
+        "projectUniqueName": "C:\\Users\\DigitalDividend\\Documents\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
         "projectName": "CRM-V5-API",
-        "projectPath": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
-        "packagesPath": "C:\\Users\\nadeem.ahmed\\.nuget\\packages\\",
-        "outputPath": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\obj\\",
+        "projectPath": "C:\\Users\\DigitalDividend\\Documents\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
+        "packagesPath": "C:\\Users\\DigitalDividend\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\DigitalDividend\\Documents\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
-        ],
         "configFilePaths": [
-          "C:\\Users\\nadeem.ahmed\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\DigitalDividend\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net6.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "http://nuget.sitefinity.com/nuget": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -47,6 +44,14 @@
               "target": "Package",
               "version": "[12.19.1, )"
             },
+            "MailKit": {
+              "target": "Package",
+              "version": "[4.4.0, )"
+            },
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[6.0.27, )"
+            },
             "Microsoft.AspNetCore.Mvc.NewtonsoftJson": {
               "target": "Package",
               "version": "[6.0.0, )"
@@ -64,6 +69,10 @@
               "suppressParent": "All",
               "target": "Package",
               "version": "[6.0.0, )"
+            },
+            "MimeKit": {
+              "target": "Package",
+              "version": "[4.4.0, )"
             },
             "NReco.VideoConverter": {
               "target": "Package",
@@ -125,7 +134,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.403\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.100\\RuntimeIdentifierGraph.json"
         }
       }
     }

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CRM-V5-API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+65a7cb4fc8e20da4f1047da178e05441309a15e9")]
 [assembly: System.Reflection.AssemblyProductAttribute("CRM-V5-API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CRM-V5-API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

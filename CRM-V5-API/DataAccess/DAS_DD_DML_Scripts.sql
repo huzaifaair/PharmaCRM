@@ -100,7 +100,7 @@ CREATE TABLE DAS_DD_ProjTeams (
 
 CREATE TABLE DAS_DD_Project (
     ProjectId INT PRIMARY KEY IDENTITY(1,1),
-    TerritoryId nvarchar(50),
+    TerritoryId VARCHAR(50),
     SPO_Name VARCHAR(50),
 	CustomerName VARCHAR(50),
     CustomerCode VARCHAR(50),
@@ -109,9 +109,7 @@ CREATE TABLE DAS_DD_Project (
     LastClosingMonth DATETIME,
     TrackingRequest DATETIME,
     ProjectDuration INT,	    
-    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
-    RequestCreatedOn DATE,
-    CreatedBy VARCHAR(100)
+    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
 );
 
 --added by : Muhammad Shoaib on 18 March 2024 
@@ -134,86 +132,85 @@ BEGIN
 END
 
 
+-- added by : S.M.Owais on 21 March 2024
 
--- added by : Muhammad Shoaib on 22 March 2024
-CREATE PROCEDURE DD_SP_InsertProject
-    @TerritoryId NVARCHAR(50),
-    @SPO_Name NVARCHAR(100),
-    @CustomerName NVARCHAR(100),
-    @CustomerCode NVARCHAR(50),
-    @CustomerSpeciality NVARCHAR(50),
-    @CustomerCity NVARCHAR(50),
-    @LastClosingMonth DATE,
-    @TrackingRequest DATE,
-    @ProjectDuration INT,
-    @ProjectStatusId INT,
-    @RequestCreatedOn DATE,
-    @CreatedBy NVARCHAR(50),
-	@TeamId VARCHAR(100),
-	@TeamName VARCHAR(100) 
-AS
-BEGIN
-    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, RequestCreatedOn, CreatedBy, TeamId, TeamName) 
-    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @RequestCreatedOn, @CreatedBy, @TeamId, @TeamName);
+CREATE TABLE DAS_DD_DASProject (
+    DASId INT PRIMARY KEY IDENTITY(1,1),
+    TerritoryId VARCHAR(50),
+    SPO_Name VARCHAR(50),
+	CustomerName VARCHAR(50),
+    CustomerCode VARCHAR(50),
+    CustomerSpeciality VARCHAR(50),
+    CustomerCity VARCHAR(50),
+    AcademicSpeciality VARCHAR(50),
+    PlannedExecutionDate DATETIME,
+    CreatedOn DATETIME,
+    Honorarium DECIMAL(18, 2),
+    NoofMonths INT,	    
+    MonthlyInstallments DECIMAL(18, 2),
+    PaymentMode INT,	    
+    Beneficiary VARCHAR(50),	    
+    Bankname VARCHAR(50),	    
+    IBAN VARCHAR(100),	    
+    TitleofAccount VARCHAR(100),	    
+    ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),
+    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
+);
 
-    SELECT SCOPE_IDENTITY() AS ProjectId;
-END;
-GO
-
-
-CREATE PROCEDURE DD_SP_InsertProjProduct
-    @ProjectId INT,
-    @ProductId INT,
-    @Units INT,
-    @Value DECIMAL(18, 2),
-    @InsertedProductId INT OUTPUT
-AS
-BEGIN
-     SET NOCOUNT ON;
-
-    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value)
-    VALUES (@ProjectId, @ProductId, @Units, @Value);
-
-    SET @InsertedProductId = SCOPE_IDENTITY();
-END;
+CREATE TABLE DAS_DD_DASVendorQuotation(
+    Id int primary key identity(1,1),
+    [Vendorname] varchar(20),
+    [Amount] decimal(18,2),
+    [FilePath] NVARCHAR(max),
+    [IsRecommended] bit,
+    DASId INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+);
 
 
-CREATE PROCEDURE DD_SP_InsertProjTeam
-    @FK_TeamId INT,
-    @FK_DAS_DD_ProjectId INT,
-    @EmployeeId INT
+CREATE TABLE DAS_DD_AcademicService(
+    Id int primary key,
+    [Description] varchar(20),
+    [ApprovedBy] int,
+    [ApprovedOn] DATETIME
+);
+
+CREATE PROCEDURE DD_SP_GETDAS
+    @DASId INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO DAS_DD_ProjTeams (FK_TeamId, FK_DAS_DD_ProjectId, EmployeeId)
-    VALUES (@FK_TeamId, @FK_DAS_DD_ProjectId, @EmployeeId);
+    SELECT d.*, t.TeamId, team.Name
+    FROM [DAS_DD_DASProject] AS d
+    INNER JOIN [tblTerritoryMasterNew] AS t ON d.TerritoryId = t.TerritoryId
+	INNER JOIN [SS_Team] as team ON t.TeamId = team.TeamId
+    WHERE d.DASId = @DASId;
 END;
 
 
-CREATE TABLE DAS_DD_CompetitorProduct(
-     Id INT PRIMARY KEY IDENTITY(1,1),   
-	 ProductId INT foreign key references DAS_DD_ProjProduct(DAS_DD_ProjProduct),   
-	 ProductName varchar(50),  		
-	 Units int 
-);
-
-CREATE PROCEDURE DD_SP_GETTeams
-AS
-BEGIN   
-    SELECT * FROM SS_Team;
-END;
-
-
-
-CREATE PROCEDURE DD_SP_InsertCompetitorProduct
-    @ProductId INT,
-    @ProductName NVARCHAR(100),
-    @Units INT
+CREATE PROCEDURE DD_SP_UPDATEDASSTATUS
+    @DASId INT,
+    @ProjectStatusId INT
 AS
 BEGIN
-    INSERT INTO DAS_DD_CompetitorProduct (ProductId, ProductName, Units)
-    VALUES (@ProductId, @ProductName, @Units);
+    SET NOCOUNT ON;
+
+    DECLARE @RowCount INT;
+
+    UPDATE [DAS_DD_DASProject]
+    SET ProjectStatusId = @ProjectStatusId
+    WHERE DASId = @DASId;
+
+    SET @RowCount = @@ROWCOUNT;
+
+    IF @RowCount > 0
+    BEGIN
+        EXEC DD_SP_GETDAS @DASId
+    END
+    ELSE
+    BEGIN
+       SELECT TOP 0 * FROM [DAS_DD_DASProject]
+    END
 END;
 
 

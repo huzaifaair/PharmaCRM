@@ -1,8 +1,4 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
-using CRM_V5_API.Models.Modules.Setup;
-using CRM_V5_API.Models.Product;
-using CRM_V5_API.Models.Security;
-using Microsoft.AspNetCore.Mvc;
 using SoftronicServices;
 using StackExchange.Redis;
 using System.Data;
@@ -94,63 +90,6 @@ namespace CRM_V5_API.Models.Project
             }
             return project;
         }
-
-        private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
-        {
-
-            string insertQuery = "DD_SP_InsertProjMedicalStore";
-            SqlCommand cmd = new SqlCommand(insertQuery, con);
-            cmd.CommandType = CommandType.StoredProcedure;
-
-            foreach (var store in medicalStores)
-            {
-                cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                cmd.Parameters.AddWithValue("@MedicalStoreId", store.MedicalStoreId);
-                cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
-
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
-        {
-
-            if (teams == null || teams.Count == 0)
-            {
-                return;
-            }
-
-            if (con.State != ConnectionState.Open)
-            {
-                con.Open();
-            }
-
-            using (SqlCommand cmd = new SqlCommand("DD_SP_InsertProjTeam", con))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                SqlParameter teamIdParam = cmd.Parameters.Add("@FK_TeamId", SqlDbType.Int);
-                cmd.Parameters.Add("@FK_DAS_DD_ProjectId", SqlDbType.Int).Value = projectId;
-                cmd.Parameters.Add("@EmployeeId", SqlDbType.Int);
-
-                foreach (var team in teams)
-                {
-                    teamIdParam.Value = team.TeamId;
-                    if (team.FellowApproverId == null)
-                    {
-                        cmd.Parameters["@EmployeeId"].Value = DBNull.Value;
-                    }
-                    else
-                    {
-                        cmd.Parameters["@EmployeeId"].Value = team.FellowApproverId;
-                    }
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-        }
-
         public void SaveProjectProducts(SqlConnection con, int projectId, List<ProjectProduct> products)
         {
             foreach (var product in products)
@@ -163,6 +102,24 @@ namespace CRM_V5_API.Models.Project
                         SaveCompetitorProduct(productId, competitorProduct);
                     }
                 }
+            }
+        }
+
+        private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
+        {
+
+            string insertQuery = @"INSERT INTO DAS_DD_ProjMedical (ProjectId, MedicalStoreId, SalesShare)
+                           VALUES (@ProjectId, @MedicalStoreId, @SalesShare)";
+            SqlCommand cmd = new SqlCommand(insertQuery, con);
+
+            foreach (var store in medicalStores)
+            {
+                cmd.Parameters.Clear();
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@MedicalStoreId", store.MedicalStoreId);
+                cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
+
+                cmd.ExecuteNonQuery();
             }
         }
 
@@ -195,6 +152,22 @@ namespace CRM_V5_API.Models.Project
             return insertedProductId;
         }
 
+        private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
+        {
+            string insertQuery = @"INSERT INTO DAS_DD_ProjTeams (FK_TeamId, FK_DAS_DD_ProjectId, EmployeeId)
+                           VALUES (@FK_TeamId, @FK_DAS_DD_ProjectId, @EmployeeId)";
+            SqlCommand cmd = new SqlCommand(insertQuery, con);
+
+            foreach (var team in teams)
+            {
+                cmd.Parameters.Clear();
+                cmd.Parameters.AddWithValue("@FK_TeamId", team.TeamId);
+                cmd.Parameters.AddWithValue("@FK_DAS_DD_ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@EmployeeId", team.FellowApproverId);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         private void SaveCompetitorProduct(int productId, CompetitorProducts competitorProduct)
         {
@@ -861,5 +834,57 @@ namespace CRM_V5_API.Models.Project
             public string TerritoryId { get; set; }
             public string TerritoryName { get; set; }
         }
+    }
+
+
+    public class DAS_DD_Project
+    {
+        public int ProjectId { get; set; }
+        public string TerritoryId { get; set; }
+        public string SPO_Name { get; set; }
+        public CustomerDetails CustomerDetail { get; set; }
+        public DateTime LastClosingMonth { get; set; }
+        public DateTime TrackingRequest { get; set; }
+        public int ProjectDuration { get; set; }
+        public List<ProjectMedicalStore> MedicalStores { get; set; }
+        public List<ProjectProduct> Products { get; set; }
+        public List<ProjectTeam> Teams { get; set; }
+    }
+
+    public class ProjectMedicalStore
+    {
+        public string MedicalStoreId { get; set; }
+        public decimal SalesShare { get; set; }
+
+
+    }
+
+    public class ProjectProduct
+    {
+        public string ProductId { get; set; }
+        public int Units { get; set; }
+        public decimal Value { get; set; }
+
+    }
+
+    public class ProjectTeam
+    {
+        public string TeamId { get; set; }
+        public string FellowApproverId { get; set; }
+    }
+
+    public class projectByStatus
+    {
+        public int ProjectId { get; set; }
+        public string TerritoryId { get; set; }
+        public string SPO_Name { get; set; }
+        public string CustomerName { get; set; }
+        public string CustomerCode { get; set; }
+        public string Speciality { get; set; }
+        public string City { get; set; }
+        public DateTime LastClosingMonth { get; set; }
+        public DateTime TrackingRequest { get; set; }
+        public int ProjectDuration { get; set; }
+        public int ProjectStatus { get; set; }
     }
 }

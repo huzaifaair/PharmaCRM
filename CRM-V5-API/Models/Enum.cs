@@ -17,6 +17,19 @@
         Approved = 3,
     }
 
+    public enum enDASStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
+    }
+
+    public enum enPaymentMode
+    {
+        online,
+        cheque
+    }
+    
     public enum enStatusList
     {
         PendingAtMyTerritories =1,
