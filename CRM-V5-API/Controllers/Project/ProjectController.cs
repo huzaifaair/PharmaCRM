@@ -31,7 +31,7 @@ namespace CRM_V5_API.Controllers.Project
                 ProjectComponent PC = new ProjectComponent(_configuration);
                 var data = _tokenService.GetUserData();
                 var role = data.UserRole;
-                if (data != null && role!=null)
+                if (data != null && role != null)
                 {
                     var createProject = PC.CreateProject(projectList, role);
                     if (createProject != null)
@@ -45,7 +45,7 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404,"Failed to create a project.");
+                        return StatusCode(404, "Failed to create a project.");
                     }
                 }
                 else
@@ -61,13 +61,14 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId , [FromBody] DAS_DD_Project projectData, bool IsApproved)
+        public IActionResult EditProject(int projectId, [FromBody] DAS_DD_Project projectData, bool IsApproved)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
                 var data = _tokenService.GetUserData();
-                if (data != null && projectData!=null) {
+                if (data != null && projectData != null)
+                {
                     if (IsApproved)
                     {
                         int projectStatus = PC.ApprovedStatusByRole(data.UserRole);
@@ -98,7 +99,7 @@ namespace CRM_V5_API.Controllers.Project
                 else
                 {
                     return StatusCode(404, "Not Found.");
-                }               
+                }
             }
             catch (Exception ex)
             {
@@ -115,7 +116,7 @@ namespace CRM_V5_API.Controllers.Project
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
                 var data = _tokenService.GetUserData();
-               
+
                 if (data != null)
                 {
                     var role = data.UserRole;
@@ -136,9 +137,9 @@ namespace CRM_V5_API.Controllers.Project
                 }
                 else
                 {
-                    return StatusCode(404,"Not Found");
+                    return StatusCode(404, "Not Found");
                 }
-                
+
             }
             catch (Exception ex)
             {
@@ -184,6 +185,44 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
+        [HttpPost("DASCreationForWeb")]
+        [Service.AuthorizeAttribute]
+        public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+                var role = data.UserRole;
+
+                if (data != null && role != null)
+                {
+                    var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+
+                    if (DASCreationForWeb != null)
+                    {
+                        string successMessage = "DASCreationForWeb Project Has Been Created ";
+                        return Ok(new
+                        {
+                            createProject = DASCreationForWeb,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode(404, "Failed to create a DASCreationForWeb.");
+                    }
+                }
+                else
+                {
+                    return StatusCode(404, "Not Found");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while creating the DAS Creation For Web: {ex.Message}");
+            }
+        }
 
 
 

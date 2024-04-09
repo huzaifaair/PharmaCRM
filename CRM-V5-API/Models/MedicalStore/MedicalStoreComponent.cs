@@ -57,10 +57,10 @@ namespace CRM_V5_API.Models.MedicalStore
                 return null;
             }
         }
-        public CustomerDetails GetCustomerDetails()
+        public CustomerDetail GetCustomerDetails()
         {
             
-            CustomerDetails customerDetails = new CustomerDetails
+            CustomerDetail customerDetails = new CustomerDetail
             {
                 CustomerName = "Dr. Shariq",
                 CustomerCode = "123456798",
@@ -71,7 +71,59 @@ namespace CRM_V5_API.Models.MedicalStore
             return customerDetails;
         }
 
+        public List<CustomerDetails> GetCustomerDetail()
+        {
+            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            List<CustomerDetails> spoDataList = new List<CustomerDetails>();
 
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string SP_GetSPODetails = "SELECT top(7) d.*, ds.SpecialityId,  s.SpecialiityName, a.Latitude,  a.Longitude, d.Address1, d.Address2     FROM  Doctors d INNER JOIN  DoctorSpeciality ds ON d.DoctorId = ds.DoctorId INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId INNER JOIN  tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID; ";
+                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
+
+                con.Open();
+                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
+
+                while (SPODetailsReader.Read())
+                {
+                    CustomerDetails spoData = new CustomerDetails
+                    {
+                        DoctorId = SPODetailsReader["DoctorId"].ToString(),
+                        DoctorCode = SPODetailsReader["DoctorCode"].ToString(),
+                        Name = SPODetailsReader["FirstName"].ToString(),
+                        City = SPODetailsReader["City"].ToString(),
+                        Latitude = Convert.ToDecimal(SPODetailsReader["Latitude"]),
+                        Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
+                        SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
+                        Speciality = SPODetailsReader["SpecialiityName"].ToString(),
+                        Address = SPODetailsReader["Address1"].ToString()
+                    };
+                    spoDataList.Add(spoData);
+                }
+
+                SPODetailsReader.Close();
+            }
+
+            return spoDataList;
+        }
+
+
+    }
+
+
+
+
+    public class CustomerDetails
+    {
+        public string DoctorId { get; set; }
+        public string DoctorCode { get; set; }
+        public string Name { get; set; }
+        public int SpecialityId { get; set; }
+        public string Speciality { get; set; }
+        public string City { get; set; }
+        public decimal Latitude { get; set; }
+        public decimal Longitude { get; set; }
+        public string Address { get; set; }
 
     }
 
@@ -84,7 +136,7 @@ namespace CRM_V5_API.Models.MedicalStore
         public string BrickName { get; set; }
     }
 
-    public class CustomerDetails
+    public class CustomerDetail
     {
         public string CustomerName { get; set; } = "Dr. Shariq";
         public string CustomerCode { get; set; } = "123456798";

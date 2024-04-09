@@ -1,23 +1,24 @@
 {
   "format": 1,
   "restore": {
-    "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {}
+    "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {}
   },
   "projects": {
-    "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {
+    "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
+        "projectUniqueName": "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
         "projectName": "CRM-V5-API",
-        "projectPath": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
-        "packagesPath": "C:\\Users\\nadeem.ahmed\\.nuget\\packages\\",
-        "outputPath": "D:\\GitHub\\SoftronicDev\\CRM-V5-APICoreNew\\CRM-V5-API\\obj\\",
+        "projectPath": "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\CRM-V5-API.csproj",
+        "packagesPath": "C:\\Users\\farhat.sultana\\.nuget\\packages\\",
+        "outputPath": "D:\\GitHub\\CRM-V5-APICoreNew\\CRM-V5-API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
-          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\nadeem.ahmed\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\farhat.sultana\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -25,6 +26,7 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -37,6 +39,11 @@
           "warnAsError": [
             "NU1605"
           ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -133,7 +140,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.403\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.200\\RuntimeIdentifierGraph.json"
         }
       }
     }

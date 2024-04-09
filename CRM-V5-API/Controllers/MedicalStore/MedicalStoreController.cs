@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
+using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -45,26 +46,24 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
         [HttpGet("GetCustomerDetails")]
-        [Service.AuthorizeAttribute]
         public IActionResult GetCustomerDetails()
         {
             try
             {
-                MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
-                var data = _tokenService.GetUserData();
-
-                if (data == null)
-                    return StatusCode(401, "Unauthorized Access");
-
-                var customerDetail = ms.GetCustomerDetails();
-                if (customerDetail != null)
-                    return Ok(customerDetail);
+                MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
+                var teamlist = MSC.GetCustomerDetail();
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
                 else
-                    return StatusCode(404, "Not Found");
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"An error occurred while fetch the Customer details: {ex.Message}");
+                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
             }
         }
 

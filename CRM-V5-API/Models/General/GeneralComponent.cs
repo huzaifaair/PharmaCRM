@@ -32,53 +32,7 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
-        
-        public static DataTable GetEmployeeType(string companyid, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetEmployeeType";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "EmployeeType");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
-        public static DataTable GetFiscalYear(string companyid, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYear";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
 
         public static DataTable GetDistributor(string companyid, string ConnectionString)
         {
@@ -104,7 +58,7 @@ namespace CRM_V5_API.Models.General
             }
         }
 
-        public static DataTable GetDistributorRetailer(string companyid,string DistributorId,  string ConnectionString)
+        public static DataTable GetDistributorRetailer(string companyid, string DistributorId, string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -189,6 +143,54 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
+
+        public static DataTable GetEmployeeType(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetEmployeeType";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "EmployeeType");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetFiscalYear(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYear";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
 
         public static DataTable GetEmployees(string companyid,int Type,string TeamId,string Empid,string ConnectionString)
         {

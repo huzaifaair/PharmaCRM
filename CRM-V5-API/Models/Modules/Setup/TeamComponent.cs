@@ -4,10 +4,23 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Text.RegularExpressions;
 using Softronic.ERP.DbCommon;
+using SoftronicServices;
+using static CRM_V5_API.Models.Modules.Master.TerritoryManagementComponent;
 namespace CRM_V5_API.Models.Modules.Setup
 {
     public class TeamComponent
     {
+        private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+        static DataServices dataService = new DataServices(_configuration);
+
+        public TeamComponent(IConfiguration configuration)
+        {
+            //_configuration = configuration;
+            string connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+        }
+
         string result = "";
         public static bool Insert(TeamMasterModel obj, string Connectionstring, out string Message)
         {
@@ -174,6 +187,164 @@ namespace CRM_V5_API.Models.Modules.Setup
                 return false;
             }
         }
+
+        public List<Team> GetTeamsByEmpId(string empId)
+        {
+            List<Team> teamList = new List<Team>();
+
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string query = "SELECT st.* FROM TblEmpTeamsNew AS et INNER JOIN SS_Team AS st ON et.TeamId = st.TeamId WHERE et.EmpId = @EmpId;";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    cmd.Parameters.AddWithValue("@EmpId", empId);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Team team = new Team
+                            {
+                                TeamId = reader["TeamId"].ToString(),
+                                TeamName = reader["Name"].ToString(),
+                            };
+                            teamList.Add(team);
+                        }
+                    }
+                }
+            }
+
+            return teamList;
+        }
+
+        public List<Territory> GetTerritoryByTeamId(string TeamId)
+        {
+            List<Territory> teamList = new List<Territory>();
+
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string query = "SELECT * FROM tblTerritoryMasterNew where TeamId=@TeamId";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Territory team = new Territory
+                            {
+                                TerritoryId = reader["TerritoryId"].ToString(),
+                                TerritoryName = reader["TerritoryName"].ToString(),                                
+                            };
+                            teamList.Add(team);
+                        }
+                    }
+                }
+            }
+
+            return teamList;
+        }
+
+
+        public GetSPOByTerritoryId GetSPOByTerritoryId(string TerritoryId)
+        {
+            GetSPOByTerritoryId spoData = new GetSPOByTerritoryId();
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string SP_GetSPODetails = "select * from tblTerritorySPODetailNew where TerritoryId = @TerritoryId";
+                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
+                //cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@TerritoryId", TerritoryId);
+
+                con.Open();
+                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
+
+                if (SPODetailsReader.Read())
+                {
+                    spoData.TerritoryId = SPODetailsReader["TerritoryID"].ToString();
+                    spoData.SPOEmpCode = SPODetailsReader["SPOEmpCode"].ToString();
+                    spoData.SPOId = SPODetailsReader["AllSPOID"].ToString();                    
+                    spoData.SPOName = SPODetailsReader["AllSPO"].ToString();
+                }
+                SPODetailsReader.Close();
+            }
+
+            return spoData;
+        }
+
+        public List<CustomerDetails> GetCustomerDetails()
+        {
+            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            List<CustomerDetails> spoDataList = new List<CustomerDetails>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string SP_GetSPODetails = "SELECT top(7) d.*, ds.SpecialityId,  s.SpecialiityName, a.Latitude,  a.Longitude FROM  Doctors d INNER JOIN  DoctorSpeciality ds ON d.DoctorId = ds.DoctorId INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId INNER JOIN  tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID; ";
+                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
+
+                con.Open();
+                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
+
+                while (SPODetailsReader.Read())
+                {
+                    CustomerDetails spoData = new CustomerDetails
+                    {
+                        DoctorId = SPODetailsReader["DoctorId"].ToString(),
+                        DoctorCode = SPODetailsReader["DoctorCode"].ToString(),
+                        Name = SPODetailsReader["FirstName"].ToString(),
+                        City = SPODetailsReader["City"].ToString(),
+                        Latitude = Convert.ToDecimal(SPODetailsReader["Latitude"]),
+                        Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
+                        SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
+                        Speciality = SPODetailsReader["SpecialiityName"].ToString()
+                    };
+                    spoDataList.Add(spoData);
+                }
+
+                SPODetailsReader.Close();
+            }
+
+            return spoDataList;
+        }
+
+
+        public class Team
+        {
+            public string EmployeeId { get; set; }
+            public string TeamId { get; set; }
+            public string TeamName { get; set; }
+        }
+
+        public class Territory
+        {
+            public string TerritoryId { get; set; }
+            public string TerritoryName { get; set; }
+        }
+
+        public class CustomerDetails
+        {
+            public string DoctorId { get; set; }
+            public string DoctorCode { get; set; }
+            public string Name { get; set; }
+            public int SpecialityId { get; set; }
+            public string Speciality { get; set; }
+            public string City { get; set; }
+            public decimal Latitude { get; set; }
+            public decimal Longitude { get; set; }
+
+        }
+
 
 
         public class TeamMasterModel
