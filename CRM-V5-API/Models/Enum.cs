@@ -35,10 +35,13 @@
         PendingAtMyTerritories =1,
         Approved=2,
         Rejected=3,
-    }
-    public enum enPaymentMode
+    }  
+    public enum enConsentForm
     {
-        Online = 1,
-        Cheque =2
+        uploadConsent =1,
+        RefusualComments =2,
+        DelegateThisTask =3
     }
+
+
 }

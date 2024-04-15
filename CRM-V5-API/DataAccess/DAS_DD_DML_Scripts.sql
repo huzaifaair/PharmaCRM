@@ -65,10 +65,11 @@ CREATE PROCEDURE DD_SP_GETSPODETAILS_USING_TERRITORYID
  @TerritoryId NVARCHAR(50)
 AS
 BEGIN
-	SELECT TS.TerritoryID, TS.SPOEmpCode, TSM.SPOId, TSM.SPO AS SPOName
-    FROM tblTerritorySPODetailNew TS
-    LEFT JOIN tblTerritorySPOmasterNew TSM ON TS.SPOEmpCode = TSM.SPOId
-    WHERE TS.TerritoryID = @TerritoryId
+		SELECT *
+        FROM tblTerritoryMasterNew AS t
+        INNER JOIN tblTerritorySPODetailNew AS s
+        ON t.TerritoryId = s.TerritoryID
+        WHERE t.TerritoryId = @TerritoryId ;
 END
 
 
@@ -371,3 +372,19 @@ BEGIN
     );
     SET @DASId = SCOPE_IDENTITY();
 END
+
+
+
+
+-- added by : Muhammad Shoaib on 15 April 2024
+
+CREATE TABLE DAS_DD_InsertConsentPolicy
+(
+    Id INT PRIMARY KEY IDENTITY(1, 1),
+    UploadConsent NVARCHAR(MAX) NULL,
+    Refusal NVARCHAR(MAX) NULL,
+    Designation NVARCHAR(50) NULL,
+    PersonName NVARCHAR(50) NULL,
+    DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId)
+);
+

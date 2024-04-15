@@ -593,8 +593,8 @@ namespace CRM_V5_API.Models.Project
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
-                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.Name);
-                cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.DoctorCode);
+                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
+                cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.CustomerCode);
                 cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
                 cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
                 cmd.Parameters.AddWithValue("@ProjectDuration", project.DasDuration);
@@ -703,7 +703,7 @@ namespace CRM_V5_API.Models.Project
                                 cmd.Parameters.AddWithValue("@PlannedExecutionDate", service.PlannedExecutionDate);
 
                             // Add parameters based on PaymentMode
-                            if (beneficiary.PaymentMode == enPaymentMode.Online.ToString())
+                            if (beneficiary.PaymentMode == enPaymentMode.online.ToString())
                             {
                                 cmd.Parameters.AddWithValue("@Bankname", beneficiary.BankName);
                                 cmd.Parameters.AddWithValue("@IBAN", beneficiary.IBAN);
@@ -834,6 +834,59 @@ namespace CRM_V5_API.Models.Project
             public string TerritoryId { get; set; }
             public string TerritoryName { get; set; }
         }
+
+
+        public class DASCreationForWeb
+        {
+            public List<Team> Teams { get; set; }
+            public string TerritoryId { get; set; }
+            public string SPO_Name { get; set; }
+            public CustomerDetail CustomerDetail { get; set; }
+            public int DasDuration { get; set; }
+            public List<VendorQuotation> vendorQuotations { get; set; }
+            public List<AcademicService> AcademicServices { get; set; }
+            public List<Benificiary> Benificiaries { get; set; }
+            public List<ProjectMedicalStore> MedicalStores { get; set; }
+            public List<ProjectProduct> Products { get; set; }
+            public List<ProjectTeam> SharedTeams { get; set; }
+            public DateTime RequestCreatedOn { get; set; }
+            public int ProjectStatusId { get; set; }
+            public int ProjectId { get; set; }
+            public string CreatedBy { get; set; }
+            public DateTime ApprovedOn { get; set; }
+            public string ApprovedBy { get; set; }
+        }
+
+        public class VendorQuotation
+        {
+            public string VenderName { get; set; }
+            public decimal QuotationRPs { get; set; }
+            public string Attacthments { get; set; }
+            public bool IsRecommended { get; set; }
+        }
+
+        public class Benificiary
+        {
+            public string BeneficiaryName { get; set; }
+            public string PaymentMode { get; set; }
+            public string BankName { get; set; }
+            public string IBAN { get; set; }
+            public string TitleOfAccount { get; set; }
+
+        }
+        public class AcademicService
+        {
+            public string AcademicSpeciality { get; set; }
+            public decimal HonorariumAmount { get; set; }
+            public decimal MonthlyInstallments { get; set; }
+            public int noOfMonths { get; set; }
+            public DateTime PlannedExecutionDate { get; set; }
+        }
+
+
+
+
+
     }
 
 
@@ -842,7 +895,7 @@ namespace CRM_V5_API.Models.Project
         public int ProjectId { get; set; }
         public string TerritoryId { get; set; }
         public string SPO_Name { get; set; }
-        public CustomerDetails CustomerDetail { get; set; }
+        public CustomerDetail CustomerDetail { get; set; }
         public DateTime LastClosingMonth { get; set; }
         public DateTime TrackingRequest { get; set; }
         public int ProjectDuration { get; set; }

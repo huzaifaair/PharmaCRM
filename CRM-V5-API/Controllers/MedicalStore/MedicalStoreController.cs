@@ -45,13 +45,39 @@ namespace CRM_V5_API.Controllers.MedicalStore
             }
         }
 
+        [HttpGet("GetCustomerDetailsForApp")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetCustomerDetailsForApp()
+        {
+            try
+            {
+                MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
+                var teamlist = MSC.GetCustomerDetailsForApp();
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode(404, $"Not Found:");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+            }
+        }
+
+
+
         [HttpGet("GetCustomerDetails")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetCustomerDetails()
         {
             try
             {
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var teamlist = MSC.GetCustomerDetail();
+                var teamlist = MSC.GetCustomerDetailForWeb();
                 if (teamlist != null)
                 {
                     return Ok(teamlist);

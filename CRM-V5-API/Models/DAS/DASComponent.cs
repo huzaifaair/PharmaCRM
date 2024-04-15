@@ -23,7 +23,7 @@ namespace CRM_V5_API.Models.DAS
 
         public DAS_DD_DAS CreateDAS(DAS_DD_DAS request)
         {
-            var custDetails = new CustomerDetails();
+            var custDetails = new CustomerDetail();
             string insertQuery = @"
         INSERT INTO DAS_DD_DASProject 
         (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, 
@@ -88,7 +88,7 @@ namespace CRM_V5_API.Models.DAS
                     das.TeamId = reader["TeamId"].ToString()!;
                     das.TeamName = reader["Name"].ToString()!;
                     das.SPO_Name = reader["SPO_Name"].ToString()!;
-                    das.CustomerDetail = new CustomerDetails
+                    das.CustomerDetail = new CustomerDetail
                     {
                         CustomerName = reader["CustomerName"].ToString()!,
                         CustomerCode = reader["CustomerCode"].ToString()!,
@@ -151,7 +151,7 @@ namespace CRM_V5_API.Models.DAS
                             das.TeamId = reader["TeamId"].ToString()!;
                             das.TeamName = reader["Name"].ToString()!;
                             das.SPO_Name = reader["SPO_Name"].ToString()!;
-                            das.CustomerDetail = new CustomerDetails
+                            das.CustomerDetail = new CustomerDetail
                             {
                                 CustomerName = reader["CustomerName"].ToString()!,
                                 CustomerCode = reader["CustomerCode"].ToString()!,
@@ -202,7 +202,7 @@ namespace CRM_V5_API.Models.DAS
                             das.TeamId = reader["TeamId"].ToString()!;
                             das.TeamName = reader["Name"].ToString()!;
                             das.SPO_Name = reader["SPO_Name"].ToString()!;
-                            das.CustomerDetail = new CustomerDetails
+                            das.CustomerDetail = new CustomerDetail
                             {
                                 CustomerName = reader["CustomerName"].ToString()!,
                                 CustomerCode = reader["CustomerCode"].ToString()!,
@@ -301,7 +301,7 @@ namespace CRM_V5_API.Models.DAS
     {
         public string TerritoryId { get; set; } = string.Empty;
         public string SPO_Name { get; set; } = string.Empty;
-        public CustomerDetails CustomerDetail { get; set; }
+        public CustomerDetail CustomerDetail { get; set; }
         public string AcademicSpeciality { get; set; } = string.Empty;
         public DateTime PlannedExecutionDate { get; set; }
         public DateTime CreatedOn { get; set; }
@@ -323,7 +323,7 @@ namespace CRM_V5_API.Models.DAS
         public string TeamId { get; set; } = string.Empty;
         public string TeamName { get; set; } = string.Empty;
         public string SPO_Name { get; set; } = string.Empty;
-        public CustomerDetails CustomerDetail { get; set; }
+        public CustomerDetail CustomerDetail { get; set; }
         public string AcademicSpeciality { get; set; } = string.Empty;
         public DateTime CreatedOn { get; set; }
         public decimal Honorarium { get; set; }

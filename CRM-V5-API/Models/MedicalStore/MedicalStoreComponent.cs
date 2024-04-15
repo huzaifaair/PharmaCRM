@@ -57,7 +57,7 @@ namespace CRM_V5_API.Models.MedicalStore
                 return null;
             }
         }
-        public CustomerDetail GetCustomerDetails()
+        public CustomerDetail GetCustomerDetailsForApp()
         {
             
             CustomerDetail customerDetails = new CustomerDetail
@@ -71,7 +71,7 @@ namespace CRM_V5_API.Models.MedicalStore
             return customerDetails;
         }
 
-        public List<CustomerDetails> GetCustomerDetail()
+        public List<CustomerDetails> GetCustomerDetailForWeb()
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
             List<CustomerDetails> spoDataList = new List<CustomerDetails>();

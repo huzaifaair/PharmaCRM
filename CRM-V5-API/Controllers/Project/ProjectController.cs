@@ -187,7 +187,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("DASCreationForWeb")]
         [Service.AuthorizeAttribute]
-        public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
+        public IActionResult DASCreationForWeb([FromBody] ProjectComponent.DASCreationForWeb DasData)
         {
             try
             {
