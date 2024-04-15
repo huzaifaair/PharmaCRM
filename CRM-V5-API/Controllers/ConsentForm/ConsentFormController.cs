@@ -19,7 +19,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
         }
 
         [HttpGet("PendingConsentForm")]
-        //[Service.Authorize]
+        [Service.Authorize]
         public IActionResult PendingConsentForm()
         {
             try
@@ -44,7 +44,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
 
         [HttpPost("InsertConsentForm")]
-        //[Service.Authorize]
+        [Service.Authorize]
         public IActionResult InsertConsentForm([FromBody] ConsentFormComponent.ConsentForm consentForm, int consentFormType)
         {
             try
