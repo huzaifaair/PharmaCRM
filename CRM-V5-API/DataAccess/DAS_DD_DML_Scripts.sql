@@ -388,3 +388,14 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
     DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId)
 );
 
+CREATE PROCEDURE DD_SP_InsertQuotation
+    @Vendorname NVARCHAR(100),
+    @Amount DECIMAL(18, 2),
+    @IsRecommended BIT,
+    @FilePath NVARCHAR(MAX),
+    @DASId INT
+AS
+BEGIN
+    INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
+    VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
+END

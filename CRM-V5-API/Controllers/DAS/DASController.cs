@@ -68,7 +68,7 @@ public class DASController : ControllerBase
     {
         try
         {
-            string teamId = _tokenService.GetUserData().TeamId ?? "";
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
             if (das != null)
                 return Ok(new
@@ -90,7 +90,7 @@ public class DASController : ControllerBase
     {
         try
         {
-            string teamId = _tokenService.GetUserData().TeamId ?? "";
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
             if (das != null)
                 return Ok(new
@@ -112,7 +112,7 @@ public class DASController : ControllerBase
     {
         try
         {
-            string teamId = _tokenService.GetUserData().TeamId ?? "";
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
             if (das != null)
                 return Ok(new

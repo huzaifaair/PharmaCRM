@@ -223,22 +223,22 @@ namespace CRM_V5_API.Models.DAS
 
         public void SaveQuotations(List<Quotation> quotations, int id)
         {
-            string insertQuery = @"INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
-        VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);";
-
             foreach (Quotation quotation in quotations)
             {
                 var file = SaveImage(quotation.File);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
                     {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
                         cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
                         cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
                         cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
                         cmd.Parameters.AddWithValue("@FilePath", file);
                         cmd.Parameters.AddWithValue("@DASId", id);
+
                         cmd.ExecuteNonQuery();
                     }
                 }
