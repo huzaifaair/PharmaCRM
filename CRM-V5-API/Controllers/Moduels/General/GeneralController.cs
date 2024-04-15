@@ -1,0 +1,457 @@
+﻿using CRM_V5_API.Models.Modules;
+using CRM_V5_API.Models.Modules.Master;
+using Microsoft.AspNetCore.Mvc;
+using static CRM_V5_API.Models.General.GeneralComponent;
+using System.Data;
+using CRM_V5_API.Models.General;
+using CRM_V5_API.Controllers.Lookup;
+using Newtonsoft.Json;
+using System.Net;
+using SoftronicServices;
+using CRM_V5_API.Models.Modules.Setup;
+
+namespace CRM_V5_API.Controllers.Moduels.General
+{// new change
+    [Produces("application/json")]
+    [Route("api/General")]
+    ///hhhh
+    public class GeneralController : Controller
+    {
+        public readonly IConfiguration _configuration;
+
+        public GeneralController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}/{Empid}")]
+        public IActionResult GetEmployees(string companyId,int Type, string TeamId, string Empid)
+        {
+            
+            DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, Empid, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<EmployeeModel> EmployeeList = new List<EmployeeModel>();
+            if (Employees.Rows.Count > 0)
+            {
+                for (int i = 0; i < Employees.Rows.Count; i++)
+                {
+                    EmployeeModel ObjEmployee = new EmployeeModel();
+                    ObjEmployee.EmpCode = Convert.ToString(Employees.Rows[i]["EmpCode"]);
+                    ObjEmployee.EmpName = Convert.ToString(Employees.Rows[i]["EmpName"]);
+                    EmployeeList.Add(ObjEmployee);
+
+                }
+                if (EmployeeList.Count > 0)
+
+                    return Ok(EmployeeList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+
+
+        [HttpGet("GetTeams/{companyId}/{selectedEmployee}/{Type}")]
+        //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
+        public IActionResult GetTeams(string companyId,string selectedEmployee, int Type)
+        {
+
+           DataTable Teams = GeneralComponent.GetTeams(companyId, selectedEmployee, Type, _configuration.GetConnectionString("ConnectionString").ToString());
+            if (Type == 4 || Type == 5 || Type == 6)
+            {
+                List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                        ObjTeam.id = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        ObjTeam.itemName = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(ObjTeam);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+            else
+            {
+                List<TeamModel> TeamList = new List<TeamModel>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        TeamModel Team = new TeamModel();
+                        Team.TeamId = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        Team.Name = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(Team);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+
+
+        }
+
+        [HttpGet("GetEmployeeType/{compCode}")]
+
+        public IActionResult GetEmployeeType(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!res)
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable EmployeeTypes = GeneralComponent.GetEmployeeType(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<EmployeeTypeDropDownModel> EmployeeTypeDropDownList = new List<EmployeeTypeDropDownModel>();
+            if (EmployeeTypes.Rows.Count > 0)
+            {
+                for (int i = 0; i < EmployeeTypes.Rows.Count; i++)
+                {
+                    EmployeeTypeDropDownModel ObjEmployeeType = new EmployeeTypeDropDownModel();
+                    ObjEmployeeType.EmployeeTypeCode = Convert.ToString(EmployeeTypes.Rows[i]["EmployeeTypeCode"]);
+                    ObjEmployeeType.EmployeeTypeName = Convert.ToString(EmployeeTypes.Rows[i]["EmployeeTypeName"]);
+                    EmployeeTypeDropDownList.Add(ObjEmployeeType);
+
+                }
+                if (EmployeeTypeDropDownList.Count > 0)
+
+                    return Ok(EmployeeTypeDropDownList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+        [HttpGet("GetFiscalYear/{compCode}")]
+
+        public IActionResult GetFiscalYear(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!resGetEmployeeType
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable FiscalYears = GeneralComponent.GetFiscalYear(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            if (FiscalYears.Rows.Count > 0)
+            {
+                for (int i = 0; i < FiscalYears.Rows.Count; i++)
+                {
+                    FiscalYearModel ObjFiscalYear = new FiscalYearModel();
+                    ObjFiscalYear.FiscalYearCode = Convert.ToString(FiscalYears.Rows[i]["FiscalYearCode"]);
+                    ObjFiscalYear.FiscalYear = Convert.ToString(FiscalYears.Rows[i]["FiscalYear"]);
+                    ObjFiscalYear.FiscalYearFromDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearFromDate"]);
+                    ObjFiscalYear.FiscalYearToDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearToDate"]);
+                    FiscalYearList.Add(ObjFiscalYear);
+
+                }
+                if (FiscalYearList.Count > 0)
+
+                    return Ok(FiscalYearList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+        [HttpGet("GetDistributors/{compCode}")]
+
+        public IActionResult GetDistributors(string compCode)
+        {
+            string apiKey = HttpContext.Request.Headers["ApiKey"];
+            string Message = "";
+            bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            if (!res)
+            {
+                return Unauthorized("Unauthorized access.");
+            }
+            DataTable Distributors = GeneralComponent.GetDistributor(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<DistributorModel> DistributorList = new List<DistributorModel>();
+            if (Distributors.Rows.Count > 0)
+            {
+                for (int i = 0; i < Distributors.Rows.Count; i++)
+                {
+                    DistributorModel Distributor = new DistributorModel();
+                    Distributor.DistributorID = Convert.ToString(Distributors.Rows[i]["DistributorID"]);
+                    Distributor.Distributor = Convert.ToString(Distributors.Rows[i]["Distributor"]);
+                    DistributorList.Add(Distributor);
+
+                }
+                if (DistributorList.Count > 0)
+
+                    return Ok(DistributorList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+        [HttpGet("GetDistributorRetailers/{compCode}/{DistributorId}")]
+
+        public IActionResult GetDistributorRetailers(string compCode,string DistributorId)
+        {
+            string apiKey = HttpContext.Request.Headers["ApiKey"];
+            string Message = "";
+            bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            if (!res)
+            {
+                return Unauthorized("Unauthorized access.");
+            }
+            DataTable Distributors = GeneralComponent.GetDistributorRetailer(compCode,DistributorId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<RetailerModel> RetailerList = new List<RetailerModel>();
+            if (Distributors.Rows.Count > 0)
+            {
+                for (int i = 0; i < Distributors.Rows.Count; i++)
+                {
+                    RetailerModel Distributor = new RetailerModel();
+                    Distributor.RetailerID = Convert.ToString(Distributors.Rows[i]["RetailerID"]);
+                    Distributor.Retailer = Convert.ToString(Distributors.Rows[i]["Retailer"]);
+                    RetailerList.Add(Distributor);
+
+                }
+                if (RetailerList.Count > 0)
+
+                    return Ok(RetailerList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+
+        [HttpGet("GetCity/{compCode}")]
+
+        public IActionResult GetCity(string compCode)
+        {
+            string apiKey = HttpContext.Request.Headers["ApiKey"];
+            string Message = "";
+            bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            if (!res)
+            {
+                return Unauthorized("Unauthorized access.");
+            }
+            DataTable Distributors = GeneralComponent.GetCity(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<CityModel> DistributorList = new List<CityModel>();
+            if (Distributors.Rows.Count > 0)
+            {
+                for (int i = 0; i < Distributors.Rows.Count; i++)
+                {
+                    CityModel Distributor = new CityModel();
+                    Distributor.CityID = Convert.ToString(Distributors.Rows[i]["CityID"]);
+                    Distributor.City = Convert.ToString(Distributors.Rows[i]["City"]);
+                    DistributorList.Add(Distributor);
+
+                }
+                if (DistributorList.Count > 0)
+
+                    return Ok(DistributorList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+
+        [HttpGet("GetBricks/{compCode}/{CityId}")]
+
+        public IActionResult GetBricks(string compCode, string CityID)
+        {
+            string apiKey = HttpContext.Request.Headers["ApiKey"];
+            string Message = "";
+            bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            if (!res)
+            {
+                return Unauthorized("Unauthorized access.");
+            }
+            DataTable Distributors = GeneralComponent.GetBrick(compCode, CityID, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<BrickModel> RetailerList = new List<BrickModel>();
+            if (Distributors.Rows.Count > 0)
+            {
+                for (int i = 0; i < Distributors.Rows.Count; i++)
+                {
+                    BrickModel Distributor = new BrickModel();
+                    Distributor.BrickID = Convert.ToString(Distributors.Rows[i]["BrickID"]);
+                    Distributor.Brick = Convert.ToString(Distributors.Rows[i]["Brick"]);
+                    RetailerList.Add(Distributor);
+
+                }
+                if (RetailerList.Count > 0)
+
+                    return Ok(RetailerList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+
+        [HttpPost("EmployeeLookup")]
+        public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID)
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                dynamic serializeObject = JsonConvert.DeserializeObject<dynamic>(value.ToString());
+
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetLookupQuery("1=1 order by EmpCode", "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "')"
+                          , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
+                          , "Compcode"
+                          );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+        [HttpPost("EmployeeLookupSearch")]
+        public async Task<ActionResult<List<object>>> EmployeeLookupSearch([FromBody] object value,int employeeType,string TeamID)
+        {
+            try
+            {
+                
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                dynamic serializeObject = JsonConvert.DeserializeObject<LookupSearchModel>(value.ToString());
+
+                //string CompanyID = serializeObject.CompanyID.ToString();
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                string ColumnsToHide = "";
+
+                string WhereClause = " 1=1 ";
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "')"
+                             , ColumnsToHide
+                             , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
+                             , "Compcode"
+                            );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
+
+    }
+}

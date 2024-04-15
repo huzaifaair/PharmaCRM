@@ -1,0 +1,55 @@
+﻿namespace CRM_V5_API.Models
+{
+    public enum enProjectStatus
+    {
+        PendingAtSM = 1,
+        PendingAtDSM = 2,
+        PendingAtPM = 4,
+        PendingAtBUH = 5,
+        PendingAtTH = 6,
+        PendingAtTD = 7,
+        RejectBySM = 8,
+        RejectByDSM = 9,
+        RejectByPM = 10,
+        RejectByBUH = 11,
+        RejectByTH = 12,
+        RejectByTD = 13,
+        Approved = 3,
+    }
+
+    public enum enDASStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
+    }
+
+    public enum enPaymentMode
+    {
+        online,
+        cheque
+    }
+    
+    public enum enStatusList
+    {
+        PendingAtMyTerritories =1,
+        Approved=2,
+        Rejected=3,
+    }  
+    public enum enConsentForm
+    {
+        uploadConsent =1,
+        RefusualComments =2,
+        DelegateThisTask =3
+    }
+
+    public enum enStatusCodes
+    {
+        Success = 200,
+        BadRequest =400,
+        Unauthorized = 401,
+        NotFound = 404,
+        InternalServerError = 500
+
+    }
+}
