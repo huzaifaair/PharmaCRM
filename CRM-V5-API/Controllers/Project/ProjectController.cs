@@ -53,9 +53,9 @@ namespace CRM_V5_API.Controllers.Project
                     return StatusCode(404, "Not Found");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -101,9 +101,9 @@ namespace CRM_V5_API.Controllers.Project
                     return StatusCode(404, "Not Found.");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Edit the project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -141,9 +141,9 @@ namespace CRM_V5_API.Controllers.Project
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Getting the Reject project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -179,9 +179,9 @@ namespace CRM_V5_API.Controllers.Project
                     return StatusCode(404, "Not Found");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Getting the Details of project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -218,9 +218,9 @@ namespace CRM_V5_API.Controllers.Project
                     return StatusCode(404, "Not Found");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while creating the DAS Creation For Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 

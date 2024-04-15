@@ -21,6 +21,7 @@ using static CRM_V5_API.Controllers.Security.SecurityController;
 using System.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
 using CRM_V5_API.Service;
+using CRM_V5_API.Models;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -1122,17 +1123,12 @@ namespace CRM_V5_API.Controllers.Security
                 var role = connectivity.GetRole(userData_.Designation);
                 var token = _tokenService.CreateToken(userData_.UserId, role, userData_.TeamId);
 
-                response = Ok(new { token = token, user_ = userData_, message = "Login Successfully" });
+                response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS });
                 return response;
             }
-            else if (userData_ == null)
+            else 
             {
-                response = BadRequest(new { message = "Invalid Username or Password" });
-                return response;
-            }
-            else
-            {
-                response = BadRequest(new { message = "UserName does not exist " });
+                response = BadRequest(new { message = ConstantMessages.INVALID_USERNAME });
                 return response;
             }
 

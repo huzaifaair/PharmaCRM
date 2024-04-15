@@ -52,4 +52,14 @@
         InternalServerError = 500
 
     }
+
+    public enum enApproverAuthority
+    {
+        sm,
+        dsm,
+        pm,
+        buh,
+        th,
+        td
+    }
 }

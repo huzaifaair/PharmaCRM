@@ -1,4 +1,5 @@
-﻿using CRM_V5_API.Models.Product;
+﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -34,14 +35,14 @@ namespace CRM_V5_API.Controllers.Product
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch(Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while fetch the product details: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
-            
+
         }
 
 
@@ -59,12 +60,12 @@ namespace CRM_V5_API.Controllers.Product
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while fetch the Fellow approver details: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -84,12 +85,12 @@ namespace CRM_V5_API.Controllers.Product
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while fetch the Fellow approver details: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -107,12 +108,12 @@ namespace CRM_V5_API.Controllers.Product
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while fetch the Fellow approver details: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 

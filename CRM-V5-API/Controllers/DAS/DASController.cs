@@ -34,9 +34,9 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 
@@ -56,9 +56,9 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 
@@ -78,9 +78,9 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 
@@ -100,9 +100,9 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 
@@ -122,9 +122,9 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 
@@ -147,9 +147,9 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 
@@ -167,9 +167,9 @@ public class DASController : ControllerBase
                 successMessage = "DAS Has Been Created"
             });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
 }

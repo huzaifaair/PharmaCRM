@@ -5,6 +5,8 @@ using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using CRM_V5_API.Models;
+using CRM_V5_API.Models.Security;
 
 namespace CRM_V5_API.Controllers.MedicalStore
 {
@@ -21,27 +23,40 @@ namespace CRM_V5_API.Controllers.MedicalStore
             _tokenService = tokenService;
         }
 
-        [HttpGet("GetMedicalStore")]
-        [Service.AuthorizeAttribute]
+        [HttpGet("GetMedicalStore")]       
         public IActionResult GetMedicalStore()
         {
             try
             {
-                MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                
-                if (data == null)                
-                    return StatusCode(401, "Unauthorized Access");                
-                
-                var MedicalStoreData = ms.GetMedicalStoreList();
-                if (MedicalStoreData != null)
-                    return Ok(MedicalStoreData);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                // var clientIP = "10.10.20.30";
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+                    var data = _tokenService.GetUserData();
+
+                    if (data == null)
+                        return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+
+                    var MedicalStoreData = ms.GetMedicalStoreList();
+                    if (MedicalStoreData != null)
+                        return Ok(MedicalStoreData);
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
                 else
-                    return StatusCode(404, "Not Found");
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while fetch the Medical Store details: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -59,12 +74,12 @@ namespace CRM_V5_API.Controllers.MedicalStore
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.NotFound , ConstantMessages.NOT_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -87,9 +102,9 @@ namespace CRM_V5_API.Controllers.MedicalStore
                     return StatusCode(404, $"Not Found:");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 

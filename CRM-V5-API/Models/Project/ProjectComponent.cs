@@ -545,17 +545,17 @@ namespace CRM_V5_API.Models.Project
         public int ApprovedStatusByRole(string role)
         {
             role = role.ToLower();
-            if (role == "sm")
+            if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
-            else if (role == "dsm")
+            else if (role == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
-            else if (role == "pm")
+            else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (role == "buh")
+            else if (role == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtTH;
-            else if (role == "th")
+            else if (role == enApproverAuthority.th.ToString())
                 return (int)enProjectStatus.PendingAtTD;
-            else if (role == "td")
+            else if (role == enApproverAuthority.td.ToString())
                 return (int)enProjectStatus.Approved;
             else
                 return 0;
@@ -563,17 +563,17 @@ namespace CRM_V5_API.Models.Project
         public int RejectStatusByRole(string role)
         {
             role = role.ToLower();
-            if (role == "sm")
+            if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.RejectBySM;
-            else if (role == "dsm")
+            else if (role == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.RejectByDSM;
-            else if (role == "pm")
+            else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.RejectByPM;
-            else if (role == "buh")
+            else if (role == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.RejectByBUH;
-            else if (role == "th")
+            else if (role == enApproverAuthority.th.ToString())
                 return (int)enProjectStatus.RejectByTH;
-            else if (role == "td")
+            else if (role == enApproverAuthority.td.ToString())
                 return (int)enProjectStatus.RejectByTD;
             else
                 return 0;

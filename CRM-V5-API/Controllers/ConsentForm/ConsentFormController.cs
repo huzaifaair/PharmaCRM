@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -32,13 +33,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 }
                 else
                 {
-
-                    return StatusCode(404, "Failed to Get Pending Consent Form ");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Pending Consent Form Policy : {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -58,12 +58,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 }
                 else
                 {
-                    return StatusCode(404, "Failed to Insert Consent Form Policy");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Inserting the Consent Form Policy : {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 

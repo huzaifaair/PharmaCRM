@@ -1,4 +1,5 @@
-﻿using CRM_V5_API.Models.AcademicService;
+﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.AcademicService;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
@@ -37,9 +38,9 @@ namespace CRM_V5_API.Controllers.AcademicService
                 else
                     return BadRequest();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -59,9 +60,9 @@ namespace CRM_V5_API.Controllers.AcademicService
                 else
                     return BadRequest();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -80,9 +81,9 @@ namespace CRM_V5_API.Controllers.AcademicService
                 else
                     return BadRequest();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while creating the project: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
     }
