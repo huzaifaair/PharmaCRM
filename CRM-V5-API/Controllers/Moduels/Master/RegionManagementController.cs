@@ -433,7 +433,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 for (int i = 0; i < TeamRegionSM.Rows.Count; i++)
                 {
                     RegionSMsModel ObjTeamRegionSMs = new RegionSMsModel();
-                    
+
+                    ObjTeamRegionSMs.Compcode = Convert.ToString(TeamRegionSM.Rows[i]["Compcode"]);
                     ObjTeamRegionSMs.SMEmpCode = Convert.ToString(TeamRegionSM.Rows[i]["SMEmpCode"]);
                     ObjTeamRegionSMs.SMEmpName = Convert.ToString(TeamRegionSM.Rows[i]["SMEmpName"]);
 
