@@ -1,8 +1,4 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
-using CRM_V5_API.Models.Modules.Setup;
-using CRM_V5_API.Models.Product;
-using CRM_V5_API.Models.Security;
-using Microsoft.AspNetCore.Mvc;
 using SoftronicServices;
 using StackExchange.Redis;
 using System.Data;
@@ -94,63 +90,6 @@ namespace CRM_V5_API.Models.Project
             }
             return project;
         }
-
-        private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
-        {
-
-            string insertQuery = "DD_SP_InsertProjMedicalStore";
-            SqlCommand cmd = new SqlCommand(insertQuery, con);
-            cmd.CommandType = CommandType.StoredProcedure;
-
-            foreach (var store in medicalStores)
-            {
-                cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                cmd.Parameters.AddWithValue("@MedicalStoreId", store.MedicalStoreId);
-                cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
-
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
-        {
-
-            if (teams == null || teams.Count == 0)
-            {
-                return;
-            }
-
-            if (con.State != ConnectionState.Open)
-            {
-                con.Open();
-            }
-
-            using (SqlCommand cmd = new SqlCommand("DD_SP_InsertProjTeam", con))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                SqlParameter teamIdParam = cmd.Parameters.Add("@FK_TeamId", SqlDbType.Int);
-                cmd.Parameters.Add("@FK_DAS_DD_ProjectId", SqlDbType.Int).Value = projectId;
-                cmd.Parameters.Add("@EmployeeId", SqlDbType.Int);
-
-                foreach (var team in teams)
-                {
-                    teamIdParam.Value = team.TeamId;
-                    if (team.FellowApproverId == null)
-                    {
-                        cmd.Parameters["@EmployeeId"].Value = DBNull.Value;
-                    }
-                    else
-                    {
-                        cmd.Parameters["@EmployeeId"].Value = team.FellowApproverId;
-                    }
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-        }
-
         public void SaveProjectProducts(SqlConnection con, int projectId, List<ProjectProduct> products)
         {
             foreach (var product in products)
@@ -163,6 +102,24 @@ namespace CRM_V5_API.Models.Project
                         SaveCompetitorProduct(productId, competitorProduct);
                     }
                 }
+            }
+        }
+
+        private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
+        {
+
+            string insertQuery = @"INSERT INTO DAS_DD_ProjMedical (ProjectId, MedicalStoreId, SalesShare)
+                           VALUES (@ProjectId, @MedicalStoreId, @SalesShare)";
+            SqlCommand cmd = new SqlCommand(insertQuery, con);
+
+            foreach (var store in medicalStores)
+            {
+                cmd.Parameters.Clear();
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@MedicalStoreId", store.MedicalStoreId);
+                cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
+
+                cmd.ExecuteNonQuery();
             }
         }
 
@@ -195,6 +152,22 @@ namespace CRM_V5_API.Models.Project
             return insertedProductId;
         }
 
+        private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
+        {
+            string insertQuery = @"INSERT INTO DAS_DD_ProjTeams (FK_TeamId, FK_DAS_DD_ProjectId, EmployeeId)
+                           VALUES (@FK_TeamId, @FK_DAS_DD_ProjectId, @EmployeeId)";
+            SqlCommand cmd = new SqlCommand(insertQuery, con);
+
+            foreach (var team in teams)
+            {
+                cmd.Parameters.Clear();
+                cmd.Parameters.AddWithValue("@FK_TeamId", team.TeamId);
+                cmd.Parameters.AddWithValue("@FK_DAS_DD_ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@EmployeeId", team.FellowApproverId);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         private void SaveCompetitorProduct(int productId, CompetitorProducts competitorProduct)
         {
@@ -572,17 +545,17 @@ namespace CRM_V5_API.Models.Project
         public int ApprovedStatusByRole(string role)
         {
             role = role.ToLower();
-            if (role == "sm")
+            if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
-            else if (role == "dsm")
+            else if (role == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
-            else if (role == "pm")
+            else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (role == "buh")
+            else if (role == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtTH;
-            else if (role == "th")
+            else if (role == enApproverAuthority.th.ToString())
                 return (int)enProjectStatus.PendingAtTD;
-            else if (role == "td")
+            else if (role == enApproverAuthority.td.ToString())
                 return (int)enProjectStatus.Approved;
             else
                 return 0;
@@ -590,17 +563,17 @@ namespace CRM_V5_API.Models.Project
         public int RejectStatusByRole(string role)
         {
             role = role.ToLower();
-            if (role == "sm")
+            if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.RejectBySM;
-            else if (role == "dsm")
+            else if (role == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.RejectByDSM;
-            else if (role == "pm")
+            else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.RejectByPM;
-            else if (role == "buh")
+            else if (role == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.RejectByBUH;
-            else if (role == "th")
+            else if (role == enApproverAuthority.th.ToString())
                 return (int)enProjectStatus.RejectByTH;
-            else if (role == "td")
+            else if (role == enApproverAuthority.td.ToString())
                 return (int)enProjectStatus.RejectByTD;
             else
                 return 0;
@@ -620,8 +593,8 @@ namespace CRM_V5_API.Models.Project
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
-                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.Name);
-                cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.DoctorCode);
+                cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
+                cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.CustomerCode);
                 cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
                 cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
                 cmd.Parameters.AddWithValue("@ProjectDuration", project.DasDuration);
@@ -730,7 +703,7 @@ namespace CRM_V5_API.Models.Project
                                 cmd.Parameters.AddWithValue("@PlannedExecutionDate", service.PlannedExecutionDate);
 
                             // Add parameters based on PaymentMode
-                            if (beneficiary.PaymentMode == enPaymentMode.Online.ToString())
+                            if (beneficiary.PaymentMode == enPaymentMode.online.ToString())
                             {
                                 cmd.Parameters.AddWithValue("@Bankname", beneficiary.BankName);
                                 cmd.Parameters.AddWithValue("@IBAN", beneficiary.IBAN);
@@ -861,5 +834,110 @@ namespace CRM_V5_API.Models.Project
             public string TerritoryId { get; set; }
             public string TerritoryName { get; set; }
         }
+
+
+        public class DASCreationForWeb
+        {
+            public List<Team> Teams { get; set; }
+            public string TerritoryId { get; set; }
+            public string SPO_Name { get; set; }
+            public CustomerDetail CustomerDetail { get; set; }
+            public int DasDuration { get; set; }
+            public List<VendorQuotation> vendorQuotations { get; set; }
+            public List<AcademicService> AcademicServices { get; set; }
+            public List<Benificiary> Benificiaries { get; set; }
+            public List<ProjectMedicalStore> MedicalStores { get; set; }
+            public List<ProjectProduct> Products { get; set; }
+            public List<ProjectTeam> SharedTeams { get; set; }
+            public DateTime RequestCreatedOn { get; set; }
+            public int ProjectStatusId { get; set; }
+            public int ProjectId { get; set; }
+            public string CreatedBy { get; set; }
+            public DateTime ApprovedOn { get; set; }
+            public string ApprovedBy { get; set; }
+        }
+
+        public class VendorQuotation
+        {
+            public string VenderName { get; set; }
+            public decimal QuotationRPs { get; set; }
+            public string Attacthments { get; set; }
+            public bool IsRecommended { get; set; }
+        }
+
+        public class Benificiary
+        {
+            public string BeneficiaryName { get; set; }
+            public string PaymentMode { get; set; }
+            public string BankName { get; set; }
+            public string IBAN { get; set; }
+            public string TitleOfAccount { get; set; }
+
+        }
+        public class AcademicService
+        {
+            public string AcademicSpeciality { get; set; }
+            public decimal HonorariumAmount { get; set; }
+            public decimal MonthlyInstallments { get; set; }
+            public int noOfMonths { get; set; }
+            public DateTime PlannedExecutionDate { get; set; }
+        }
+
+
+
+
+
+    }
+
+
+    public class DAS_DD_Project
+    {
+        public int ProjectId { get; set; }
+        public string TerritoryId { get; set; }
+        public string SPO_Name { get; set; }
+        public CustomerDetail CustomerDetail { get; set; }
+        public DateTime LastClosingMonth { get; set; }
+        public DateTime TrackingRequest { get; set; }
+        public int ProjectDuration { get; set; }
+        public List<ProjectMedicalStore> MedicalStores { get; set; }
+        public List<ProjectProduct> Products { get; set; }
+        public List<ProjectTeam> Teams { get; set; }
+    }
+
+    public class ProjectMedicalStore
+    {
+        public string MedicalStoreId { get; set; }
+        public decimal SalesShare { get; set; }
+
+
+    }
+
+    public class ProjectProduct
+    {
+        public string ProductId { get; set; }
+        public int Units { get; set; }
+        public decimal Value { get; set; }
+
+    }
+
+    public class ProjectTeam
+    {
+        public string TeamId { get; set; }
+        public string FellowApproverId { get; set; }
+    }
+
+    public class projectByStatus
+    {
+        public int ProjectId { get; set; }
+        public string TerritoryId { get; set; }
+        public string SPO_Name { get; set; }
+        public string CustomerName { get; set; }
+        public string CustomerCode { get; set; }
+        public string Speciality { get; set; }
+        public string City { get; set; }
+        public DateTime LastClosingMonth { get; set; }
+        public DateTime TrackingRequest { get; set; }
+        public int ProjectDuration { get; set; }
+        public int ProjectStatus { get; set; }
     }
 }

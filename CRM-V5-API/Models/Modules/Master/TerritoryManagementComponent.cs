@@ -573,8 +573,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     spoData.TerritoryId = SPODetailsReader["TerritoryID"].ToString();
                     spoData.SPOEmpCode = SPODetailsReader["SPOEmpCode"].ToString();
-                    spoData.SPOId = SPODetailsReader["SPOId"].ToString();
-                    spoData.SPOName = SPODetailsReader["SPOName"].ToString();
+                    spoData.SPOId = SPODetailsReader["AllSPOID"].ToString();
+                    spoData.SPOName = SPODetailsReader["AllSPO"].ToString();
                 }
 
                 SPODetailsReader.Close();
