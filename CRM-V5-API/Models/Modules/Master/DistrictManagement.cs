@@ -372,8 +372,17 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                    if (Message== "Successful")
+                    { 
+                            oTransaction.Commit();
+                            return true;
+                    }
+                    else
+                    { 
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                    
                 }
             }
             catch (Exception ex)
@@ -419,8 +428,16 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                    if (Message == "Successful")
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
                 }
             }
             catch (Exception ex)

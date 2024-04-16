@@ -26,7 +26,8 @@ namespace CRM_V5_API.Models.Modules.Master
             // Use Regex.IsMatch to check if the input matches the pattern
             return Regex.IsMatch(input, pattern);
         }
-        public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode,string FiscalYearCode,string AttachmentFileName, int ID, string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail, 
+            string Compcode,string FiscalYearCode,string AttachmentFileName, int ID,int ExceedMonth,string TeamID,string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -55,6 +56,8 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ID", ID),
                             new SqlParameter("@EmployeeRole", EmployeeList[0].EmployeeRole),
                             new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                            new SqlParameter("@ExceedMonth", ExceedMonth),
+                            new SqlParameter("@TeamID", TeamID),
                             new SqlParameter("@EmployeeTypeCode", ""),
                             new SqlParameter("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate),
                             new SqlParameter("@FiscalYearToDate", EmployeeList[0].FiscalYearToDate),
@@ -93,7 +96,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
-        public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode,string AttachmentFileName,int ID, string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode,string AttachmentFileName,int ID,int ExceedMonth,string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -122,6 +125,8 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ID", ID),
                             new SqlParameter("@EmployeeRole", EmployeeListSM[0].EmployeeRole),
                             new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                            new SqlParameter("@ExceedMonth", ExceedMonth),
+                            new SqlParameter("@TeamID", TeamID),
                             new SqlParameter("@EmployeeTypeCode", ""),
                             new SqlParameter("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate),
                             new SqlParameter("@FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate),
@@ -160,8 +165,57 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
+        public static bool CopyIncentivePolicyData(DataRow AuditTrail,string Compcode,string FiscalYearCode, string AttachmentFileName,string FromTeamID,string ToTeamID, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
 
-        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList,DataTable SPODiscountdataTable,DataRow AuditTrail,string Compcode,string EmployeeTypeCode,string FiscalYearCode,string AttachmentFileName,int ID,string Connectionstring, out string Message)
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "Sp_PharmaCRM_CopyIncentivePolicyData";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Compcode", Compcode),
+                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                            new SqlParameter("@FromTeamID", FromTeamID),
+                            new SqlParameter("@ToTeamID", ToTeamID),
+                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
+                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
+                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
+                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
+                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
+                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
+                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    oTransaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+
+        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList,DataTable SPODiscountdataTable,DataRow AuditTrail,string Compcode,string EmployeeTypeCode,string FiscalYearCode,string AttachmentFileName,int ID,int ExceedMonth,string TeamID,string Connectionstring, out string Message)
         {
             DataSet dsSPODiscount = new DataSet("ds");
             dsSPODiscount.Tables.Add(SPODiscountdataTable);
@@ -190,6 +244,8 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ID", ID),
                             new SqlParameter("@EmployeeRole", EmployeeTypeList[0].EmployeeRole),
                             new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                            new SqlParameter("@ExceedMonth", ExceedMonth),
+                            new SqlParameter("@TeamID", TeamID),
                             new SqlParameter("@FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate),
                             new SqlParameter("@FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate),
                             new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
@@ -540,7 +596,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataSet GetEmployeeTypeData(string companyid, string EmployeeTypeCode,string FiscalYearCode,string ConnectionString)
+        public static DataSet GetEmployeeTypeData(string companyid, string EmployeeTypeCode,string FiscalYearCode,string TeamID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -552,7 +608,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode)
+                    new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
+                    new SqlParameter("@TeamID", TeamID)
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "GetEmployeeTypeData");
                 if (GeneralDataSet.Tables.Count > 0)
@@ -854,7 +911,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataSet GetIncentivePolicyData(string companyid, string FiscalYearCode,string ConnectionString)
+        public static DataSet GetIncentivePolicyData(string companyid, string FiscalYearCode,string TeamID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -865,7 +922,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentivePolicyData";
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@Compcode", companyid),
-                    new SqlParameter("@FiscalYearCode", @FiscalYearCode)
+                    new SqlParameter("@FiscalYearCode", @FiscalYearCode),
+                    new SqlParameter("@TeamID", TeamID)
                     });
                 GeneralStoredProc.Execute(DsGeneral, "GetIncentivePolicyData");
                 if (DsGeneral.Tables.Count > 0)
@@ -911,6 +969,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? FiscalYearFromDate { get; set; }
             public string? FiscalYearToDate { get; set; }
             public int ID { get; set; }
+            public int ExceedMonth { get; set; }
+            public string? TeamID { get; set; }
             public string? AttachmentFileName { get; set; }
             public string? AttachmentFileNameWithPath { get; set; }
 
