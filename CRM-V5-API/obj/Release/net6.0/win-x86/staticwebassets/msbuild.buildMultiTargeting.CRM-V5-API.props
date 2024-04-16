@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\CRM-V5-API.props" />
-</Project>

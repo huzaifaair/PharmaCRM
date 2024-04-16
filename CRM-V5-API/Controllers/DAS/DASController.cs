@@ -1,0 +1,175 @@
+﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Service;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CRM_V5_API.Controllers.DAS;
+
+[Produces("application/json")]
+[Route("api/DASManagement")]
+public class DASController : ControllerBase
+{
+    public readonly IConfiguration _configuration;
+    public readonly ITokenService _tokenService;
+
+    public DASController(IConfiguration configuration, ITokenService tokenService)
+    {
+        _configuration = configuration;
+        _tokenService = tokenService;
+    }
+
+    [HttpPost("CreateDAS")]
+    [Service.Authorize]
+    public IActionResult CreateDAS([FromBody] DAS_DD_DAS request)
+    {
+        try
+        {
+            var createProject = new DASComponent(_configuration).CreateDAS(request);
+            if (createProject != null)
+                return Ok(new
+                {
+                    createProject = createProject,
+                    successMessage = "DAS Has Been Created"
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+    [HttpGet("GetDAS")]
+    [Service.Authorize]
+    public IActionResult GetDAS(int dasId)
+    {
+        try
+        {
+            var das = new DASComponent(_configuration).GetDAS(dasId);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetPendingDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetPendingDAS()
+    {
+        try
+        {
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetApprovedDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetApprovedDAS()
+    {
+        try
+        {
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetRejectedDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetRejectedDAS()
+    {
+        try
+        {
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+    [HttpGet("ApproveRejectDAS/{dasId}/{isApproved}")]
+    [Service.Authorize]
+    public IActionResult ApproveRejectDAS(int dasId, bool isApproved)
+    {
+        try
+        {
+            var role = _tokenService.GetUserData().UserRole;
+            var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das,
+                    successMessage = "DAS has been Updated"
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpPost("CreateQuotation")]
+    [Service.Authorize]
+    public IActionResult CreateQuotation(int dasId, [FromBody] List<Quotation> request)
+    {
+        try
+        {
+            new DASComponent(_configuration).SaveQuotations(request, dasId);
+
+            return Ok(new
+            {
+                createProject = "Quotation added successfully.",
+                successMessage = "DAS Has Been Created"
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+}

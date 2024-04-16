@@ -1,9 +1,0 @@
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.csproj.AssemblyReference.cache
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.GeneratedMSBuildEditorConfig.editorconfig
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.AssemblyInfoInputs.cache
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.AssemblyInfo.cs
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.csproj.CoreCompileInputs.cache
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.MvcApplicationPartsAssemblyInfo.cs
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.MvcApplicationPartsAssemblyInfo.cache
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.RazorAssemblyInfo.cache
-D:\TFS2017C\CRMDevSourceAPI\CRM-V5-API\CRM-V5-API\obj\Debug\netcoreapp3.1\CRM-V5-API.RazorAssemblyInfo.cs

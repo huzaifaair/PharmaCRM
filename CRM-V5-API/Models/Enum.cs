@@ -17,15 +17,49 @@
         Approved = 3,
     }
 
+    public enum enDASStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
+    }
+
+    public enum enPaymentMode
+    {
+        online,
+        cheque
+    }
+    
     public enum enStatusList
     {
         PendingAtMyTerritories =1,
         Approved=2,
         Rejected=3,
-    }
-    public enum enPaymentMode
+    }  
+    public enum enConsentForm
     {
-        Online = 1,
-        Cheque =2
+        uploadConsent =1,
+        RefusualComments =2,
+        DelegateThisTask =3
+    }
+
+    public enum enStatusCodes
+    {
+        Success = 200,
+        BadRequest =400,
+        Unauthorized = 401,
+        NotFound = 404,
+        InternalServerError = 500
+
+    }
+
+    public enum enApproverAuthority
+    {
+        sm,
+        dsm,
+        pm,
+        buh,
+        th,
+        td
     }
 }
