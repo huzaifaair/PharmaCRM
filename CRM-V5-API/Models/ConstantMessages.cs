@@ -11,6 +11,10 @@
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
 
 
+        public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
+
+        public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
+        public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
 
 
 

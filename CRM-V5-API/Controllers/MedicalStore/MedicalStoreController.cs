@@ -37,10 +37,6 @@ namespace CRM_V5_API.Controllers.MedicalStore
                 if (!string.IsNullOrEmpty(prefix))
                 {
                     MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
-                    var data = _tokenService.GetUserData();
-
-                    if (data == null)
-                        return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
 
                     var MedicalStoreData = ms.GetMedicalStoreList();
                     if (MedicalStoreData != null)
@@ -85,21 +81,33 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
 
 
-        [HttpGet("GetCustomerDetails")]
-        [Service.AuthorizeAttribute]
+        [HttpGet("GetCustomerDetails")]        
         public IActionResult GetCustomerDetails()
         {
             try
             {
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var teamlist = MSC.GetCustomerDetailForWeb();
-                if (teamlist != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                // var clientIP = "10.10.20.30";
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    return Ok(teamlist);
+                    var teamlist = MSC.GetCustomerDetailForWeb();
+                    if (teamlist != null)
+                    {
+                        return Ok(teamlist);
+                    }
+                    else
+                    {
+                        return StatusCode(404, $"Not Found:");
+                    }
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }
             }
             catch (Exception)
