@@ -399,3 +399,46 @@ BEGIN
     INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
     VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
 END
+
+
+-- added by : Muhammad Shoaib on 16 April 2024
+CREATE TABLE DAS_DD_TeamBudgetSummary
+(
+    Id INT PRIMARY KEY IDENTITY(1, 1),
+    Budget DECIMAL NULL,
+    BudgetApprovedDAS DECIMAL NULL,
+    BudgetPendingDAS DECIMAL NULL,    
+    AddedOn DATETIME NULL,    
+	DataYear INT null,
+    TeamID INT FOREIGN KEY REFERENCES SS_Team(TeamId)
+);
+
+
+CREATE PROCEDURE DD_SP_InsertTeamBudgetSummary
+    @Budget DECIMAL,
+    @BudgetApprovedDAS DECIMAL,
+    @BudgetPendingDAS DECIMAL,
+    @AddedOn DATETIME,
+    @DataYear INT,
+	@TeamID INT 
+AS
+BEGIN
+    INSERT INTO DAS_DD_TeamBudgetSummary (Budget, BudgetApprovedDAS, BudgetPendingDAS, AddedOn, DataYear,TeamID) 
+    VALUES (@Budget, @BudgetApprovedDAS, @BudgetPendingDAS, @AddedOn, @DataYear,@TeamID);
+END
+
+
+create procedure DD_SP_GetUnitsAndRate
+	@ProductId varchar(max)
+As
+BEGIN
+	SELECT * FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId AND InvoiceDate = (SELECT MAX(InvoiceDate) FROM SS_Vw_Sales  WHERE [3S ProductID] = @ProductId);
+END
+
+
+CREATE PROCEDURE DD_SP_GetTeamBudgetSummary
+	@TeamID INT 
+AS
+BEGIN
+    SELECT * FROM DAS_DD_TeamBudgetSummary WHERE TeamID = @TeamID
+END

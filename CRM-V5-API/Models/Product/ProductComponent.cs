@@ -9,9 +9,11 @@ using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
+using static System.Net.Mime.MediaTypeNames;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 
 namespace CRM_V5_API.Models.Product
@@ -29,21 +31,18 @@ namespace CRM_V5_API.Models.Product
             dataService.BeginProcess(connectionString);
         }
 
-        public List<ProductList> GetAllProducts()
+        public async Task<List<ProductList>> GetAllProducts()
         {
             try
             {
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 List<ProductList> productList = new List<ProductList>();
 
-
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-
-                    string GetProductDataSP = "DD_SP_GETPRODUCTDATA";
+                    string GetProductDataSP = "select top(15) * from SS_Product_Setup";
                     SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
 
                     using (SqlDataReader GetUserReader = cmd.ExecuteReader())
                     {
@@ -56,32 +55,31 @@ namespace CRM_V5_API.Models.Product
 
                             productList.Add(productData);
                         }
-
-                        // Close the data reader before proceeding
                         GetUserReader.Close();
+                    }
 
-                        // Perform additional actions after closing the data reader
-                        foreach (var productData in productList)
+                    using (var cmd1 = new SqlCommand("DD_SP_GetUnitsAndRate", con))
+                    {
+
+                        cmd1.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd1.CommandTimeout = 0;
+                        cmd1.Parameters.AddWithValue("@ProductId", "");
+                        foreach (var ProductData in productList)
                         {
-                            string productId = productData.ProductId;
-                            string GetUnits = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId ORDER BY InvoiceDate DESC";
-
-                            using (SqlCommand salesCmd = new SqlCommand(GetUnits, con))
+                            string productId = ProductData.ProductId;
+                            cmd1.Parameters["@ProductId"].Value = productId;
+                            using (SqlDataReader reader = await cmd1.ExecuteReaderAsync())
                             {
-                                salesCmd.Parameters.AddWithValue("@ProductId", productId);
-                                using (SqlDataReader salesReader = salesCmd.ExecuteReader())
+                                if (reader.Read())
                                 {
-                                    if (salesReader.Read())
-                                    {
-                                        productData.Units = Convert.ToInt32(salesReader["Units"]);
-                                        productData.Rate = Convert.ToDecimal(salesReader["Rate"]);
-                                    }
+                                    ProductData.Units = Convert.ToInt32(reader["Units"]);
+                                    ProductData.Rate = Convert.ToDecimal(reader["Rate"]);
                                 }
+                                reader.Close();
                             }
                         }
                     }
                 }
-
                 return productList;
             }
             catch (Exception ex)
@@ -110,6 +108,7 @@ namespace CRM_V5_API.Models.Product
                     fellowApprover.DesignationId = reader["dsgId"].ToString();
                     fellowApprover.DesignationCode = reader["DsgCode"].ToString();
                     fellowApprover.Name = reader["Name"].ToString();
+                    fellowApprover.TeamName = reader["Department"].ToString();
 
                     fellowApprovers.Add(fellowApprover);
                 }
@@ -211,6 +210,7 @@ namespace CRM_V5_API.Models.Product
         public string DesignationCode { get; set; }
         public string Designation { get; set; }
         public string Name { get; set; }
+        public string TeamName { get; set; }
     }
 
     public class Team

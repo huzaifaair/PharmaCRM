@@ -172,7 +172,7 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode((int)enStatusCodes.BadRequest,, ConstantMessages.GENERIC_ERROR);
+                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
                     }
                 }
                 else

@@ -72,6 +72,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
         }
 
+        #region webAPIs
 
         [HttpGet("GetTeamForWeb/{EmpId}")]
         public IActionResult GetTeamForWeb(string EmpId)
@@ -258,9 +259,57 @@ namespace CRM_V5_API.Controllers.Modules.Setup
         }
 
 
+        [HttpPost("CreateTeamBudget")]
+        public IActionResult CreateTeamBudget([FromBody]TeamBudget teamBudget)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var data = tc.CreateTeamBudget(teamBudget);
+                if(data != null)
+                {
+                    string successMessage = ConstantMessages.BUDGET_SUCCESS;
+                    return Ok(new
+                    {
+                        data = data,
+                        successMessage = successMessage
+                    });
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
 
 
+        [HttpGet("GetTeamBudget/{teamId}")]
+        public IActionResult GetTeamBudget(int teamId)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var data = tc.GetTeamBudget(teamId);
+                if (data != null)
+                {
+                    return Ok(data);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
 
+        #endregion webAPIs
 
     }
 }

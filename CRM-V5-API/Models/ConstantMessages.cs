@@ -15,6 +15,7 @@
 
         public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
         public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
+        public static readonly string BUDGET_SUCCESS = "Budget Record Has Been Inserted Successfully ";
 
 
 
