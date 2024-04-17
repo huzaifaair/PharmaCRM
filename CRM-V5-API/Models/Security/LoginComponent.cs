@@ -494,16 +494,26 @@ namespace CRM_V5_API.Models.Security
                 if (loginResult.Tables.Count > 0 && loginResult.Tables[0].Rows.Count > 0)
                 {
                     _strEmpId = loginResult.Tables[0].Rows[0]["EmpId"].ToString();
-                    string Roll= dataService.GetDataWithClauseApplicationDB("Role", "SS_RoleDesignationMapping",
-                                                                    $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
-                                                                    $" And DsgIds = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}",
-                                                                    ref RollResult);
+
+                    strQuery = $"Exec SP_GetRole " +
+                    $"'{Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}'," +
+                    $"{_UserId},{_strEmpId}," +
+                    $"{Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}";
+
+                    string Roll = dataService.ExecuteReader(strQuery, ref RollResult);
+
+
+                    //string Roll= dataService.GetDataWithClauseApplicationDB("Role", "SS_RoleDesignationMapping",
+                    //                                                $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
+                    //                                                $" And DsgIds = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}",
+                    //                                                ref RollResult);
+                    
                     if (RollResult.Tables.Count > 0 && RollResult.Tables[0].Rows.Count > 0)
                     {
                         if (RollResult.Tables[0].Rows.Count > 0)
                             _strEmpIdRole = RollResult.Tables[0].Rows[0]["Role"].ToString();
 
-                    }
+                    } 
                     else
                     {
                         Roll = dataService.GetDataWithClauseApplicationDB("CompanyId","DataAccessControl",
@@ -517,7 +527,7 @@ namespace CRM_V5_API.Models.Security
                         }
                         else
                         {
-                            _strEmpIdRole = "";
+                            _strEmpIdRole = "NA";
                         }
                     }
                     StringBuilder sbAllPGids = new StringBuilder();
