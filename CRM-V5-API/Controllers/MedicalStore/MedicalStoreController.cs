@@ -99,7 +99,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)

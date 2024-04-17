@@ -36,7 +36,7 @@ namespace CRM_V5_API.Controllers.Project
                     var createProject = PC.CreateProject(projectList, role);
                     if (createProject != null)
                     {
-                        string successMessage = "Project Has Been Created ";
+                        string successMessage = ConstantMessages.CREATE_PROJECT_SUCCESS;
                         return Ok(new
                         {
                             createProject = createProject,
@@ -45,12 +45,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to create a project.");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_PROJECT_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)
@@ -84,7 +84,7 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (UpdatedProject != null)
                     {
-                        string successMessage = "Project has been updated successfully.";
+                        string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
                         return Ok(new
                         {
                             updatedProject = UpdatedProject,
@@ -93,12 +93,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to update project.");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_PROJECT_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found.");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)
@@ -132,12 +132,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to fetch the details");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
 
             }
@@ -171,12 +171,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to fetch the Details of Projects");
+                        return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)
@@ -201,7 +201,7 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (DASCreationForWeb != null)
                     {
-                        string successMessage = "DASCreationForWeb Project Has Been Created ";
+                        string successMessage = ConstantMessages.CREATE_PROJECT_SUCCESS;
                         return Ok(new
                         {
                             createProject = DASCreationForWeb,
@@ -210,12 +210,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to create a DASCreationForWeb.");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_PROJECT_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)
