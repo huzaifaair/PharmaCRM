@@ -58,14 +58,16 @@ namespace CRM_V5_API.Service
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
             
-            //DateTime expiresIn = DateTime.Now.AddMinutes(30);
+            DateTime expiresIn = DateTime.Now.AddHours(2);
 
-            var tokenDescriptor = new JwtSecurityToken(issuer, issuer, claims: claims, signingCredentials: credentials);
+            var tokenDescriptor = new JwtSecurityToken(issuer, issuer, expires: expiresIn , claims: claims, signingCredentials: credentials);
             var token = new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
 
             return new TokenApiModel
             {
-                AccessToken = token               
+                AccessToken = token,
+                ExpiresIn = expiresIn
+
             };
         }
 
