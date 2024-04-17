@@ -90,20 +90,16 @@ namespace CRM_V5_API.Controllers.AcademicService
             }
         }
 
-        [HttpPost("DASUpdateForWeb")]
-        public IActionResult DASUpdateForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        [HttpPost("AcademicServiceUpdateForWeb")]
+        public IActionResult AcademicServiceUpdateForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-
                 if (!string.IsNullOrEmpty(prefix))
                 {
                     var response = new AcademicServiceComponent(_configuration).UpdateAcademicService(request);
@@ -126,21 +122,16 @@ namespace CRM_V5_API.Controllers.AcademicService
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
-        [HttpPost("DASDeleteForWeb")]
-        public IActionResult DASDeleteForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        [HttpPost("AcademicServiceDeleteForWeb")]
+        public IActionResult AcademicServiceDeleteForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-
                 if (!string.IsNullOrEmpty(prefix))
                 {
                     var response = new AcademicServiceComponent(_configuration).DeleteAcademicService(request.Code);
@@ -165,7 +156,4 @@ namespace CRM_V5_API.Controllers.AcademicService
         }
 
     }
-
-    
-
 }

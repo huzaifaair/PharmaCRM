@@ -9,6 +9,7 @@
         public static readonly string INVALID_USERNAME = "Invalid Username or Password";
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
+        public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
 
 
         public static readonly string CREATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Created";
@@ -29,7 +30,8 @@
 
         public static readonly string CREATE_PROJECT_SUCCESS = "Project Has Been Created";
         public static readonly string CREATE_PROJECT_FAILED = "Failed To Create Project";
-
+        public static readonly string UPDATE_PROJECT_SUCCESS = "Project Has Been Updated";
+        public static readonly string UPDATE_PROJECT_FAILED = "Failed To Update Project";
 
 
 
