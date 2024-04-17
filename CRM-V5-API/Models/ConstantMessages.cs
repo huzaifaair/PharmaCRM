@@ -9,6 +9,7 @@
         public static readonly string INVALID_USERNAME = "Invalid Username or Password";
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
+        public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
 
 
         public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
@@ -16,6 +17,26 @@
         public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
         public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
         public static readonly string BUDGET_SUCCESS = "Budget Record Has Been Inserted Successfully ";
+        public static readonly string CREATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Created";
+        public static readonly string UPDATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Upated";
+        public static readonly string DELETE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Deleted";
+        public static readonly string CREATE_ACADEMICSERVICE_FAILED = "Failed To Created Academic Service";
+        public static readonly string UPDATE_ACADEMICSERVICE_FAILED = "Failed To Upated Academic Service";
+        public static readonly string DELETE_ACADEMICSERVICE_FAILED = "Failed To Deleted Academic Service";
+
+
+        public static readonly string CREATE_DAS_SUCCESS = "DAS Has Been Created";
+        public static readonly string CREATE_DAS_FAILED = "Failed To Created DAS";
+        public static readonly string UPDATE_DAS_SUCCESS = "DAS Has Been Updated";
+        public static readonly string UPDATE_DAS_FAILED = "Failed To Updated DAS";
+
+        public static readonly string CREATE_QUOTATION_SUCCESS = "Quotation added successfully.";
+
+
+        public static readonly string CREATE_PROJECT_SUCCESS = "Project Has Been Created";
+        public static readonly string CREATE_PROJECT_FAILED = "Failed To Create Project";
+        public static readonly string UPDATE_PROJECT_SUCCESS = "Project Has Been Updated";
+        public static readonly string UPDATE_PROJECT_FAILED = "Failed To Update Project";
 
 
 

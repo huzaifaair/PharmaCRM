@@ -85,7 +85,7 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (UpdatedProject != null)
                     {
-                        string successMessage = ConstantMessages.PROJECT_UPDATED;
+                        string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
                         return Ok(new
                         {
                             updatedProject = UpdatedProject,
@@ -94,7 +94,7 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_PROJECT_FAILED);
                     }
                 }
                 else
@@ -133,12 +133,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
 
             }
@@ -172,12 +172,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+                        return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)
@@ -206,9 +206,8 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (data != null && role != null)
                     {
-                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
-
-                        if (DASCreationForWeb != null)
+                        string successMessage = ConstantMessages.CREATE_PROJECT_SUCCESS;
+                        return Ok(new
                         {
                             string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
                             return Ok(new
@@ -224,12 +223,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_PROJECT_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)

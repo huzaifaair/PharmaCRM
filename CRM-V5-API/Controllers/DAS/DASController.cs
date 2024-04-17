@@ -29,10 +29,10 @@ public class DASController : ControllerBase
                 return Ok(new
                 {
                     createProject = createProject,
-                    successMessage = "DAS Has Been Created"
+                    successMessage = ConstantMessages.CREATE_DAS_SUCCESS
                 });
             else
-                return BadRequest();
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
         }
         catch (Exception)
         {
@@ -142,10 +142,10 @@ public class DASController : ControllerBase
                 return Ok(new
                 {
                     das = das,
-                    successMessage = "DAS has been Updated"
+                    successMessage = ConstantMessages.UPDATE_DAS_SUCCESS
                 });
             else
-                return BadRequest();
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_DAS_FAILED);
         }
         catch (Exception)
         {
@@ -163,8 +163,8 @@ public class DASController : ControllerBase
 
             return Ok(new
             {
-                createProject = "Quotation added successfully.",
-                successMessage = "DAS Has Been Created"
+                createProject = ConstantMessages.CREATE_QUOTATION_SUCCESS,
+                successMessage = ConstantMessages.CREATE_DAS_SUCCESS
             });
         }
         catch (Exception)
