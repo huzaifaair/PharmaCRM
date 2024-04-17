@@ -98,9 +98,49 @@ namespace CRM_V5_API.Models.ConsentForm
                 cmd.ExecuteNonQuery();
             }
             return consentForm;
+        }        
+      
+        public List<ConsentFormPolicyData> GetConsentFormPolicy(int type)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<ConsentFormPolicyData> ConsentData = new List<ConsentFormPolicyData>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string query = "DD_SP_GetConsentFormPolicySummary";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@nsType", type);
+                    
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            ConsentFormPolicyData ConsentForm = new ConsentFormPolicyData
+                            {
+                                DasId = reader.GetInt32(reader.GetOrdinal("DASId")),
+                                Team = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString(),
+                                Territory = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString(),
+                                SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("PlannedExecutionDate")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("PlannedExecutionDate")),
+                                UploadConsent = reader.IsDBNull(reader.GetOrdinal("UploadConsent")) ? null : reader.GetString(reader.GetOrdinal("UploadConsent")),
+                                Refusual = reader.IsDBNull(reader.GetOrdinal("Refusal")) ? null : reader.GetString(reader.GetOrdinal("Refusal")),
+                                Designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? null : reader.GetString(reader.GetOrdinal("Designation")),
+                                Name = reader.IsDBNull(reader.GetOrdinal("PersonName")) ? null : reader.GetString(reader.GetOrdinal("PersonName")),
+                            };
+
+                            ConsentData.Add(ConsentForm);
+                        }
+                    }
+                }
+            }
+            return ConsentData;
         }
-
-
 
 
         public class ConsentForm
@@ -124,6 +164,24 @@ namespace CRM_V5_API.Models.ConsentForm
             public decimal HonorariumAmount { get; set; }
             public DateTime DASApprovedOn { get; set; }
 
+        }
+
+
+
+        public class ConsentFormPolicyData
+        {
+            public int DasId { get; set; }
+            public string Team { get; set; }
+            public string Territory { get; set; }
+            public string SPO { get; set; }
+            public string CustomerName { get; set; }
+            public string City { get; set; }
+            public decimal HonorariumAmount { get; set; }
+            public DateTime DASApprovedOn { get; set; }
+            public string UploadConsent { get; set; }
+            public string Refusual { get; set; }
+            public string Designation { get; set; }
+            public string Name { get; set; }
         }
 
     }

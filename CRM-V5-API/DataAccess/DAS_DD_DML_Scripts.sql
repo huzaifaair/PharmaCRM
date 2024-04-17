@@ -442,3 +442,34 @@ AS
 BEGIN
     SELECT * FROM DAS_DD_TeamBudgetSummary WHERE TeamID = @TeamID
 END
+
+
+
+-- added by : Muhammad Shoaib on 17 April 2024
+
+CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
+	@nsType int =0
+AS 
+BEGIN
+
+	IF @nsType = 0
+	BEGIN
+		SELECT * FROM DAS_DD_DASProject 
+		INNER JOIN
+		DAS_DD_InsertConsentPolicy 
+		ON
+		DAS_DD_DASProject.DASId = DAS_DD_InsertConsentPolicy.DAS_ID AND DAS_DD_DASProject.ProjectStatusId = 3 AND DAS_DD_InsertConsentPolicy.Refusal IS NOT NULL
+	END
+
+	ELSE
+	BEGIN
+
+		SELECT * FROM DAS_DD_DASProject 
+		INNER JOIN
+		DAS_DD_InsertConsentPolicy 
+		ON
+		DAS_DD_DASProject.DASId = DAS_DD_InsertConsentPolicy.DAS_ID AND DAS_DD_DASProject.ProjectStatusId = 3 AND DAS_DD_InsertConsentPolicy.Refusal IS NULL
+	END
+END
+
+
