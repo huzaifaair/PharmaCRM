@@ -29,7 +29,7 @@ public class DASController : ControllerBase
                 return Ok(new
                 {
                     createProject = createProject,
-                    successMessage = "DAS Has Been Created"
+                    successMessage = ConstantMessages.CreateDAS_Success
                 });
             else
                 return BadRequest();
@@ -163,8 +163,8 @@ public class DASController : ControllerBase
 
             return Ok(new
             {
-                createProject = "Quotation added successfully.",
-                successMessage = "DAS Has Been Created"
+                createProject = ConstantMessages.CreateQuotation_Success,
+                successMessage = ConstantMessages.CreateDAS_Success
             });
         }
         catch (Exception)

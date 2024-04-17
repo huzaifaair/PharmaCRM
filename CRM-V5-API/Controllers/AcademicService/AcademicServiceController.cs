@@ -36,10 +36,10 @@ namespace CRM_V5_API.Controllers.AcademicService
                     return Ok(new
                     {
                         response = response,
-                        successMessage = "Academic Service Has Been Created"
+                        successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
                     });
                 else
-                    return BadRequest();
+                    return StatusCode((int)enStatusCodes.NotFound , ConstantMessages.CREATE_ACADEMICSERVICE_FAILED);
             }
             catch (Exception)
             {
@@ -111,10 +111,10 @@ namespace CRM_V5_API.Controllers.AcademicService
                         return Ok(new
                         {
                             response = response,
-                            successMessage = ConstantMessages.AcademicService_UpdateSuccess
+                            successMessage = ConstantMessages.UPDATE_ACADEMICSERVICE_SUCCESS
                         });
                     else
-                        return BadRequest();
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_ACADEMICSERVICE_FAILED);
                 }
                 else
                 {
@@ -148,10 +148,10 @@ namespace CRM_V5_API.Controllers.AcademicService
                         return Ok(new
                         {
                             response = response,
-                            successMessage = ConstantMessages.AcademicService_DeleteSuccess
+                            successMessage = ConstantMessages.DELETE_ACADEMICSERVICE_SUCCESS
                         });
                     else
-                        return BadRequest();
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_ACADEMICSERVICE_FAILED);
                 }
                 else
                 {
