@@ -93,12 +93,13 @@ namespace CRM_V5_API.Models.Security
 
 
             DataSet UserDS = new DataSet();
-            string strQuery = "SELECT dbo.FN_GetUserIdBYuseridCode('" + _UserId + "') as UserId";
-            string strTemp = dataservice.ExecuteReader(strQuery, ref UserDS);
+            string strQuery = "SELECT dbo.FN_GetUserIdBYuseridCode('" + _UserIdCode + "') as UserId";
+            string strTemp = dataservice.ExecuteSecurityReader(strQuery, ref UserDS);
             if (UserDS != null && UserDS.Tables[0].Rows.Count != 0)
             {
                 _UserId = UserDS.Tables[0].Rows[0]["UserId"].ToString();
             }
+
             if (!LoginComponent.GetUserData("N'" + _UserId.ToUpper() + "'", _CompanyId, out strEmpId, out strPGId, out strEmpName,out strEmpIdRole))
             {
                 _RedirectPath = "ErrorPageUnSuccessfulMapping";
@@ -194,13 +195,13 @@ namespace CRM_V5_API.Models.Security
             dtOthers.Columns.Add("Logo", typeof(string)); 
             dtOthers.Columns.Add("UserRole", typeof(string));
 
-            string CompanyName = Utilities.GetScalarData("Select ISNULL(LTRIM(RTRIM(CompanyShortName)), '') from vCompanyManagement WHERE CCode = " + _CompanyId + "").ToString();
+            string CompanyName = Utilities.GetScalarSecurityData("Select ISNULL(LTRIM(RTRIM(CompanyShortName)), '') from vCompanyManagement WHERE CCode = " + _CompanyId + "").ToString();
             string CompanyName_UserWise = String.Empty;
             if (!String.IsNullOrEmpty(CompanyName))
             {
                 string multicompanyuser = " select * from dbo.FN_GetCompanyNameByUserId('" + _UserId + "')";
                 DataTable dtmulticomany = new DataTable();
-                dtmulticomany = Utilities.GetDataTable(multicompanyuser);
+                dtmulticomany = Utilities.GetDataTableSecurity(multicompanyuser);
                 if (dtmulticomany != null && dtmulticomany.Rows.Count == 1)
                 {
                     CompanyName_UserWise = "";
@@ -211,12 +212,12 @@ namespace CRM_V5_API.Models.Security
                         CompanyName_UserWise = CompanyName.Trim();
                 }
             }
-            string _GetBaseCompanyId = Utilities.GetScalarData($"Select BaseCompanyId from EXTERNAL_SECURITY_AssociatedCompanies WHERE AssociatedCompanyId = {_CompanyId}").ToString();
+            string _GetBaseCompanyId = Utilities.GetScalarSecurityData($"Select BaseCompanyId from EXTERNAL_SECURITY_AssociatedCompanies WHERE AssociatedCompanyId = {_CompanyId}").ToString();
             
             dtOthers.Rows.Add(_Culture, _Culture, _UserIdCode, _UserId, _UserId,
                 _UserId.Trim() + ".xml", "", Convert.ToString(Convert.ToInt32(_CompanyId.Trim())),
-                CompanyName, CompanyName_UserWise, _GetBaseCompanyId.Trim(), strEmpId.Trim(), GetPGIds(_UserId),
-                GetPGIds(_UserId), strEmpName.Trim(), Utilities.GetCompanyLogo(_CompanyId), strEmpIdRole.Trim());
+                CompanyName, CompanyName_UserWise, _GetBaseCompanyId.Trim(), strEmpId.Trim(), GetPGIdsSecurity(_UserId),
+                GetPGIdsSecurity(_UserId), strEmpName.Trim(), Utilities.GetCompanyLogo(_CompanyId), strEmpIdRole.Trim());
 
             //dtOthers.Rows.Add(_Culture, _Culture, _UserIdCode, _UserId, _UserId,
             //    _UserId.Trim() + ".xml", "", Convert.ToString(Convert.ToInt32(_CompanyId.Trim())),
@@ -282,7 +283,7 @@ namespace CRM_V5_API.Models.Security
 
         public SecurityUserData GetSecurityUserData(string userId)
         {
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string connectionString = _configuration.GetConnectionString("SecurityConnectionString");
             SecurityUserData securityUserData = new SecurityUserData();
 
             string key = GetEncryptionKey();
@@ -367,7 +368,7 @@ namespace CRM_V5_API.Models.Security
 
             DataServices objdataservice = new DataServices(_configuration);
             DataSet ds = new DataSet();
-            string str = objdataservice.ExecuteReader("select ccode as [Id],CompanyName as [Name] from EXTERNAL_SECURITY_COMPANYMANAGEMENT where delflag = 'N' order by CompanyName", ref ds);
+            string str = objdataservice.ExecuteSecurityReader("select ccode as [Id],CompanyName as [Name] from EXTERNAL_SECURITY_COMPANYMANAGEMENT where delflag = 'N' order by CompanyName", ref ds);
             return ds;
         }
 
@@ -433,7 +434,7 @@ namespace CRM_V5_API.Models.Security
                 string result = string.Empty;
 
                 sb.Append("EXEC sp_Security_GetFormRightsForUser @ApplicationCode  = '" + applicationCode + "',  @Param_LoginUserId  = '" + paramLoginUserId + "',  @CCode = '" + cCode + "',@separatorRequired  = 0, @LoginCulture  = '" + loginCulture + "'");
-                result = dataservice.ExecuteReader(sb.ToString(), ref ds);
+                result = dataservice.ExecuteSecurityReader(sb.ToString(), ref ds);
             }
             catch (Exception ex)
             {
@@ -450,10 +451,16 @@ namespace CRM_V5_API.Models.Security
             DataSet userMapping = new DataSet();
 
             string DBName = _configuration.GetSection("CorsSettings:DBName").Value;
+            string HCMSDBName = _configuration.GetSection("CorsSettings:HCMSDBName").Value;
 
-            string strQuery = $"SELECT * FROM EXTERNAL_SECURITY_USERMAPPING WHERE UserId = {_UserId}";
-            
-            string strTemp = dataService.ExecuteReader(strQuery, ref userMapping);
+            // string _AppendUserId = "N" + _UserId;
+            //string strQuery = $"SELECT * FROM EXTERNAL_SECURITY_USERMAPPING WHERE UserId = {_UserId}";
+            string strQuery = $"Exec SP_EXTERNAL_SECURITY_USERMAPPING '{HCMSDBName}', {_UserId}";
+
+
+
+
+            string strTemp = dataService.ExecuteSecurityReader(strQuery, ref userMapping);
             _strEmpId = string.Empty;
             _strPGid = string.Empty;
             _strEmpName = string.Empty;
@@ -470,7 +477,7 @@ namespace CRM_V5_API.Models.Security
                 if (newRows.Length > 0)
                 {
                     DataRow dr = newRows[0];
-                    string strResult = dataService.GetDataWithClause("*",DBName+ ".dbo.tblEmployee",
+                    string strResult = dataService.GetDataWithClauseApplicationDB("*","tblEmployee",
                                                                      $" EmpCode = '{dr["EmployeeId"]}' And CompanyId = {Convert.ToInt32(dr["Ccode"].ToString())}",
                                                                      ref loginResult);
                     //string strResult = dataService.GetDataWithClause("*", "PharmaCRM.dbo.tblEmployee",
@@ -479,7 +486,7 @@ namespace CRM_V5_API.Models.Security
                 }
                 else
                 {
-                    string strResult = dataService.GetDataWithClause("*", "tblEmployee",
+                    string strResult = dataService.GetDataWithClauseApplicationDB("*","tblEmployee",
                                                                     $" EmpCode = '{userMapping.Tables[0].Rows[0]["EmployeeId"]}' And CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}",
                                                                     ref loginResult);
                 }
@@ -487,7 +494,7 @@ namespace CRM_V5_API.Models.Security
                 if (loginResult.Tables.Count > 0 && loginResult.Tables[0].Rows.Count > 0)
                 {
                     _strEmpId = loginResult.Tables[0].Rows[0]["EmpId"].ToString();
-                    string Roll= dataService.GetDataWithClause("Role", "SS_RoleDesignationMapping",
+                    string Roll= dataService.GetDataWithClauseApplicationDB("Role", "SS_RoleDesignationMapping",
                                                                     $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
                                                                     $" And DsgIds = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}",
                                                                     ref RollResult);
@@ -499,7 +506,7 @@ namespace CRM_V5_API.Models.Security
                     }
                     else
                     {
-                        Roll = dataService.GetDataWithClause("CompanyId", "DataAccessControl",
+                        Roll = dataService.GetDataWithClauseApplicationDB("CompanyId","DataAccessControl",
                                                                     $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
                                                                     $" AND EmpId = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["Empid"])}" +
                                                                     $" AND TeamId = 0",
@@ -570,7 +577,54 @@ namespace CRM_V5_API.Models.Security
                 return strPGid;
             }
         }
-            public String GetPGIds(string UserId)
+        public string GetPGIDsMultiCompanySecurity(string userId)
+        {
+            string strPGid = "0";
+            string DBName = _configuration.GetSection("CorsSettings:HCMSDBName").Value;
+
+            try
+            {
+                object objPGIDs = null;
+
+
+                StringBuilder queryBuilder = new StringBuilder();
+                //$"Exec SP_EXTERNAL_SECURITY_USERMAPPING '{HCMSDBName}', {_UserId}";
+                //object objPGIDs = null;
+                queryBuilder.Append($"Exec SP_GetPGIDs '{DBName}', '{userId}'");
+
+
+                //queryBuilder.Append("DECLARE @PGIds NVARCHAR(MAX) = ''");
+                //queryBuilder.Append("Select");
+                //queryBuilder.Append(" @PGIds = @PGIds + y.PGIds + ',' From EXTERNAL_SECURITY_USERMAPPING x");
+                //queryBuilder.Append(" INNER JOIN " + DBName + ".dbo.tblEmployee y ON CAST(y.EmpCode AS INT) = CAST(x.EmployeeId AS INT) AND x.CCode = y.CompanyId AND y.Active = 1");
+                //queryBuilder.Append(" Where x.UserId = N'" + userId + "'");
+                //queryBuilder.Append(" SELECT LTRIM(RTRIM(LEFT(@PGIds, LEN(@PGIds) -1))) PGIds");
+
+
+
+
+
+                //StringBuilder queryBuilder = new StringBuilder();
+                //queryBuilder.Append("DECLARE @PGIds NVARCHAR(MAX) = ''");
+                //queryBuilder.Append("Select");
+                //queryBuilder.Append(" @PGIds = @PGIds + y.PGIds + ',' From EXTERNAL_SECURITY_USERMAPPING x");
+                //queryBuilder.Append(" INNER JOIN tblEmployee y ON CAST(y.EmpCode AS INT) = CAST(x.EmployeeId AS INT) AND x.CCode = y.CompanyId AND y.Active = 1");
+                //queryBuilder.Append(" Where x.UserId = N'" + userId + "'");
+                //queryBuilder.Append(" SELECT LTRIM(RTRIM(LEFT(@PGIds, LEN(@PGIds) -1))) PGIds");
+
+                string result = dataService.ExecuteSecurityStatement(queryBuilder.ToString(), ref objPGIDs, 1);
+
+                if (objPGIDs != null && Convert.ToString(objPGIDs).Length > 0)
+                    strPGid = Convert.ToString(objPGIDs);
+
+                return strPGid;
+            }
+            catch (Exception)
+            {
+                return strPGid;
+            }
+        }
+        public String GetPGIds(string UserId)
         {
 
             String _PGIds = String.Empty;
@@ -578,6 +632,25 @@ namespace CRM_V5_API.Models.Security
             if (!String.IsNullOrEmpty(UserId))
             {
                 _PGIds = GetPGIDsMultiCompany(UserId);
+
+            }
+
+
+
+            if (_PGIds.Length == 0)
+                _PGIds = "0";
+            return _PGIds;
+
+
+        }
+        public String GetPGIdsSecurity(string UserId)
+        {
+
+            String _PGIds = String.Empty;
+
+            if (!String.IsNullOrEmpty(UserId))
+            {
+                _PGIds = GetPGIDsMultiCompanySecurity(UserId);
 
             }
 
@@ -926,7 +999,8 @@ namespace CRM_V5_API.Models.Security
                 //string _TotalMenuChunks = utilities.GetTotalChunksInRedis($"{_UserId}PharmaCRMv2{_CompanyId}GenerateMenuTotalChunks",_configuration);
 
                 if (string.IsNullOrEmpty(_TotalMenuChunks))
-                {
+                //if (1==1)
+                    {
                     LoginComponent logComp = new LoginComponent(_configuration);
 
                     DataTable dtMenu = logComp.GetMenuData(applicationId, _UserId, _CompanyId, _Culture, _configuration);
@@ -1033,19 +1107,18 @@ namespace CRM_V5_API.Models.Security
             dtOthers.Columns.Add("Logo", typeof(string));
             dtOthers.Columns.Add("UserRole", typeof(string));
 
-            string CompanyName = Utilities.GetScalarData($"Select ISNULL(LTRIM(RTRIM(CompanyShortName)), '') from vCompanyManagement WHERE CCode = {_CompanyId}").ToString();
+            string CompanyName = Utilities.GetScalarSecurityData($"Select ISNULL(LTRIM(RTRIM(CompanyShortName)), '') from vCompanyManagement WHERE CCode = {_CompanyId}").ToString();
             string CompanyName_UserWise = string.Empty;
-            string _GetBaseCompanyId = Utilities.GetScalarData($"Select BaseCompanyId from EXTERNAL_SECURITY_AssociatedCompanies WHERE AssociatedCompanyId = {_CompanyId}").ToString();
+            string _GetBaseCompanyId = Utilities.GetScalarSecurityData($"Select BaseCompanyId from EXTERNAL_SECURITY_AssociatedCompanies WHERE AssociatedCompanyId = {_CompanyId}").ToString();
 
             if (!string.IsNullOrEmpty(CompanyName))
             {
                 // Additional logic related to CompanyName if needed
             }
-
             dtOthers.Rows.Add(_Culture, _Culture, _UserIdCode, _UserId, _UserId,
                               $"{_UserId.Trim()}.xml", "", Convert.ToString(Convert.ToInt32(_CompanyId.Trim())),
                               CompanyName, CompanyName_UserWise, _GetBaseCompanyId, strEmpId.Trim(), "",
-                              GetPGIds(_UserId), strEmpName.Trim(), "",strEmpIdRole);
+                              GetPGIdsSecurity(_UserId), strEmpName.Trim(), "",strEmpIdRole);
 
             string JSONresult;
             JSONresult = JsonConvert.SerializeObject(dtOthers);

@@ -62,6 +62,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ECminimum", EmployeeList[0].ECminimum),
                             new SqlParameter("@ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget),
                             new SqlParameter("@ECminimumYTD", EmployeeList[0].ECminimumYTD),
+                            new SqlParameter("@ECminimumSD", EmployeeList[0].ECminimumSD),
                             new SqlParameter("@CCRupees", EmployeeList[0].CCRupees),
                             new SqlParameter("@CCmax", EmployeeList[0].CCmax),
                             new SqlParameter("@CClessthan", EmployeeList[0].CClessthan),
@@ -128,6 +129,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ECminimum", EmployeeListSM[0].ECminimum),
                             new SqlParameter("@ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget),
                             new SqlParameter("@ECminimumYTD", EmployeeListSM[0].ECminimumYTD),
+                            new SqlParameter("@ECminimumSD", EmployeeListSM[0].ECminimumSD),
                             new SqlParameter("@CCRupees", EmployeeListSM[0].CCRupees),
                             new SqlParameter("@CCmax", EmployeeListSM[0].CCmax),
                             new SqlParameter("@CClessthan", EmployeeListSM[0].CClessthan),
@@ -954,6 +956,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal ECminimum { get; set; }
             public decimal ECmonthlyTarget { get; set; }
             public decimal ECminimumYTD { get; set; }
+            public decimal ECminimumSD { get; set; }
             public decimal CCRupees { get; set; }
 
             public decimal CCmax { get; set; }
@@ -974,6 +977,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal ECminimum { get; set; }
             public decimal ECmonthlyTarget { get; set; }
             public decimal ECminimumYTD { get; set; }
+
+            public decimal ECminimumSD { get; set; }
             public decimal CCRupees { get; set; }
 
             public decimal CCmax { get; set; }

@@ -127,91 +127,6 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
-        [HttpGet("GetEmployeeType/{compCode}")]
-
-        public IActionResult GetEmployeeType(string compCode)
-        {
-            //string apiKey = HttpContext.Request.Headers["ApiKey"];
-            //string Message = "";
-            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
-            //if (!res)
-            //{
-            //    return Unauthorized("Unauthorized access.");
-            //}
-            DataTable EmployeeTypes = GeneralComponent.GetEmployeeType(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<EmployeeTypeDropDownModel> EmployeeTypeDropDownList = new List<EmployeeTypeDropDownModel>();
-            if (EmployeeTypes.Rows.Count > 0)
-            {
-                for (int i = 0; i < EmployeeTypes.Rows.Count; i++)
-                {
-                    EmployeeTypeDropDownModel ObjEmployeeType = new EmployeeTypeDropDownModel();
-                    ObjEmployeeType.EmployeeTypeCode = Convert.ToString(EmployeeTypes.Rows[i]["EmployeeTypeCode"]);
-                    ObjEmployeeType.EmployeeTypeName = Convert.ToString(EmployeeTypes.Rows[i]["EmployeeTypeName"]);
-                    EmployeeTypeDropDownList.Add(ObjEmployeeType);
-
-                }
-                if (EmployeeTypeDropDownList.Count > 0)
-
-                    return Ok(EmployeeTypeDropDownList);
-
-
-                else
-                {
-                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-                }
-
-            }
-            else
-                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-        }
-
-        [HttpGet("GetFiscalYear/{compCode}")]
-
-        public IActionResult GetFiscalYear(string compCode)
-        {
-            //string apiKey = HttpContext.Request.Headers["ApiKey"];
-            //string Message = "";
-            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
-            //if (!resGetEmployeeType
-            //{
-            //    return Unauthorized("Unauthorized access.");
-            //}
-            DataTable FiscalYears = GeneralComponent.GetFiscalYear(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
-            if (FiscalYears.Rows.Count > 0)
-            {
-                for (int i = 0; i < FiscalYears.Rows.Count; i++)
-                {
-                    FiscalYearModel ObjFiscalYear = new FiscalYearModel();
-                    ObjFiscalYear.FiscalYearCode = Convert.ToString(FiscalYears.Rows[i]["FiscalYearCode"]);
-                    ObjFiscalYear.FiscalYear = Convert.ToString(FiscalYears.Rows[i]["FiscalYear"]);
-                    ObjFiscalYear.FiscalYearFromDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearFromDate"]);
-                    ObjFiscalYear.FiscalYearToDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearToDate"]);
-                    FiscalYearList.Add(ObjFiscalYear);
-
-                }
-                if (FiscalYearList.Count > 0)
-
-                    return Ok(FiscalYearList);
-
-
-                else
-                {
-                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-                }
-
-            }
-            else
-                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-        }
 
         [HttpGet("GetDistributors/{compCode}")]
 
@@ -257,7 +172,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         [HttpGet("GetDistributorRetailers/{compCode}/{DistributorId}")]
 
-        public IActionResult GetDistributorRetailers(string compCode,string DistributorId)
+        public IActionResult GetDistributorRetailers(string compCode, string DistributorId)
         {
             string apiKey = HttpContext.Request.Headers["ApiKey"];
             string Message = "";
@@ -266,7 +181,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
             {
                 return Unauthorized("Unauthorized access.");
             }
-            DataTable Distributors = GeneralComponent.GetDistributorRetailer(compCode,DistributorId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Distributors = GeneralComponent.GetDistributorRetailer(compCode, DistributorId, _configuration.GetConnectionString("ConnectionString").ToString());
             List<RetailerModel> RetailerList = new List<RetailerModel>();
             if (Distributors.Rows.Count > 0)
             {
@@ -384,8 +299,95 @@ namespace CRM_V5_API.Controllers.Moduels.General
         }
 
 
-        [HttpPost("EmployeeLookup")]
-        public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID)
+
+        [HttpGet("GetEmployeeType/{compCode}")]
+
+        public IActionResult GetEmployeeType(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!res)
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable EmployeeTypes = GeneralComponent.GetEmployeeType(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<EmployeeTypeDropDownModel> EmployeeTypeDropDownList = new List<EmployeeTypeDropDownModel>();
+            if (EmployeeTypes.Rows.Count > 0)
+            {
+                for (int i = 0; i < EmployeeTypes.Rows.Count; i++)
+                {
+                    EmployeeTypeDropDownModel ObjEmployeeType = new EmployeeTypeDropDownModel();
+                    ObjEmployeeType.EmployeeTypeCode = Convert.ToString(EmployeeTypes.Rows[i]["EmployeeTypeCode"]);
+                    ObjEmployeeType.EmployeeTypeName = Convert.ToString(EmployeeTypes.Rows[i]["EmployeeTypeName"]);
+                    EmployeeTypeDropDownList.Add(ObjEmployeeType);
+
+                }
+                if (EmployeeTypeDropDownList.Count > 0)
+
+                    return Ok(EmployeeTypeDropDownList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+        [HttpGet("GetFiscalYear/{compCode}")]
+
+        public IActionResult GetFiscalYear(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!resGetEmployeeType
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable FiscalYears = GeneralComponent.GetFiscalYear(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            if (FiscalYears.Rows.Count > 0)
+            {
+                for (int i = 0; i < FiscalYears.Rows.Count; i++)
+                {
+                    FiscalYearModel ObjFiscalYear = new FiscalYearModel();
+                    ObjFiscalYear.FiscalYearCode = Convert.ToString(FiscalYears.Rows[i]["FiscalYearCode"]);
+                    ObjFiscalYear.FiscalYear = Convert.ToString(FiscalYears.Rows[i]["FiscalYear"]);
+                    ObjFiscalYear.FiscalYearFromDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearFromDate"]);
+                    ObjFiscalYear.FiscalYearToDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearToDate"]);
+                    FiscalYearList.Add(ObjFiscalYear);
+
+                }
+                if (FiscalYearList.Count > 0)
+
+                    return Ok(FiscalYearList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+         [HttpPost("EmployeeLookup")]
+        public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID, string EmpId="")
         {
             try
             {

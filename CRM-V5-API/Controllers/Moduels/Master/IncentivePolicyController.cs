@@ -177,6 +177,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployee.ECminimum = Convert.ToDecimal(Employee.Rows[i]["ECminimum"]);
                         ObjEmployee.ECmonthlyTarget = Convert.ToDecimal(Employee.Rows[i]["ECmonthlyTarget"]);
                         ObjEmployee.ECminimumYTD = Convert.ToDecimal(Employee.Rows[i]["ECminimumYTD"]);
+                        ObjEmployee.ECminimumSD = Convert.ToDecimal(Employee.Rows[i]["ECminimumSD"]);
                         ObjEmployee.CCRupees = Convert.ToDecimal(Employee.Rows[i]["CCRupees"]);
                         ObjEmployee.CCmax = Convert.ToDecimal(Employee.Rows[i]["CCmax"]);
                         ObjEmployee.CClessthan = Convert.ToDecimal(Employee.Rows[i]["CClessthan"]);
@@ -223,6 +224,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                             ObjEmployeeSM.ECminimum = Convert.ToDecimal(EmployeeSM.Rows[i]["ECminimum"]);
                             ObjEmployeeSM.ECmonthlyTarget = Convert.ToDecimal(EmployeeSM.Rows[i]["ECmonthlyTarget"]);
                             ObjEmployeeSM.ECminimumYTD = Convert.ToDecimal(EmployeeSM.Rows[i]["ECminimumYTD"]);
+                            ObjEmployeeSM.ECminimumSD = Convert.ToDecimal(EmployeeSM.Rows[i]["ECminimumSD"]);
                             ObjEmployeeSM.CCRupees = Convert.ToDecimal(EmployeeSM.Rows[i]["CCRupees"]);
                             ObjEmployeeSM.CCmax = Convert.ToDecimal(EmployeeSM.Rows[i]["CCmax"]);
                             ObjEmployeeSM.CClessthan = Convert.ToDecimal(EmployeeSM.Rows[i]["CClessthan"]);
