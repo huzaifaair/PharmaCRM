@@ -1,9 +1,12 @@
 ﻿using CRM_V5_API.Models;
 using CRM_V5_API.Models.AcademicService;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Asn1.Pkcs;
 
 namespace CRM_V5_API.Controllers.AcademicService
 {
@@ -86,6 +89,83 @@ namespace CRM_V5_API.Controllers.AcademicService
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
+
+        [HttpPost("DASUpdateForWeb")]
+        public IActionResult DASUpdateForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                // var clientIP = "10.10.20.30";
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).UpdateAcademicService(request);
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                            successMessage = ConstantMessages.AcademicService_UpdateSuccess
+                        });
+                    else
+                        return BadRequest();
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        [HttpPost("DASDeleteForWeb")]
+        public IActionResult DASDeleteForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                // var clientIP = "10.10.20.30";
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).DeleteAcademicService(request.Code);
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                            successMessage = ConstantMessages.AcademicService_DeleteSuccess
+                        });
+                    else
+                        return BadRequest();
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
     }
+
+    
 
 }

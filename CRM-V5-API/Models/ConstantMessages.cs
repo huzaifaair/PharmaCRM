@@ -9,9 +9,11 @@
         public static readonly string INVALID_USERNAME = "Invalid Username or Password";
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
+        public static readonly string AcademicService_UpdateSuccess = "Academic Service Has Been Upated";
+        public static readonly string AcademicService_DeleteSuccess = "Academic Service Has Been Deleted";
 
 
-
+            
 
 
     }
