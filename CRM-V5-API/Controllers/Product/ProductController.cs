@@ -53,10 +53,10 @@ namespace CRM_V5_API.Controllers.Product
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var productData = pc.GetUnitsAndRate(productId);
-                if (productData != null)
+                var UnitsAndRate = pc.GetUnitsAndRate(productId);
+                if (UnitsAndRate != null)
                 {
-                    return Ok(productData);
+                    return Ok(UnitsAndRate);
                 }
                 else
                 {
@@ -77,10 +77,10 @@ namespace CRM_V5_API.Controllers.Product
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var productData = pc.GetAllTeams();
-                if (productData != null)
+                var TeamData = pc.GetAllTeams();
+                if (TeamData != null)
                 {
-                    return Ok(productData);
+                    return Ok(TeamData);
                 }
                 else
                 {
@@ -100,10 +100,10 @@ namespace CRM_V5_API.Controllers.Product
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var productData = pc.GetFellowApprovers(designationCode);
-                if (productData != null)
+                var fellowApprovers = pc.GetFellowApprovers(designationCode);
+                if (fellowApprovers != null)
                 {
-                    return Ok(productData);
+                    return Ok(fellowApprovers);
                 }
                 else
                 {
@@ -169,10 +169,10 @@ namespace CRM_V5_API.Controllers.Product
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var productData = pc.GetUnitsAndRate(productId);
-                    if (productData != null)
+                    var UnitsandRate = pc.GetUnitsAndRate(productId);
+                    if (UnitsandRate != null)
                     {
-                        return Ok(productData);
+                        return Ok(UnitsandRate);
                     }
                     else
                     {

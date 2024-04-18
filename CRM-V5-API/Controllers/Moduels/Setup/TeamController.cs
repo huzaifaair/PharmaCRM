@@ -94,7 +94,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                     }
                     else
                     {
-                        return StatusCode(404, $"Not Found:");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                     }
                 }
                 else
