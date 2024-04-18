@@ -621,7 +621,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpPost("CopyIncentivePolicyData")]
-        public IActionResult CopyIncentivePolicyData([FromBody] string FiscalYearCode, 
+        public IActionResult CopyIncentivePolicyData(string FiscalYearCode, 
         string AttachmentFileName, string FromTeamID, string ToTeamID)
         {
 
