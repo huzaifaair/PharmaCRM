@@ -471,8 +471,22 @@ BEGIN
 	END
 END
 
-
 GO
+
+CREATE PROCEDURE DD_SP_GetRateAndUnits
+	@productId varchar(10)
+AS
+    BEGIN	
+	    SELECT Sum(Units) as Units , Sum(Rate) as Rate , Month(InvoiceDate) as [Month] , Year(InvoiceDate)  as [Year] From SS_Vw_Sales
+	    WHERE 
+	    InvoiceDate >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 6, 0) And InvoiceDate < DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)
+	    AND
+	    [3S ProductID] = @productId 
+	    GROUP BY Month(InvoiceDate) , Year(InvoiceDate)
+    END
+GO
+
+
 -- added by : Muhammad Areeb on 17 April 2024
 
 CREATE PROCEDURE [dbo].[DD_SP_Update_AcademicService]
@@ -497,3 +511,7 @@ AS
 		Select 1 as IsDeleted
 	END
 GO
+
+
+
+

@@ -81,8 +81,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             {
                 TeamComponent tc = new TeamComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
+                string prefix = string.Empty;                
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -102,17 +101,12 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                 {
                     return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }
-
-
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
-
-
 
 
         [HttpGet("GetTerritoryForWeb/{TeamId}")]
@@ -123,7 +117,6 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                 TeamComponent tc = new TeamComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -136,7 +129,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                     }
                     else
                     {
-                        return StatusCode(404, $"Not Found:");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                     }
                 }
                 else
@@ -144,9 +137,9 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                     return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }                    
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -160,7 +153,6 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                 TeamComponent tc = new TeamComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -173,7 +165,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                     }
                     else
                     {
-                        return StatusCode(404, $"Not Found:");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                     }
                 }
                 else
@@ -181,9 +173,9 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                     return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }              
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -196,7 +188,6 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                 ProductComponent pc = new ProductComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -231,7 +222,6 @@ namespace CRM_V5_API.Controllers.Modules.Setup
                 ProductComponent pc = new ProductComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -259,14 +249,21 @@ namespace CRM_V5_API.Controllers.Modules.Setup
         }
 
 
+
+
+        #endregion webAPIs
+
+        #region MobileAPIs
+
         [HttpPost("CreateTeamBudget")]
-        public IActionResult CreateTeamBudget([FromBody]TeamBudget teamBudget)
+        [Service.AuthorizeAttribute]
+        public IActionResult CreateTeamBudget([FromBody] TeamBudget teamBudget)
         {
             try
             {
                 TeamComponent tc = new TeamComponent(_configuration);
                 var data = tc.CreateTeamBudget(teamBudget);
-                if(data != null)
+                if (data != null)
                 {
                     string successMessage = ConstantMessages.BUDGET_SUCCESS;
                     return Ok(new
@@ -286,8 +283,8 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
-
         [HttpGet("GetTeamBudget/{teamId}")]
+        [Service.AuthorizeAttribute]
         public IActionResult GetTeamBudget(int teamId)
         {
             try
@@ -309,7 +306,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
-        #endregion webAPIs
+        #endregion MobileAPIs
 
     }
 }

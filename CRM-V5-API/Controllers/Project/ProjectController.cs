@@ -194,8 +194,7 @@ namespace CRM_V5_API.Controllers.Project
                 ProjectComponent PC = new ProjectComponent(_configuration);
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
+                string prefix = string.Empty;                
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -206,8 +205,9 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (data != null && role != null)
                     {
-                        string successMessage = ConstantMessages.CREATE_PROJECT_SUCCESS;
-                        return Ok(new
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+
+                        if (DASCreationForWeb != null)
                         {
                             string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
                             return Ok(new
@@ -223,12 +223,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_PROJECT_FAILED);
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                     }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }
             }
             catch (Exception)
@@ -236,7 +236,6 @@ namespace CRM_V5_API.Controllers.Project
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
 
 
     }

@@ -23,14 +23,42 @@ namespace CRM_V5_API.Controllers.MedicalStore
             _tokenService = tokenService;
         }
 
+        #region MobileAPIs        
+
+        [HttpGet("GetCustomerDetailsForApp")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetCustomerDetailsForApp()
+        {
+            try
+            {
+                MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
+                var teamlist = MSC.GetCustomerDetailsForApp();
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        #endregion 
+
+        #region WebAPIs      
+
         [HttpGet("GetMedicalStore")]       
         public IActionResult GetMedicalStore()
         {
             try
             {
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
+                string prefix = string.Empty;                
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -56,30 +84,6 @@ namespace CRM_V5_API.Controllers.MedicalStore
             }
         }
 
-        [HttpGet("GetCustomerDetailsForApp")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetCustomerDetailsForApp()
-        {
-            try
-            {
-                MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var teamlist = MSC.GetCustomerDetailsForApp();
-                if (teamlist != null)
-                {
-                    return Ok(teamlist);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound , ConstantMessages.NOT_FOUND);
-                }
-            }
-            catch (Exception)
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
-        }
-
-
 
         [HttpGet("GetCustomerDetails")]        
         public IActionResult GetCustomerDetails()
@@ -89,7 +93,6 @@ namespace CRM_V5_API.Controllers.MedicalStore
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -115,6 +118,8 @@ namespace CRM_V5_API.Controllers.MedicalStore
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
+        #endregion
+
 
     }
 }

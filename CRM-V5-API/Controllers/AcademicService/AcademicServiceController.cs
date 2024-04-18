@@ -55,7 +55,6 @@ namespace CRM_V5_API.Controllers.AcademicService
             {
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -88,7 +87,6 @@ namespace CRM_V5_API.Controllers.AcademicService
             {
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
-                // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
                 if (!string.IsNullOrEmpty(prefix))
