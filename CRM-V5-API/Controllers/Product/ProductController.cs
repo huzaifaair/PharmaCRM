@@ -20,6 +20,8 @@ namespace CRM_V5_API.Controllers.Product
             _configuration = configuration;
         }
 
+        #region MobileAPIs
+
 
         [HttpGet("GetProduct")]
         [Service.AuthorizeAttribute]
@@ -42,21 +44,19 @@ namespace CRM_V5_API.Controllers.Product
             {
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
-
         }
 
-
-        [HttpGet("GetFelloApprover/{designationCode}")]
+        [HttpGet("GetUnitsAndRate")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetFelloApprover(string designationCode)
+        public IActionResult GetUnitsAndRate(string productId)
         {
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var productData = pc.GetFellowApprovers(designationCode);
-                if (productData != null)
+                var UnitsAndRate = pc.GetUnitsAndRate(productId);
+                if (UnitsAndRate != null)
                 {
-                    return Ok(productData);
+                    return Ok(UnitsAndRate);
                 }
                 else
                 {
@@ -68,7 +68,6 @@ namespace CRM_V5_API.Controllers.Product
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
 
 
         [HttpGet("GetTeams")]
@@ -78,10 +77,10 @@ namespace CRM_V5_API.Controllers.Product
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var productData = pc.GetAllTeams();
-                if (productData != null)
+                var TeamData = pc.GetAllTeams();
+                if (TeamData != null)
                 {
-                    return Ok(productData);
+                    return Ok(TeamData);
                 }
                 else
                 {
@@ -94,17 +93,17 @@ namespace CRM_V5_API.Controllers.Product
             }
         }
 
-        [HttpGet("GetProductUnitsAndRate")]
+        [HttpGet("GetFelloApprover/{designationCode}")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetProductUnitsAndRate(string productId)
+        public IActionResult GetFelloApprover(string designationCode)
         {
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var productData = pc.GetProductUnitsAndRate(productId);
-                if (productData != null)
+                var fellowApprovers = pc.GetFellowApprovers(designationCode);
+                if (fellowApprovers != null)
                 {
-                    return Ok(productData);
+                    return Ok(fellowApprovers);
                 }
                 else
                 {
@@ -116,6 +115,83 @@ namespace CRM_V5_API.Controllers.Product
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
+       
+        #endregion MobileAPIs
+
+        #region WEBAPI
+        [HttpGet("GetProductForWeb")]
+        public IActionResult GetProductForWeb()
+        {
+            try
+            {
+                ProductComponent pc = new ProductComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var productData = pc.GetAllProducts();
+                    if (productData != null)
+                    {
+                        return Ok(productData);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+
+
+        [HttpGet("GetUnitsAndRateForWeb")]
+        public IActionResult GetUnitsAndRateForWeb(string productId)
+        {
+            try
+            {
+                ProductComponent pc = new ProductComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var UnitsandRate = pc.GetUnitsAndRate(productId);
+                    if (UnitsandRate != null)
+                    {
+                        return Ok(UnitsandRate);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
+        #endregion
 
 
     }

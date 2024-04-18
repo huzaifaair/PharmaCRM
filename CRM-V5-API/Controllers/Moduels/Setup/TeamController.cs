@@ -8,6 +8,9 @@ using CRM_V5_API.Models.Modules.Setup;
 using Microsoft.AspNetCore.Mvc;
 using StackExchange.Redis;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+using CRM_V5_API.Models.Security;
+using CRM_V5_API.Models;
+using CRM_V5_API.Models.Product;
 
 namespace CRM_V5_API.Controllers.Modules.Setup
 {
@@ -69,6 +72,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
         }
 
+        #region webAPIs
 
         [HttpGet("GetTeamForWeb/{EmpId}")]
         public IActionResult GetTeamForWeb(string EmpId)
@@ -76,24 +80,33 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             try
             {
                 TeamComponent tc = new TeamComponent(_configuration);
-                var teamlist = tc.GetTeamsByEmpId(EmpId);
-                if (teamlist != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;                
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    return Ok(teamlist);
+                    var teamlist = tc.GetTeamsByEmpId(EmpId);
+                    if (teamlist != null)
+                    {
+                        return Ok(teamlist);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
-
-
 
 
         [HttpGet("GetTerritoryForWeb/{TeamId}")]
@@ -102,19 +115,31 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             try
             {
                 TeamComponent tc = new TeamComponent(_configuration);
-                var teamlist = tc.GetTerritoryByTeamId(TeamId);
-                if (teamlist != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    return Ok(teamlist);
+                    var teamlist = tc.GetTerritoryByTeamId(TeamId);
+                    if (teamlist != null)
+                    {
+                        return Ok(teamlist);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
-                }
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }                    
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
 
@@ -126,25 +151,162 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             try
             {
                 TeamComponent tc = new TeamComponent(_configuration);
-                var teamlist = tc.GetSPOByTerritoryId(TerritoryId);
-                if (teamlist != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    return Ok(teamlist);
+                    var teamlist = tc.GetSPOByTerritoryId(TerritoryId);
+                    if (teamlist != null)
+                    {
+                        return Ok(teamlist);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode(404, $"Not Found:");
-                }
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }              
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Fetching the Teams for Web: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-        
+
+
+        [HttpGet("GetTeams")]
+        public IActionResult GetTeam()
+        {
+            try
+            {
+                ProductComponent pc = new ProductComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var teamData = pc.GetAllTeams();
+                    if (teamData != null)
+                    {
+                        return Ok(teamData);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        [HttpGet("GetFelloApprover/{designationCode}")]      
+        public IActionResult GetFelloApprover(string designationCode)
+        {
+            try
+            {
+                ProductComponent pc = new ProductComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var fellowApprovers = pc.GetFellowApprovers(designationCode);
+                    if (fellowApprovers != null)
+                    {
+                        return Ok(fellowApprovers);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
 
 
 
+
+        #endregion webAPIs
+
+        #region MobileAPIs
+
+        [HttpPost("CreateTeamBudget")]
+        [Service.AuthorizeAttribute]
+        public IActionResult CreateTeamBudget([FromBody] TeamBudget teamBudget)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var data = tc.CreateTeamBudget(teamBudget);
+                if (data != null)
+                {
+                    string successMessage = ConstantMessages.BUDGET_SUCCESS;
+                    return Ok(new
+                    {
+                        data = data,
+                        successMessage = successMessage
+                    });
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        [HttpGet("GetTeamBudget/{teamId}")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetTeamBudget(int teamId)
+        {
+            try
+            {
+                TeamComponent tc = new TeamComponent(_configuration);
+                var data = tc.GetTeamBudget(teamId);
+                if (data != null)
+                {
+                    return Ok(data);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        #endregion MobileAPIs
 
     }
 }

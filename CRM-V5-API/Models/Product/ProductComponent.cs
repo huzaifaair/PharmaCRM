@@ -9,9 +9,11 @@ using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
+using static System.Net.Mime.MediaTypeNames;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 
 namespace CRM_V5_API.Models.Product
@@ -36,14 +38,11 @@ namespace CRM_V5_API.Models.Product
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 List<ProductList> productList = new List<ProductList>();
 
-
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-
-                    string GetProductDataSP = "DD_SP_GETPRODUCTDATA";
+                    string GetProductDataSP = "select * from SS_Product_Setup";
                     SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
 
                     using (SqlDataReader GetUserReader = cmd.ExecuteReader())
                     {
@@ -52,36 +51,11 @@ namespace CRM_V5_API.Models.Product
                             ProductList productData = new ProductList();
                             productData.ProductId = GetUserReader["ProductID"].ToString();
                             productData.ProductName = GetUserReader["Product"].ToString();
-                            productData.FiscalYearToDate = Convert.ToDateTime(GetUserReader["FiscalYearToDate"]);
-
                             productList.Add(productData);
                         }
-
-                        // Close the data reader before proceeding
                         GetUserReader.Close();
-
-                        // Perform additional actions after closing the data reader
-                        foreach (var productData in productList)
-                        {
-                            string productId = productData.ProductId;
-                            string GetUnits = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId ORDER BY InvoiceDate DESC";
-
-                            using (SqlCommand salesCmd = new SqlCommand(GetUnits, con))
-                            {
-                                salesCmd.Parameters.AddWithValue("@ProductId", productId);
-                                using (SqlDataReader salesReader = salesCmd.ExecuteReader())
-                                {
-                                    if (salesReader.Read())
-                                    {
-                                        productData.Units = Convert.ToInt32(salesReader["Units"]);
-                                        productData.Rate = Convert.ToDecimal(salesReader["Rate"]);
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
-
                 return productList;
             }
             catch (Exception ex)
@@ -90,6 +64,57 @@ namespace CRM_V5_API.Models.Product
                 return null;
             }
         }
+
+        public Product GetUnitsAndRate(string ProductId)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            List<Product> productList = new List<Product>();
+            Product prod = new Product();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string GetProductDataSP = "DD_SP_GetRateAndUnits";
+
+                using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@productId", ProductId);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Product productData = new Product();
+                            productData.Units = Convert.ToDecimal(reader["Units"]);
+                            productData.Rate = Convert.ToDecimal(reader["Rate"]);
+                            productData.Months = Convert.ToInt32(reader["Month"]);
+                            productData.Year = Convert.ToInt32(reader["Year"]);
+
+                            productList.Add(productData);
+                        }
+                    }
+                    if (productList.Any())
+                    {
+                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month -1) && i.Year == DateTime.Now.Year)?.Units;
+                        prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate;
+                        prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
+                        prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
+                    }
+
+                }
+            }
+            return new Product()
+            {
+                LastMnthRate = prod?.LastMnthRate ?? 0,
+                LastMnthUnit = prod?.LastMnthUnit ?? 0,
+                LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
+                LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
+
+            };
+        }
+
+
+
         public List<FellowApprover> GetFellowApprovers(string designationCode)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();
@@ -110,6 +135,7 @@ namespace CRM_V5_API.Models.Product
                     fellowApprover.DesignationId = reader["dsgId"].ToString();
                     fellowApprover.DesignationCode = reader["DsgCode"].ToString();
                     fellowApprover.Name = reader["Name"].ToString();
+                    fellowApprover.TeamName = reader["Department"].ToString();
 
                     fellowApprovers.Add(fellowApprover);
                 }
@@ -163,47 +189,22 @@ namespace CRM_V5_API.Models.Product
             return teams;
         }
 
-        public Product GetProductUnitsAndRate(string productId)
-        {
-            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
-            Product prod = new Product();
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string query = "SELECT TOP 1 Units, Rate FROM SS_Vw_Sales WHERE [3S ProductID] = '" + productId + "' ORDER BY InvoiceDate DESC";
-
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@ProductId", productId);
-
-                con.Open();
-                SqlDataReader GetUnitReader = cmd.ExecuteReader();
-                if (GetUnitReader.Read())
-                {
-                    int units = Convert.ToInt32(GetUnitReader["Units"]);
-                    decimal rate = Convert.ToDecimal(GetUnitReader["Rate"]);
-
-                    prod.Units = units;
-                    prod.Rate = rate;
-                }
-                GetUnitReader.Close();
-            }
-            return prod;
-        }
-
-
-
     }
     public class ProductList
     {
         public string ProductId { get; set; }
         public string ProductName { get; set; }
-        public DateTime FiscalYearToDate { get; set; }
-        public int Units { get; set; }
-        public decimal Rate { get; set; }
     }
     public class Product
     {
         public decimal Units { get; set; }
         public decimal Rate { get; set; }
+        public int Months { get; set; }
+        public int Year { get; set; }
+        public decimal? LastSixMnthAvgRate { get; set; }
+        public decimal? LastMnthRate { get; set; }
+        public decimal? LastSixMnthAvgUnit { get; set; }
+        public decimal? LastMnthUnit { get; set; }
     }
     public class FellowApprover
     {
@@ -211,6 +212,7 @@ namespace CRM_V5_API.Models.Product
         public string DesignationCode { get; set; }
         public string Designation { get; set; }
         public string Name { get; set; }
+        public string TeamName { get; set; }
     }
 
     public class Team

@@ -399,7 +399,94 @@ BEGIN
     VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
 END
 
+
+-- added by : Muhammad Shoaib on 16 April 2024
+CREATE TABLE DAS_DD_TeamBudgetSummary
+(
+    Id INT PRIMARY KEY IDENTITY(1, 1),
+    Budget DECIMAL NULL,
+    BudgetApprovedDAS DECIMAL NULL,
+    BudgetPendingDAS DECIMAL NULL,    
+    AddedOn DATETIME NULL,    
+	DataYear INT null,
+    TeamID INT FOREIGN KEY REFERENCES SS_Team(TeamId)
+);
+
+
+CREATE PROCEDURE DD_SP_InsertTeamBudgetSummary
+    @Budget DECIMAL,
+    @BudgetApprovedDAS DECIMAL,
+    @BudgetPendingDAS DECIMAL,
+    @AddedOn DATETIME,
+    @DataYear INT,
+	@TeamID INT 
+AS
+BEGIN
+    INSERT INTO DAS_DD_TeamBudgetSummary (Budget, BudgetApprovedDAS, BudgetPendingDAS, AddedOn, DataYear,TeamID) 
+    VALUES (@Budget, @BudgetApprovedDAS, @BudgetPendingDAS, @AddedOn, @DataYear,@TeamID);
+END
+
+
+create procedure DD_SP_GetUnitsAndRate
+	@ProductId varchar(max)
+As
+BEGIN
+	SELECT * FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId AND InvoiceDate = (SELECT MAX(InvoiceDate) FROM SS_Vw_Sales  WHERE [3S ProductID] = @ProductId);
+END
+
+
+CREATE PROCEDURE DD_SP_GetTeamBudgetSummary
+	@TeamID INT 
+AS
+BEGIN
+    SELECT * FROM DAS_DD_TeamBudgetSummary WHERE TeamID = @TeamID
+END
+
+
+
+-- added by : Muhammad Shoaib on 17 April 2024
+
+CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
+	@nsType int =0
+AS 
+BEGIN
+
+	IF @nsType = 0
+	BEGIN
+		SELECT * FROM DAS_DD_DASProject 
+		INNER JOIN
+		DAS_DD_InsertConsentPolicy 
+		ON
+		DAS_DD_DASProject.DASId = DAS_DD_InsertConsentPolicy.DAS_ID AND DAS_DD_DASProject.ProjectStatusId = 3 AND DAS_DD_InsertConsentPolicy.Refusal IS NOT NULL
+	END
+
+	ELSE
+	BEGIN
+
+		SELECT * FROM DAS_DD_DASProject 
+		INNER JOIN
+		DAS_DD_InsertConsentPolicy 
+		ON
+		DAS_DD_DASProject.DASId = DAS_DD_InsertConsentPolicy.DAS_ID AND DAS_DD_DASProject.ProjectStatusId = 3 AND DAS_DD_InsertConsentPolicy.Refusal IS NULL
+	END
+END
+
 GO
+
+CREATE PROCEDURE DD_SP_GetRateAndUnits
+	@productId varchar(10)
+AS
+    BEGIN	
+	    SELECT Sum(Units) as Units , Sum(Rate) as Rate , Month(InvoiceDate) as [Month] , Year(InvoiceDate)  as [Year] From SS_Vw_Sales
+	    WHERE 
+	    InvoiceDate >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 6, 0) And InvoiceDate < DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)
+	    AND
+	    [3S ProductID] = @productId 
+	    GROUP BY Month(InvoiceDate) , Year(InvoiceDate)
+    END
+GO
+
+
 -- added by : Muhammad Areeb on 17 April 2024
 
 CREATE PROCEDURE [dbo].[DD_SP_Update_AcademicService]
@@ -424,3 +511,7 @@ AS
 		Select 1 as IsDeleted
 	END
 GO
+
+
+
+

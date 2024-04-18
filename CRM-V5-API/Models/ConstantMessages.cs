@@ -12,6 +12,11 @@
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
 
 
+        public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
+
+        public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
+        public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
+        public static readonly string BUDGET_SUCCESS = "Budget Record Has Been Inserted Successfully ";
         public static readonly string CREATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Created";
         public static readonly string UPDATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Upated";
         public static readonly string DELETE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Deleted";
