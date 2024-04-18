@@ -11,6 +11,7 @@ using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.Product;
+using Microsoft.IdentityModel.Tokens;
 
 namespace CRM_V5_API.Controllers.Modules.Setup
 {
@@ -214,8 +215,8 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
-        [HttpGet("GetFelloApprover/{designationCode}")]      
-        public IActionResult GetFelloApprover(string designationCode)
+        [HttpGet("GetFelloApproverForWeb")]
+        public IActionResult GetFelloApproverForWeb(int designationCode, int teamId)
         {
             try
             {
@@ -227,7 +228,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var fellowApprovers = pc.GetFellowApprovers(designationCode);
+                    var fellowApprovers = pc.GetFellowApprovers(designationCode, teamId);
                     if (fellowApprovers != null)
                     {
                         return Ok(fellowApprovers);
@@ -248,7 +249,39 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
+        [HttpGet("GetDsgCodeFromEmpIdForWeb")]
+        public IActionResult GetDsgCodeFromEmpIdForWeb(int EmpId)
+        {
+            try
+            {
+                ProductComponent pc = new ProductComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var DsgId = pc.GetDsgIdAgainstEmpId(EmpId);
+                    if (!string.IsNullOrEmpty(DsgId))
+                    {
+                        return Ok(DsgId);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
 
 
         #endregion webAPIs

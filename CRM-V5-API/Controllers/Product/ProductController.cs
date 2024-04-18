@@ -93,14 +93,14 @@ namespace CRM_V5_API.Controllers.Product
             }
         }
 
-        [HttpGet("GetFelloApprover/{designationCode}")]
+        [HttpGet("GetFelloApprover/{designationCode}/{teamId}")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetFelloApprover(string designationCode)
+        public IActionResult GetFelloApprover(int designationCode , int teamId)
         {
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var fellowApprovers = pc.GetFellowApprovers(designationCode);
+                var fellowApprovers = pc.GetFellowApprovers(designationCode , teamId);
                 if (fellowApprovers != null)
                 {
                     return Ok(fellowApprovers);
@@ -189,8 +189,6 @@ namespace CRM_V5_API.Controllers.Product
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
-
         #endregion
 
 

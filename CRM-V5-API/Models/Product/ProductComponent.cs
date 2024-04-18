@@ -115,16 +115,18 @@ namespace CRM_V5_API.Models.Product
 
 
 
-        public List<FellowApprover> GetFellowApprovers(string designationCode)
+        public List<FellowApprover> GetFellowApprovers(int designationCode , int teamId)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();
             string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT * FROM vEmployeeAll WHERE DsgCode = @DesignationCode";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@DesignationCode", designationCode);
+                string _spName = "DD_Get_TeamEmpAll";
+                SqlCommand cmd = new SqlCommand(_spName, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@DsgId", designationCode);
+                cmd.Parameters.AddWithValue("@TeamId", teamId);
 
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -132,32 +134,16 @@ namespace CRM_V5_API.Models.Product
                 while (reader.Read())
                 {
                     FellowApprover fellowApprover = new FellowApprover();
-                    fellowApprover.DesignationId = reader["dsgId"].ToString();
-                    fellowApprover.DesignationCode = reader["DsgCode"].ToString();
-                    fellowApprover.Name = reader["Name"].ToString();
-                    fellowApprover.TeamName = reader["Department"].ToString();
+                    fellowApprover.EmpId = Convert.ToInt32(reader["EmpId"]);
+                    fellowApprover.EmpIdName = reader["Name"].ToString();
+                    fellowApprover.DsgId = Convert.ToInt32(reader["DsgId"]);
+                    fellowApprover.Designation = reader["Designation"].ToString();
+                    fellowApprover.Team = reader["Team"].ToString();
 
                     fellowApprovers.Add(fellowApprover);
                 }
 
                 reader.Close();
-
-                foreach (var approver in fellowApprovers)
-                {
-                    if (!string.IsNullOrEmpty(approver.DesignationCode))
-                    {
-                        string roleQuery = "SELECT Role FROM SS_RoleDesignationMapping WHERE DsgIds = @DesignationId";
-                        SqlCommand roleCmd = new SqlCommand(roleQuery, con);
-                        roleCmd.Parameters.AddWithValue("@DesignationId", approver.DesignationId);
-
-                        SqlDataReader roleReader = roleCmd.ExecuteReader();
-                        if (roleReader.Read())
-                        {
-                            approver.Designation = roleReader["Role"].ToString();
-                        }
-                        roleReader.Close();
-                    }
-                }
             }
 
             return fellowApprovers;
@@ -188,6 +174,28 @@ namespace CRM_V5_API.Models.Product
             }
             return teams;
         }
+        public string GetDsgIdAgainstEmpId(int empId)
+        {
+            string DsgId = string.Empty;
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "DD_Get_DesIdEmpAll";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@EmpId", empId);
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    DsgId = reader["DsgId"].ToString();
+                }
+                reader.Close();
+            }
+            return DsgId;
+        }
 
     }
     public class ProductList
@@ -208,11 +216,11 @@ namespace CRM_V5_API.Models.Product
     }
     public class FellowApprover
     {
-        public string DesignationId { get; set; }
-        public string DesignationCode { get; set; }
+        public int EmpId { get; set; }
+        public string EmpIdName { get; set; }
+        public int DsgId { get; set; }
         public string Designation { get; set; }
-        public string Name { get; set; }
-        public string TeamName { get; set; }
+        public string Team { get; set; }
     }
 
     public class Team

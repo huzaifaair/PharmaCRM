@@ -411,7 +411,7 @@ CREATE TABLE DAS_DD_TeamBudgetSummary
 	DataYear INT null,
     TeamID INT FOREIGN KEY REFERENCES SS_Team(TeamId)
 );
-
+GO
 
 CREATE PROCEDURE DD_SP_InsertTeamBudgetSummary
     @Budget DECIMAL,
@@ -425,7 +425,7 @@ BEGIN
     INSERT INTO DAS_DD_TeamBudgetSummary (Budget, BudgetApprovedDAS, BudgetPendingDAS, AddedOn, DataYear,TeamID) 
     VALUES (@Budget, @BudgetApprovedDAS, @BudgetPendingDAS, @AddedOn, @DataYear,@TeamID);
 END
-
+GO
 
 create procedure DD_SP_GetUnitsAndRate
 	@ProductId varchar(max)
@@ -434,7 +434,7 @@ BEGIN
 	SELECT * FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId AND InvoiceDate = (SELECT MAX(InvoiceDate) FROM SS_Vw_Sales  WHERE [3S ProductID] = @ProductId);
 END
 
-
+GO
 CREATE PROCEDURE DD_SP_GetTeamBudgetSummary
 	@TeamID INT 
 AS
@@ -442,7 +442,7 @@ BEGIN
     SELECT * FROM DAS_DD_TeamBudgetSummary WHERE TeamID = @TeamID
 END
 
-
+GO
 
 -- added by : Muhammad Shoaib on 17 April 2024
 
@@ -511,7 +511,27 @@ AS
 		Select 1 as IsDeleted
 	END
 GO
+--added by : Muhammad Areeb on 18 April 2024
+Create Procedure DD_Get_DesIdEmpAll
+@EmpId int  = 0
+AS
+	BEGIN
+			Select dsgId as DsgId From vEmployeeAll
+			Where EmpId = @EmpId
+	END
+GO
 
+Create Procedure DD_Get_TeamEmpAll
+@DsgId int  = 0,
+@TeamId int  = 0
+AS
+	BEGIN
+			Select vEmployeeAll.EmpId , vEmployeeAll.Name , vEmployeeAll.dsgId as DsgId , vEmployeeAll.Designation , vEmployeeAll.Department as Team 
+			From vEmployeeAll
+			Left Join TblEmpTeamsNew on TblEmpTeamsNew.EmpId = vEmployeeAll.EmpId
+			Where dsgId = @DsgId And TblEmpTeamsNew.TeamId = @TeamId
+	END
+GO
 
 
 
