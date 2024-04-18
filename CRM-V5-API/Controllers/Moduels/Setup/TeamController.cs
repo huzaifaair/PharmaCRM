@@ -193,10 +193,10 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var productData = pc.GetAllTeams();
-                    if (productData != null)
+                    var teamData = pc.GetAllTeams();
+                    if (teamData != null)
                     {
-                        return Ok(productData);
+                        return Ok(teamData);
                     }
                     else
                     {
@@ -227,10 +227,10 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var productData = pc.GetFellowApprovers(designationCode);
-                    if (productData != null)
+                    var fellowApprovers = pc.GetFellowApprovers(designationCode);
+                    if (fellowApprovers != null)
                     {
-                        return Ok(productData);
+                        return Ok(fellowApprovers);
                     }
                     else
                     {
