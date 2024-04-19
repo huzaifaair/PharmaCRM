@@ -4,11 +4,14 @@ CREATE PROCEDURE DD_SP_GetEmployeeData
     @EmployeeId INT
 AS
     BEGIN
-        SELECT *
-        FROM [dbo].vEmployeeAll
-        WHERE EmpId = @EmployeeId;
+		SELECT vemployeeAll.EmpId, vemployeeAll.Name, vemployeeAll.Email, vemployeeAll.Mobile, vemployeeAll.Designation, vemployeeAll.city,tblEmpTeamsNew.TeamId,SS_Team.Name from vemployeeAll 
+		left join tblEmpTeamsNew on tblEmpTeamsNew.EmpId = vemployeeAll.EmpId
+		left join SS_RoleDesignationMapping on SS_RoleDesignationMapping.EmpId = vemployeeAll.EmpId
+		left join SS_Team on SS_Team.TeamId = tblEmpTeamsNew.TeamId
+		WHERE vemployeeAll.EmpId = @EmployeeId
     END
 GO
+
 CREATE PROCEDURE DD_SP_GetRoleDesignationData
     @DesignationId INT
 AS
