@@ -57,19 +57,33 @@ namespace CRM_V5_API.Models.MedicalStore
                 return null;
             }
         }
-        public CustomerDetail GetCustomerDetailsForApp()
+
+
+        public List<CustomerDetail> GetCustomerDetailsForApp()
         {
-            
-            CustomerDetail customerDetails = new CustomerDetail
+            List<CustomerDetail> customerDetailsList = new List<CustomerDetail>();
+
+            CustomerDetail customer1 = new CustomerDetail
             {
                 CustomerName = "Dr. Shariq",
                 CustomerCode = "123456798",
                 Speciality = "Orthopedic",
                 City = "Karachi"
             };
+            customerDetailsList.Add(customer1);
 
-            return customerDetails;
+            CustomerDetail customer2 = new CustomerDetail
+            {
+                CustomerName = "Dr. John",
+                CustomerCode = "987654321",
+                Speciality = "Cardiology",
+                City = "Lahore"
+            };
+            customerDetailsList.Add(customer2);
+
+            return customerDetailsList;
         }
+
 
         public List<CustomerDetails> GetCustomerDetailForWeb()
         {

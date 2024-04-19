@@ -2,9 +2,12 @@
 using System.ComponentModel.Design;
 using System.Data;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
+using StackExchange.Redis;
 using static CRM_V5_API.Models.Modules.Master.TerritoryManagementComponent;
 namespace CRM_V5_API.Models.Modules.Setup
 {
@@ -81,7 +84,7 @@ namespace CRM_V5_API.Models.Modules.Setup
         public static bool ValidateKey(string apiKey, string SecurityConnectionstring, out string Message)
         {
 
-            
+
             Message = "";
 
             if (string.IsNullOrEmpty(apiKey))
@@ -127,7 +130,7 @@ namespace CRM_V5_API.Models.Modules.Setup
                     recordsAffected = objStoredProc.Execute();
                     Message = param.Value.ToString().Trim();
                     oTransaction.Commit();
-                    if (Message!=string.Empty)
+                    if (Message != string.Empty)
                         return true;
                     else
                         return false;
@@ -243,7 +246,7 @@ namespace CRM_V5_API.Models.Modules.Setup
                             Territory team = new Territory
                             {
                                 TerritoryId = reader["TerritoryId"].ToString(),
-                                TerritoryName = reader["TerritoryName"].ToString(),                                
+                                TerritoryName = reader["TerritoryName"].ToString(),
                             };
                             teamList.Add(team);
                         }
@@ -274,7 +277,7 @@ namespace CRM_V5_API.Models.Modules.Setup
                 {
                     spoData.TerritoryId = SPODetailsReader["TerritoryID"].ToString();
                     spoData.SPOEmpCode = SPODetailsReader["SPOEmpCode"].ToString();
-                    spoData.SPOId = SPODetailsReader["AllSPOID"].ToString();                    
+                    spoData.SPOId = SPODetailsReader["AllSPOID"].ToString();
                     spoData.SPOName = SPODetailsReader["AllSPO"].ToString();
                 }
                 SPODetailsReader.Close();
@@ -317,6 +320,72 @@ namespace CRM_V5_API.Models.Modules.Setup
 
             return spoDataList;
         }
+        public TeamBudget CreateTeamBudget(TeamBudget tb)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            TeamBudget teamBudget = new TeamBudget();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string insertProcedure = "DD_SP_InsertTeamBudgetSummary";
+                SqlCommand cmd = new SqlCommand(insertProcedure, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("Budget", tb.Budget);
+
+                if (tb.BudgetApprovedDAS != null)
+                    cmd.Parameters.AddWithValue("@BudgetApprovedDAS", tb.BudgetApprovedDAS);
+                else
+                    cmd.Parameters.AddWithValue("@BudgetApprovedDAS", DBNull.Value);
+
+                if (tb.BudgetPendingDAS != null)
+                    cmd.Parameters.AddWithValue("@BudgetPendingDAS", tb.BudgetPendingDAS);
+                else
+                    cmd.Parameters.AddWithValue("@BudgetPendingDAS", DBNull.Value);
+
+                cmd.Parameters.AddWithValue("@DataYear", tb.DataYear);
+                cmd.Parameters.AddWithValue("@TeamID", tb.TeamId);
+
+                if (tb.AddedOn < SqlDateTime.MinValue.Value || tb.AddedOn > SqlDateTime.MaxValue.Value)
+                    throw new ArgumentException("AddedOn is not within valid range.");
+                else
+                    cmd.Parameters.AddWithValue("@AddedOn", tb.AddedOn);
+
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+            return teamBudget;
+        }
+
+        public TeamBudget GetTeamBudget(int teamId)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            TeamBudget teamBudget = new TeamBudget();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string insertProcedure = "DD_SP_GetTeamBudgetSummary";
+                SqlCommand cmd = new SqlCommand(insertProcedure, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@TeamID", teamId);
+
+                SqlDataReader GetTeamBudget = cmd.ExecuteReader();
+                if (GetTeamBudget.Read())
+                {
+                    teamBudget.Budget = Convert.ToDecimal( GetTeamBudget["Budget"]);
+                    teamBudget.BudgetApprovedDAS = Convert.ToDecimal(GetTeamBudget["BudgetApprovedDAS"]);
+                    teamBudget.BudgetPendingDAS = Convert.ToDecimal(GetTeamBudget["BudgetPendingDAS"]);
+                    teamBudget.AddedOn = Convert.ToDateTime(GetTeamBudget["AddedOn"]);
+                    teamBudget.DataYear = Convert.ToInt32(GetTeamBudget["DataYear"]);
+                    teamBudget.TeamId = Convert.ToInt32(GetTeamBudget["TeamID"]);                  
+                }
+                GetTeamBudget.Close();
+            }
+            return teamBudget;
+        }
+
 
 
         public class Team
@@ -353,8 +422,18 @@ namespace CRM_V5_API.Models.Modules.Setup
             public int companyid { get; set; }
             public string? Code { get; set; }
             public string? Name { get; set; }
-            
 
+
+        }
+
+        public class TeamBudget
+        {
+            public decimal Budget { get; set; }
+            public decimal BudgetApprovedDAS { get; set; }
+            public decimal BudgetPendingDAS { get; set; }
+            public DateTime AddedOn { get; set; }
+            public int DataYear { get; set; }
+            public int TeamId { get; set; }
         }
     }
 }

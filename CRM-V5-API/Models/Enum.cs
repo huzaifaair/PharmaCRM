@@ -62,4 +62,10 @@
         th,
         td
     }
+
+    public enum enConsent
+    {
+        refused = 0,
+        recieved = 1
+    }
 }
