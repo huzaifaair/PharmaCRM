@@ -220,54 +220,49 @@ namespace CRM_V5_API.Models.Product
                     {
                         productData.ProductId = GetUserReader["ProductID"].ToString();
                         productData.ProductName = GetUserReader["Product"].ToString();
-                        if (month == (int)enMonths.Jan)
+
+                        switch (month)
                         {
-                            productData.JanTP = Convert.ToDecimal(GetUserReader["JanTP"]);                            
+                            case (int)enMonths.Jan:
+                                productData.JanTP = Convert.ToDecimal(GetUserReader["JanTP"]);
+                                break;
+                            case (int)enMonths.February:
+                                productData.FebTP = Convert.ToDecimal(GetUserReader["FebTP"]);
+                                break;
+                            case (int)enMonths.March:
+                                productData.MarchTP = Convert.ToDecimal(GetUserReader["MarTP"]);
+                                break;
+                            case (int)enMonths.April:
+                                productData.AprilTP = Convert.ToDecimal(GetUserReader["AprTP"]);
+                                break;
+                            case (int)enMonths.May:
+                                productData.MayTP = Convert.ToDecimal(GetUserReader["MayTP"]);
+                                break;
+                            case (int)enMonths.June:
+                                productData.JuneTP = Convert.ToDecimal(GetUserReader["JunTP"]);
+                                break;
+                            case (int)enMonths.July:
+                                productData.JulyTP = Convert.ToDecimal(GetUserReader["JulTP"]);
+                                break;
+                            case (int)enMonths.August:
+                                productData.AugTP = Convert.ToDecimal(GetUserReader["AugTP"]);
+                                break;
+                            case (int)enMonths.September:
+                                productData.SepTP = Convert.ToDecimal(GetUserReader["SepTP"]);
+                                break;
+                            case (int)enMonths.October:
+                                productData.OctTP = Convert.ToDecimal(GetUserReader["OctTP"]);
+                                break;
+                            case (int)enMonths.November:
+                                productData.NovTP = Convert.ToDecimal(GetUserReader["NovTP"]);
+                                break;
+                            case (int)enMonths.December:
+                                productData.DecTP = Convert.ToDecimal(GetUserReader["DecTP"]);
+                                break;
+                            default:                                
+                                break;
                         }
-                        else if(month == (int)enMonths.February)
-                        {
-                            productData.FebTP = Convert.ToDecimal(GetUserReader["FebTP"]);
-                        }
-                        else if (month == (int)enMonths.March)
-                        {
-                            productData.MarchTP = Convert.ToDecimal(GetUserReader["MarTP"]);
-                        }
-                        else if (month == (int)enMonths.April)
-                        {
-                            productData.AprilTP = Convert.ToDecimal(GetUserReader["AprTP"]);                         
-                        }
-                        else if (month == (int)enMonths.May)
-                        {
-                            productData.MayTP = Convert.ToDecimal(GetUserReader["MayTP"]);
-                        }
-                        else if (month == (int)enMonths.June)
-                        {
-                            productData.JuneTP = Convert.ToDecimal(GetUserReader["JunTP"]);
-                        }
-                        else if (month == (int)enMonths.July)
-                        {
-                            productData.JulyTP = Convert.ToDecimal(GetUserReader["JulTP"]);
-                        }
-                        else if (month == (int)enMonths.August)
-                        {
-                            productData.AugTP = Convert.ToDecimal(GetUserReader["AugTP"]);
-                        }
-                        else if (month == (int)enMonths.September)
-                        {
-                            productData.SepTP = Convert.ToDecimal(GetUserReader["SepTP"]);
-                        }
-                        else if (month == (int)enMonths.October)
-                        {
-                            productData.OctTP = Convert.ToDecimal(GetUserReader["OctTP"]);
-                        }
-                        else if (month == (int)enMonths.November)
-                        {
-                            productData.NovTP = Convert.ToDecimal(GetUserReader["NovTP"]);
-                        }
-                        else if (month == (int)enMonths.December)
-                        {
-                            productData.DecTP = Convert.ToDecimal(GetUserReader["DecTP"]);
-                        }
+
                     }
                     GetUserReader.Close();
                 }
