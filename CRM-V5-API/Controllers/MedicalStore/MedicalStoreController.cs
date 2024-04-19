@@ -23,7 +23,30 @@ namespace CRM_V5_API.Controllers.MedicalStore
             _tokenService = tokenService;
         }
 
-        #region MobileAPIs        
+        #region MobileAPIs    
+
+
+        [HttpGet("GetMedicalStoreForApp")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetMedicalStoreForApp()
+        {
+            try
+            {
+
+                MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
+
+                var MedicalStoreData = ms.GetMedicalStoreList();
+                if (MedicalStoreData != null)
+                    return Ok(MedicalStoreData);
+                else
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
 
         [HttpGet("GetCustomerDetailsForApp")]
         [Service.AuthorizeAttribute]
@@ -52,13 +75,13 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
         #region WebAPIs      
 
-        [HttpGet("GetMedicalStore")]       
+        [HttpGet("GetMedicalStore")]
         public IActionResult GetMedicalStore()
         {
             try
             {
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;                
+                string prefix = string.Empty;
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
@@ -85,7 +108,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
 
-        [HttpGet("GetCustomerDetails")]        
+        [HttpGet("GetCustomerDetails")]
         public IActionResult GetCustomerDetails()
         {
             try
