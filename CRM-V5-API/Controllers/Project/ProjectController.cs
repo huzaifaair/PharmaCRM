@@ -2,6 +2,7 @@
 using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
 using StackExchange.Redis;
@@ -36,7 +37,7 @@ namespace CRM_V5_API.Controllers.Project
                     var createProject = PC.CreateProject(projectList, role);
                     if (createProject != null)
                     {
-                        string successMessage = "Project Has Been Created ";
+                        string successMessage = ConstantMessages.PROJECT_SUCCESS;
                         return Ok(new
                         {
                             createProject = createProject,
@@ -45,12 +46,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to create a project.");
+                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
             catch (Exception)
@@ -84,7 +85,7 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (UpdatedProject != null)
                     {
-                        string successMessage = "Project has been updated successfully.";
+                        string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
                         return Ok(new
                         {
                             updatedProject = UpdatedProject,
@@ -93,12 +94,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to update project.");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_PROJECT_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found.");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
             catch (Exception)
@@ -132,12 +133,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to fetch the details");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
 
             }
@@ -171,12 +172,12 @@ namespace CRM_V5_API.Controllers.Project
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to fetch the Details of Projects");
+                        return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
             catch (Exception)
@@ -186,36 +187,48 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("DASCreationForWeb")]
-        [Service.AuthorizeAttribute]
         public IActionResult DASCreationForWeb([FromBody] ProjectComponent.DASCreationForWeb DasData)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                var role = data.UserRole;
 
-                if (data != null && role != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;                
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+                    var data = _tokenService.GetUserData();
+                    var role = data.UserRole;
 
-                    if (DASCreationForWeb != null)
+                    if (data != null && role != null)
                     {
-                        string successMessage = "DASCreationForWeb Project Has Been Created ";
-                        return Ok(new
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+
+                        if (DASCreationForWeb != null)
                         {
-                            createProject = DASCreationForWeb,
-                            successMessage = successMessage
-                        });
+                            string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
+                            return Ok(new
+                            {
+                                createProject = DASCreationForWeb,
+                                successMessage = successMessage
+                            });
+                        }
+                        else
+                        {
+                            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+                        }
                     }
                     else
                     {
-                        return StatusCode(404, "Failed to create a DASCreationForWeb.");
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                     }
                 }
                 else
                 {
-                    return StatusCode(404, "Not Found");
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
                 }
             }
             catch (Exception)
@@ -223,7 +236,6 @@ namespace CRM_V5_API.Controllers.Project
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
 
 
     }

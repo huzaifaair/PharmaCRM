@@ -3,48 +3,50 @@
 CREATE PROCEDURE DD_SP_GetEmployeeData
     @EmployeeId INT
 AS
-BEGIN
-    SELECT *
-    FROM [dbo].vEmployeeAll
-    WHERE EmpId = @EmployeeId;
-END
+    BEGIN
+		SELECT vemployeeAll.EmpId, vemployeeAll.Name, vemployeeAll.Email, vemployeeAll.Mobile, vemployeeAll.Designation, vemployeeAll.city,tblEmpTeamsNew.TeamId,SS_Team.Name from vemployeeAll 
+		left join tblEmpTeamsNew on tblEmpTeamsNew.EmpId = vemployeeAll.EmpId
+		left join SS_RoleDesignationMapping on SS_RoleDesignationMapping.EmpId = vemployeeAll.EmpId
+		left join SS_Team on SS_Team.TeamId = tblEmpTeamsNew.TeamId
+		WHERE vemployeeAll.EmpId = @EmployeeId
+    END
+GO
 
 CREATE PROCEDURE DD_SP_GetRoleDesignationData
     @DesignationId INT
 AS
-BEGIN
-    SELECT *
-    FROM [dbo].[SS_RoleDesignationMapping]
-    WHERE DsgIds = @DesignationId;
-END
-
+    BEGIN
+        SELECT *
+        FROM [dbo].[SS_RoleDesignationMapping]
+        WHERE DsgIds = @DesignationId;
+    END
+GO
 
 CREATE PROCEDURE DD_SP_GetUserData
     @UserId NVARCHAR(50),
     @Password NVARCHAR(50)
 AS
-BEGIN
-    SELECT * FROM [dbo].[Users] WHERE UserId = @UserId and Password = @Password;
-END
-
+    BEGIN
+        SELECT * FROM [dbo].[Users] WHERE UserId = @UserId and Password = @Password;
+    END
+GO
 
 CREATE PROCEDURE DD_SP_GetUserMappingData
     @UserId NVARCHAR(50)
 AS
-BEGIN
-    SELECT * FROM [dbo].[UserMapping] WHERE UserId = @UserId;
-END
-
+    BEGIN
+        SELECT * FROM [dbo].[UserMapping] WHERE UserId = @UserId;
+    END
+GO
 --added by : Muhammad Shoab on 12 March 2024---
 
 CREATE PROCEDURE DD_SP_GetTerritoryNameByTeamId
 @teamId varchar(50)
 AS
-BEGIN
-	SELECT * FROM [dbo].[tblTerritoryMasterNew] WHERE TeamId = @teamId
-END
-
-
+    BEGIN
+	    SELECT * FROM [dbo].[tblTerritoryMasterNew] WHERE TeamId = @teamId
+    END
+GO
 
 
 --added by : Muhammad Shoab on 14 March 2024---
@@ -52,14 +54,14 @@ END
 CREATE PROCEDURE DD_SP_GetTeamAndTerritoriesByEmployeeId
     @EmployeeId NVARCHAR(50)
 AS
-BEGIN
-    SELECT T.*, TM.TerritoryID, TM.TerritoryName, SS_Team.Name
-    FROM TblEmpTeamsNew AS T
-    JOIN tblTerritoryMasterNew AS TM ON T.TeamId = TM.TeamId
-    JOIN SS_Team ON T.TeamId = SS_Team.TeamId
-    WHERE T.EmpId = @EmployeeId
-END
-
+    BEGIN
+        SELECT T.*, TM.TerritoryID, TM.TerritoryName, SS_Team.Name
+        FROM TblEmpTeamsNew AS T
+        JOIN tblTerritoryMasterNew AS TM ON T.TeamId = TM.TeamId
+        JOIN SS_Team ON T.TeamId = SS_Team.TeamId
+        WHERE T.EmpId = @EmployeeId
+    END
+GO
 
 CREATE PROCEDURE DD_SP_GETSPODETAILS_USING_TERRITORYID
  @TerritoryId NVARCHAR(50)
@@ -119,7 +121,7 @@ CREATE TABLE DAS_DD_ProjectStatus(
 Id int primary key identity(1,1),
 [Status] varchar(20)
 )
-
+GO
 
 
 --added by : Muhammad Shoaib on 19 March 2024 
@@ -174,7 +176,7 @@ CREATE TABLE DAS_DD_AcademicService(
     [ApprovedBy] int,
     [ApprovedOn] DATETIME
 );
-
+GO
 CREATE PROCEDURE DD_SP_GETDAS
     @DASId INT
 AS
@@ -188,7 +190,7 @@ BEGIN
     WHERE d.DASId = @DASId;
 END;
 
-
+GO
 CREATE PROCEDURE DD_SP_UPDATEDASSTATUS
     @DASId INT,
     @ProjectStatusId INT
@@ -213,7 +215,7 @@ BEGIN
        SELECT TOP 0 * FROM [DAS_DD_DASProject]
     END
 END;
-
+GO
 
 CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
     @ProjectStatusId INT,
@@ -232,7 +234,7 @@ BEGIN
     WHERE P.ProjectStatusId = @ProjectStatusId
       AND PT.FK_TeamId = @TeamId;
 END;
-
+GO
 
 
 
@@ -271,7 +273,7 @@ BEGIN
 END;
 
 
-
+GO
 
 -- added by : Muhammad Shoaib on 26 March 2024
 CREATE PROCEDURE DD_SP_UpdateProjMedical
@@ -285,7 +287,7 @@ BEGIN
         MedicalStoreId = @MedicalStoreId
     WHERE ProjectId = @ProjectId;
 END;
-
+GO
 CREATE PROCEDURE DD_SP_UpdateProjProduct
     @ProductId INT,
     @Units INT,
@@ -299,7 +301,7 @@ BEGIN
         Value = @Value
     WHERE ProjectId = @ProjectId;
 END;
-
+GO
 CREATE PROCEDURE DD_SP_UpdateCompetitorProduct
     @ProductName NVARCHAR(100),
     @Units INT,
@@ -311,7 +313,7 @@ BEGIN
         Units = @Units
     WHERE ProductId = @ProductId;
 END;
-
+GO
 
 CREATE PROCEDURE DD_SP_UpdateProjTeams
     @FK_TeamId INT,
@@ -324,7 +326,7 @@ BEGIN
         EmployeeId = @EmployeeId
     WHERE FK_DAS_DD_ProjectId = @FK_DAS_DD_ProjectId;
 END;
-
+GO
 
 -- added by : Muhammad Shoaib on 03 April 2024
 CREATE PROCEDURE DD_SP_InsertDASVendorQuotation
@@ -338,7 +340,7 @@ BEGIN
     INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, DASId, IsRecommended)
     VALUES (@Vendorname, @Amount, @FilePath, @DASId, @IsRecommended)
 END
-
+GO
 
 
 
@@ -387,7 +389,7 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
     PersonName NVARCHAR(50) NULL,
     DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId)
 );
-
+GO
 CREATE PROCEDURE DD_SP_InsertQuotation
     @Vendorname NVARCHAR(100),
     @Amount DECIMAL(18, 2),
@@ -399,3 +401,140 @@ BEGIN
     INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
     VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
 END
+
+
+-- added by : Muhammad Shoaib on 16 April 2024
+CREATE TABLE DAS_DD_TeamBudgetSummary
+(
+    Id INT PRIMARY KEY IDENTITY(1, 1),
+    Budget DECIMAL NULL,
+    BudgetApprovedDAS DECIMAL NULL,
+    BudgetPendingDAS DECIMAL NULL,    
+    AddedOn DATETIME NULL,    
+	DataYear INT null,
+    TeamID INT FOREIGN KEY REFERENCES SS_Team(TeamId)
+);
+GO
+
+CREATE PROCEDURE DD_SP_InsertTeamBudgetSummary
+    @Budget DECIMAL,
+    @BudgetApprovedDAS DECIMAL,
+    @BudgetPendingDAS DECIMAL,
+    @AddedOn DATETIME,
+    @DataYear INT,
+	@TeamID INT 
+AS
+BEGIN
+    INSERT INTO DAS_DD_TeamBudgetSummary (Budget, BudgetApprovedDAS, BudgetPendingDAS, AddedOn, DataYear,TeamID) 
+    VALUES (@Budget, @BudgetApprovedDAS, @BudgetPendingDAS, @AddedOn, @DataYear,@TeamID);
+END
+GO
+
+create procedure DD_SP_GetUnitsAndRate
+	@ProductId varchar(max)
+As
+BEGIN
+	SELECT * FROM SS_Vw_Sales WHERE [3S ProductID] = @ProductId AND InvoiceDate = (SELECT MAX(InvoiceDate) FROM SS_Vw_Sales  WHERE [3S ProductID] = @ProductId);
+END
+
+GO
+CREATE PROCEDURE DD_SP_GetTeamBudgetSummary
+	@TeamID INT 
+AS
+BEGIN
+    SELECT * FROM DAS_DD_TeamBudgetSummary WHERE TeamID = @TeamID
+END
+
+GO
+
+-- added by : Muhammad Shoaib on 17 April 2024
+
+CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
+	@nsType int =0
+AS 
+BEGIN
+
+	IF @nsType = 0
+	BEGIN
+		SELECT * FROM DAS_DD_DASProject 
+		INNER JOIN
+		DAS_DD_InsertConsentPolicy 
+		ON
+		DAS_DD_DASProject.DASId = DAS_DD_InsertConsentPolicy.DAS_ID AND DAS_DD_DASProject.ProjectStatusId = 3 AND DAS_DD_InsertConsentPolicy.Refusal IS NOT NULL
+	END
+
+	ELSE
+	BEGIN
+
+		SELECT * FROM DAS_DD_DASProject 
+		INNER JOIN
+		DAS_DD_InsertConsentPolicy 
+		ON
+		DAS_DD_DASProject.DASId = DAS_DD_InsertConsentPolicy.DAS_ID AND DAS_DD_DASProject.ProjectStatusId = 3 AND DAS_DD_InsertConsentPolicy.Refusal IS NULL
+	END
+END
+
+GO
+
+CREATE PROCEDURE DD_SP_GetRateAndUnits
+	@productId varchar(10)
+AS
+    BEGIN	
+	    SELECT Sum(Units) as Units , Sum(Rate) as Rate , Month(InvoiceDate) as [Month] , Year(InvoiceDate)  as [Year] From SS_Vw_Sales
+	    WHERE 
+	    InvoiceDate >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 6, 0) And InvoiceDate < DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)
+	    AND
+	    [3S ProductID] = @productId 
+	    GROUP BY Month(InvoiceDate) , Year(InvoiceDate)
+    END
+GO
+
+
+-- added by : Muhammad Areeb on 17 April 2024
+
+CREATE PROCEDURE [dbo].[DD_SP_Update_AcademicService]
+	@Code int = 0,
+	@Description nvarchar(max) = ''
+AS
+	BEGIN
+		Update DAS_DD_AcademicService
+		Set Description = @Description
+		Where Code = @Code
+
+		Select * From DAS_DD_AcademicService
+		Where Code = @Code
+	END
+GO
+CREATE PROCEDURE DD_SP_Delete_AcademicService
+    @Code int
+AS
+	BEGIN
+		Delete From DAS_DD_AcademicService
+		Where Code = @Code
+		Select 1 as IsDeleted
+	END
+GO
+--added by : Muhammad Areeb on 18 April 2024
+Create Procedure DD_Get_DesIdEmpAll
+@EmpId int  = 0
+AS
+	BEGIN
+			Select dsgId as DsgId From vEmployeeAll
+			Where EmpId = @EmpId
+	END
+GO
+
+Create Procedure DD_Get_TeamEmpAll
+@DsgId int  = 0,
+@TeamId int  = 0
+AS
+	BEGIN
+			Select vEmployeeAll.EmpId , vEmployeeAll.Name , vEmployeeAll.dsgId as DsgId , vEmployeeAll.Designation , vEmployeeAll.Department as Team 
+			From vEmployeeAll
+			Left Join TblEmpTeamsNew on TblEmpTeamsNew.EmpId = vEmployeeAll.EmpId
+			Where dsgId = @DsgId And TblEmpTeamsNew.TeamId = @TeamId
+	END
+GO
+
+
+

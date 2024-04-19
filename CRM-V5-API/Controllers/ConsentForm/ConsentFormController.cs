@@ -67,5 +67,30 @@ namespace CRM_V5_API.Controllers.ConsentForm
             }
         }
 
+        [HttpGet("GetConsentFormPolicy")]
+        [Service.Authorize]
+        public IActionResult GetConsentFormPolicy(int type)
+        {
+            try
+            {
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                if (type == (int)enConsent.refused)
+                {
+                    var RecConsentData = cfc.GetConsentFormPolicy(type);
+                    return Ok(RecConsentData);
+                }
+                else if (type == (int)enConsent.recieved)
+                {
+                    var RecConsentData = cfc.GetConsentFormPolicy(type);
+                    return Ok(RecConsentData);
+                }
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        
     }
 }

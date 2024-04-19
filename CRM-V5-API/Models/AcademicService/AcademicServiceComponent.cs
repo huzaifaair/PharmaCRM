@@ -106,10 +106,52 @@ namespace CRM_V5_API.Models.AcademicService
             }
             return academicServiceList;
         }
+        public GET_DAS_DD_ACADEMICSERVICE UpdateAcademicService(DAS_DD_ACADEMICSERVICE request)
+        {
+            GET_DAS_DD_ACADEMICSERVICE academicService = new GET_DAS_DD_ACADEMICSERVICE();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DD_SP_Update_AcademicService";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                con.Open();
+                cmd.Parameters.AddWithValue("@Description", request.Description);
+                cmd.Parameters.AddWithValue("@Code", request.Code);
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+
+                    while (reader.Read())
+                    {
+                        academicService.Code = Convert.ToInt32(reader["Code"])!;
+                        academicService.Description  = reader["Description"].ToString()!;
+                        academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
+                        academicService.ApprovedOn = Convert.ToDateTime(reader["ApprovedOn"])!;
+                    }
+                }
+            }
+            return academicService;
+        }
+        public int DeleteAcademicService(int? Code)
+        {
+            int IsDeleted = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DD_SP_Delete_AcademicService";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                con.Open();
+                cmd.Parameters.AddWithValue("@Code", Code);
+
+                IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            return IsDeleted;
+        }
     }
 
     public class DAS_DD_ACADEMICSERVICE
     {
+        public int? Code { get; set; }
         public string Description { get; set; }
     }
 

@@ -1121,7 +1121,7 @@ namespace CRM_V5_API.Controllers.Security
             if (userData_ != null && userData_.UserName != null && userData_.Password != null)
             {
                 var role = connectivity.GetRole(userData_.Designation);
-                var token = _tokenService.CreateToken(userData_.UserId, role, userData_.TeamId);
+                var token = _tokenService.CreateToken(userData_.UserId, role, userData_.DepartmentId);
 
                 response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS });
                 return response;

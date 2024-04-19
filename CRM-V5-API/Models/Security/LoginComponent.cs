@@ -1365,7 +1365,7 @@ namespace CRM_V5_API.Models.Security
                         string GetEmployeeData = "DD_SP_GetEmployeeData";
 
                         SqlCommand cmd1 = new SqlCommand(GetEmployeeData, con1);
-                        cmd1.CommandType = CommandType.StoredProcedure; // Change cmd to cmd1 here
+                        cmd1.CommandType = CommandType.StoredProcedure; 
                         cmd1.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
 
                         con1.Open();
@@ -1376,14 +1376,10 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.Name = GetEmployeeReader["Name"].ToString();
                             securityUserData.Email = GetEmployeeReader["Email"].ToString();
                             securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
-                            securityUserData.DepartmentId = GetEmployeeReader["dptId"].ToString();
-                            securityUserData.DepartmentName = GetEmployeeReader["Department"].ToString();
-                            securityUserData.DesignationId = GetEmployeeReader["dsgId"].ToString();
-                            securityUserData.DesignationCode = GetEmployeeReader["DsgCode"].ToString();
                             securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
                             securityUserData.City = GetEmployeeReader["city"].ToString();
-                            securityUserData.TeamId = securityUserData.DepartmentId;
-
+                            securityUserData.DepartmentId = GetEmployeeReader["TeamId"].ToString();
+                            securityUserData.DepartmentName = GetEmployeeReader["Name"].ToString();                            
                         }
                         GetEmployeeReader.Close();
 

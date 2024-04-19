@@ -1,9 +1,12 @@
 ﻿using CRM_V5_API.Models;
 using CRM_V5_API.Models.AcademicService;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Asn1.Pkcs;
 
 namespace CRM_V5_API.Controllers.AcademicService
 {
@@ -33,10 +36,10 @@ namespace CRM_V5_API.Controllers.AcademicService
                     return Ok(new
                     {
                         response = response,
-                        successMessage = "Academic Service Has Been Created"
+                        successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
                     });
                 else
-                    return BadRequest();
+                    return StatusCode((int)enStatusCodes.NotFound , ConstantMessages.CREATE_ACADEMICSERVICE_FAILED);
             }
             catch (Exception)
             {
@@ -45,20 +48,31 @@ namespace CRM_V5_API.Controllers.AcademicService
         }
 
 
-        [HttpGet("GetAcademicService")]
-        [Service.Authorize]
+        [HttpGet("GetAcademicService")]        
         public IActionResult GetAcademicService()
         {
             try
             {
-                var response = new AcademicServiceComponent(_configuration).GetAcademicService();
-                if (response != null)
-                    return Ok(new
-                    {
-                        response = response,
-                    });
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).GetAcademicService();
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                        });
+                    else
+                        return BadRequest();
+                }
                 else
-                    return BadRequest();
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
             }
             catch (Exception)
             {
@@ -66,26 +80,101 @@ namespace CRM_V5_API.Controllers.AcademicService
             }
         }
 
-        [HttpGet("GetAcademicService/dropdown")]
-        [Service.Authorize]
+        [HttpGet("GetAcademicService/dropdown")]      
         public IActionResult GetAcademicServiceDropdown()
         {
             try
             {
-                var response = new AcademicServiceComponent(_configuration).GetAcademicServiceDropdown();
-                if (response != null)
-                    return Ok(new
-                    {
-                        response = response,
-                    });
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).GetAcademicServiceDropdown();
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                        });
+                    else
+                        return BadRequest();
+                }
                 else
-                    return BadRequest();
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
             }
             catch (Exception)
             {
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-    }
 
+        [HttpPost("AcademicServiceUpdateForWeb")]
+        public IActionResult AcademicServiceUpdateForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).UpdateAcademicService(request);
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                            successMessage = ConstantMessages.UPDATE_ACADEMICSERVICE_SUCCESS
+                        });
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_ACADEMICSERVICE_FAILED);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        [HttpPost("AcademicServiceDeleteForWeb")]
+        public IActionResult AcademicServiceDeleteForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).DeleteAcademicService(request.Code);
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                            successMessage = ConstantMessages.DELETE_ACADEMICSERVICE_SUCCESS
+                        });
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_ACADEMICSERVICE_FAILED);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+    }
 }
