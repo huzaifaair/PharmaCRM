@@ -7,8 +7,10 @@ using System.Reflection.Emit;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
+using Org.BouncyCastle.Ocsp;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
+using StackExchange.Redis;
 using static System.Net.Mime.MediaTypeNames;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
@@ -95,7 +97,7 @@ namespace CRM_V5_API.Models.Product
                     }
                     if (productList.Any())
                     {
-                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month -1) && i.Year == DateTime.Now.Year)?.Units;
+                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units;
                         prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate;
                         prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
                         prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
@@ -113,9 +115,7 @@ namespace CRM_V5_API.Models.Product
             };
         }
 
-
-
-        public List<FellowApprover> GetFellowApprovers(int designationCode , int teamId)
+        public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();
             string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
@@ -197,6 +197,84 @@ namespace CRM_V5_API.Models.Product
             return DsgId;
         }
 
+
+        public ProductPriceList GetProductPrice(string productId)
+        {
+            ProductPriceList productData = new ProductPriceList();
+            string connectionString = _configuration.GetConnectionString("ConnectionString");            
+            
+            var month = DateTime.Now.Month;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string GetProductDataSP = "DD_SP_GetProductPrice";
+
+                SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ProductID", productId);
+
+                using (SqlDataReader GetUserReader = cmd.ExecuteReader())
+                {
+
+                    if (GetUserReader.Read())
+                    {
+                        productData.ProductId = GetUserReader["ProductID"].ToString();
+                        productData.ProductName = GetUserReader["Product"].ToString();
+                        if (month == (int)enMonths.Jan)
+                        {
+                            productData.JanTP = Convert.ToDecimal(GetUserReader["JanTP"]);                            
+                        }
+                        else if(month == (int)enMonths.February)
+                        {
+                            productData.FebTP = Convert.ToDecimal(GetUserReader["FebTP"]);
+                        }
+                        else if (month == (int)enMonths.March)
+                        {
+                            productData.MarchTP = Convert.ToDecimal(GetUserReader["MarTP"]);
+                        }
+                        else if (month == (int)enMonths.April)
+                        {
+                            productData.AprilTP = Convert.ToDecimal(GetUserReader["AprTP"]);                         
+                        }
+                        else if (month == (int)enMonths.May)
+                        {
+                            productData.MayTP = Convert.ToDecimal(GetUserReader["MayTP"]);
+                        }
+                        else if (month == (int)enMonths.June)
+                        {
+                            productData.JuneTP = Convert.ToDecimal(GetUserReader["JunTP"]);
+                        }
+                        else if (month == (int)enMonths.July)
+                        {
+                            productData.JulyTP = Convert.ToDecimal(GetUserReader["JulTP"]);
+                        }
+                        else if (month == (int)enMonths.August)
+                        {
+                            productData.AugTP = Convert.ToDecimal(GetUserReader["AugTP"]);
+                        }
+                        else if (month == (int)enMonths.September)
+                        {
+                            productData.SepTP = Convert.ToDecimal(GetUserReader["SepTP"]);
+                        }
+                        else if (month == (int)enMonths.October)
+                        {
+                            productData.OctTP = Convert.ToDecimal(GetUserReader["OctTP"]);
+                        }
+                        else if (month == (int)enMonths.November)
+                        {
+                            productData.NovTP = Convert.ToDecimal(GetUserReader["NovTP"]);
+                        }
+                        else if (month == (int)enMonths.December)
+                        {
+                            productData.DecTP = Convert.ToDecimal(GetUserReader["DecTP"]);
+                        }
+                    }
+                    GetUserReader.Close();
+                }
+            }
+            return productData;
+        }
+
     }
     public class ProductList
     {
@@ -228,4 +306,25 @@ namespace CRM_V5_API.Models.Product
         public string TeamId { get; set; }
         public string TeamName { get; set; }
     }
+
+
+    public class ProductPriceList
+    {
+        public string ProductId { get; set; }
+        public string ProductName { get; set; }
+        public decimal? JanTP { get; set; }
+        public decimal? FebTP { get; set; }
+        public decimal? MarchTP { get; set; }
+        public decimal? AprilTP { get; set; }
+        public decimal? MayTP { get; set; }
+        public decimal? JuneTP { get; set; }
+        public decimal? JulyTP { get; set; }
+        public decimal? AugTP { get; set; }
+        public decimal? SepTP { get; set; }
+        public decimal? OctTP { get; set; }
+        public decimal? NovTP { get; set; }
+        public decimal? DecTP { get; set; }
+
+    }
+
 }
