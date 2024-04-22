@@ -91,16 +91,16 @@ namespace CRM_V5_API.Controllers.Product
             {
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
-        }
+        }      
 
         [HttpGet("GetFelloApprover/{designationCode}/{teamId}")]
         [Service.AuthorizeAttribute]
-        public IActionResult GetFelloApprover(int designationCode , int teamId)
+        public IActionResult GetFelloApprover(int designationCode, int teamId)
         {
             try
             {
                 ProductComponent pc = new ProductComponent(_configuration);
-                var fellowApprovers = pc.GetFellowApprovers(designationCode , teamId);
+                var fellowApprovers = pc.GetFellowApprovers(designationCode, teamId);
                 if (fellowApprovers != null)
                 {
                     return Ok(fellowApprovers);
@@ -115,7 +115,7 @@ namespace CRM_V5_API.Controllers.Product
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-       
+
         #endregion MobileAPIs
 
         #region WEBAPI
@@ -189,6 +189,47 @@ namespace CRM_V5_API.Controllers.Product
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
+
+        [HttpGet("GetProductPrice")]
+        public IActionResult GetProductPrice(string productId)
+        {
+            try
+            {
+                ProductComponent pc = new ProductComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var productPrice = pc.GetProductPrice(productId);
+                    if (productPrice != null)
+                    {
+                        return Ok(productPrice);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
+
+
+
+
+
         #endregion
 
 

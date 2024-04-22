@@ -13,13 +13,15 @@ using System.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using System.IdentityModel.Tokens.Jwt;
+using CRM_V5_API.Models.Product;
+using Org.BouncyCastle.Ocsp;
 
 namespace CRM_V5_API.Models.Security
 {
     public class LoginComponent
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-        static DataServices dataService = new DataServices(_configuration);       
+        static DataServices dataService = new DataServices(_configuration);
         //static readonly DataServices dataService = new DataServices(_configuration);
 
         public LoginComponent(IConfiguration configuration)
@@ -34,11 +36,11 @@ namespace CRM_V5_API.Models.Security
         {
             var LoginComponent = new LoginComponent(configuration);
 
-           var ConnectionString = LoginComponent._configuration.GetConnectionString("ConnectionString");
-           var auditTrailConnectionString = LoginComponent._configuration.GetConnectionString("vCurioAuditTrailConnectionString");
+            var ConnectionString = LoginComponent._configuration.GetConnectionString("ConnectionString");
+            var auditTrailConnectionString = LoginComponent._configuration.GetConnectionString("vCurioAuditTrailConnectionString");
 
             dataService.BeginProcess(ConnectionString);
-           // dataServiceAuditTrail.BeginProcess(auditTrailConnectionString);
+            // dataServiceAuditTrail.BeginProcess(auditTrailConnectionString);
         }
         public string GetEncryptionKey()
         {
@@ -82,7 +84,7 @@ namespace CRM_V5_API.Models.Security
             }
             return _Path;
         }
-        private string SetValuesRedirectFormUrl(string _UserId, string _UserIdCode, string _CompanyId, string _CompanyName, string _formLocation, string Prefix,string ClientiP)
+        private string SetValuesRedirectFormUrl(string _UserId, string _UserIdCode, string _CompanyId, string _CompanyName, string _formLocation, string Prefix, string ClientiP)
         {
             Utilities Utilities = new Utilities(_configuration);
             string _RedirectPath = String.Empty;
@@ -100,7 +102,7 @@ namespace CRM_V5_API.Models.Security
                 _UserId = UserDS.Tables[0].Rows[0]["UserId"].ToString();
             }
 
-            if (!LoginComponent.GetUserData("N'" + _UserId.ToUpper() + "'", _CompanyId, out strEmpId, out strPGId, out strEmpName,out strEmpIdRole))
+            if (!LoginComponent.GetUserData("N'" + _UserId.ToUpper() + "'", _CompanyId, out strEmpId, out strPGId, out strEmpName, out strEmpIdRole))
             {
                 _RedirectPath = "ErrorPageUnSuccessfulMapping";
                 return _RedirectPath;
@@ -108,18 +110,18 @@ namespace CRM_V5_API.Models.Security
 
             try
             {
-                
-                string _TotalMenuChunks = Utilities.GetTotalChunksInRedis(_UserId + Utilities.GetApplicationId() + _CompanyId + "GenerateMenuTotalChunks",_configuration);
+
+                string _TotalMenuChunks = Utilities.GetTotalChunksInRedis(_UserId + Utilities.GetApplicationId() + _CompanyId + "GenerateMenuTotalChunks", _configuration);
                 if (String.IsNullOrEmpty(_TotalMenuChunks))
                 {
                     LoginComponent logComp = new LoginComponent(_configuration);
-                    DataTable dtMenu = logComp.GetMenuData(Utilities.GetApplicationId(), _UserId, _CompanyId, _Culture,_configuration);
+                    DataTable dtMenu = logComp.GetMenuData(Utilities.GetApplicationId(), _UserId, _CompanyId, _Culture, _configuration);
                     DataTable dtSubMenu = new DataTable();
 
                     int _totalChunksMenu = 0;
                     if (dtMenu != null && dtMenu.Rows.Count > 0)
                     {
-                        if (Utilities.RemoveAllKeyInRedis(_UserId + Utilities.GetApplicationId() + _CompanyId,_configuration))
+                        if (Utilities.RemoveAllKeyInRedis(_UserId + Utilities.GetApplicationId() + _CompanyId, _configuration))
                         {
                             string _Check = "True";
                         }
@@ -192,7 +194,7 @@ namespace CRM_V5_API.Models.Security
             dtOthers.Columns.Add("PGid", typeof(string));
             dtOthers.Columns.Add("PGIDS", typeof(string));
             dtOthers.Columns.Add("EmpName", typeof(string));
-            dtOthers.Columns.Add("Logo", typeof(string)); 
+            dtOthers.Columns.Add("Logo", typeof(string));
             dtOthers.Columns.Add("UserRole", typeof(string));
 
             string CompanyName = Utilities.GetScalarSecurityData("Select ISNULL(LTRIM(RTRIM(CompanyShortName)), '') from vCompanyManagement WHERE CCode = " + _CompanyId + "").ToString();
@@ -213,7 +215,7 @@ namespace CRM_V5_API.Models.Security
                 }
             }
             string _GetBaseCompanyId = Utilities.GetScalarSecurityData($"Select BaseCompanyId from EXTERNAL_SECURITY_AssociatedCompanies WHERE AssociatedCompanyId = {_CompanyId}").ToString();
-            
+
             dtOthers.Rows.Add(_Culture, _Culture, _UserIdCode, _UserId, _UserId,
                 _UserId.Trim() + ".xml", "", Convert.ToString(Convert.ToInt32(_CompanyId.Trim())),
                 CompanyName, CompanyName_UserWise, _GetBaseCompanyId.Trim(), strEmpId.Trim(), GetPGIdsSecurity(_UserId),
@@ -225,7 +227,7 @@ namespace CRM_V5_API.Models.Security
             //    GetPGIds(_UserId), strEmpName.Trim(), Utilities.GetCompanyLogo(_CompanyId), strEmpIdRole.Trim());
 
 
-            
+
 
             string JSONresult;
             JSONresult = JsonConvert.SerializeObject(this.GetReportFormatData(_CompanyId.Trim()));
@@ -242,7 +244,7 @@ namespace CRM_V5_API.Models.Security
         public DataTable GetReportFormatData(string CompanyId)
         {
             DataTable dsReport = Utilities.GetReportFormat(CompanyId);
-            
+
             return dsReport;
         }
         public string GetBaseCompanyIdData(string LoginCompanyId)
@@ -445,9 +447,9 @@ namespace CRM_V5_API.Models.Security
 
 
 
-        public static bool GetUserData(string _UserId, string _CompanyId, out string _strEmpId, out string _strPGid, out string _strEmpName,out string _strEmpIdRole)
+        public static bool GetUserData(string _UserId, string _CompanyId, out string _strEmpId, out string _strPGid, out string _strEmpName, out string _strEmpIdRole)
         {
-            
+
             DataSet userMapping = new DataSet();
 
             string DBName = _configuration.GetSection("CorsSettings:DBName").Value;
@@ -477,7 +479,7 @@ namespace CRM_V5_API.Models.Security
                 if (newRows.Length > 0)
                 {
                     DataRow dr = newRows[0];
-                    string strResult = dataService.GetDataWithClauseApplicationDB("*","tblEmployee",
+                    string strResult = dataService.GetDataWithClauseApplicationDB("*", "tblEmployee",
                                                                      $" EmpCode = '{dr["EmployeeId"]}' And CompanyId = {Convert.ToInt32(dr["Ccode"].ToString())}",
                                                                      ref loginResult);
                     //string strResult = dataService.GetDataWithClause("*", "PharmaCRM.dbo.tblEmployee",
@@ -486,7 +488,7 @@ namespace CRM_V5_API.Models.Security
                 }
                 else
                 {
-                    string strResult = dataService.GetDataWithClauseApplicationDB("*","tblEmployee",
+                    string strResult = dataService.GetDataWithClauseApplicationDB("*", "tblEmployee",
                                                                     $" EmpCode = '{userMapping.Tables[0].Rows[0]["EmployeeId"]}' And CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}",
                                                                     ref loginResult);
                 }
@@ -507,7 +509,9 @@ namespace CRM_V5_API.Models.Security
                     //                                                $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
                     //                                                $" And DsgIds = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}",
                     //                                                ref RollResult);
+
                     
+
                     if (RollResult.Tables.Count > 0 && RollResult.Tables[0].Rows.Count > 0)
                     {
                         if (RollResult.Tables[0].Rows.Count > 0)
@@ -516,7 +520,7 @@ namespace CRM_V5_API.Models.Security
                     } 
                     else
                     {
-                        Roll = dataService.GetDataWithClauseApplicationDB("CompanyId","DataAccessControl",
+                        Roll = dataService.GetDataWithClauseApplicationDB("CompanyId", "DataAccessControl",
                                                                     $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
                                                                     $" AND EmpId = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["Empid"])}" +
                                                                     $" AND TeamId = 0",
@@ -677,7 +681,7 @@ namespace CRM_V5_API.Models.Security
         {
             string userId = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
-            string loginDetails = Utilities.GetKeyInRedis(prefix + "LoginDetail",_configuration);
+            string loginDetails = Utilities.GetKeyInRedis(prefix + "LoginDetail", _configuration);
 
             if (!string.IsNullOrEmpty(loginDetails))
             {
@@ -702,7 +706,7 @@ namespace CRM_V5_API.Models.Security
                 return false;
             }
             Utilities Utilities = new Utilities(_configuration);
-            string userId =GetUserId(prefix);
+            string userId = GetUserId(prefix);
             bool hasPermission = false;
             string companyId = Utilities.GetCompanyId(prefix);
             string applicationId = _configuration.GetSection("CorsSettings:ApplicationId").Value;
@@ -806,7 +810,7 @@ namespace CRM_V5_API.Models.Security
 
 
 
-        public bool CheckPermission(string formId, string permission, string prefix,String clientIP)
+        public bool CheckPermission(string formId, string permission, string prefix, String clientIP)
         {
             if (string.IsNullOrEmpty(formId))
             {
@@ -990,13 +994,13 @@ namespace CRM_V5_API.Models.Security
             Utilities utilities = new Utilities(_configuration);
             string _RedirectLink = string.Empty;
             string strEmpId = string.Empty, strPGId = string.Empty, strEmpName = string.Empty,
-            strEmpIdRole=string.Empty,strPrefix = string.Empty;
+            strEmpIdRole = string.Empty, strPrefix = string.Empty;
             string CCode = _CompanyId;
 
             strPrefix = _prefix;
             string applicationId = _configuration.GetSection("CorsSettings:ApplicationId").Value;
 
-            if (!LoginComponent.GetUserData($"N'{_UserId.ToUpper()}'", _CompanyId, out strEmpId, out strPGId, out strEmpName,out strEmpIdRole))
+            if (!LoginComponent.GetUserData($"N'{_UserId.ToUpper()}'", _CompanyId, out strEmpId, out strPGId, out strEmpName, out strEmpIdRole))
             {
                 _RedirectLink = "ErrorPageUnSuccessfulMapping";
                 return _RedirectLink;
@@ -1010,7 +1014,7 @@ namespace CRM_V5_API.Models.Security
 
                 if (string.IsNullOrEmpty(_TotalMenuChunks))
                 //if (1==1)
-                    {
+                {
                     LoginComponent logComp = new LoginComponent(_configuration);
 
                     DataTable dtMenu = logComp.GetMenuData(applicationId, _UserId, _CompanyId, _Culture, _configuration);
@@ -1128,7 +1132,7 @@ namespace CRM_V5_API.Models.Security
             dtOthers.Rows.Add(_Culture, _Culture, _UserIdCode, _UserId, _UserId,
                               $"{_UserId.Trim()}.xml", "", Convert.ToString(Convert.ToInt32(_CompanyId.Trim())),
                               CompanyName, CompanyName_UserWise, _GetBaseCompanyId, strEmpId.Trim(), "",
-                              GetPGIdsSecurity(_UserId), strEmpName.Trim(), "",strEmpIdRole);
+                              GetPGIdsSecurity(_UserId), strEmpName.Trim(), "", strEmpIdRole);
 
             string JSONresult;
             JSONresult = JsonConvert.SerializeObject(dtOthers);
@@ -1180,7 +1184,7 @@ namespace CRM_V5_API.Models.Security
                 {
                     string _GetPermissionChunks = Utilities.GetUserRightsInRedisWithoutAsync($"{_UserId}{applicationId}{_CompanyId}{i}GenerateMenu");
 
-//                    string _GetPermissionChunks = Utilities.GetUserRightsInRedisWithoutAsync(_UserId + "PharmaCRMv2" + _CompanyId + i + "GenerateMenu");
+                    //                    string _GetPermissionChunks = Utilities.GetUserRightsInRedisWithoutAsync(_UserId + "PharmaCRMv2" + _CompanyId + i + "GenerateMenu");
 
                     if (!String.IsNullOrEmpty(_GetPermissionChunks))
                     {
@@ -1250,7 +1254,7 @@ namespace CRM_V5_API.Models.Security
 
                 if (!string.IsNullOrEmpty(prefix) && !string.IsNullOrEmpty(userId))
                 {
-                    Utilities.RemoveAllKeyInRedis(prefix,_configuration);
+                    Utilities.RemoveAllKeyInRedis(prefix, _configuration);
 
                     // Remove specific keys
                     Utilities.RemoveKeyInRedis(prefix + "LoginDetail");
@@ -1352,7 +1356,7 @@ namespace CRM_V5_API.Models.Security
                     securityUserData.UserId = GetUserReader["UserID"].ToString();
                     securityUserData.UserName = GetUserReader["Username"].ToString();
                     securityUserData.Password = GetUserReader["Password"].ToString();
-                    securityUserData.EmployeeId = GetUserReader["EmpId"].ToString();
+                    securityUserData.EmployeeId = Convert.ToInt32(GetUserReader["EmpId"]);
                     securityUserData.Name = GetUserReader["FullName"].ToString();
 
                 }
@@ -1365,7 +1369,7 @@ namespace CRM_V5_API.Models.Security
                         string GetEmployeeData = "DD_SP_GetEmployeeData";
 
                         SqlCommand cmd1 = new SqlCommand(GetEmployeeData, con1);
-                        cmd1.CommandType = CommandType.StoredProcedure; 
+                        cmd1.CommandType = CommandType.StoredProcedure;
                         cmd1.Parameters.AddWithValue("@EmployeeId", securityUserData.EmployeeId);
 
                         con1.Open();
@@ -1379,7 +1383,7 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
                             securityUserData.City = GetEmployeeReader["city"].ToString();
                             securityUserData.DepartmentId = GetEmployeeReader["TeamId"].ToString();
-                            securityUserData.DepartmentName = GetEmployeeReader["Name"].ToString();                            
+                            securityUserData.DepartmentName = GetEmployeeReader["Name"].ToString();
                         }
                         GetEmployeeReader.Close();
 
@@ -1392,7 +1396,13 @@ namespace CRM_V5_API.Models.Security
                         }
                         closingMonthReader.Close();
                     }
+
+                    ProductComponent pc = new ProductComponent(_configuration);
+                    var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
+                    securityUserData.DesignationId = designationId;
+
                     return securityUserData;
+
                 }
                 else
                 {
@@ -1403,7 +1413,7 @@ namespace CRM_V5_API.Models.Security
         }
 
 
-            public string GetRole(string designation)
+        public string GetRole(string designation)
         {
             string[] names = designation.Split(' ');
 
@@ -1461,18 +1471,18 @@ namespace CRM_V5_API.Models.Security
     public class SecuritySetup
     {
 
-      //  [JsonProperty("Id")]
+        //  [JsonProperty("Id")]
         public string? Id { get; set; }
-    //    [JsonProperty("Name")]
+        //    [JsonProperty("Name")]
         public string? Name { get; set; }
     }
-    
+
 
     //
 
-    
 
-    
+
+
 }
 
 
