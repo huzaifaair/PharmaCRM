@@ -497,7 +497,6 @@ namespace CRM_V5_API.Models.Security
                 {
                     _strEmpId = loginResult.Tables[0].Rows[0]["EmpId"].ToString();
 
-
                     strQuery = $"Exec SP_GetRole " +
                     $"'{Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}'," +
                     $"{_UserId},{_strEmpId}," +
@@ -510,6 +509,7 @@ namespace CRM_V5_API.Models.Security
                     //                                                $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
                     //                                                $" And DsgIds = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}",
                     //                                                ref RollResult);
+
                     
 
                     if (RollResult.Tables.Count > 0 && RollResult.Tables[0].Rows.Count > 0)
