@@ -1,5 +1,6 @@
 ﻿using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
 
@@ -172,4 +173,92 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
+
+
+
+    #region WebAPIs
+
+    [HttpGet("GetAllDAS")]
+    public IActionResult GetAllDAS(int dasId)
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                return Ok();
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+    [HttpGet("GetSingleTeamDAS")]
+    public IActionResult GetSingleTeamDAS(int dasId)
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                return Ok();
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+    [HttpGet("GetMultipleTeamDAS")]
+    public IActionResult GetMultipleTeamDAS(int dasId)
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                return Ok();
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+    #endregion
 }
