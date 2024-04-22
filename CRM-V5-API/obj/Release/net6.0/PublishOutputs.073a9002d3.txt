@@ -8,6 +8,8 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Identity.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Blobs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Common.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\BouncyCastle.Cryptography.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\MailKit.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Net.Http.Formatting.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Web.Http.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.AspNetCore.Authentication.JwtBearer.dll
@@ -29,6 +31,7 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.OpenApi.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.SqlServer.Server.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Win32.SystemEvents.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\MimeKit.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Newtonsoft.Json.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Newtonsoft.Json.Bson.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\NReco.VideoConverter.dll
@@ -47,12 +50,15 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Diagnostics.DiagnosticSource.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Diagnostics.PerformanceCounter.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Drawing.Common.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Formats.Asn1.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.IdentityModel.Tokens.Jwt.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.IO.Hashing.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Memory.Data.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Runtime.Caching.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Security.Cryptography.Pkcs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Security.Cryptography.ProtectedData.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Security.Permissions.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Text.Encoding.CodePages.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Windows.Extensions.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.WindowsAzure.Storage.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\unix\lib\net6.0\Microsoft.Data.SqlClient.dll
@@ -71,7 +77,9 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Diagnostics.PerformanceCounter.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Drawing.Common.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Security.Cryptography.Pkcs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Security.Cryptography.ProtectedData.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Text.Encoding.CodePages.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\runtimes\win\lib\net6.0\System.Windows.Extensions.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Softronic.DbCommon.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Softronic.ERP.Common.dll
