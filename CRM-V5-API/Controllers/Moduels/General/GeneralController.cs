@@ -299,11 +299,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
         }
 
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="compCode"></param>
-        /// <returns></returns>
+        
         [HttpGet("GetEmployeeType/{compCode}")]
 
         public IActionResult GetEmployeeType(string compCode)
