@@ -350,7 +350,7 @@ CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
-    @PaymentMode NVARCHAR(50),
+    @PaymentMode VARCHAR(10),
     @Beneficiary NVARCHAR(100),
     @Bankname NVARCHAR(100),
     @IBAN NVARCHAR(50),
@@ -549,3 +549,31 @@ AS
 		AND FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = @ProductID);
 	END
 GO
+
+
+
+CREATE PROCEDURE DD_SP_InsertProjectForWeb
+    @TerritoryId VARCHAR(50),
+    @SPO_Name VARCHAR(100),  
+    @DoctorCode VARCHAR(50),
+    @Name VARCHAR(100),
+    @Speciality VARCHAR(100),
+    @Address VARCHAR(200),
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @CreatedBy VARCHAR(50),
+    @LastClosingMonth DATETIME = NULL,
+    @TrackingRequest DATETIME = NULL,
+    @RequestCreatedOn DATETIME,
+    @TeamId INT,
+    @TeamName VARCHAR(50),
+    @ProjectId INT OUTPUT -- Added output parameter for ProjectId
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, [Address], ProjectDuration, ProjectStatusId, CreatedBy, LastClosingMonth, TrackingRequest, RequestCreatedOn, TeamId, TeamName)
+    VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @Address, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName);
+
+    SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
+END;
