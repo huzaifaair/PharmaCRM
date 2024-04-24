@@ -366,7 +366,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                     LookupController obj = new LookupController(_configuration);
                     list = obj.GetLookupQuery("1=1 order by TeamName", "PharmaCRM_fn_GetTeamLookupIncentivePolicy(" + LoginCompanyId + ",'" + FiscalYearCode + "'," + employeeType + ",'" + TeamID + "','" + EmpId + "')"
-                          , "TeamId", "EmployeeTypeName","TeamName", "LastSavedon", "LastSavedBy"
+                          , "TeamId", "EmployeeTypeName", "TeamName", "LastSavedon", "LastSavedBy"
                           , "Compcode"
                           );
                 });
@@ -1055,6 +1055,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployeeTypeModel.TCClessthanpotmt = Convert.ToDecimal(EmployeeType.Rows[i]["TCClessthanpotmt"]);
                         ObjEmployeeTypeModel.TCCQTAmorethanp = Convert.ToDecimal(EmployeeType.Rows[i]["TCCQTAmorethanp"]);
                         ObjEmployeeTypeModel.TCCad = Convert.ToDecimal(EmployeeType.Rows[i]["TCCad"]);
+                        ObjEmployeeTypeModel.CDBeforeMonth = Convert.ToInt32(EmployeeType.Rows[i]["CDBeforeMonth"]);
                         ObjEmployeeTypeModel.TeamIDs = Convert.ToString(EmployeeType.Rows[i]["TeamIDs"]);
                         EmployeeTypeList.Add(ObjEmployeeTypeModel);
 

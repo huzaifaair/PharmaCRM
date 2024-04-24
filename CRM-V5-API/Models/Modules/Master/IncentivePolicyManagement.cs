@@ -261,6 +261,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt),
                             new SqlParameter("@TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp),
                             new SqlParameter("@TCCad", EmployeeTypeList[0].TCCad),
+                            new SqlParameter("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth),
                             new SqlParameter("@TeamIDs", EmployeeTypeList[0].TeamIDs),
                             new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
                             new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
@@ -1000,6 +1001,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public decimal TCCQTAmorethanp { get; set; }
             public decimal TCCad { get; set; }
+            public decimal CDBeforeMonth { get; set; }
+            
             public string? TeamIDs { get; set; }
 
         }
