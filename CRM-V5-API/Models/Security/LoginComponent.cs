@@ -1356,7 +1356,7 @@ namespace CRM_V5_API.Models.Security
                     securityUserData.UserId = GetUserReader["UserID"].ToString();
                     securityUserData.UserName = GetUserReader["Username"].ToString();
                     securityUserData.Password = GetUserReader["Password"].ToString();
-                    securityUserData.EmployeeId = GetUserReader["EmpId"].ToString();
+                    securityUserData.EmployeeId = Convert.ToInt32(GetUserReader["EmpId"]);
                     securityUserData.Name = GetUserReader["FullName"].ToString();
 
                 }

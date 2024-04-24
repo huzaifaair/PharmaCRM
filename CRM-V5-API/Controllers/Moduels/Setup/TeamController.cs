@@ -250,7 +250,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
         }
 
         [HttpGet("GetDsgCodeFromEmpIdForWeb")]
-        public IActionResult GetDsgCodeFromEmpIdForWeb(string EmpId)
+        public IActionResult GetDsgCodeFromEmpIdForWeb(int EmpId)
         {
             try
             {

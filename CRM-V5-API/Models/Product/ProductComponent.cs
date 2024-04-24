@@ -174,7 +174,7 @@ namespace CRM_V5_API.Models.Product
             }
             return teams;
         }
-        public string GetDsgIdAgainstEmpId(string empId)
+        public string GetDsgIdAgainstEmpId(int empId)
         {
             string DsgId = string.Empty;
             string connectionString = _configuration.GetConnectionString("ConnectionString");
