@@ -580,3 +580,29 @@ BEGIN
 
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
 END;
+GO
+
+--added by : Muhammad Areeb on 24 April 2024
+
+Create Procedure Get_DAS_SP_ForWEB
+AS
+	BEGIN
+		select 
+				DAS_DD_DASProject.DasId , DAS_DD_DASProject.ProjectId ,DAS_DD_DASProject.CreatedOn ,
+				DAS_DD_Project.ProjectStatusId as ApprovalStatus ,
+				DAS_DD_ProjProduct.ProductId, 
+			DAS_DD_Project.CreatedBy as CreatedRole , 
+			tblTerritoryMasterNew.TerritoryName as Territory , 
+			DAS_DD_Project.TeamName as Team , 
+			DAS_DD_Project.CustomerName as Doctor , DAS_DD_Project.CustomerCity as City 
+			, DAS_DD_DASProject.AcademicSpeciality as AcademicService , DAS_DD_DASProject.Honorarium  , DAS_DD_DASProject.NoofMonths as NoOfInstallement
+			, DAS_DD_DASProject.MonthlyInstallments as MonthlyInstallments  , DAS_DD_Project.ProjectDuration as DASDuration 
+		, SS_Product_Setup.Product  
+		from  DAS_DD_DASProject
+		Inner Join DAS_DD_Project On DAS_DD_Project.ProjectId = DAS_DD_DASProject.ProjectId
+		Inner Join tblTerritoryMasterNew on tblTerritoryMasterNew.TerritoryId = DAS_DD_Project.TerritoryId
+		Inner Join DAS_DD_ProjProduct On DAS_DD_DASProject.ProjectId = DAS_DD_ProjProduct.ProjectID
+		Inner Join SS_Product_Setup On DAS_DD_ProjProduct.ProductId = SS_Product_Setup.ProductID
+	
+	END
+GO

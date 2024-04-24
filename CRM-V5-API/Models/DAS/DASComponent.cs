@@ -5,6 +5,10 @@ using System.Data.SqlClient;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Drawing;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using CRM_V5_API.Models.Product;
+using CRM_V5_API.Models.Modules.Setup;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -295,6 +299,53 @@ namespace CRM_V5_API.Models.DAS
                 return 0;
         }
 
+        public List<GET_DAS_DD_FilterDAS> GetFilterationDAS(int filterstatus)
+        {
+            List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "Get_DAS_SP_ForWEB";
+
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                con.Open();
+                cmd.ExecuteScalar();
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+
+                    GET_DAS_DD_FilterDAS das = new GET_DAS_DD_FilterDAS();
+                    das.DASID = (int)reader["DasId"];
+                    das.ProjectId = (int)reader["ProjectId"];
+                    das.CreatedOn = (DateTime)reader["CreatedOn"];
+                    das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                    das.CreatedRole = reader["CreatedRole"].ToString()!;
+                    das.TerritoryName = reader["Territory"].ToString()!;
+                    das.Team = reader["Team"].ToString()!;
+                    das.Doctor = reader["Doctor"].ToString()!;
+                    das.City = reader["City"].ToString()!;
+                    das.AcademicService = reader["AcademicService"].ToString()!;
+                    das.NoOfInstallement = (int)reader["NoOfInstallement"];
+                    das.MonthlyInstallments = (decimal)reader["MonthlyInstallments"];
+                    das.DASDuration = (int)reader["DASDuration"];
+                    das.Product = reader["Product"].ToString()!;
+                    das.ProductId = reader["ProductId"].ToString()!;
+                    das.Honorarium = (decimal)reader["Honorarium"];
+                    if (!string.IsNullOrEmpty(das.ProductId))
+                    {
+                        ProductComponent pc = new ProductComponent(_configuration);
+                        var UnitsandRate = pc.GetUnitsAndRate(das.ProductId);
+                        das.AvgSalesperMonthMonths = UnitsandRate.LastSixMnthAvgRate;
+                        das.AvgSales6Months = UnitsandRate.LastSixMnthAvgRate * 6;
+                    }
+                    dasList.Add(das);
+                }
+                reader.Close();
+            }
+
+            return dasList;
+        }
+
     }
 
     public class DAS_DD_DAS
@@ -332,6 +383,28 @@ namespace CRM_V5_API.Models.DAS
         public enProjectStatus ProjectStatusId { get; set; }
         public int ProjectId { get; set; }
     }
+    public class GET_DAS_DD_FilterDAS
+    {
+        public int DASID { get; set; }
+        public int ProjectId { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public enProjectStatus ApprovalStatus { get; set; }
+        public string CreatedRole { get; set; } = string.Empty;
+        public string TerritoryName { get; set; } = string.Empty;
+        public string Team { get; set; } = string.Empty;
+        public string Doctor { get; set; } = string.Empty;
+        public string City{ get; set; }
+        public string AcademicService { get; set; } = string.Empty;
+        public int NoOfInstallement { get; set; }
+        public decimal MonthlyInstallments { get; set; }
+        public int DASDuration { get; set; }
+        public string Product { get; set; }
+        public string ProductId { get; set; }
+        public decimal Honorarium { get; set; }
+        public decimal? AvgSales6Months  { get; set; }
+        public decimal? AvgSalesperMonthMonths { get; set; }
+    }
+
 
     public class Quotation
     {
