@@ -1344,7 +1344,7 @@ namespace CRM_V5_API.Models.Security
                     securityUserData.UserId = GetUserReader["UserID"].ToString();
                     securityUserData.UserName = GetUserReader["Username"].ToString();
                     securityUserData.Password = GetUserReader["Password"].ToString();
-                    securityUserData.EmployeeId = Convert.ToInt32(GetUserReader["EmpId"]);
+                    securityUserData.EmployeeId = GetUserReader["EmpId"].ToString();
                     securityUserData.Name = GetUserReader["FullName"].ToString();
 
                 }
@@ -1387,7 +1387,7 @@ namespace CRM_V5_API.Models.Security
 
                     ProductComponent pc = new ProductComponent(_configuration);
                     var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
-                    securityUserData.DesignationId = designationId;
+                    securityUserData.DesignationId = designationId ?? string.Empty;
 
                     return securityUserData;
 

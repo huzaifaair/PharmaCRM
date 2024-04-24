@@ -85,4 +85,12 @@
         December = 12,
     }
 
+    public enum enUnderApprovalProcess
+    {
+        quotation = 1,
+        showAll = 2,
+        finalApprovedBy = 3,
+        showAllApproved = 4
+    }
+
 }
