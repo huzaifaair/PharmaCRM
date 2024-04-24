@@ -26,8 +26,8 @@
 
     public enum enPaymentMode
     {
-        online,
-        cheque
+        Online,
+        Cheque
     }
     
     public enum enStatusList

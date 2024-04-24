@@ -29,7 +29,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
         {
             
             DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, Empid, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<EmployeeModel> EmployeeList = new List<EmployeeModel>();
+            List<GeneralComponent.EmployeeModel> EmployeeList = new List<GeneralComponent.EmployeeModel>();
             if (Employees.Rows.Count > 0)
             {
                 for (int i = 0; i < Employees.Rows.Count; i++)
@@ -386,7 +386,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
-         [HttpPost("EmployeeLookup")]
+        [HttpPost("EmployeeLookup")]
         public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID, string EmpId="")
         {
             try
@@ -404,7 +404,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
                 {
 
                     LookupController obj = new LookupController(_configuration);
-                    list = obj.GetLookupQuery("1=1 order by EmpCode", "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "')"
+                    list = obj.GetLookupQuery("1=1 order by EmpCode", "PharmaCRM_fn_GetEmployeeLookup(" + LoginCompanyId + "," + employeeType + ",'"+ TeamID + "','"+ EmpId + "')"
                           , "EmpCode", "EmpName", "DOJ", "BasicStation", "ReportingTO", "Name"
                           , "Compcode"
                           );
