@@ -493,24 +493,24 @@ GO
 -- added by : Muhammad Areeb on 17 April 2024
 
 CREATE PROCEDURE [dbo].[DD_SP_Update_AcademicService]
-	@Code int = 0,
+	@Id int = 0,
 	@Description nvarchar(max) = ''
 AS
 	BEGIN
 		Update DAS_DD_AcademicService
 		Set Description = @Description
-		Where Code = @Code
+		Where Id = @Id
 
 		Select * From DAS_DD_AcademicService
-		Where Code = @Code
+		Where Id = @Id
 	END
 GO
 CREATE PROCEDURE DD_SP_Delete_AcademicService
-    @Code int
+    @Id int
 AS
 	BEGIN
 		Delete From DAS_DD_AcademicService
-		Where Code = @Code
+		Where Id = @Id
 		Select 1 as IsDeleted
 	END
 GO
