@@ -110,7 +110,7 @@ CREATE TABLE DAS_DD_Project (
     CustomerSpeciality VARCHAR(50),
     CustomerCity VARCHAR(50),
     LastClosingMonth DATETIME,
-    TrackingRequest DATETIME,
+    TrackingRequest VARCHAR(50),
     ProjectDuration INT,	    
     ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
 );
@@ -566,7 +566,7 @@ CREATE PROCEDURE DD_SP_InsertProjectForWeb
     @ProjectStatusId INT,
     @CreatedBy VARCHAR(50),
     @LastClosingMonth DATETIME = NULL,
-    @TrackingRequest DATETIME = NULL,
+    @TrackingRequest VARCHAR(50) = NULL,
     @RequestCreatedOn DATETIME,
     @TeamId INT,
     @TeamName VARCHAR(50),

@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
+using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using StackExchange.Redis;
 using System.Data;
@@ -192,7 +193,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, string teamId)
+        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, int teamId)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
 
@@ -214,16 +215,17 @@ namespace CRM_V5_API.Models.Project
                         {
                             ProjectDetails project = new ProjectDetails
                             {
-
                                 ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
-                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString(),
+                                // Handle TerritoryId as a string or int
+                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null :(reader.GetFieldType(reader.GetOrdinal("TerritoryId")) == typeof(string) ?
+                                                    reader.GetString(reader.GetOrdinal("TerritoryId")) :reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString()),
                                 SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
                                 CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
                                 CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
                                 Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
                                 City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
                                 LastClosingMonth = reader.IsDBNull(reader.GetOrdinal("LastClosingMonth")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
-                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("TrackingRequest")),
+                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? null : reader.GetString(reader.GetOrdinal("TrackingRequest")),
                                 ProjectDuration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
                                 ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
                                 RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
@@ -234,6 +236,7 @@ namespace CRM_V5_API.Models.Project
 
                             projectDetails.Add(project);
                         }
+
                     }
                 }
             }
@@ -527,7 +530,7 @@ namespace CRM_V5_API.Models.Project
                                 Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
                                 City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
                                 LastClosingMonth = reader.IsDBNull(reader.GetOrdinal("LastClosingMonth")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
-                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("TrackingRequest")),
+                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? null : reader.GetString(reader.GetOrdinal("TrackingRequest")),
                                 ProjectDuration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
                                 ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
                                 CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? "" : reader.GetString(reader.GetOrdinal("CreatedBy")),
@@ -765,6 +768,31 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
+        public string GetRoleByEmpId(string empId)
+        {
+            string Role = string.Empty;
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
+                SqlCommand cmd = new SqlCommand(query, con);                
+                cmd.Parameters.AddWithValue("@EmpId", empId);
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Role = reader["Designation"].ToString();
+                }
+                reader.Close();
+
+                
+            }
+            return Role;
+        }      
+
+
         public class DAS_DD_Project
         {
             public int ProjectId { get; set; }
@@ -772,7 +800,7 @@ namespace CRM_V5_API.Models.Project
             public string SPO_Name { get; set; }
             public CustomerDetail CustomerDetail { get; set; }
             public DateTime LastClosingMonth { get; set; }
-            public DateTime TrackingRequest { get; set; }
+            public string TrackingRequest { get; set; }
             public int ProjectDuration { get; set; }
             public List<ProjectMedicalStore> MedicalStores { get; set; }
             public List<ProjectProduct> Products { get; set; }
@@ -821,7 +849,7 @@ namespace CRM_V5_API.Models.Project
             public string Speciality { get; set; }
             public string City { get; set; }
             public DateTime LastClosingMonth { get; set; }
-            public DateTime TrackingRequest { get; set; }
+            public string TrackingRequest { get; set; }
             public int ProjectDuration { get; set; }
             public int ProjectStatus { get; set; }
             public int TeamId { get; set; }
@@ -904,22 +932,14 @@ namespace CRM_V5_API.Models.Project
 
 
 
+        public class CustomerDetail
+        {
+            public string CustomerName { get; set; } = "Dr. Shariq";
+            public string CustomerCode { get; set; } = "123456798";
+            public string Speciality { get; set; } = "Orthopedic";
+            public string City { get; set; } = "Karachi";
+        }
 
-    }
-
-
-    public class DAS_DD_Project
-    {
-        public int ProjectId { get; set; }
-        public string TerritoryId { get; set; }
-        public string SPO_Name { get; set; }
-        public CustomerDetail CustomerDetail { get; set; }
-        public DateTime LastClosingMonth { get; set; }
-        public DateTime TrackingRequest { get; set; }
-        public int ProjectDuration { get; set; }
-        public List<ProjectMedicalStore> MedicalStores { get; set; }
-        public List<ProjectProduct> Products { get; set; }
-        public List<ProjectTeam> Teams { get; set; }
     }
 
     public class ProjectMedicalStore

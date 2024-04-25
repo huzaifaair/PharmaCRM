@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models;
+using Org.BouncyCastle.Asn1.Pkcs;
+using CRM_V5_API.Models.Project;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -18,7 +20,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             _configuration = configuration;
             _tokenService = tokenService;
         }
-
+        #region MobileAPIs
         [HttpGet("PendingConsentForm")]
         [Service.Authorize]
         public IActionResult PendingConsentForm()
@@ -91,6 +93,72 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-        
+
+        #endregion
+
+
+        #region WebAPIs
+        [HttpGet("GetRoles")]
+        public IActionResult GetRoles()
+        {
+            try
+            {
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                var roles = cfc.GetAllRoles();
+                if (roles != null)
+                {
+                    return Ok(roles);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
+        [HttpGet("GetConsentType")]
+        public IActionResult GetConsentType()
+        {
+            try
+            {
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                var ConsentType = cfc.GetConsentType();
+                if (ConsentType != null)
+                {
+                    return Ok(ConsentType);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        [HttpGet("GetData")]
+        public IActionResult GetData(enRecordconsent consent, string EmpId)
+        {
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+            var role = PC.GetRoleByEmpId(EmpId);
+
+           // cfc.getData(consent,role);
+
+
+            return Ok(cfc.getData(consent, role));
+        }
+
+
+
+
+        #endregion
     }
 }

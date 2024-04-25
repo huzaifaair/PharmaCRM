@@ -224,40 +224,40 @@ namespace CRM_V5_API.Models.Product
                         switch (month)
                         {
                             case (int)enMonths.Jan:
-                                productData.JanTP = Convert.ToDecimal(GetUserReader["JanTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["JanTP"]);
                                 break;
                             case (int)enMonths.February:
-                                productData.FebTP = Convert.ToDecimal(GetUserReader["FebTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["FebTP"]);
                                 break;
                             case (int)enMonths.March:
-                                productData.MarchTP = Convert.ToDecimal(GetUserReader["MarTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["MarTP"]);
                                 break;
                             case (int)enMonths.April:
-                                productData.AprilTP = Convert.ToDecimal(GetUserReader["AprTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["AprTP"]);
                                 break;
                             case (int)enMonths.May:
-                                productData.MayTP = Convert.ToDecimal(GetUserReader["MayTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["MayTP"]);
                                 break;
                             case (int)enMonths.June:
-                                productData.JuneTP = Convert.ToDecimal(GetUserReader["JunTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["JunTP"]);
                                 break;
                             case (int)enMonths.July:
-                                productData.JulyTP = Convert.ToDecimal(GetUserReader["JulTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["JulTP"]);
                                 break;
                             case (int)enMonths.August:
-                                productData.AugTP = Convert.ToDecimal(GetUserReader["AugTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["AugTP"]);
                                 break;
                             case (int)enMonths.September:
-                                productData.SepTP = Convert.ToDecimal(GetUserReader["SepTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["SepTP"]);
                                 break;
                             case (int)enMonths.October:
-                                productData.OctTP = Convert.ToDecimal(GetUserReader["OctTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["OctTP"]);
                                 break;
                             case (int)enMonths.November:
-                                productData.NovTP = Convert.ToDecimal(GetUserReader["NovTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["NovTP"]);
                                 break;
                             case (int)enMonths.December:
-                                productData.DecTP = Convert.ToDecimal(GetUserReader["DecTP"]);
+                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["DecTP"]);
                                 break;
                             default:                                
                                 break;
@@ -307,18 +307,7 @@ namespace CRM_V5_API.Models.Product
     {
         public string ProductId { get; set; }
         public string ProductName { get; set; }
-        public decimal? JanTP { get; set; }
-        public decimal? FebTP { get; set; }
-        public decimal? MarchTP { get; set; }
-        public decimal? AprilTP { get; set; }
-        public decimal? MayTP { get; set; }
-        public decimal? JuneTP { get; set; }
-        public decimal? JulyTP { get; set; }
-        public decimal? AugTP { get; set; }
-        public decimal? SepTP { get; set; }
-        public decimal? OctTP { get; set; }
-        public decimal? NovTP { get; set; }
-        public decimal? DecTP { get; set; }
+        public decimal ProductPrice { get; set; }      
 
     }
 

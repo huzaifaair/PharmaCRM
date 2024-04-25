@@ -1,8 +1,10 @@
-﻿using Microsoft.VisualBasic;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.VisualBasic;
 using SoftronicServices;
 using StackExchange.Redis;
 using System.Data;
 using System.Data.SqlClient;
+using System.Security.Cryptography;
 using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Models.ConsentForm
@@ -142,7 +144,84 @@ namespace CRM_V5_API.Models.ConsentForm
             return ConsentData;
         }
 
+        public List<string> GetAllRoles()
+        {
+            List<string> roleNameList = new List<string>();
 
+            foreach (enRoles role in Enum.GetValues(typeof(enRoles)))
+            {
+                string roleName = Enum.GetName(typeof(enRoles), role);
+                roleNameList.Add(roleName);
+            }
+
+            return roleNameList;
+        }
+
+        public List<string> GetConsentType()
+        {
+            List<string> consentTypeList = new List<string>();
+
+            foreach (enRecordconsent type in Enum.GetValues(typeof(enRecordconsent)))
+            {
+                string consentType = Enum.GetName(typeof(enRecordconsent), type);
+                consentTypeList.Add(consentType);
+            }
+
+            return consentTypeList;
+        }
+
+        public string getData(enRecordconsent consent, string role)
+        {
+
+            char firstCharacter = role[0] ;
+
+
+            if (consent == enRecordconsent.Supervisor)
+            {
+                switch (role)
+                {
+                    case "spo":
+                        role = "SM";
+                        break;
+                    case "dsm":
+                        role = "DSM";
+                        break;
+                    case "sm":
+                        role = "PM";
+                        break;
+                    case "pm":
+                        role = "BUH";
+                        break;
+                    case "buh":
+                        role = "TH";
+                        break;
+                    case "th":
+                        role = "TD";
+                        break;
+                    case "td":
+                        role = "";
+                        break;
+                }
+            }
+            else if (consent == enRecordconsent.Role)
+            {
+
+            }
+
+
+
+
+            return role;
+        }
+
+
+
+        public class selectListedItem
+        {
+            public int role { get; set; }
+            public string Value { get; set; }
+
+        }
         public class ConsentForm
         {
             public string UploadConsent { get; set; }
