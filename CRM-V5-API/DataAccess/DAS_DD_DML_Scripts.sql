@@ -141,7 +141,7 @@ CREATE TABLE DAS_DD_DASProject (
     DASId INT PRIMARY KEY IDENTITY(1,1),
     TerritoryId VARCHAR(50),
     SPO_Name VARCHAR(50),
-	CustomerName VARCHAR(50),
+    CustomerName VARCHAR(50),
     CustomerCode VARCHAR(50),
     CustomerSpeciality VARCHAR(50),
     CustomerCity VARCHAR(50),
@@ -149,16 +149,18 @@ CREATE TABLE DAS_DD_DASProject (
     PlannedExecutionDate DATETIME,
     CreatedOn DATETIME,
     Honorarium DECIMAL(18, 2),
-    NoofMonths INT,	    
+    NoofMonths INT,
     MonthlyInstallments DECIMAL(18, 2),
-    PaymentMode INT,	    
-    Beneficiary VARCHAR(50),	    
-    Bankname VARCHAR(50),	    
-    IBAN VARCHAR(100),	    
-    TitleofAccount VARCHAR(100),	    
+    PaymentMode INT,
+    Beneficiary VARCHAR(50),
+    Bankname VARCHAR(50),
+    IBAN VARCHAR(100),
+    TitleofAccount VARCHAR(100),
     ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),
-    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
+    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
+    CreatedBy VARCHAR(50) -- New column added
 );
+
 
 CREATE TABLE DAS_DD_DASVendorQuotation(
     Id int primary key identity(1,1),
@@ -174,7 +176,8 @@ CREATE TABLE DAS_DD_AcademicService(
     Id int primary key,
     [Description] varchar(20),
     [ApprovedBy] int,
-    [ApprovedOn] DATETIME
+    [ApprovedOn] DATETIME,
+    Code VARCHAR(10)
 );
 GO
 CREATE PROCEDURE DD_SP_GETDAS
@@ -350,7 +353,7 @@ CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
-    @PaymentMode NVARCHAR(50),
+    @PaymentMode VARCHAR(10),
     @Beneficiary NVARCHAR(100),
     @Bankname NVARCHAR(100),
     @IBAN NVARCHAR(50),
@@ -506,7 +509,7 @@ AS
 	END
 GO
 CREATE PROCEDURE DD_SP_Delete_AcademicService
-    @Id int
+      @Id int
 AS
 	BEGIN
 		Delete From DAS_DD_AcademicService
@@ -549,3 +552,31 @@ AS
 		AND FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = @ProductID);
 	END
 GO
+
+
+
+CREATE PROCEDURE DD_SP_InsertProjectForWeb
+    @TerritoryId VARCHAR(50),
+    @SPO_Name VARCHAR(100),  
+    @DoctorCode VARCHAR(50),
+    @Name VARCHAR(100),
+    @Speciality VARCHAR(100),
+    @Address VARCHAR(200),
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @CreatedBy VARCHAR(50),
+    @LastClosingMonth DATETIME = NULL,
+    @TrackingRequest DATETIME = NULL,
+    @RequestCreatedOn DATETIME,
+    @TeamId INT,
+    @TeamName VARCHAR(50),
+    @ProjectId INT OUTPUT -- Added output parameter for ProjectId
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, [Address], ProjectDuration, ProjectStatusId, CreatedBy, LastClosingMonth, TrackingRequest, RequestCreatedOn, TeamId, TeamName)
+    VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @Address, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName);
+
+    SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
+END;
