@@ -3,6 +3,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
 
 namespace CRM_V5_API.Controllers.DAS;
 
@@ -207,7 +208,7 @@ public class DASController : ControllerBase
 
 
     [HttpGet("GetDasForWeb")]
-    public IActionResult GetDasForWeb(int enDASFilter)
+    public IActionResult GetDasForWeb(int enDASFilter ,  int EmpId , string CreaterRole = "sm")
     {
         try
         {
@@ -219,7 +220,7 @@ public class DASController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var FilterDas =  new DASComponent(_configuration).GetFilterationDAS(enDASFilter);
+                var FilterDas =  new DASComponent(_configuration).GetFilterationDAS(enDASFilter ,  EmpId , CreaterRole);
                 return Ok(FilterDas);
             }
             else
@@ -232,34 +233,58 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
+    [HttpGet("DasApprovedOrRejectForWeb")]
+    public IActionResult DasApprovedOrRejectForWeb(int dasId, bool isApproved, int empId , int enDASFilter , string CreaterRole = "sm")
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var FilterDas = new DASComponent(_configuration).DasApprovedOrReject(dasId , isApproved , empId , enDASFilter, CreaterRole);
+                return Ok(FilterDas);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
+    public IActionResult DasUserWiseApprovedOrRejectForWeb( int empId,  string CreaterRole = "sm")
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
-    //[HttpGet("GetMultipleTeamDAS")]
-    //public IActionResult GetMultipleTeamDAS(int dasId)
-    //{
-    //    try
-    //    {
-    //        DASComponent dasComp = new DASComponent(_configuration);
-    //        var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-    //        string prefix = string.Empty;
-    //        LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-    //        prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-    //        if (!string.IsNullOrEmpty(prefix))
-    //        {
-    //            return Ok();
-    //        }
-    //        else
-    //        {
-    //            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-    //        }
-    //    }
-    //    catch (Exception)
-    //    {
-    //        return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-    //    }
-    //}
-
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(empId,  CreaterRole);
+                return Ok(FilterDas);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
 
     #endregion
 }
