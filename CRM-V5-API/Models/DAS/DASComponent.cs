@@ -305,42 +305,49 @@ namespace CRM_V5_API.Models.DAS
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _sp = "Get_DAS_SP_ForWEB";
-
                 SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
                 con.Open();
-                cmd.ExecuteScalar();
-                SqlDataReader reader = cmd.ExecuteReader();
-                while (reader.Read())
-                {
-
-                    GET_DAS_DD_FilterDAS das = new GET_DAS_DD_FilterDAS();
-                    das.DASID = (int)reader["DasId"];
-                    das.ProjectId = (int)reader["ProjectId"];
-                    das.CreatedOn = (DateTime)reader["CreatedOn"];
-                    das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                    das.CreatedRole = reader["CreatedRole"].ToString()!;
-                    das.TerritoryName = reader["Territory"].ToString()!;
-                    das.Team = reader["Team"].ToString()!;
-                    das.Doctor = reader["Doctor"].ToString()!;
-                    das.City = reader["City"].ToString()!;
-                    das.AcademicService = reader["AcademicService"].ToString()!;
-                    das.NoOfInstallement = (int)reader["NoOfInstallement"];
-                    das.MonthlyInstallments = (decimal)reader["MonthlyInstallments"];
-                    das.DASDuration = (int)reader["DASDuration"];
-                    das.Product = reader["Product"].ToString()!;
-                    das.ProductId = reader["ProductId"].ToString()!;
-                    das.Honorarium = (decimal)reader["Honorarium"];
-                    if (!string.IsNullOrEmpty(das.ProductId))
+                //cmd.ExecuteScalar();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                { 
+                    if (reader.HasRows)
                     {
-                        ProductComponent pc = new ProductComponent(_configuration);
-                        var UnitsandRate = pc.GetUnitsAndRate(das.ProductId);
-                        das.AvgSalesperMonthMonths = UnitsandRate.LastSixMnthAvgRate;
-                        das.AvgSales6Months = UnitsandRate.LastSixMnthAvgRate * 6;
+
+                    while (reader.Read())
+                    {
+
+                        GET_DAS_DD_FilterDAS das = new GET_DAS_DD_FilterDAS();
+                        das.DASID = (int)reader["DasId"];
+                        das.ProjectId = (int)reader["ProjectId"];
+                        das.CreatedOn = (DateTime)reader["CreatedOn"];
+                        das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                        das.CreatedRole = reader["CreatedRole"].ToString()!;
+                        das.TerritoryName = reader["Territory"].ToString()!;
+                        das.Team = reader["Team"].ToString()!;
+                        das.Doctor = reader["Doctor"].ToString()!;
+                        das.City = reader["City"].ToString()!;
+                        das.AcademicService = reader["AcademicService"].ToString()!;
+                        das.NoOfInstallement = (int)reader["NoOfInstallement"];
+                        das.MonthlyInstallments = (decimal)reader["MonthlyInstallments"];
+                        das.DASDuration = (int)reader["DASDuration"];
+                        das.Product = reader["Product"].ToString()!;
+                        das.ProductId = reader["ProductId"].ToString()!;
+                        das.Honorarium = (decimal)reader["Honorarium"];
+                        if (!string.IsNullOrEmpty(das.ProductId))
+                        {
+                            ProductComponent pc = new ProductComponent(_configuration);
+                            var UnitsandRate = pc.GetUnitsAndRate(das.ProductId);
+                            das.AvgSalesperMonthMonths = UnitsandRate.LastSixMnthAvgRate;
+                            das.AvgSales6Months = UnitsandRate.LastSixMnthAvgRate * 6;
+                        }
+                        dasList.Add(das);
+                        }
                     }
-                    dasList.Add(das);
+                    reader.Close();
                 }
-                reader.Close();
             }
 
             return dasList;

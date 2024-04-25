@@ -583,26 +583,195 @@ END;
 GO
 
 --added by : Muhammad Areeb on 24 April 2024
-
-Create Procedure Get_DAS_SP_ForWEB
+Create Procedure [dbo].[Get_DAS_SP_ForWEB]
+@enDasFilter int = 0
 AS
 	BEGIN
-		select 
-				DAS_DD_DASProject.DasId , DAS_DD_DASProject.ProjectId ,DAS_DD_DASProject.CreatedOn ,
-				DAS_DD_Project.ProjectStatusId as ApprovalStatus ,
-				DAS_DD_ProjProduct.ProductId, 
-			DAS_DD_Project.CreatedBy as CreatedRole , 
-			tblTerritoryMasterNew.TerritoryName as Territory , 
-			DAS_DD_Project.TeamName as Team , 
-			DAS_DD_Project.CustomerName as Doctor , DAS_DD_Project.CustomerCity as City 
-			, DAS_DD_DASProject.AcademicSpeciality as AcademicService , DAS_DD_DASProject.Honorarium  , DAS_DD_DASProject.NoofMonths as NoOfInstallement
-			, DAS_DD_DASProject.MonthlyInstallments as MonthlyInstallments  , DAS_DD_Project.ProjectDuration as DASDuration 
-		, SS_Product_Setup.Product  
-		from  DAS_DD_DASProject
-		Inner Join DAS_DD_Project On DAS_DD_Project.ProjectId = DAS_DD_DASProject.ProjectId
-		Inner Join tblTerritoryMasterNew on tblTerritoryMasterNew.TerritoryId = DAS_DD_Project.TerritoryId
-		Inner Join DAS_DD_ProjProduct On DAS_DD_DASProject.ProjectId = DAS_DD_ProjProduct.ProjectID
-		Inner Join SS_Product_Setup On DAS_DD_ProjProduct.ProductId = SS_Product_Setup.ProductID
-	
+		IF @enDasFilter = 1
+		BEGIN
+				WITH LatestProjects AS (
+						SELECT 
+							ddp.DasId, 
+							ddp.ProjectId, 
+							ddp.CreatedOn,
+							prj.ProjectStatusId AS ApprovalStatus,
+							pp.ProductId,
+							prj.CreatedBy AS CreatedRole,
+							tmn.TerritoryName AS Territory,
+							prj.TeamName AS Team,
+							prj.CustomerName AS Doctor,
+							prj.CustomerCity AS City,
+							ddp.AcademicSpeciality AS AcademicService,
+							ddp.Honorarium,
+							ddp.NoofMonths AS NoOfInstallement,
+							ddp.MonthlyInstallments,
+							prj.ProjectDuration AS DASDuration,
+							prod.ProductName AS Product,
+							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+						FROM 
+							DAS_DD_DASProject ddp
+						INNER JOIN 
+							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+						INNER JOIN 
+							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+						INNER JOIN 
+							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+						INNER JOIN 
+							DASProducts prod ON pp.ProductId = prod.ProductCode
+						)
+						SELECT
+							DasId,
+							ProjectId,
+							CreatedOn,
+							ApprovalStatus,
+							ProductId,
+							CreatedRole,
+							Territory,
+							Team,
+							Doctor,
+							City,
+							AcademicService,
+							Honorarium,
+							NoOfInstallement,
+							MonthlyInstallments,
+							DASDuration,
+							Product
+						FROM
+							LatestProjects
+						WHERE
+							rn = 1;
+		END
+		ELSE IF @enDasFilter = 2
+		BEGIN
+			WITH LatestProjects AS (
+						SELECT 
+							ddp.DasId, 
+							ddp.ProjectId, 
+							ddp.CreatedOn,
+							prj.ProjectStatusId AS ApprovalStatus,
+							pp.ProductId,
+							prj.CreatedBy AS CreatedRole,
+							tmn.TerritoryName AS Territory,
+							prj.TeamName AS Team,
+							prj.CustomerName AS Doctor,
+							prj.CustomerCity AS City,
+							ddp.AcademicSpeciality AS AcademicService,
+							ddp.Honorarium,
+							ddp.NoofMonths AS NoOfInstallement,
+							ddp.MonthlyInstallments,
+							prj.ProjectDuration AS DASDuration,
+							prod.ProductName AS Product,
+							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+						FROM 
+							DAS_DD_DASProject ddp
+						INNER JOIN 
+							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+						INNER JOIN 
+							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+						INNER JOIN 
+							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+						INNER JOIN 
+							DASProducts prod ON pp.ProductId = prod.ProductCode
+						WHERE 
+							ddp.ProjectId IN (
+								SELECT 
+									FK_DAS_DD_ProjectId 
+								FROM 
+									DAS_DD_ProjTeams 
+								GROUP BY 
+									FK_DAS_DD_ProjectId 
+								HAVING 
+									COUNT(DISTINCT FK_TeamId) = 1
+							) 
+						)
+						SELECT
+							DasId,
+							ProjectId,
+							CreatedOn,
+							ApprovalStatus,
+							ProductId,
+							CreatedRole,
+							Territory,
+							Team,
+							Doctor,
+							City,
+							AcademicService,
+							Honorarium,
+							NoOfInstallement,
+							MonthlyInstallments,
+							DASDuration,
+							Product
+						FROM
+							LatestProjects
+						WHERE
+							rn = 1;
+
+		END
+		ELSE
+		BEGIN
+			WITH LatestProjects AS (
+						SELECT 
+							ddp.DasId, 
+							ddp.ProjectId, 
+							ddp.CreatedOn,
+							prj.ProjectStatusId AS ApprovalStatus,
+							pp.ProductId,
+							prj.CreatedBy AS CreatedRole,
+							tmn.TerritoryName AS Territory,
+							prj.TeamName AS Team,
+							prj.CustomerName AS Doctor,
+							prj.CustomerCity AS City,
+							ddp.AcademicSpeciality AS AcademicService,
+							ddp.Honorarium,
+							ddp.NoofMonths AS NoOfInstallement,
+							ddp.MonthlyInstallments,
+							prj.ProjectDuration AS DASDuration,
+							prod.ProductName AS Product,
+							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+						FROM 
+							DAS_DD_DASProject ddp
+						INNER JOIN 
+							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+						INNER JOIN 
+							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+						INNER JOIN 
+							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+						INNER JOIN 
+							DASProducts prod ON pp.ProductId = prod.ProductCode
+						WHERE 
+							ddp.ProjectId IN (
+								SELECT 
+									FK_DAS_DD_ProjectId 
+								FROM 
+									DAS_DD_ProjTeams 
+								GROUP BY 
+									FK_DAS_DD_ProjectId 
+								HAVING 
+									COUNT(DISTINCT FK_TeamId) > 1
+							) 
+						)
+						SELECT
+							DasId,
+							ProjectId,
+							CreatedOn,
+							ApprovalStatus,
+							ProductId,
+							CreatedRole,
+							Territory,
+							Team,
+							Doctor,
+							City,
+							AcademicService,
+							Honorarium,
+							NoOfInstallement,
+							MonthlyInstallments,
+							DASDuration,
+							Product
+						FROM
+							LatestProjects
+						WHERE
+							rn = 1;
+
+		END
 	END
 GO
