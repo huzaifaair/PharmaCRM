@@ -1,7 +1,10 @@
 ﻿using CRM_V5_API.Models.MedicalStore;
+using CRM_V5_API.Models.Product;
 using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using StackExchange.Redis;
+using System.Collections.Generic;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
@@ -13,6 +16,9 @@ using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using static CRM_V5_API.Models.Project.ProjectComponent;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using CRM_V5_API.Models.Modules.Setup;
+using Org.BouncyCastle.Asn1.Ocsp;
+using Pipelines.Sockets.Unofficial.Arenas;
 
 namespace CRM_V5_API.Models.Project
 {
@@ -59,7 +65,15 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@RequestCreatedOn", project.RequestCreatedOn);
 
                 con.Open();
-                int projectId = Convert.ToInt32(cmd.ExecuteScalar());
+
+                SqlParameter projectIdParam = new SqlParameter("@ProjectId", SqlDbType.Int);
+                projectIdParam.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(projectIdParam);
+
+                cmd.ExecuteNonQuery();
+
+                int projectId = Convert.ToInt32(projectIdParam.Value);
+
                 project.ProjectId = projectId;
 
                 if (project.MedicalStores.Count() > 0)
@@ -97,11 +111,13 @@ namespace CRM_V5_API.Models.Project
             foreach (var product in products)
             {
                 int productId = SaveProduct(con, projectId, product);
+
+
                 if (product.CompetitorProducts != null && product.CompetitorProducts.Count > 0)
                 {
                     foreach (var competitorProduct in product.CompetitorProducts)
                     {
-                        SaveCompetitorProduct(productId, competitorProduct);
+                        SaveCompetitorProduct(product.ProductId, competitorProduct);
                     }
                 }
             }
@@ -128,7 +144,7 @@ namespace CRM_V5_API.Models.Project
         private int SaveProduct(SqlConnection con, int projectId, ProjectProduct product)
         {
             string insertProductQuery = "DD_SP_InsertProjProduct";
-            int insertedProductId = 0;
+            int productId = 0;
 
             using (con)
             {
@@ -137,22 +153,20 @@ namespace CRM_V5_API.Models.Project
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                    cmd.Parameters.AddWithValue("@ProductId", product.ProductId);
                     cmd.Parameters.AddWithValue("@Units", product.Units);
                     cmd.Parameters.AddWithValue("@Value", product.Value);
 
-                    SqlParameter insertedIdParameter = new SqlParameter("@InsertedProductId", SqlDbType.Int);
-                    insertedIdParameter.Direction = ParameterDirection.Output;
-                    cmd.Parameters.Add(insertedIdParameter);
-
+                    SqlParameter productIdParam = new SqlParameter("@ProductId", SqlDbType.Int);
+                    productIdParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(productIdParam);
 
                     cmd.ExecuteNonQuery();
-                    insertedProductId = (int)insertedIdParameter.Value;
-                    cmd.ExecuteNonQuery();
+                    productId = Convert.ToInt32(productIdParam.Value);
                 }
             }
-            return insertedProductId;
+            return productId;
         }
+
 
         private void SaveTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
         {
@@ -172,7 +186,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        private void SaveCompetitorProduct(int productId, CompetitorProducts competitorProduct)
+        private void SaveCompetitorProduct(string productId, CompetitorProducts competitorProduct)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -196,7 +210,7 @@ namespace CRM_V5_API.Models.Project
         public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, int teamId)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
-
+            ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
 
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -213,38 +227,75 @@ namespace CRM_V5_API.Models.Project
                     {
                         while (reader.Read())
                         {
-                            ProjectDetails project = new ProjectDetails
+                            int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
+
+                            ProjectDetails project = projectDetails.FirstOrDefault(p => p.ProjectId == projectId);
+
+                            if (project == null)
                             {
-                                ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
-                                // Handle TerritoryId as a string or int
-                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null :(reader.GetFieldType(reader.GetOrdinal("TerritoryId")) == typeof(string) ?
-                                                    reader.GetString(reader.GetOrdinal("TerritoryId")) :reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString()),
-                                SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
-                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
-                                CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
-                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
-                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
-                                LastClosingMonth = reader.IsDBNull(reader.GetOrdinal("LastClosingMonth")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
-                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? null : reader.GetString(reader.GetOrdinal("TrackingRequest")),
-                                ProjectDuration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
-                                ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
-                                RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
-                                TeamId = reader.IsDBNull(reader.GetOrdinal("FK_TeamId")) ? 0 : reader.GetInt32(reader.GetOrdinal("FK_TeamId")),
-                                TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? "" : reader.GetString(reader.GetOrdinal("TeamName")),
-                                CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? "" : reader.GetString(reader.GetOrdinal("CreatedBy"))
-                            };
+                                project = new ProjectDetails
+                                {
+                                    ProjectId = projectId,
+                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? "" : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? "" : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? "" : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? "" : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
+                                    TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? "" : reader.GetString(reader.GetOrdinal("Name")),
+                                    ProductLists = new List<ProjectList>(),
+                                    SumOfProducts = new SumOfProducts()
+                                };
+                                projectDetails.Add(project);
+                            }
 
-                            projectDetails.Add(project);
+                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
+                            ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
+
+                            if (product == null)
+                            {
+                                product = new ProjectList
+                                {
+                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId")),
+                                    ProductName = reader.IsDBNull(reader.GetOrdinal("Product")) ? "" : reader.GetString(reader.GetOrdinal("Product")),
+                                    NextSixMnthRate = reader.IsDBNull(reader.GetOrdinal("Value")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Value")),
+                                    NextMnthUnit = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units")),
+                                    CompetitorProducts = new List<CompititorList>(),
+                                };
+                                project.ProductLists.Add(product);
+                            }
+
+                            product.CompetitorProducts.Add(new CompititorList
+                            {
+                                Name = reader.IsDBNull(reader.GetOrdinal("CP_NAME")) ? "" : reader.GetString(reader.GetOrdinal("CP_NAME")),
+                                Units = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units"))
+                            });
+
+                            foreach (var existingProject in projectDetails)
+                            {
+                                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
+                                {
+                                    foreach (var products in existingProject.ProductLists)
+                                    {
+                                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+
+                                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+
+                                        existingProject.SumOfProducts.UpdateWithProduct(products);
+                                    }
+                                }
+                            }
+
                         }
-
                     }
                 }
+
+                return projectDetails;
             }
-
-            return projectDetails;
         }
-
-
 
         public DAS_DD_Project EditProject(int projectId, DAS_DD_Project projectData)
         {
@@ -329,8 +380,6 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-
-
         public void UpdateProjectProducts(SqlConnection con, int projectId, List<ProjectProduct> products)
         {
             foreach (var product in products)
@@ -385,7 +434,6 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-
         private void UpdateTeams(SqlConnection con, int projectId, List<ProjectTeam> teams)
         {
 
@@ -426,89 +474,111 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-
         public List<ProjectDetails> GetProjectList(string teamId, string roleUser, int status)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
+            ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "";
+            string query = string.Empty;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-
-                var pendingStatusCodes = string.Join(", ", new[]
-                {
-                    ((int)enProjectStatus.PendingAtSM).ToString(),
-                    ((int)enProjectStatus.PendingAtDSM).ToString(),
-                    ((int)enProjectStatus.PendingAtPM).ToString(),
-                    ((int)enProjectStatus.PendingAtBUH).ToString(),
-                    ((int)enProjectStatus.PendingAtTH).ToString(),
-                    ((int)enProjectStatus.PendingAtTD).ToString()
-                });
-
-                var rejectStatusCodes = string.Join(", ", new[]
-                {
-                    ((int)enProjectStatus.RejectBySM).ToString(),
-                    ((int)enProjectStatus.RejectByDSM).ToString(),
-                    ((int)enProjectStatus.RejectByPM).ToString(),
-                    ((int)enProjectStatus.RejectByBUH).ToString(),
-                    ((int)enProjectStatus.RejectByTH).ToString(),
-                    ((int)enProjectStatus.RejectByTD).ToString()
-                });
-
                 con.Open();
 
                 if (status == (int)enStatusList.PendingAtMyTerritories)
                 {
                     if (roleUser == "spo")
                     {
-                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
-                        $"IN ( {pendingStatusCodes}) AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo';";
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                             "p.CustomerCity,    SS_Product_Setup.Product,    pr.Units, pr.Value,    st.Name,   p.UserRole FROM " +
+                             "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId" +
+                             "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                             "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7)  AND t.FK_TeamId = @FK_TeamId AND p.UserRole = 'spo' AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate)" +
+                             " FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
                     }
                     else if (roleUser == "dsm")
                     {
-                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
-                        $"IN ( {pendingStatusCodes})  AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo' OR AND p.CreatedBy = 'dsm';";
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                           "p.CustomerCity,    SS_Product_Setup.Product,    pr.Units, pr.Value,    st.Name,   p.UserRole FROM " +
+                           "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId" +
+                           "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                           "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7)  AND t.FK_TeamId = @FK_TeamId AND p.UserRole = 'spo' OR  p.UserRole = 'dsm' AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate)" +
+                           " FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
                     }
                     else if (roleUser == "sm")
                     {
-                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
-                        $"IN ( {pendingStatusCodes})  AND t.FK_TeamId = @FK_TeamId;";
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                                "p.CustomerCity,    SS_Product_Setup.Product,    pr.Units, pr.Value,    st.Name,   p.UserRole FROM " +
+                                "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId" +
+                                "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7)  AND t.FK_TeamId = @FK_TeamId AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate)" +
+                                " FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
+
                     }
                 }
                 else if (status == (int)enStatusList.Approved)
                 {
                     if (roleUser == "spo")
                     {
-                        query = "SELECT * FROM DAS_DD_Project AS p " + "INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId " +
-                                    "WHERE p.ProjectStatusId = 3 AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo';";
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                                "p.CustomerCity,    SS_Product_Setup.Product,    pr.Units, pr.Value,    st.Name,   p.UserRole FROM " +
+                                "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId" +
+                                "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE  P.ProjectStatusId = 3  AND t.FK_TeamId = @FK_TeamId AND p.UserRole = 'spo' AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate)" +
+                                " FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
                     }
                     else if (roleUser == "dsm")
                     {
-                        query = "SELECT * FROM DAS_DD_Project AS p " + "INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId " +
-                                   "WHERE p.ProjectStatusId = 3 AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo' OR p.CreatedBy = 'dsm';";
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                                "p.CustomerCity,    SS_Product_Setup.Product,    pr.Units, pr.Value,    st.Name,   p.UserRole FROM " +
+                                "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId" +
+                                "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE  P.ProjectStatusId = 3  AND t.FK_TeamId = @FK_TeamId AND p.UserRole = 'spo' OR p.UserRole = 'dsm' AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate)" +
+                                " FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
                     }
                     else if (roleUser == "sm")
                     {
-                        query = "SELECT * FROM DAS_DD_Project AS p " + "INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId " +
-                                   "WHERE p.ProjectStatusId = 3 AND t.FK_TeamId = @FK_TeamId;";
+
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                                "p.CustomerCity,    SS_Product_Setup.Product,    pr.Units, pr.Value,    st.Name,   p.UserRole FROM " +
+                                "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId" +
+                                "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE  P.ProjectStatusId = 3  AND t.FK_TeamId = @FK_TeamId AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate)" +
+                                " FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
                     }
                 }
                 else if (status == (int)enStatusList.Rejected)
                 {
                     if (roleUser == "spo")
                     {
-                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
-                        $"IN ( {rejectStatusCodes}) AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo';";
+
+                        query = "SELECT P.ProjectId, Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME, cp.Units, tr.TerritoryName, p.SPO_Name, p.RequestCreatedOn, p.CustomerName, p.CustomerSpeciality, " +
+         "p.CustomerCity, SS_Product_Setup.Product, pr.Units, pr.Value, st.Name, p.UserRole FROM " +
+         "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId " +
+         "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+         "JOIN SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE P.ProjectStatusId IN (8, 9, 10, 11, 12, 13) AND t.FK_TeamId = @FK_TeamId AND (p.UserRole = 'spo') " +
+         "AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
+
                     }
                     else if (roleUser == "dsm")
                     {
-                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
-                       $"IN ( {rejectStatusCodes}) AND t.FK_TeamId = @FK_TeamId AND p.CreatedBy = 'spo' OR AND p.CreatedBy = 'dsm';";
+
+                        query = "SELECT P.ProjectId, Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME, cp.Units, tr.TerritoryName, p.SPO_Name, p.RequestCreatedOn, p.CustomerName, p.CustomerSpeciality, " +
+              "p.CustomerCity, SS_Product_Setup.Product, pr.Units, pr.Value, st.Name, p.UserRole FROM " +
+              "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId " +
+              "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+              "JOIN SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE P.ProjectStatusId IN (8, 9, 10, 11, 12, 13) AND t.FK_TeamId = @FK_TeamId AND (p.UserRole = 'spo' OR p.UserRole = 'dsm') " +
+              "AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
+
                     }
                     else if (roleUser == "sm")
                     {
-                        query = $"SELECT * FROM DAS_DD_Project AS p INNER JOIN DAS_DD_ProjTeams AS t ON p.ProjectId = t.FK_DAS_DD_ProjectId WHERE p.ProjectStatusId " +
-                       $"IN ( {rejectStatusCodes}) AND t.FK_TeamId = @FK_TeamId;";
+
+                        query = "SELECT  P.ProjectId,Pr.ProductID, cp.ProductId as CP_ID, cp.ProductName as CP_NAME,cp.Units,tr.TerritoryName, p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality," +
+                                 "p.CustomerCity, SS_Product_Setup.Product, pr.Units, pr.Value, st.Name, p.UserRole FROM " +
+                                 "DAS_DD_Project AS P JOIN DAS_DD_ProjProduct AS Pr ON P.ProjectId = Pr.ProjectId JOIN DAS_DD_CompetitorProduct AS cp ON Pr.ProductId = cp.ProductId " +
+                                 "JOIN tblTerritoryMasterNew AS tr ON P.TerritoryId = tr.TerritoryId JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId " +
+                                 "JOIN  SS_Team AS st ON t.FK_TeamId = st.TeamId WHERE P.ProjectStatusId IN(8,9,10,11,12,13) AND t.FK_TeamId = @FK_TeamId AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) " +
+                                 "FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);";
                     }
                 }
 
@@ -520,33 +590,75 @@ namespace CRM_V5_API.Models.Project
                     {
                         while (reader.Read())
                         {
-                            ProjectDetails project = new ProjectDetails
-                            {
-                                ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId")),
-                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetString(reader.GetOrdinal("TerritoryId")).ToString(),
-                                SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
-                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
-                                CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
-                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
-                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
-                                LastClosingMonth = reader.IsDBNull(reader.GetOrdinal("LastClosingMonth")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastClosingMonth")),
-                                TrackingRequest = reader.IsDBNull(reader.GetOrdinal("TrackingRequest")) ? null : reader.GetString(reader.GetOrdinal("TrackingRequest")),
-                                ProjectDuration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
-                                ProjectStatus = reader.GetInt32(reader.GetOrdinal("ProjectStatusId")),
-                                CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? "" : reader.GetString(reader.GetOrdinal("CreatedBy")),
-                            };
+                            int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
 
-                            projectDetails.Add(project);
+                            ProjectDetails project = projectDetails.FirstOrDefault(p => p.ProjectId == projectId);
+
+                            if (project == null)
+                            {
+                                project = new ProjectDetails
+                                {
+                                    ProjectId = projectId,
+                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? "" : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? "" : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? "" : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? "" : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
+                                    TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? "" : reader.GetString(reader.GetOrdinal("Name")),
+                                    ProductLists = new List<ProjectList>(),
+                                    SumOfProducts = new SumOfProducts()
+                                };
+                                projectDetails.Add(project);
+                            }
+
+                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
+                            ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
+
+                            if (product == null)
+                            {
+                                product = new ProjectList
+                                {
+                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId")),
+                                    ProductName = reader.IsDBNull(reader.GetOrdinal("Product")) ? "" : reader.GetString(reader.GetOrdinal("Product")),
+                                    NextSixMnthRate = reader.IsDBNull(reader.GetOrdinal("Value")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Value")),
+                                    NextMnthUnit = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units")),
+                                    CompetitorProducts = new List<CompititorList>(),
+                                };
+                                project.ProductLists.Add(product);
+                            }
+
+                            product.CompetitorProducts.Add(new CompititorList
+                            {
+                                Name = reader.IsDBNull(reader.GetOrdinal("CP_NAME")) ? "" : reader.GetString(reader.GetOrdinal("CP_NAME")),
+                                Units = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units"))
+                            });
+
+                            foreach (var existingProject in projectDetails)
+                            {
+                                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
+                                {
+                                    foreach (var products in existingProject.ProductLists)
+                                    {
+                                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+
+                                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+
+                                        existingProject.SumOfProducts.UpdateWithProduct(products);
+                                    }
+                                }
+                            }
+
                         }
                     }
-
                 }
             }
 
             return projectDetails;
         }
-
-
         public int ApprovedStatusByRole(string role)
         {
             role = role.ToLower();
@@ -776,7 +888,7 @@ namespace CRM_V5_API.Models.Project
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
-                SqlCommand cmd = new SqlCommand(query, con);                
+                SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@EmpId", empId);
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -787,10 +899,10 @@ namespace CRM_V5_API.Models.Project
                 }
                 reader.Close();
 
-                
+
             }
             return Role;
-        }      
+        }
 
 
         public class DAS_DD_Project
@@ -815,7 +927,11 @@ namespace CRM_V5_API.Models.Project
             public string MedicalStoreId { get; set; }
             public decimal SalesShare { get; set; }
         }
-
+        public class CompititorList
+        {
+            public string Name { get; set; }
+            public decimal Units { get; set; }
+        }
 
 
         public class ProjectProduct
@@ -823,7 +939,7 @@ namespace CRM_V5_API.Models.Project
             public string ProductId { get; set; }
             public int Units { get; set; }
             public decimal Value { get; set; }
-            public List<CompetitorProducts> CompetitorProducts { get; set; }
+            public List<CompetitorProducts> CompetitorProducts { get; set; } = new List<CompetitorProducts>();
 
         }
         public class CompetitorProducts
@@ -831,6 +947,7 @@ namespace CRM_V5_API.Models.Project
             public string ProdCompetitorId { get; set; }
             public string Name { get; set; }
             public int Units { get; set; }
+            public List<CompititorList> CompetitorProductList { get; set; } = new List<CompititorList>();
         }
 
         public class ProjectTeam
@@ -842,10 +959,59 @@ namespace CRM_V5_API.Models.Project
         public class ProjectDetails
         {
             public int ProjectId { get; set; }
+            public string? TerritoryName { get; set; }
+            public string SPO_Name { get; set; }
+            public DateTime RequestCreatedOn { get; set; }
+            public string CustomerName { get; set; }
+            public string Speciality { get; set; }
+            public string City { get; set; }
+            public string TeamName { get; set; }
+            public List<ProjectList> ProductLists { get; set; } = new List<ProjectList>();
+            public SumOfProducts SumOfProducts { get; set; }
+        }
+
+        public class SumOfProducts
+        {
+            public decimal? LastMnthRate { get; set; }
+            public decimal? LastMnthUnit { get; set; }
+            public decimal? LastSixMnthAvgRate { get; set; }
+            public decimal? LastSixMnthAvgUnit { get; set; }
+            public decimal? NextSixMnthRate { get; set; }
+            public decimal? NextMnthUnit { get; set; }
+            public void UpdateWithProduct(ProjectList product)
+            {
+                LastMnthRate = (LastMnthRate ?? 0) + (product.LastMnthRate ?? 0);
+                LastMnthUnit = (LastMnthUnit ?? 0) + (product.LastMnthUnit ?? 0);
+                LastSixMnthAvgRate = (LastSixMnthAvgRate ?? 0) + (product.LastSixMnthAvgRate ?? 0);
+                LastSixMnthAvgUnit = (LastSixMnthAvgUnit ?? 0) + (product.LastSixMnthAvgUnit ?? 0);
+                NextSixMnthRate = (NextSixMnthRate ?? 0) + (product.NextSixMnthRate ?? 0);
+                NextMnthUnit = (NextMnthUnit ?? 0) + (product.NextMnthUnit ?? 0);
+            }
+        }
+
+
+
+        public class ProjectList
+        {
+            public string ProductId { get; set; }
+            public string ProductName { get; set; }
+            public decimal? LastSixMnthAvgRate { get; set; }
+            public decimal? LastMnthRate { get; set; }
+            public decimal? LastSixMnthAvgUnit { get; set; }
+            public decimal? LastMnthUnit { get; set; }
+            public decimal? NextSixMnthRate { get; set; }
+            public decimal? NextMnthUnit { get; set; }
+            public List<CompititorList> CompetitorProducts { get; set; } = new List<CompititorList>();
+        }
+        public class projectclass
+        {
+            public int ProjectId { get; set; }
             public string? TerritoryId { get; set; }
+            public string? TerritoryName { get; set; }
             public string SPO_Name { get; set; }
             public string CustomerName { get; set; }
             public string CustomerCode { get; set; }
+            public DateTime RequestCreatedOn { get; set; }
             public string Speciality { get; set; }
             public string City { get; set; }
             public DateTime LastClosingMonth { get; set; }
@@ -854,9 +1020,9 @@ namespace CRM_V5_API.Models.Project
             public int ProjectStatus { get; set; }
             public int TeamId { get; set; }
             public string TeamName { get; set; }
-            public DateTime RequestCreatedOn { get; set; }
             public string CreatedBy { get; set; }
         }
+
 
         public class Territory
         {
@@ -928,10 +1094,6 @@ namespace CRM_V5_API.Models.Project
             public int noOfMonths { get; set; }
             public DateTime PlannedExecutionDate { get; set; }
         }
-
-
-
-
         public class CustomerDetail
         {
             public string CustomerName { get; set; } = "Dr. Shariq";
@@ -946,8 +1108,6 @@ namespace CRM_V5_API.Models.Project
     {
         public string MedicalStoreId { get; set; }
         public decimal SalesShare { get; set; }
-
-
     }
 
     public class ProjectProduct

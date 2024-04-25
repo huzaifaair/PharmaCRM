@@ -221,22 +221,28 @@ END;
 GO
 
 CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
-    @ProjectStatusId INT,
-    @TeamId INT
+     @ProjectStatusId INT,
+    @TeamId INT	
 AS
-BEGIN
-     SELECT P.ProjectId, P.TerritoryId, P.SPO_Name,
-           p.CustomerName, p.CustomerCode, p.CustomerSpeciality, p.CustomerCity,
-           P.LastClosingMonth, P.TrackingRequest, P.ProjectDuration,
-           P.ProjectStatusId, P.RequestCreatedOn, P.CreatedBy,
-           PT.FK_TeamId,
-           ISNULL(T.Name, '') AS TeamName
-    FROM DAS_DD_Project AS P
-    JOIN DAS_DD_ProjTeams AS PT ON P.ProjectId = PT.FK_DAS_DD_ProjectId
-    LEFT JOIN SS_Team AS T ON PT.FK_TeamId = T.TeamId
-    WHERE P.ProjectStatusId = @ProjectStatusId
-      AND PT.FK_TeamId = @TeamId;
-END;
+	BEGIN
+
+				Select P.ProjectId, Pr.ProductID, cp.ProductId as CP_ID ,cp.ProductName as CP_NAME,cp.Units as Units ,tr.TerritoryName,p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality,p.CustomerCity		
+		, SS_Product_Setup.Product ,pr.Units,pr.Value,st.Name
+		from DAS_DD_Project as P
+
+		JOIN DAS_DD_ProjProduct Pr on  P.ProjectId = pr.ProjectId
+		JOIN DAS_DD_ProjTeams Prt on  p.ProjectId = Prt.FK_DAS_DD_ProjectId
+		JOIN DAS_DD_CompetitorProduct cp on pr.ProductId = cp.ProductId
+		JOIN tblTerritoryMasterNew tr on p.TerritoryId = tr.TerritoryId	
+		JOIN SS_Product_Setup on SS_Product_Setup.ProductID = Pr.ProductId
+		JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+		JOIN SS_Team  St on t.FK_TeamId= st.TeamId
+
+		where P.ProjectStatusId = 1 and Prt.FK_TeamId = 14
+		
+		AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);
+
+	END;
 GO
 
 
@@ -579,4 +585,56 @@ BEGIN
     VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @Address, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName);
 
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
+END;
+GO
+
+CREATE PROCEDURE DD_SP_InsertProject
+(
+    @TerritoryId INT,
+    @SPO_Name NVARCHAR(100),
+    @CustomerName NVARCHAR(100),
+    @CustomerCode NVARCHAR(50),
+    @CustomerSpeciality NVARCHAR(100),
+    @CustomerCity NVARCHAR(100),
+    @LastClosingMonth DATETIME,
+    @TrackingRequest NVARCHAR(100),
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @CreatedBy NVARCHAR(50),
+    @RequestCreatedOn DATETIME,	
+    @ProjectId INT OUTPUT 
+
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+	
+	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn)
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn);
+	
+	SET @ProjectId = SCOPE_IDENTITY();
+
+
+END;
+
+
+	
+	CREATE TABLE DAS_DD_CompetitorProduct (
+    Id INT PRIMARY KEY IDENTITY(1, 1),
+    ProductId VARCHAR(50),
+    ProductName VARCHAR(255),
+    Units DECIMAL(18, 2)
+);
+CREATE PROCEDURE DD_SP_InsertCompetitorProduct
+(
+    @ProductId varchar(50),
+    @ProductName NVARCHAR(100),
+    @Units decimal(18,2)
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_CompetitorProduct(ProductId, ProductName, Units)
+    VALUES (@ProductId, @ProductName, @Units);
 END;

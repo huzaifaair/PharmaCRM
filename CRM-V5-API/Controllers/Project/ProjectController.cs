@@ -63,7 +63,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId , [FromBody] ProjectComponent.DAS_DD_Project projectData, bool IsApproved)
+        public IActionResult EditProject(int projectId, [FromBody] ProjectComponent.DAS_DD_Project projectData, bool IsApproved)
         {
             try
             {
@@ -129,7 +129,7 @@ namespace CRM_V5_API.Controllers.Project
                     {
                         return Ok(new
                         {
-                            approvedProjects = pendingProjects
+                            pendingProjects = pendingProjects
                         });
                     }
                     else
@@ -188,7 +188,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("DASCreationForWeb")]
-        public IActionResult DASCreationForWeb( ProjectComponent.DASCreationForWeb DasData)
+        public IActionResult DASCreationForWeb(DASCreationForWeb DasData)
         {
             try
             {
