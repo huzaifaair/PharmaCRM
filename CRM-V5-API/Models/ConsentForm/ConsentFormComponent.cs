@@ -207,10 +207,6 @@ namespace CRM_V5_API.Models.ConsentForm
             {
 
             }
-
-
-
-
             return role;
         }
 
