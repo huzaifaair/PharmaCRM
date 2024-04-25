@@ -42,7 +42,7 @@ namespace CRM_V5_API.Models.MedicalStore
                         medicalStore.City = reader["Address"].ToString();
                         medicalStore.BrickId = reader["BrickID"].ToString();
                         medicalStore.BrickName = reader["Brick"].ToString();
-                        
+
                         medicalStores.Add(medicalStore);
                     }
 
@@ -110,7 +110,14 @@ namespace CRM_V5_API.Models.MedicalStore
                         Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
                         SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
                         Speciality = SPODetailsReader["SpecialiityName"].ToString(),
-                        Address = SPODetailsReader["Address1"].ToString()
+                        Addresses = new List<Address> 
+                        {
+                            new Address    
+                            {
+                                Address1 = SPODetailsReader["Address1"] == DBNull.Value ? null : SPODetailsReader["Address1"].ToString(),
+                                Address2 = SPODetailsReader["Address2"] == DBNull.Value ? null : SPODetailsReader["Address2"].ToString()
+                            }
+                        }
                     };
                     spoDataList.Add(spoData);
                 }
@@ -138,7 +145,14 @@ namespace CRM_V5_API.Models.MedicalStore
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
         public string Address { get; set; }
+        public List<Address> Addresses { get; set; }
 
+
+    }
+    public class Address
+    {
+        public string Address1 { get; set; }
+        public string Address2 { get; set; }
     }
 
     public class MedicalStoreList
