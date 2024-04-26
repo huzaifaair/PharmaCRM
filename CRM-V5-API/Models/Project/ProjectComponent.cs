@@ -345,7 +345,6 @@ namespace CRM_V5_API.Models.Project
                 }
             }
         }
-
         private string UpdateProduct(SqlConnection con, int projectId, ProjProd product)
         {
             string updateProductQuery = "DD_SP_UpdateProjProduct";
@@ -364,7 +363,6 @@ namespace CRM_V5_API.Models.Project
                 return product.ProductId;
             }
         }
-
         private void UpdateCompetitorProduct(string productId, CompetitorListForEdit competitorProduct, int projectId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -384,15 +382,14 @@ namespace CRM_V5_API.Models.Project
                     cmd.ExecuteNonQuery();
                 }
             }
-        }
-      
+        }      
         public List<ProjectDetails> GetProjectList(string teamId, string roleUser, int status)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = string.Empty;
-            roleUser = roleUser.ToUpper();
+            roleUser = roleUser.ToLower();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -563,7 +560,6 @@ namespace CRM_V5_API.Models.Project
             else
                 return 0;
         }
-
         public DASCreationForWeb DASCreationAndProject(DASCreationForWeb project, string role)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -655,7 +651,6 @@ namespace CRM_V5_API.Models.Project
             }
             return project;
         }
-
         public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, List<AcademicService> academicServices, List<Benificiary> beneficiaries)
         {
             int dasId = 0;
@@ -725,8 +720,6 @@ namespace CRM_V5_API.Models.Project
             }
             return dasId;
         }
-
-
         private void SaveVendorQuotation(SqlConnection con, int DasId, List<VendorQuotation> vendorQuotations)
         {
 
@@ -747,7 +740,6 @@ namespace CRM_V5_API.Models.Project
                 cmd.ExecuteNonQuery();
             }
         }
-
         public string GetRoleByEmpId(string empId)
         {
             string Role = string.Empty;
