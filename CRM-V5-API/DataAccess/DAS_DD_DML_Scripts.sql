@@ -618,13 +618,15 @@ BEGIN
 END;
 
 
-	
-	CREATE TABLE DAS_DD_CompetitorProduct (
+CREATE TABLE DAS_DD_CompetitorProduct (
     Id INT PRIMARY KEY IDENTITY(1, 1),
     ProductId VARCHAR(50),
     ProductName VARCHAR(255),
-    Units DECIMAL(18, 2)
-);
+    Units DECIMAL(18, 2),
+	projectId int foreign key references DAS_DD_Project(ProjectId))
+GO
+
+
 CREATE PROCEDURE DD_SP_InsertCompetitorProduct
 (
     @ProductId varchar(50),
