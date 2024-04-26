@@ -3,6 +3,7 @@ using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using CRM_V5_API.Models.Project;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -85,10 +86,10 @@ namespace CRM_V5_API.Models.MedicalStore
         }
 
 
-        public List<CustomerDetails> GetCustomerDetailForWeb()
+        public List<CustomerDetailForWeb> GetCustomerDetailForWeb()
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
-            List<CustomerDetails> spoDataList = new List<CustomerDetails>();
+            List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -100,7 +101,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                 while (SPODetailsReader.Read())
                 {
-                    CustomerDetails spoData = new CustomerDetails
+                    CustomerDetailForWeb spoData = new CustomerDetailForWeb
                     {
                         DoctorId = SPODetailsReader["DoctorId"].ToString(),
                         DoctorCode = SPODetailsReader["DoctorCode"].ToString(),
@@ -132,29 +133,6 @@ namespace CRM_V5_API.Models.MedicalStore
     }
 
 
-
-
-    public class CustomerDetails
-    {
-        public string DoctorId { get; set; }
-        public string DoctorCode { get; set; }
-        public string Name { get; set; }
-        public int SpecialityId { get; set; }
-        public string Speciality { get; set; }
-        public string City { get; set; }
-        public decimal Latitude { get; set; }
-        public decimal Longitude { get; set; }
-        public string Address { get; set; }
-        public List<Address> Addresses { get; set; }
-
-
-    }
-    public class Address
-    {
-        public string Address1 { get; set; }
-        public string Address2 { get; set; }
-    }
-
     public class MedicalStoreList
     {
         public string RetailerId { get; set; }
@@ -163,13 +141,4 @@ namespace CRM_V5_API.Models.MedicalStore
         public string BrickId { get; set; }
         public string BrickName { get; set; }
     }
-
-    public class CustomerDetail
-    {
-        public string CustomerName { get; set; } = "Dr. Shariq";
-        public string CustomerCode { get; set; } = "123456798";
-        public string Speciality { get; set; } = "Orthopedic";
-        public string City { get; set; } = "Karachi";
-    }
-
 }

@@ -5,8 +5,8 @@ using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
-using StackExchange.Redis;
-using static CRM_V5_API.Models.Project.ProjectComponent;
+using Microsoft.AspNetCore.Http;
+
 
 namespace CRM_V5_API.Controllers.Project
 {
@@ -25,7 +25,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody] ProjectComponent.DAS_DD_Project projectList)
+        public IActionResult CreateProject([FromBody]DAS_DD_Project projectList)
         {
             try
             {
@@ -63,7 +63,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId, [FromBody] ProjectComponent.DAS_DD_Project projectData, bool IsApproved)
+        public IActionResult EditProject(int projectId, [FromBody]EDIT_DAS_DD_Project projectData, bool IsApproved)
         {
             try
             {
@@ -122,7 +122,7 @@ namespace CRM_V5_API.Controllers.Project
                 if (data != null)
                 {
                     var role = data.UserRole;
-                    int teamId =Convert.ToInt32(data.TeamId);
+                    int teamId = Convert.ToInt32(data.TeamId);
 
                     var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
                     if (pendingProjects != null)
@@ -195,7 +195,7 @@ namespace CRM_V5_API.Controllers.Project
                 ProjectComponent PC = new ProjectComponent(_configuration);
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;                
+                string prefix = string.Empty;
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 

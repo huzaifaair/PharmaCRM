@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Drawing;
 using System.Collections.Generic;
+using CRM_V5_API.Models.Project;
 
 namespace CRM_V5_API.Models.DAS
 {

@@ -55,6 +55,7 @@
 
     public enum enApproverAuthority
     {
+        spo,
         sm,
         dsm,
         pm,
