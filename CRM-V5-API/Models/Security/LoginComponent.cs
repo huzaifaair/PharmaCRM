@@ -479,17 +479,16 @@ namespace CRM_V5_API.Models.Security
                 if (newRows.Length > 0)
                 {
                     DataRow dr = newRows[0];
+                    
                     string strResult = dataService.GetDataWithClauseApplicationDB("*", "tblEmployee",
                                                                      $" EmpCode = '{dr["EmployeeId"]}' And CompanyId = {Convert.ToInt32(dr["Ccode"].ToString())}",
-                                                                     ref loginResult);
-                    //string strResult = dataService.GetDataWithClause("*", "PharmaCRM.dbo.tblEmployee",
-                    //                                                 $" EmpCode = '{dr["EmployeeId"]}' And CompanyId = {Convert.ToInt32(dr["Ccode"].ToString())}",
-                    //                                                 ref loginResult);
+                                                                     ref loginResult); ;
+                    
                 }
                 else
                 {
                     string strResult = dataService.GetDataWithClauseApplicationDB("*", "tblEmployee",
-                                                                    $" EmpCode = '{userMapping.Tables[0].Rows[0]["EmployeeId"]}' And CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}",
+                                                                    $" EmpCode = '{userMapping.Tables[0].Rows[0]["EmployeeId"]}' And RefCompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}",
                                                                     ref loginResult);
                 }
 
@@ -498,19 +497,12 @@ namespace CRM_V5_API.Models.Security
                     _strEmpId = loginResult.Tables[0].Rows[0]["EmpId"].ToString();
 
                     strQuery = $"Exec SP_GetRole " +
-                    $"'{Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}'," +
+                    //$"'{Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}'," +
+                    $"'{_CompanyId}'," +
                     $"{_UserId},{_strEmpId}," +
                     $"{Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}";
 
                     string Roll = dataService.ExecuteReader(strQuery, ref RollResult);
-
-
-                    //string Roll= dataService.GetDataWithClauseApplicationDB("Role", "SS_RoleDesignationMapping",
-                    //                                                $" CompanyId = {Convert.ToInt32(userMapping.Tables[0].Rows[0]["CCode"])}" +
-                    //                                                $" And DsgIds = {Convert.ToInt32(loginResult.Tables[0].Rows[0]["dsgId"].ToString())}",
-                    //                                                ref RollResult);
-
-                    
 
                     if (RollResult.Tables.Count > 0 && RollResult.Tables[0].Rows.Count > 0)
                     {
