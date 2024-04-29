@@ -604,7 +604,6 @@ namespace CRM_V5_API.Models.Project
                     }
                 }
 
-
                 if (project.vendorQuotations.Count() > 0)
                 {
                     foreach (var vendor in project.vendorQuotations)
@@ -717,58 +716,8 @@ namespace CRM_V5_API.Models.Project
             }
             return dasId;
         }
-
-
-        public void InsertVendorQuotation(vendorQuotation vendor)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-
-            string attachmentFilePath = UploadAttachment(vendor.Attacthments);
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                con.Open();
-                string query = "DD_SP_InsertVendorQuotation";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@Vendorname", vendor.VendorName);
-                    cmd.Parameters.AddWithValue("@Amount", vendor.Quotation);
-                    cmd.Parameters.AddWithValue("@FilePath", attachmentFilePath);
-                    cmd.Parameters.AddWithValue("@DASId", vendor.DAS_ID);
-                    cmd.Parameters.AddWithValue("@IsRecommended", vendor.IsRecommended);
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-        }
-
-        private string UploadAttachment(IFormFile attachment)
-        {
-            if (attachment == null || attachment.Length == 0)
-            {
-                return null;
-            }
-
-            string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "Images");
-            if (!Directory.Exists(uploadsFolder))
-            {
-                Directory.CreateDirectory(uploadsFolder);
-            }
-
-            string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(attachment.FileName);
-            string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                attachment.CopyTo(fileStream);
-            }
-
-            return filePath;
-        }
-
-        private void SaveVendorQuotation(SqlConnection con, int DasId, List<vendorQuotation> vendorQuotations)
+       
+        private void SaveVendorQuotation(SqlConnection con, int DasId, List<VendorQuotation> vendorQuotations)
         {
            
             string insertQuery = "DD_SP_InsertDASVendorQuotation";
@@ -779,8 +728,8 @@ namespace CRM_V5_API.Models.Project
             foreach (var vender in vendorQuotations)
             {
                 cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@Vendorname", vender.VendorName);
-                cmd.Parameters.AddWithValue("@Amount", vender.Quotation);
+                cmd.Parameters.AddWithValue("@Vendorname", vender.VenderName);
+                cmd.Parameters.AddWithValue("@Amount", vender.QuotationRPs);
                 cmd.Parameters.AddWithValue("@FilePath", vender.Attacthments);
                 cmd.Parameters.AddWithValue("@DASId", DasId);
                 cmd.Parameters.AddWithValue("@IsRecommended", vender.IsRecommended);
@@ -982,8 +931,8 @@ namespace CRM_V5_API.Models.Project
         public decimal Budget { get; set; }
         public decimal BudgetApprovedDAS { get; set; }
         public decimal BudgetPendingDAS { get; set; }
-        public CustomerDetailForWeb CustomerDetail { get; set; }
-        public List<vendorQuotation> vendorQuotations { get; set; }
+        public CustomerDetailForWeb CustomerDetail { get; set; }        
+        public List<VendorQuotation> vendorQuotations { get; set; }
         public List<AcademicService> AcademicServices { get; set; }
         public List<Benificiary> Benificiaries { get; set; }
         public List<ProjectMedicalStore> MedicalStores { get; set; }

@@ -29,7 +29,7 @@
         public static readonly string CREATE_DAS_FAILED = "Failed To Created DAS";
         public static readonly string UPDATE_DAS_SUCCESS = "DAS Has Been Updated";
         public static readonly string UPDATE_DAS_FAILED = "Failed To Updated DAS";
-
+       
         public static readonly string CREATE_QUOTATION_SUCCESS = "Quotation added successfully.";
 
 
@@ -49,6 +49,10 @@
 
         public static readonly string DELETE_VENDOR_SUCCESS = "Vendor Quotation Has Been Deleted successfully";
         public static readonly string DELETE_VENDOR_FAILED = "Failed to delete Vendor Quotation";
+
+        public static readonly string UPDATE_ACCOUNT_FAILED = "Failed To Updated Account Title";
+        public static readonly string UPDATE_ACCOUNT_SUCCESS = "Account Title has been updated. ";
+
 
     }
 }

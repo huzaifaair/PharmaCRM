@@ -6,6 +6,7 @@ using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+using CRM_V5_API.Claims;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -188,11 +189,12 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("DASCreationForWeb")]
-        public IActionResult DASCreationForWeb(DASCreationForWeb DasData)
+        public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
+                LoginComponent connectivity = new LoginComponent(_configuration);
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
@@ -202,7 +204,7 @@ namespace CRM_V5_API.Controllers.Project
                 if (!string.IsNullOrEmpty(prefix))
                 {
                     var role = PC.GetRoleByEmpId(DasData.CreatedBy);
-
+                    
                     if (role != null)
                     {
                         var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
