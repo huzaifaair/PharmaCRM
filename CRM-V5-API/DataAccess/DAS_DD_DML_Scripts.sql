@@ -819,6 +819,9 @@ Create Procedure [dbo].[Get_UserWiseDAS_SP_ForWEB]
 @ProjectStatusIds varchar(50)
 AS 
 BEGIN
+
+	DECLARE @Xml AS XML = CAST(('<X>' + REPLACE(@ProjectStatusIds, ',', '</X><X>') + '</X>') AS XML);
+
 	With ListingDas As(
 	Select 
 		DAS_DD_DASProject.DASId ,
@@ -826,9 +829,11 @@ BEGIN
 		DAS_DD_DASProject.CreatedOn ,
 		vEmployeeAll.Name as CreatedBy ,
 		tblTerritoryMasterNew.TerritoryName as Territory,
+		tblTerritoryMasterNew.TerritoryId as TerritoryId,
 		vEmployeeAll.Active as CreaterEmployeeStatus,
 		DAS_DD_Project.UserRole as CreatedRole	,
 		SS_Team.Name as Team, 
+		DAS_DD_Project.TeamId as TeamId, 
 		DAS_DD_ProjProduct.ProductId ,
 		DAS_DD_DASProject.CustomerName as Doctor , 
 		DAS_DD_DASProject.CustomerCity as City , 
@@ -849,7 +854,8 @@ BEGIN
 	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId = DAS_DD_Project.ProjectId
 	INNER JOIN SS_Product_Setup  ON SS_Product_Setup.ProductId = DAS_DD_ProjProduct.ProductID
 	INNER JOIN DAS_DD_TransactionLogTAB  ON DAS_DD_TransactionLogTAB.Code = DAS_DD_DASProject.DASId
-	Where DAS_DD_DASProject.ProjectStatusId in  (@ProjectStatusIds)  And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
+	Where DAS_DD_DASProject.ProjectStatusId in (SELECT N.value('.', 'INT') AS Value FROM @Xml.nodes('X') AS T(N) WHERE ISNUMERIC(N.value('.', 'VARCHAR(MAX)')) = 1) 
+	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
 	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId
 	)
 	SELECT
@@ -859,7 +865,9 @@ BEGIN
 			CreatedBy
 			ProductId,
 			CreatedRole,
+			TerritoryId
 			Territory,
+			TeamId,
 			Team,
 			Doctor,
 			City,
