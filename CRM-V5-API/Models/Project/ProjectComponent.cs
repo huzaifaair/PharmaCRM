@@ -8,17 +8,12 @@ using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
-using System.Drawing;
-using System.Reflection.PortableExecutable;
-using System.Transactions;
-using static CRM_V5_API.Controllers.Security.SecurityController;
-using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
-using static CRM_V5_API.Models.Project.ProjectComponent;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using CRM_V5_API.Models.Modules.Setup;
-using Org.BouncyCastle.Asn1.Ocsp;
-using Pipelines.Sockets.Unofficial.Arenas;
+using CRM_V5_API.Models.VendorQuotations;
+using System.Numerics;
+
+
+
 
 namespace CRM_V5_API.Models.Project
 {
@@ -396,15 +391,15 @@ namespace CRM_V5_API.Models.Project
 
                 if (status == (int)enStatusList.PendingAtMyTerritories)
                 {
-                    if (roleUser == enRoles.SPO.ToString())
+                    if (roleUser == "spo")
                     {
                         query = "DD_SP_GetPendingProjectsInMyTerritories";
                     }
-                    else if (roleUser == enRoles.DSM.ToString())
+                    else if (roleUser == "dsm")
                     {
                         query = "DD_SP_GetPendingProjectsInMyTerritories_For_DSM";
                     }
-                    else if (roleUser == enRoles.SM.ToString())
+                    else if (roleUser == "sm")
                     {
                         query = "DD_SP_GetPendingProjectsInMyTerritories_For_SM";
                     }
@@ -673,7 +668,9 @@ namespace CRM_V5_API.Models.Project
                             cmd.Parameters.AddWithValue("@Honorarium", service.HonorariumAmount);
                             cmd.Parameters.AddWithValue("@NoofMonths", service.noOfMonths);
                             cmd.Parameters.AddWithValue("@MonthlyInstallments", service.MonthlyInstallments);
+                            service.DasDuration =  service.Month + "-" + service.Year;
 
+                            cmd.Parameters.AddWithValue("@DsDuration", service.DasDuration);
                             cmd.Parameters.AddWithValue("@Beneficiary", beneficiary.BeneficiaryName);
                             cmd.Parameters.AddWithValue("@ProjectId", projectId);
                             cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
@@ -720,9 +717,60 @@ namespace CRM_V5_API.Models.Project
             }
             return dasId;
         }
-        private void SaveVendorQuotation(SqlConnection con, int DasId, List<VendorQuotation> vendorQuotations)
-        {
 
+
+        public void InsertVendorQuotation(vendorQuotation vendor)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+
+            string attachmentFilePath = UploadAttachment(vendor.Attacthments);
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string query = "DD_SP_InsertVendorQuotation";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Vendorname", vendor.VendorName);
+                    cmd.Parameters.AddWithValue("@Amount", vendor.Quotation);
+                    cmd.Parameters.AddWithValue("@FilePath", attachmentFilePath);
+                    cmd.Parameters.AddWithValue("@DASId", vendor.DAS_ID);
+                    cmd.Parameters.AddWithValue("@IsRecommended", vendor.IsRecommended);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        private string UploadAttachment(IFormFile attachment)
+        {
+            if (attachment == null || attachment.Length == 0)
+            {
+                return null;
+            }
+
+            string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "Images");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(attachment.FileName);
+            string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                attachment.CopyTo(fileStream);
+            }
+
+            return filePath;
+        }
+
+        private void SaveVendorQuotation(SqlConnection con, int DasId, List<vendorQuotation> vendorQuotations)
+        {
+           
             string insertQuery = "DD_SP_InsertDASVendorQuotation";
 
             SqlCommand cmd = new SqlCommand(insertQuery, con);
@@ -731,8 +779,8 @@ namespace CRM_V5_API.Models.Project
             foreach (var vender in vendorQuotations)
             {
                 cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@Vendorname", vender.VenderName);
-                cmd.Parameters.AddWithValue("@Amount", vender.QuotationRPs);
+                cmd.Parameters.AddWithValue("@Vendorname", vender.VendorName);
+                cmd.Parameters.AddWithValue("@Amount", vender.Quotation);
                 cmd.Parameters.AddWithValue("@FilePath", vender.Attacthments);
                 cmd.Parameters.AddWithValue("@DASId", DasId);
                 cmd.Parameters.AddWithValue("@IsRecommended", vender.IsRecommended);
@@ -935,7 +983,7 @@ namespace CRM_V5_API.Models.Project
         public decimal BudgetApprovedDAS { get; set; }
         public decimal BudgetPendingDAS { get; set; }
         public CustomerDetailForWeb CustomerDetail { get; set; }
-        public List<VendorQuotation> vendorQuotations { get; set; }
+        public List<vendorQuotation> vendorQuotations { get; set; }
         public List<AcademicService> AcademicServices { get; set; }
         public List<Benificiary> Benificiaries { get; set; }
         public List<ProjectMedicalStore> MedicalStores { get; set; }
@@ -968,14 +1016,6 @@ namespace CRM_V5_API.Models.Project
         public string Address1 { get; set; }
         public string Address2 { get; set; }
     }
-    public class VendorQuotation
-    {
-        public string VenderName { get; set; }
-        public decimal QuotationRPs { get; set; }
-        public string Attacthments { get; set; }
-        public bool IsRecommended { get; set; }
-    }
-
     public class Benificiary
     {
         public string BeneficiaryName { get; set; }
@@ -992,6 +1032,9 @@ namespace CRM_V5_API.Models.Project
         public decimal MonthlyInstallments { get; set; }
         public int noOfMonths { get; set; }
         public DateTime PlannedExecutionDate { get; set; }
+        public string Month { get; set; }
+        public string Year { get; set; }
+        public string DasDuration { get; set; }
     }
     public class CustomerDetail
     {

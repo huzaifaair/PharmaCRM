@@ -344,7 +344,7 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
-    @AcademicSpeciality NVARCHAR(100),
+       @AcademicSpeciality NVARCHAR(100),
     @PlannedExecutionDate DATE,
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
@@ -356,6 +356,7 @@ CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
     @TitleofAccount NVARCHAR(100),
     @ProjectId INT,
     @ProjectStatusId INT,
+    @DsDuration NVARCHAR(7),
     @DASId INT OUTPUT
 AS
 BEGIN
@@ -364,15 +365,16 @@ BEGIN
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
         AcademicSpeciality, PlannedExecutionDate, Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
-        ProjectStatusId
+        ProjectStatusId, DsDuration 
     )
     VALUES (
         @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
         @PaymentMode, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @ProjectId,
-        @ProjectStatusId
+        @ProjectStatusId, @DsDuration 
     );
     SET @DASId = SCOPE_IDENTITY();
 END
+GO
 
 
 
