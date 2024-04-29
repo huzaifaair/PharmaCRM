@@ -162,7 +162,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjIncetivePolicyHeader.FiscalYearFromDate = Convert.ToString(IncetivePolicyHeader.Rows[i]["FiscalYearFromDate"]);
                         ObjIncetivePolicyHeader.FiscalYearToDate = Convert.ToString(IncetivePolicyHeader.Rows[i]["FiscalYearToDate"]);
                         ObjIncetivePolicyHeader.ID = Convert.ToInt32(IncetivePolicyHeader.Rows[i]["ID"]);
-                        ObjIncetivePolicyHeader.ExceedMonth = Convert.ToInt32(IncetivePolicyHeader.Rows[i]["ExceedMonth"]);
+                        ObjIncetivePolicyHeader.ExceedMonth = 0;
                         ObjIncetivePolicyHeader.TeamID = Convert.ToString(IncetivePolicyHeader.Rows[i]["TeamID"]);
                         ObjIncetivePolicyHeader.AttachmentFileName = Convert.ToString(IncetivePolicyHeader.Rows[i]["AttachmentFileName"]);
                         ObjIncetivePolicyHeader.AttachmentFileNameWithPath = PharmaCRMCommonMethods.GetAttachmentFileNameWithPath(ObjIncetivePolicyHeader.AttachmentFileName, companyId, Constants.IncentivePolicyManagementSetups);
@@ -381,7 +381,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentivePolicySM")]
-        public IActionResult SaveIncentivePolicySM([FromBody] SMEmployeeTypeData SMEmployeeTypeData, string FiscalYearCode,string AttachmentFileName,int ID, int ExceedMonth, string TeamID)
+        public IActionResult SaveIncentivePolicySM([FromBody] SMEmployeeTypeData SMEmployeeTypeData, string FiscalYearCode,string AttachmentFileName,int ID, string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -479,7 +479,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 GeneraldataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySM(SMEmployeeTypeData.EmployeeListSM, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID, ExceedMonth,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySM(SMEmployeeTypeData.EmployeeListSM, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -502,7 +502,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentivePolicyDSM")]
-        public IActionResult SaveIncentivePolicyDSM([FromBody] DSMEmployeeTypeData DSMEmployeeTypeData,string FiscalYearCode,string AttachmentFileName, int ID,int ExceedMonth,string TeamID)
+        public IActionResult SaveIncentivePolicyDSM([FromBody] DSMEmployeeTypeData DSMEmployeeTypeData,string FiscalYearCode,string AttachmentFileName, int ID,string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -600,7 +600,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 GeneraldataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicyDSM(DSMEmployeeTypeData.EmployeeList, GeneraldataTable, dataTable.Rows[0], Compcode,FiscalYearCode,AttachmentFileName, ID,ExceedMonth,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicyDSM(DSMEmployeeTypeData.EmployeeList, GeneraldataTable, dataTable.Rows[0], Compcode,FiscalYearCode,AttachmentFileName, ID,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -694,7 +694,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         [HttpPost("SaveIncentivePolicySPO")]
         public IActionResult SaveIncentivePolicySPO([FromBody] SPOEmployeeTypeData SPOEmployeeTypeData, 
-            string EmployeeTypeCode, string FiscalYearCode,string AttachmentFileName,int ID, int ExceedMonth,string TeamID)
+            string EmployeeTypeCode, string FiscalYearCode,string AttachmentFileName,int ID,string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -792,7 +792,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 SPODiscountdataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode,AttachmentFileName,ID, ExceedMonth, TeamID,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode,AttachmentFileName,ID, TeamID,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -1056,6 +1056,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployeeTypeModel.TCCQTAmorethanp = Convert.ToDecimal(EmployeeType.Rows[i]["TCCQTAmorethanp"]);
                         ObjEmployeeTypeModel.TCCad = Convert.ToDecimal(EmployeeType.Rows[i]["TCCad"]);
                         ObjEmployeeTypeModel.CDBeforeMonth = Convert.ToInt32(EmployeeType.Rows[i]["CDBeforeMonth"]);
+                        ObjEmployeeTypeModel.ExceedMonth = Convert.ToInt32(EmployeeType.Rows[i]["ExceedMonth"]);
                         ObjEmployeeTypeModel.TeamIDs = Convert.ToString(EmployeeType.Rows[i]["TeamIDs"]);
                         EmployeeTypeList.Add(ObjEmployeeTypeModel);
 

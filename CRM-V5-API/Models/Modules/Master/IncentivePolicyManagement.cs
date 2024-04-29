@@ -27,7 +27,7 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
         public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail, 
-            string Compcode,string FiscalYearCode,string AttachmentFileName, int ID,int ExceedMonth,string TeamID,string Connectionstring, out string Message)
+            string Compcode,string FiscalYearCode,string AttachmentFileName, int ID,string TeamID,string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -56,7 +56,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ID", ID),
                             new SqlParameter("@EmployeeRole", EmployeeList[0].EmployeeRole),
                             new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", ExceedMonth),
+                            new SqlParameter("@ExceedMonth", 0),
                             new SqlParameter("@TeamID", TeamID),
                             new SqlParameter("@EmployeeTypeCode", ""),
                             new SqlParameter("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate),
@@ -96,7 +96,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
-        public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode,string AttachmentFileName,int ID,int ExceedMonth,string TeamID, string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode,string AttachmentFileName,int ID,string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -125,7 +125,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ID", ID),
                             new SqlParameter("@EmployeeRole", EmployeeListSM[0].EmployeeRole),
                             new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", ExceedMonth),
+                            new SqlParameter("@ExceedMonth", 0),
                             new SqlParameter("@TeamID", TeamID),
                             new SqlParameter("@EmployeeTypeCode", ""),
                             new SqlParameter("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate),
@@ -215,7 +215,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList,DataTable SPODiscountdataTable,DataRow AuditTrail,string Compcode,string EmployeeTypeCode,string FiscalYearCode,string AttachmentFileName,int ID,int ExceedMonth,string TeamID,string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList,DataTable SPODiscountdataTable,DataRow AuditTrail,string Compcode,string EmployeeTypeCode,string FiscalYearCode,string AttachmentFileName,int ID,string TeamID,string Connectionstring, out string Message)
         {
             DataSet dsSPODiscount = new DataSet("ds");
             dsSPODiscount.Tables.Add(SPODiscountdataTable);
@@ -244,7 +244,6 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@ID", ID),
                             new SqlParameter("@EmployeeRole", EmployeeTypeList[0].EmployeeRole),
                             new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", ExceedMonth),
                             new SqlParameter("@TeamID", TeamID),
                             new SqlParameter("@FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate),
                             new SqlParameter("@FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate),
@@ -262,6 +261,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp),
                             new SqlParameter("@TCCad", EmployeeTypeList[0].TCCad),
                             new SqlParameter("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth),
+                            new SqlParameter("@ExceedMonth", EmployeeTypeList[0].ExceedMonth),
                             new SqlParameter("@TeamIDs", EmployeeTypeList[0].TeamIDs),
                             new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
                             new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
@@ -1002,7 +1002,9 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal TCCQTAmorethanp { get; set; }
             public decimal TCCad { get; set; }
             public decimal CDBeforeMonth { get; set; }
-            
+
+            public int ExceedMonth { get; set; }
+
             public string? TeamIDs { get; set; }
 
         }
