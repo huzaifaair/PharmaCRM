@@ -347,6 +347,38 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
             }
         }
+        [HttpPost("TeamLookupCopy")]
+        public async Task<ActionResult<List<object>>> TeamLookupCopy([FromBody] object value, string FiscalYearCode, int employeeType, string TeamID, string EmpId = "")
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                dynamic serializeObject = JsonConvert.DeserializeObject<dynamic>(value.ToString());
+
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetLookupQuery("1=1 order by TeamName", "PharmaCRM_fn_GetTeamLookupIncentivePolicy(" + LoginCompanyId + ",'" + FiscalYearCode + "'," + employeeType + ",'" + TeamID + "','" + EmpId + "')"
+                          , "TeamId", "EmployeeTypeName", "TeamName", "LastSavedon", "LastSavedBy"
+                          , "Compcode"
+                          );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
         [HttpPost("TeamLookup")]
         public async Task<ActionResult<List<object>>> TeamLookup([FromBody] object value, string FiscalYearCode , int employeeType, string TeamID, string EmpId = "")
         {

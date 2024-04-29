@@ -18,30 +18,31 @@ namespace CRM_V5_API.Models.AcademicService
             dataService.BeginProcess(connectionString);
         }
 
-        public GET_DAS_DD_ACADEMICSERVICE CreateAcademicService(DAS_DD_ACADEMICSERVICE request, int userId)
+        public GET_DAS_DD_ACADEMICSERVICE CreateAcademicService(DAS_DD_ACADEMICSERVICE request)
         {
             string insertQuery = @"INSERT INTO DAS_DD_AcademicService 
-                (Description, ApprovedBy, ApprovedOn) 
-                VALUES (@Description, @ApprovedBy, @ApprovedOn);
+                (Code, Description, ApprovedBy, ApprovedOn) 
+                VALUES (@Code, @Description, @ApprovedBy, @ApprovedOn);
                 SELECT SCOPE_IDENTITY();";
-
             int id = 0;
             DateTime approvedOn = DateTime.Now;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
                 SqlCommand cmd = new SqlCommand(insertQuery, con);
+                cmd.Parameters.AddWithValue("@Code", request.Code);
                 cmd.Parameters.AddWithValue("@Description", request.Description);
-                cmd.Parameters.AddWithValue("@ApprovedBy", userId);
+                cmd.Parameters.AddWithValue("@ApprovedBy", request.UserId);
                 cmd.Parameters.AddWithValue("@ApprovedOn", approvedOn);
 
                 id = Convert.ToInt32(cmd.ExecuteScalar());
             }
             return new GET_DAS_DD_ACADEMICSERVICE
             {
-                Code = id,
+                Id = id,
+                Code = request.Code,
                 Description = request.Description,
-                ApprovedBy = userId.ToString(),
+                ApprovedBy = request.UserId.ToString(),
                 ApprovedOn = approvedOn
             };
         }
@@ -65,7 +66,8 @@ namespace CRM_V5_API.Models.AcademicService
                         while (reader.Read())
                         {
                             GET_DAS_DD_ACADEMICSERVICE academicService = new GET_DAS_DD_ACADEMICSERVICE();
-                            academicService.Code = (int)reader["Code"];
+                            academicService.Id =  (int)reader["Id"]!;
+                            academicService.Code = reader["Code"].ToString()!;
                             academicService.Description = reader["Description"].ToString()!;
                             academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
                             academicService.ApprovedOn = (DateTime)reader["ApprovedOn"]!;
@@ -116,14 +118,14 @@ namespace CRM_V5_API.Models.AcademicService
                 cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 cmd.Parameters.AddWithValue("@Description", request.Description);
-                cmd.Parameters.AddWithValue("@Code", request.Code);
-
+                cmd.Parameters.AddWithValue("@Id", request.Id);
+                cmd.ExecuteNonQuery();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
 
                     while (reader.Read())
                     {
-                        academicService.Code = Convert.ToInt32(reader["Code"])!;
+                        academicService.Code = reader["Code"].ToString()!;
                         academicService.Description  = reader["Description"].ToString()!;
                         academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
                         academicService.ApprovedOn = Convert.ToDateTime(reader["ApprovedOn"])!;
@@ -132,7 +134,7 @@ namespace CRM_V5_API.Models.AcademicService
             }
             return academicService;
         }
-        public int DeleteAcademicService(int? Code)
+        public int DeleteAcademicService(int? Id)
         {
             int IsDeleted = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -141,7 +143,7 @@ namespace CRM_V5_API.Models.AcademicService
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
-                cmd.Parameters.AddWithValue("@Code", Code);
+                cmd.Parameters.AddWithValue("@Id", Id);
 
                 IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
             }
@@ -151,13 +153,20 @@ namespace CRM_V5_API.Models.AcademicService
 
     public class DAS_DD_ACADEMICSERVICE
     {
-        public int? Code { get; set; }
+        public int? Id { get; set; }
+        public int UserId { get; set; }
+        public string Code { get; set; }
         public string Description { get; set; }
+    }
+    public class DAS_DD_ACADEMICSERVICE_REMOVE
+    {
+        public int? Id { get; set; }
     }
 
     public class GET_DAS_DD_ACADEMICSERVICE
     {
-        public int Code { get; set; }
+        public int Id { get; set; }
+        public string Code { get; set; }
         public string Description { get; set; } = string.Empty;
         public string ApprovedBy { get; set; } = string.Empty;
         public DateTime ApprovedOn { get; set; }

@@ -39,6 +39,16 @@
         public static readonly string UPDATE_PROJECT_FAILED = "Failed To Update Project";
 
 
+        public static readonly string CREATE_VENDOR_SUCCESS = "Vendor Quotation Has Been Created";
+        public static readonly string CREATE_VENDOR_FAILED = "Failed To Created Vendor Quotation";
+
+
+        public static readonly string UPDATE_VENDOR_SUCCESS = "Vendor Quotation Has Been Updated";
+        public static readonly string UPDATE_VENDOR_FAILED = "Failed To Updated Vendor Quotation";
+
+
+        public static readonly string DELETE_VENDOR_SUCCESS = "Vendor Quotation Has Been Deleted successfully";
+        public static readonly string DELETE_VENDOR_FAILED = "Failed to delete Vendor Quotation";
 
     }
 }

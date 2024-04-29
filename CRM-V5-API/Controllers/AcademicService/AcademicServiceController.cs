@@ -25,21 +25,30 @@ namespace CRM_V5_API.Controllers.AcademicService
 
 
         [HttpPost("CreateAcademicService")]
-        [Service.Authorize]
         public IActionResult CreateAcademicService([FromBody] DAS_DD_ACADEMICSERVICE request)
         {
             try
             {
-                int.TryParse(_tokenService.GetUserData().UserId, out int userId);
-                var response = new AcademicServiceComponent(_configuration).CreateAcademicService(request, userId);
-                if (response != null)
-                    return Ok(new
-                    {
-                        response = response,
-                        successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
-                    });
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var response = new AcademicServiceComponent(_configuration).CreateAcademicService(request);
+                    if (response != null)
+                        return Ok(new
+                        {
+                            response = response,
+                            successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
+                        });
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_ACADEMICSERVICE_FAILED);
+                }
                 else
-                    return StatusCode((int)enStatusCodes.NotFound , ConstantMessages.CREATE_ACADEMICSERVICE_FAILED);
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
             }
             catch (Exception)
             {
@@ -144,18 +153,17 @@ namespace CRM_V5_API.Controllers.AcademicService
             }
         }
         [HttpPost("AcademicServiceDeleteForWeb")]
-        public IActionResult AcademicServiceDeleteForWeb([FromBody] DAS_DD_ACADEMICSERVICE request)
+        public IActionResult AcademicServiceDeleteForWeb([FromBody] DAS_DD_ACADEMICSERVICE_REMOVE request)
         {
             try
             {
-                ProjectComponent PC = new ProjectComponent(_configuration);
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string prefix = string.Empty;
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var response = new AcademicServiceComponent(_configuration).DeleteAcademicService(request.Code);
+                    var response = new AcademicServiceComponent(_configuration).DeleteAcademicService(request.Id.Value);
                     if (response != null)
                         return Ok(new
                         {

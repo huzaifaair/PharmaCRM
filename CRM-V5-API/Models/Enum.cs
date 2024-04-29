@@ -26,8 +26,8 @@
 
     public enum enPaymentMode
     {
-        online,
-        cheque
+        Online,
+        Cheque
     }
     
     public enum enStatusList
@@ -84,5 +84,32 @@
         November = 11,
         December = 12,
     }
+
+    public enum enUnderApprovalProcess
+    {
+        quotation = 1,
+        showAll = 2,
+        finalApprovedBy = 3,
+        showAllApproved = 4
+    }
+
+    public enum enRoles
+    {
+        SPO = 1,
+        DSM = 2,
+        SM = 3,
+        ProductManager = 4,
+        BUH = 5,
+        TeamHead = 6,
+        TeamDirector = 7
+    }
+
+    public enum enRecordconsent
+    {
+        Supervisor = 1,
+        Role = 2,
+        Name = 3
+    }
+
 
 }
