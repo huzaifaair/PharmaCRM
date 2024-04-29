@@ -1391,7 +1391,7 @@ namespace CRM_V5_API.Models.Security
 
                     ProductComponent pc = new ProductComponent(_configuration);
                     var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
-                    securityUserData.DesignationId = designationId;
+                    securityUserData.DesignationId = designationId ?? string.Empty;
 
                     return securityUserData;
 

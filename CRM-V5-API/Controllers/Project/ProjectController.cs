@@ -32,6 +32,7 @@ namespace CRM_V5_API.Controllers.Project
                 ProjectComponent PC = new ProjectComponent(_configuration);
                 var data = _tokenService.GetUserData();
                 var role = data.UserRole;
+
                 if (data != null && role != null)
                 {
                     var createProject = PC.CreateProject(projectList, role);
@@ -121,7 +122,7 @@ namespace CRM_V5_API.Controllers.Project
                 if (data != null)
                 {
                     var role = data.UserRole;
-                    var teamId = data.TeamId;
+                    int teamId =Convert.ToInt32(data.TeamId);
 
                     var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
                     if (pendingProjects != null)
@@ -187,7 +188,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("DASCreationForWeb")]
-        public IActionResult DASCreationForWeb([FromBody] ProjectComponent.DASCreationForWeb DasData)
+        public IActionResult DASCreationForWeb( ProjectComponent.DASCreationForWeb DasData)
         {
             try
             {
@@ -200,10 +201,9 @@ namespace CRM_V5_API.Controllers.Project
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var data = _tokenService.GetUserData();
-                    var role = data.UserRole;
+                    var role = PC.GetRoleByEmpId(DasData.CreatedBy);
 
-                    if (data != null && role != null)
+                    if (role != null)
                     {
                         var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
 
