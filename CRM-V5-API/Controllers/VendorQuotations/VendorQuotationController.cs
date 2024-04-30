@@ -24,7 +24,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         #region WebAPIs
 
         [HttpPost("CreateVendorQuotationForWeb")]
-        public IActionResult CreateVendorQuotationForWeb(List<vendorQuotation> vendorQuotation)
+        public IActionResult CreateVendorQuotationForWeb(List<VendorQuotation> vendorQuotation)
         {
             try
             {
@@ -58,7 +58,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
 
 
         [HttpPut("UpdateVendorQuotationForWeb")]
-        public IActionResult UpdateVendorQuotationForWeb(int Id, vendorQuotation vendorQuotation)
+        public IActionResult UpdateVendorQuotationForWeb(int Id, VendorQuotation vendorQuotation)
         {
             try
             {
@@ -71,8 +71,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 {
                     if (vendorQuotation != null)
                     {
-                        IFormFile file = vendorQuotation.Attacthments;
-                        var vendorData = VQC.UpdateVendorQuotation(Id, vendorQuotation, file);
+                        var vendorData = VQC.UpdateVendorQuotation(Id, vendorQuotation);
 
                         if (vendorData != null)
                             return Ok(new

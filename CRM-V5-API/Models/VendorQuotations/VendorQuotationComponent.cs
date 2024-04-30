@@ -77,7 +77,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             }
             return vendorQuotation;
         }
-        public List<vendorQuotation> CreateVendorQuotation(List<vendorQuotation> vendorData)
+        public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, DASId) " +
@@ -86,7 +86,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "Images");
             Directory.CreateDirectory(uploadsFolder);
 
-            List<vendorQuotation> insertedVendorQuotations = new List<vendorQuotation>();
+            List<VendorQuotation> insertedVendorQuotations = new List<VendorQuotation>();
 
             foreach (var item in vendorData)
             {
@@ -102,11 +102,11 @@ namespace CRM_V5_API.Models.VendorQuotations
                 {
                     con.Open();
                     SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.Parameters.AddWithValue("@Vendorname", item.VendorName);
-                    cmd.Parameters.AddWithValue("@Amount", item.Quotation);
+                    cmd.Parameters.AddWithValue("@Vendorname", item.VenderName);
+                    cmd.Parameters.AddWithValue("@Amount", item.QuotationRPs);
                     cmd.Parameters.AddWithValue("@FilePath", item.Attacthments);
                     cmd.Parameters.AddWithValue("@IsRecommended", item.IsRecommended);
-                    cmd.Parameters.AddWithValue("@DASId", item.DAS_ID);
+                    cmd.Parameters.AddWithValue("@DASId", item.DasId);
 
                     int rowsAffected = cmd.ExecuteNonQuery();
                     if (rowsAffected > 0)
@@ -120,7 +120,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
 
 
-        public vendorQuotation UpdateVendorQuotation(int Id, vendorQuotation vendorData, IFormFile file)
+        public VendorQuotation UpdateVendorQuotation(int Id, VendorQuotation vendorData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string currentFilePath;
@@ -140,8 +140,8 @@ namespace CRM_V5_API.Models.VendorQuotations
                                      "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath " +
                                      "WHERE Id = @Id";
                 SqlCommand updateCmd = new SqlCommand(updateQuery, con);
-                updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VendorName);
-                updateCmd.Parameters.AddWithValue("@Amount", vendorData.Quotation);
+                updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VenderName);
+                updateCmd.Parameters.AddWithValue("@Amount", vendorData.QuotationRPs);
                 updateCmd.Parameters.AddWithValue("@IsRecommended", vendorData.IsRecommended);
                 updateCmd.Parameters.AddWithValue("@NewFilePath", vendorData.Attacthments);
                 updateCmd.Parameters.AddWithValue("@Id", Id);
@@ -240,18 +240,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             }
         }
     }
-
-
-    public class vendorQuotation
-    {
-        public int Id { get; set; }
-        public int DAS_ID { get; set; }
-        public string VendorName { get; set; }
-        public decimal Quotation { get; set; }
-        public IFormFile? Attacthments { get; set; } 
-        public bool IsRecommended { get; set; }
-    }
-
+  
     public class VendorQuotation
     {
         public int Id { get; set; }
