@@ -874,3 +874,304 @@ AS
 	END
 GO
 
+--added by : Muhammad Areeb on 24 April 2024
+Create Procedure [dbo].[Get_DAS_SP_ForWEB]
+@enDasFilter int = 0
+AS
+	BEGIN
+		IF @enDasFilter = 1
+		BEGIN
+				WITH LatestProjects AS (
+						SELECT 
+							ddp.DasId, 
+							ddp.ProjectId, 
+							ddp.CreatedOn,
+							prj.ProjectStatusId AS ApprovalStatus,
+							pp.ProductId,
+							prj.UserRole AS CreatedRole,
+							tmn.TerritoryName AS Territory,
+							prj.TeamName AS Team,
+							prj.CustomerName AS Doctor,
+							prj.CustomerCity AS City,
+							ddp.AcademicSpeciality AS AcademicService,
+							ddp.Honorarium,
+							ddp.NoofMonths AS NoOfInstallement,
+							ddp.MonthlyInstallments,
+							prj.ProjectDuration AS DASDuration,
+							prod.Product AS Product,
+							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+						FROM 
+							DAS_DD_DASProject ddp
+						INNER JOIN 
+							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+						INNER JOIN 
+							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+						INNER JOIN 
+							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+						INNER JOIN 
+							SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+						)
+						SELECT
+							DasId,
+							ProjectId,
+							CreatedOn,
+							ApprovalStatus,
+							ProductId,
+							CreatedRole,
+							Territory,
+							Team,
+							Doctor,
+							City,
+							AcademicService,
+							Honorarium,
+							NoOfInstallement,
+							MonthlyInstallments,
+							DASDuration,
+							Product
+						FROM
+							LatestProjects
+						WHERE
+							rn = 1;
+		END
+		ELSE IF @enDasFilter = 2
+		BEGIN
+			WITH LatestProjects AS (
+						SELECT 
+							ddp.DasId, 
+							ddp.ProjectId, 
+							ddp.CreatedOn,
+							prj.ProjectStatusId AS ApprovalStatus,
+							pp.ProductId,
+							prj.UserRole AS CreatedRole,
+							tmn.TerritoryName AS Territory,
+							prj.TeamName AS Team,
+							prj.CustomerName AS Doctor,
+							prj.CustomerCity AS City,
+							ddp.AcademicSpeciality AS AcademicService,
+							ddp.Honorarium,
+							ddp.NoofMonths AS NoOfInstallement,
+							ddp.MonthlyInstallments,
+							prj.ProjectDuration AS DASDuration,
+							prod.Product AS Product,
+							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+						FROM 
+							DAS_DD_DASProject ddp
+						INNER JOIN 
+							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+						INNER JOIN 
+							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+						INNER JOIN 
+							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+						INNER JOIN 
+							SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+						WHERE 
+							ddp.ProjectId IN (
+								SELECT 
+									FK_DAS_DD_ProjectId 
+								FROM 
+									DAS_DD_ProjTeams 
+								GROUP BY 
+									FK_DAS_DD_ProjectId 
+								HAVING 
+									COUNT(DISTINCT FK_TeamId) = 1
+							) 
+						)
+						SELECT
+							DasId,
+							ProjectId,
+							CreatedOn,
+							ApprovalStatus,
+							ProductId,
+							CreatedRole,
+							Territory,
+							Team,
+							Doctor,
+							City,
+							AcademicService,
+							Honorarium,
+							NoOfInstallement,
+							MonthlyInstallments,
+							DASDuration,
+							Product
+						FROM
+							LatestProjects
+						WHERE
+							rn = 1;
+
+		END
+		ELSE
+		BEGIN
+			WITH LatestProjects AS (
+						SELECT 
+							ddp.DasId, 
+							ddp.ProjectId, 
+							ddp.CreatedOn,
+							prj.ProjectStatusId AS ApprovalStatus,
+							pp.ProductId,
+							prj.UserRole AS CreatedRole,
+							tmn.TerritoryName AS Territory,
+							prj.TeamName AS Team,
+							prj.CustomerName AS Doctor,
+							prj.CustomerCity AS City,
+							ddp.AcademicSpeciality AS AcademicService,
+							ddp.Honorarium,
+							ddp.NoofMonths AS NoOfInstallement,
+							ddp.MonthlyInstallments,
+							prj.ProjectDuration AS DASDuration,
+							prod.Product AS Product,
+							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+						FROM 
+							DAS_DD_DASProject ddp
+						INNER JOIN 
+							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+						INNER JOIN 
+							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+						INNER JOIN 
+							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+						INNER JOIN 
+							SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+						WHERE 
+							ddp.ProjectId IN (
+								SELECT 
+									FK_DAS_DD_ProjectId 
+								FROM 
+									DAS_DD_ProjTeams 
+								GROUP BY 
+									FK_DAS_DD_ProjectId 
+								HAVING 
+									COUNT(DISTINCT FK_TeamId) > 1
+							) 
+						)
+						SELECT
+							DasId,
+							ProjectId,
+							CreatedOn,
+							ApprovalStatus,
+							ProductId,
+							CreatedRole,
+							Territory,
+							Team,
+							Doctor,
+							City,
+							AcademicService,
+							Honorarium,
+							NoOfInstallement,
+							MonthlyInstallments,
+							DASDuration,
+							Product
+						FROM
+							LatestProjects
+						WHERE
+							rn = 1;
+
+		END	
+	END
+GO
+Create Procedure [dbo].[ApprovedOrReject_DAS_SP_ForWEB]
+@ProjectStatus int,
+@DasId int, 
+@EmpId int, 
+@EmpRole varchar(50)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			Declare @ProjectId int
+			Set @ProjectId = (Select ProjectId From DAS_DD_DASProject)
+
+			Update DAS_DD_DASProject
+			Set ProjectStatusId = @ProjectStatus
+			Where DASId = @DasId
+
+			Update DAS_DD_Project
+			Set ProjectStatusId = @ProjectStatus
+			Where ProjectId = @ProjectId
+
+			Insert DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId , GETDATE() , @EmpRole , @ProjectStatus , 1)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+CREATE TABLE DAS_DD_TransactionLogTAB (
+    ID int IDENTITY(1,1) PRIMARY KEY,
+	Code nVarchar(255),
+    EmpId int NOT NULL,
+    DataEntryDateTime DATETIME,
+    EmpRole nVarchar(255),
+	Status int,
+	FormId int
+);
+GO
+Create Procedure [dbo].[Get_UserWiseDAS_SP_ForWEB]
+@EmpId int,
+@ProjectStatusIds varchar(50)
+AS 
+BEGIN
+
+	DECLARE @Xml AS XML = CAST(('<X>' + REPLACE(@ProjectStatusIds, ',', '</X><X>') + '</X>') AS XML);
+
+	With ListingDas As(
+	Select 
+		DAS_DD_DASProject.DASId ,
+		DAS_DD_DASProject.ProjectStatusId as ApprovalStatus, 
+		DAS_DD_DASProject.CreatedOn ,
+		vEmployeeAll.Name as CreatedBy ,
+		tblTerritoryMasterNew.TerritoryName as Territory,
+		tblTerritoryMasterNew.TerritoryId as TerritoryId,
+		vEmployeeAll.Active as CreaterEmployeeStatus,
+		DAS_DD_Project.UserRole as CreatedRole	,
+		SS_Team.Name as Team, 
+		DAS_DD_Project.TeamId as TeamId, 
+		DAS_DD_ProjProduct.ProductId ,
+		DAS_DD_DASProject.CustomerName as Doctor , 
+		DAS_DD_DASProject.CustomerCity as City , 
+		DAS_DD_DASProject.AcademicSpeciality  AS AcademicService, 
+		DAS_DD_DASProject.Honorarium , 
+		DAS_DD_DASProject.NoofMonths  AS NoOfInstallement, 
+		DAS_DD_DASProject.MonthlyInstallments,
+		DAS_DD_Project.ProjectDuration AS DASDuration,
+		SS_Product_Setup.Product AS Product,
+		
+		ROW_NUMBER() OVER (PARTITION BY DAS_DD_DASProject.DasId ORDER BY DAS_DD_DASProject.CreatedOn DESC) AS rn
+
+	from DAS_DD_DASProject
+	INNER JOIN DAS_DD_Project  ON DAS_DD_Project.ProjectId = DAS_DD_DASProject.ProjectId
+	INNER JOIN tblTerritoryMasterNew  ON tblTerritoryMasterNew.TerritoryId = DAS_DD_DASProject.TerritoryId
+	INNER JOIN SS_Team  ON SS_Team.TeamId = DAS_DD_Project.TeamId
+	INNER JOIN vEmployeeAll  ON vEmployeeAll.EmpId = DAS_DD_Project.CreatedBy
+	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId = DAS_DD_Project.ProjectId
+	INNER JOIN SS_Product_Setup  ON SS_Product_Setup.ProductId = DAS_DD_ProjProduct.ProductID
+	INNER JOIN DAS_DD_TransactionLogTAB  ON DAS_DD_TransactionLogTAB.Code = DAS_DD_DASProject.DASId
+	Where DAS_DD_DASProject.ProjectStatusId in (SELECT N.value('.', 'INT') AS Value FROM @Xml.nodes('X') AS T(N) WHERE ISNUMERIC(N.value('.', 'VARCHAR(MAX)')) = 1) 
+	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
+	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId
+	)
+	SELECT
+			DASId,
+			ApprovalStatus,
+			CreatedOn,
+			CreatedBy
+			ProductId,
+			CreatedRole,
+			TerritoryId
+			Territory,
+			TeamId,
+			Team,
+			Doctor,
+			City,
+			AcademicService,
+			Honorarium,
+			NoOfInstallement,
+			MonthlyInstallments,
+			DASDuration,
+			Product
+		FROM
+			ListingDas
+		WHERE
+			rn = 1
+END
+GO
