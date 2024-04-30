@@ -89,7 +89,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
 
             }
@@ -226,7 +226,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
             }
             catch (Exception)

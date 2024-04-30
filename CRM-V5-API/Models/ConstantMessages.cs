@@ -10,6 +10,7 @@
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
+        public static readonly string CLIENTIP_FETCH_DETAIL_FAILED = "Unable to fetch the Client IP";
 
 
         public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";

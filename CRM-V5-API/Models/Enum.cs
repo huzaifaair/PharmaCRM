@@ -99,10 +99,10 @@
         SPO = 1,
         DSM = 2,
         SM = 3,
-        ProductManager = 4,
+        PM = 4,
         BUH = 5,
-        TeamHead = 6,
-        TeamDirector = 7
+        TH = 6,
+        TD = 7
     }
 
     public enum enRecordconsent

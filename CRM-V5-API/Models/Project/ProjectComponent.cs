@@ -148,8 +148,8 @@ namespace CRM_V5_API.Models.Project
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                    cmd.Parameters.AddWithValue("@Units", product.Units);
-                    cmd.Parameters.AddWithValue("@Value", product.Value);
+                    cmd.Parameters.AddWithValue("@Units", product.ExpectedSalesUnits);
+                    cmd.Parameters.AddWithValue("@Value", product.ExpectedSalesValue);
 
                     SqlParameter productIdParam = new SqlParameter("@ProductId", SqlDbType.Int);
                     productIdParam.Direction = ParameterDirection.Output;
@@ -349,8 +349,8 @@ namespace CRM_V5_API.Models.Project
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
                 cmd.Parameters.AddWithValue("@ProductId", product.ProductId);
-                cmd.Parameters.AddWithValue("@Units", product.Units);
-                cmd.Parameters.AddWithValue("@Value", product.Value);
+                cmd.Parameters.AddWithValue("@Units", product.ExpectedSalesUnits);
+                cmd.Parameters.AddWithValue("@Value", product.ExpectedSalesValue);
 
 
                 cmd.ExecuteNonQuery();
@@ -793,8 +793,8 @@ namespace CRM_V5_API.Models.Project
     public class ProjProd
     {
         public string ProductId { get; set; }
-        public int Units { get; set; }
-        public decimal Value { get; set; }
+        public int ExpectedSalesUnits { get; set; }
+        public decimal ExpectedSalesValue { get; set; }
         public List<CompetitorListForEdit> CompetitorProducts { get; set; }
     }
 
