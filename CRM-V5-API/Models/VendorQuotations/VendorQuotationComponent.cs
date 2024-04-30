@@ -47,11 +47,13 @@ namespace CRM_V5_API.Models.VendorQuotations
                 }
                 else if (enType == (int)enUnderApprovalProcess.finalApprovedBy)
                 {
-                    showAllDasquery = "select * from DAS_DD_DASProject JOIN DAS_DD_Project on DAS_DD_Project.ProjectId = DAS_DD_DASProject.ProjectId where DAS_DD_DASProject.ProjectStatusId = 3";
+                    showAllDasquery = "select ds.DASId,ds.CreatedBy,ds.createdon,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount from DAS_DD_DASProject ds " +
+                                        "JOIN DAS_DD_DASVendorQuotation vn on ds.DASId = vn.DASId JOIN DAS_DD_Project pr on pr.ProjectId = ds.ProjectId where ds.ProjectStatusId = 3";
                 }
                 else if (enType == (int)enUnderApprovalProcess.showAllApproved)
                 {
-                    showAllDasquery = "select * from DAS_DD_DASProject JOIN DAS_DD_Project on DAS_DD_Project.ProjectId = DAS_DD_DASProject.ProjectId where DAS_DD_DASProject.ProjectStatusId != 1 ";
+                    showAllDasquery = "select ds.DASId,ds.CreatedBy,ds.createdon,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount from DAS_DD_DASProject ds " +
+                                        "JOIN DAS_DD_DASVendorQuotation vn on ds.DASId = vn.DASId\r\nJOIN DAS_DD_Project pr on pr.ProjectId = ds.ProjectId where ds.ProjectStatusId != 1";
                 }
 
                 using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
@@ -62,12 +64,12 @@ namespace CRM_V5_API.Models.VendorQuotations
                         {
                             vendorQuotationUnderApproval quotationData = new vendorQuotationUnderApproval();
                             quotationData.DASID = Convert.ToInt32(reader["DASId"]);
-                            quotationData.DASCreatedBy = reader["ProjectCreatedBy"] == DBNull.Value ? "" : reader["ProjectCreatedBy"].ToString();
-                            quotationData.DASCreatedOn = reader["ProjectCreatedOn"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(reader["ProjectCreatedOn"]);
+                            quotationData.DASCreatedBy = reader["CreatedBy"] == DBNull.Value ? "" : reader["CreatedBy"].ToString();
+                            quotationData.DASCreatedOn = reader["CreatedOn"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(reader["CreatedOn"]);
                             quotationData.HonorariumAmount = Convert.ToDecimal(reader["Honorarium"]);
                             quotationData.Cheque = reader["TitleofAccount"] == DBNull.Value ? "" : reader["TitleofAccount"].ToString();
                             quotationData.PreferredVendor = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
-                            quotationData.LowestPrice = reader["VendorAmount"] == DBNull.Value ? 0: Convert.ToDecimal(reader["VendorAmount"]);
+                            quotationData.LowestPrice = reader["Amount"] == DBNull.Value ? 0: Convert.ToDecimal(reader["Amount"]);
 
                             vendorQuotation.Add(quotationData);
                         }
