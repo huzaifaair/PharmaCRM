@@ -36,14 +36,13 @@ namespace CRM_V5_API.Models.VendorQuotations
                 string showAllDasquery = string.Empty;
                 if (enType == (int)enUnderApprovalProcess.showAll)
                 {
-                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy AS ProjectCreatedBy, P.CreatedOn AS ProjectCreatedOn, P.Honorarium, P.TitleofAccount, V.Amount AS VendorAmount, V.Vendorname " +
-                                       "FROM DAS_DD_DASProject AS P LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId;";
+                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject P LEFT JOIN DAS_DD_Project " +
+                                        "DP ON DP.ProjectId = P.ProjectId LEFT JOIN DAS_DD_DASVendorQuotation V ON V.DASId = P.DASId";
                 }
                 else if (enType == (int)enUnderApprovalProcess.quotation)
                 {
-                    showAllDasquery = " SELECT P.DASId, DP.CreatedBy AS ProjectCreatedBy, P.CreatedOn AS ProjectCreatedOn, P.Honorarium, P.TitleofAccount, V.Amount AS VendorAmount, V.Vendorname " +
-                                        "FROM DAS_DD_DASProject AS P LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId " +
-                                        "AND P.ProjectStatusId IN(1,2,4,5,6,7); ";
+                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject AS P LEFT JOIN DAS_DD_Project AS DP " +
+                                       "ON DP.ProjectId = P.ProjectId LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId AND P.ProjectStatusId IN(1,2,4,5,6,7); ";
                 }
                 else if (enType == (int)enUnderApprovalProcess.finalApprovedBy)
                 {
@@ -53,7 +52,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 else if (enType == (int)enUnderApprovalProcess.showAllApproved)
                 {
                     showAllDasquery = "select ds.DASId,ds.CreatedBy,ds.createdon,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount from DAS_DD_DASProject ds " +
-                                        "JOIN DAS_DD_DASVendorQuotation vn on ds.DASId = vn.DASId\r\nJOIN DAS_DD_Project pr on pr.ProjectId = ds.ProjectId where ds.ProjectStatusId != 1";
+                                        "JOIN DAS_DD_DASVendorQuotation vn on ds.DASId = vn.DASId JOIN DAS_DD_Project pr on pr.ProjectId = ds.ProjectId where ds.ProjectStatusId != 1";
                 }
 
                 using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
