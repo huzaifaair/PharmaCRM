@@ -5,12 +5,7 @@ using System.Data.SqlClient;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Drawing;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using CRM_V5_API.Models.Product;
-using CRM_V5_API.Models.Modules.Setup;
-using Org.BouncyCastle.Ocsp;
-using Microsoft.IdentityModel.Tokens;
+using CRM_V5_API.Models.Project;
 
 namespace CRM_V5_API.Models.DAS
 {

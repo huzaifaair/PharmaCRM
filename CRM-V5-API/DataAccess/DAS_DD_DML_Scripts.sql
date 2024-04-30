@@ -221,57 +221,46 @@ END;
 GO
 
 CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
-    @ProjectStatusId INT,
-    @TeamId INT
+     @ProjectStatusId INT,
+    @TeamId INT	
 AS
-BEGIN
-     SELECT P.ProjectId, P.TerritoryId, P.SPO_Name,
-           p.CustomerName, p.CustomerCode, p.CustomerSpeciality, p.CustomerCity,
-           P.LastClosingMonth, P.TrackingRequest, P.ProjectDuration,
-           P.ProjectStatusId, P.RequestCreatedOn, P.CreatedBy,
-           PT.FK_TeamId,
-           ISNULL(T.Name, '') AS TeamName
-    FROM DAS_DD_Project AS P
-    JOIN DAS_DD_ProjTeams AS PT ON P.ProjectId = PT.FK_DAS_DD_ProjectId
-    LEFT JOIN SS_Team AS T ON PT.FK_TeamId = T.TeamId
-    WHERE P.ProjectStatusId = @ProjectStatusId
-      AND PT.FK_TeamId = @TeamId;
-END;
+	BEGIN
+
+				Select P.ProjectId, Pr.ProductID, cp.ProductId as CP_ID ,cp.ProductName as CP_NAME,cp.Units as Units ,tr.TerritoryName,p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality,p.CustomerCity		
+		, SS_Product_Setup.Product ,pr.Units,pr.Value,st.Name
+		from DAS_DD_Project as P
+
+		JOIN DAS_DD_ProjProduct Pr on  P.ProjectId = pr.ProjectId
+		JOIN DAS_DD_ProjTeams Prt on  p.ProjectId = Prt.FK_DAS_DD_ProjectId
+		JOIN DAS_DD_CompetitorProduct cp on pr.ProductId = cp.ProductId
+		JOIN tblTerritoryMasterNew tr on p.TerritoryId = tr.TerritoryId	
+		JOIN SS_Product_Setup on SS_Product_Setup.ProductID = Pr.ProductId
+		JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+		JOIN SS_Team  St on t.FK_TeamId= st.TeamId
+
+		where P.ProjectStatusId = 1 and Prt.FK_TeamId = 14
+		
+		AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);
+
+	END;
 GO
 
 
 
 -- added by : Muhammad Shoaib on 25 March 2024
 
+
 CREATE PROCEDURE DD_SP_UpdateProject
-    @SPO_Name NVARCHAR(100),
     @TerritoryId INT,
-    @CustomerName NVARCHAR(100),
-    @CustomerCode NVARCHAR(50),
-    @CustomerSpeciality NVARCHAR(50),
-    @CustomerCity NVARCHAR(50),
-    @LastClosingMonth DATE,
-    @TrackingRequest DATE,
-    @ProjectDuration INT,
+    @SPO_Name NVARCHAR(100),
     @ProjectStatusId INT,
-    @RequestCreatedOn DATE,
-    @CreatedBy NVARCHAR(50),
     @ProjectId INT
 AS
 BEGIN
     UPDATE DAS_DD_Project
     SET SPO_Name = @SPO_Name,
-        TerritoryId = @TerritoryId,
-        CustomerName = @CustomerName,
-        CustomerCode = @CustomerCode,
-        CustomerSpeciality = @CustomerSpeciality,
-        CustomerCity = @CustomerCity,
-        LastClosingMonth = @LastClosingMonth,
-        TrackingRequest = @TrackingRequest,
-        ProjectDuration = @ProjectDuration,
-        ProjectStatusId = @ProjectStatusId,
-        RequestCreatedOn = @RequestCreatedOn,
-         CreatedBy = @CreatedBy
+        TerritoryId = @TerritoryId, 
+        ProjectStatusId = @ProjectStatusId		
     WHERE ProjectId = @ProjectId;
 END;
 
@@ -291,6 +280,7 @@ BEGIN
     WHERE ProjectId = @ProjectId;
 END;
 GO
+
 CREATE PROCEDURE DD_SP_UpdateProjProduct
     @ProductId INT,
     @Units INT,
@@ -305,17 +295,23 @@ BEGIN
     WHERE ProjectId = @ProjectId;
 END;
 GO
+
 CREATE PROCEDURE DD_SP_UpdateCompetitorProduct
-    @ProductName NVARCHAR(100),
-    @Units INT,
-    @ProductId INT
+    @NewProductId VARCHAR(50),
+    @NewProductName VARCHAR(255),
+    @NewUnits DECIMAL(18, 2),
+    @NewProjectId INT
 AS
 BEGIN
     UPDATE DAS_DD_CompetitorProduct
-    SET ProductName = @ProductName,
-        Units = @Units
-    WHERE ProductId = @ProductId;
+    SET ProductId = @NewProductId,
+        ProductName = @NewProductName,
+        Units = @NewUnits,
+        projectId = @NewProjectId
+    WHERE Id = @NewProductId;
 END;
+
+
 GO
 
 CREATE PROCEDURE DD_SP_UpdateProjTeams
@@ -581,6 +577,269 @@ BEGIN
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
 END;
 GO
+
+--added by : Muhammad Shoaib on 25 April 2024
+
+
+
+CREATE PROCEDURE DD_SP_InsertProject
+(
+    @TerritoryId INT,
+    @SPO_Name NVARCHAR(100),
+    @CustomerName NVARCHAR(100),
+    @CustomerCode NVARCHAR(50),
+    @CustomerSpeciality NVARCHAR(100),
+    @CustomerCity NVARCHAR(100),
+    @LastClosingMonth DATETIME,
+    @TrackingRequest NVARCHAR(100),
+    @ProjectDuration INT,
+    @ProjectStatusId INT,
+    @CreatedBy NVARCHAR(50),
+    @RequestCreatedOn DATETIME,	
+    @ProjectId INT OUTPUT 
+
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+	
+	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn)
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn);
+	
+	SET @ProjectId = SCOPE_IDENTITY();
+
+
+END;
+
+
+CREATE TABLE DAS_DD_CompetitorProduct (
+    Id INT PRIMARY KEY IDENTITY(1, 1),
+    ProductId VARCHAR(50),
+    ProductName VARCHAR(255),
+    Units DECIMAL(18, 2),
+	projectId int foreign key references DAS_DD_Project(ProjectId))
+GO
+
+
+CREATE PROCEDURE DD_SP_InsertCompetitorProduct
+
+    @ProductId varchar(50),
+    @ProductName NVARCHAR(100),
+    @Units decimal(18,2),
+    @ProjectId int  
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (SELECT 1 FROM DAS_DD_Project WHERE ProjectId = @ProjectId)
+    BEGIN
+        INSERT INTO DAS_DD_CompetitorProduct (ProductId, ProductName, Units, projectId)
+        VALUES (@ProductId, @ProductName, @Units, @ProjectId);
+    END
+    ELSE
+    BEGIN
+        RAISERROR('Invalid ProjectId', 16, 1);
+        RETURN;
+    END
+END;
+GO
+
+
+
+CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId IN(1,2,4,5,6,7)and t.FK_TeamId = @TeamId and p.CreatedBy = 'spo'
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+	END
+	
+GO
+
+CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories_For_DSM
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId IN(1,2,4,5,6,7)and t.FK_TeamId = @TeamId and (p.CreatedBy = 'spo' OR p.CreatedBy ='dsm')
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+	END
+GO
+
+
+CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories_For_SM
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId IN(1,2,4,5,6,7)and t.FK_TeamId = @TeamId 
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+	END
+GO
+
+
+CREATE PROCEDURE DD_SP_GetApprovedProjects_For_SPO
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId = 3  AND t.FK_TeamId = @TeamId AND p.UserRole = 'spo' 
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+	END
+GO
+
+    
+CREATE PROCEDURE DD_SP_GetApprovedProjects_For_DSM
+@TeamId int
+As
+BEGIN
+	select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+	,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+
+	FROM DAS_DD_Project P
+	JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+	JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+	JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+	JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+	JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+	LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+	WHERE p.ProjectStatusId = 3  AND t.FK_TeamId = @TeamId AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
+	AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+END
+GO
+
+
+CREATE PROCEDURE DD_SP_GetApprovedProjects_For_SM
+@TeamId int
+As
+BEGIN
+	select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+	,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+
+	FROM DAS_DD_Project P
+	JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+	JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+	JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+	JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+	JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+	LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+	WHERE p.ProjectStatusId = 3  AND t.FK_TeamId = @TeamId 
+	AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+END
+GO
+
+
+
+CREATE PROCEDURE DD_SP_GetRejectProjects_For_SPO
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId IN(8, 9, 10, 11, 12, 13) AND t.FK_TeamId = @TeamId  AND p.UserRole = 'spo' 
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+	END
+GO
+
+
+CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId IN(8, 9, 10, 11, 12, 13) AND t.FK_TeamId = @TeamId  AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+END
+
+GO
+
+CREATE PROCEDURE DD_SP_GetRejectProjects_For_SM
+	@TeamId int
+	As
+	BEGIN
+		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
+		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
+	
+		FROM DAS_DD_Project P
+		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
+		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+
+		WHERE p.ProjectStatusId IN(8, 9, 10, 11, 12, 13)and t.FK_TeamId = @TeamId 
+		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
 
 --added by : Muhammad Areeb on 24 April 2024
 Create Procedure [dbo].[Get_DAS_SP_ForWEB]
