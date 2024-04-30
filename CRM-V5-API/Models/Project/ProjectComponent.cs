@@ -574,7 +574,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@Name", project.CustomerDetail.Name);
                 cmd.Parameters.AddWithValue("@Speciality", project.CustomerDetail.Speciality);
                 cmd.Parameters.AddWithValue("@Address", project.CustomerDetail.City);
-                cmd.Parameters.AddWithValue("@ProjectDuration", project.DasDuration);
+                cmd.Parameters.AddWithValue("@ProjectDuration", DBNull.Value);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatusId);
                 cmd.Parameters.AddWithValue("@CreatedBy", role);
                 cmd.Parameters.AddWithValue("@LastClosingMonth", DBNull.Value);
@@ -921,7 +921,6 @@ namespace CRM_V5_API.Models.Project
         public List<ProjectMedicalStore> MedicalStores { get; set; }
         public List<ProjProd> Products { get; set; }
         public List<ProjectTeam> SharedTeams { get; set; }
-        public int DasDuration { get; set; }
         public DateTime RequestCreatedOn { get; set; }
         public int ProjectStatusId { get; set; }
         public int ProjectId { get; set; }
