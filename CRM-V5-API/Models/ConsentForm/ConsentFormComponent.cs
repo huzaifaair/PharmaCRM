@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using CRM_V5_API.Claims;
+using CRM_V5_API.Models.Security;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.VisualBasic;
+using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using StackExchange.Redis;
 using System.Data;
@@ -81,7 +84,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@Designation", DBNull.Value);
                     cmd.Parameters.AddWithValue("@PersonName", DBNull.Value);
                 }
-                else if(type == (int)enConsentForm.RefusualComments)
+                else if (type == (int)enConsentForm.RefusualComments)
                 {
                     cmd.Parameters.AddWithValue("@UploadConsent", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Refusal", consentForm.Refusual);
@@ -96,12 +99,12 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@PersonName", consentForm.Name);
                 }
                 cmd.Parameters.AddWithValue("@DAS_ID", consentForm.DasId);
-                
+
                 cmd.ExecuteNonQuery();
             }
             return consentForm;
-        }        
-      
+        }
+
         public List<ConsentFormPolicyData> GetConsentFormPolicy(int type)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -115,7 +118,7 @@ namespace CRM_V5_API.Models.ConsentForm
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@nsType", type);
-                    
+
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -170,94 +173,150 @@ namespace CRM_V5_API.Models.ConsentForm
             return consentTypeList;
         }
 
-        public string getData(enRecordconsent consent, string role)
+        public object GetData(enRecordconsent consent, int type)
         {
-
-            char firstCharacter = role[0] ;
-
-
             if (consent == enRecordconsent.Supervisor)
             {
-                switch (role)
+                switch (type)
                 {
-                    case "spo":
-                        role = "SM";
-                        break;
-                    case "dsm":
-                        role = "DSM";
-                        break;
-                    case "sm":
-                        role = "PM";
-                        break;
-                    case "pm":
-                        role = "BUH";
-                        break;
-                    case "buh":
-                        role = "TH";
-                        break;
-                    case "th":
-                        role = "TD";
-                        break;
-                    case "td":
-                        role = "";
-                        break;
+                    case (int)enRoles.SPO :
+                        return type == (int)enRoles.SPO ? enRoles.DSM : "";
+                    case (int)enRoles.DSM :
+                        return type == (int)enRoles.DSM ? enRoles.SM : "";
+                    case (int)enRoles.SM:
+                        return type == (int)enRoles.SM ? enRoles.PM : "";
+                    case (int)enRoles.PM:
+                        return type == (int)enRoles.PM ? enRoles.BUH : "";
+                    case (int)enRoles.BUH:
+                        return type == (int)enRoles.BUH ? enRoles.TH : "";
+                    case (int)enRoles.TH:
+                        return type == (int)enRoles.TH ? enRoles.TD : "";
+                    case (int)enRoles.TD:
+                        return "";
                 }
             }
             else if (consent == enRecordconsent.Role)
             {
+                List<string> roles = new List<string>();
 
+                switch (type)
+                {
+                    case (int)enRoles.SPO:
+                        roles.AddRange(new string[] {enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString()});
+                        break;
+                    case (int)enRoles.DSM:
+                        roles.AddRange(new string[] { enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        break;
+                    case (int)enRoles.SM:
+                        roles.AddRange(new string[] {enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        break;
+                    case (int)enRoles.PM:
+                        roles.AddRange(new string[] {enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        break;
+                    case (int)enRoles.BUH:
+                        roles.AddRange(new string[] {enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        break;
+                    case (int)enRoles.TH:
+                        roles.AddRange(new string[] {enRoles.TD.ToString() });
+                        break;
+                    case (int)enRoles.TD:
+                        roles.Add("");
+                        break;
+                    default:
+                        roles.Add("");
+                        break;
+                }
+                return roles;
             }
-            return role;
+            else if (consent == enRecordconsent.Name)
+            {
+                List<employeeData> empData = new List<employeeData>();
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+
+                string getEmpDataSP = "DD_SP_GetEmployeeData_Against_Role";
+
+                SqlConnection con = new SqlConnection(connectionString);
+                SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
+
+                con.Open();
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ntype", type);
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        employeeData emp = new employeeData();
+                        emp.EmpId = Convert.ToInt32(reader["EmpId"]);
+                        emp.Name = reader["Name"].ToString();
+                        emp.Email = reader["Email"].ToString();
+                        emp.Designation = reader["Designation"].ToString();
+
+                        empData.Add(emp);
+                    }
+                }
+
+                return empData;
+            }
+            return null;
         }
 
 
-
-        public class selectListedItem
-        {
-            public int role { get; set; }
-            public string Value { get; set; }
-
-        }
-        public class ConsentForm
-        {
-            public string UploadConsent { get; set; }
-            public string Refusual { get; set; }
-            public string Designation { get; set; }
-            public string Name { get; set; }
-            public int DasId { get; set; }
-
-        }
-
-        public class GetConsentFormPolicyData
-        {
-            public int DasId { get; set; }
-            public string Team { get; set; }
-            public string Territory { get; set; }
-            public string SPO { get; set; }
-            public string CustomerName { get; set; }
-            public string City { get; set; }
-            public decimal HonorariumAmount { get; set; }
-            public DateTime DASApprovedOn { get; set; }
-
-        }
-
-
-
-        public class ConsentFormPolicyData
-        {
-            public int DasId { get; set; }
-            public string Team { get; set; }
-            public string Territory { get; set; }
-            public string SPO { get; set; }
-            public string CustomerName { get; set; }
-            public string City { get; set; }
-            public decimal HonorariumAmount { get; set; }
-            public DateTime DASApprovedOn { get; set; }
-            public string UploadConsent { get; set; }
-            public string Refusual { get; set; }
-            public string Designation { get; set; }
-            public string Name { get; set; }
-        }
 
     }
+
+    public class employeeData
+    {
+        public int EmpId { get; set; }
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public string Designation { get; set; }
+    }
+
+    public class selectListedItem
+    {
+        public int role { get; set; }
+        public string Value { get; set; }
+
+    }
+    public class ConsentForm
+    {
+        public string UploadConsent { get; set; }
+        public string Refusual { get; set; }
+        public string Designation { get; set; }
+        public string Name { get; set; }
+        public int DasId { get; set; }
+
+    }
+
+    public class GetConsentFormPolicyData
+    {
+        public int DasId { get; set; }
+        public string Team { get; set; }
+        public string Territory { get; set; }
+        public string SPO { get; set; }
+        public string CustomerName { get; set; }
+        public string City { get; set; }
+        public decimal HonorariumAmount { get; set; }
+        public DateTime DASApprovedOn { get; set; }
+
+    }
+
+
+    public class ConsentFormPolicyData
+    {
+        public int DasId { get; set; }
+        public string Team { get; set; }
+        public string Territory { get; set; }
+        public string SPO { get; set; }
+        public string CustomerName { get; set; }
+        public string City { get; set; }
+        public decimal HonorariumAmount { get; set; }
+        public DateTime DASApprovedOn { get; set; }
+        public string UploadConsent { get; set; }
+        public string Refusual { get; set; }
+        public string Designation { get; set; }
+        public string Name { get; set; }
+    }
+
 }

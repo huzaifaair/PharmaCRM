@@ -344,7 +344,7 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
-    @AcademicSpeciality NVARCHAR(100),
+       @AcademicSpeciality NVARCHAR(100),
     @PlannedExecutionDate DATE,
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
@@ -356,6 +356,7 @@ CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
     @TitleofAccount NVARCHAR(100),
     @ProjectId INT,
     @ProjectStatusId INT,
+    @DsDuration NVARCHAR(7),
     @DASId INT OUTPUT
 AS
 BEGIN
@@ -364,15 +365,16 @@ BEGIN
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
         AcademicSpeciality, PlannedExecutionDate, Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
-        ProjectStatusId
+        ProjectStatusId, DsDuration 
     )
     VALUES (
         @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
         @PaymentMode, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @ProjectId,
-        @ProjectStatusId
+        @ProjectStatusId, @DsDuration 
     );
     SET @DASId = SCOPE_IDENTITY();
 END
+GO
 
 
 
@@ -840,6 +842,37 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_SM
 
 		WHERE p.ProjectStatusId IN(8, 9, 10, 11, 12, 13)and t.FK_TeamId = @TeamId 
 		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+
+END
+GO
+
+
+--added by : Muhammad Shoaib on 30 April 2024
+
+CREATE PROCEDURE DD_SP_GetEmployeeData_Against_Role
+	@ntype int
+AS
+	BEGIN
+		if(@ntype =1)
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
+			WHERE Designation IN ('District Sales Manager', 'Sales Manager', 'Business Unit Head', 'Product Manager', 'Team Head', 'Team Director');
+		else if(@ntype=2)
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
+			WHERE Designation IN ('Sales Manager', 'Business Unit Head', 'Product Manager', 'Team Head', 'Team Director');
+		else if(@ntype=3)
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
+			WHERE Designation IN ('Product Manager', 'Business Unit Head', 'Team Head', 'Team Director');
+		else if(@ntype=4)
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
+			WHERE Designation IN ('Business Unit Head', 'Team Head', 'Team Director');
+		else if(@ntype=5)
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
+			WHERE Designation IN ('Team Head', 'Team Director');		
+		else if(@ntype=6)
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
+			WHERE Designation IN ('Team Director');		
+	END
+GO
 
 --added by : Muhammad Areeb on 24 April 2024
 Create Procedure [dbo].[Get_DAS_SP_ForWEB]
