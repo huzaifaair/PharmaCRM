@@ -888,8 +888,10 @@ AS
 				prj.ProjectStatusId AS ApprovalStatus,
 				pp.ProductId,
 				prj.UserRole AS CreatedRole,
+				vEmployeeAll.Name as CreatedBy,
 				tmn.TerritoryName AS Territory,
 				prj.TeamName AS Team,
+				vEmployeeAll.Active as CreaterEmployeeStatus,
 				prj.CustomerName AS Doctor,
 				prj.CustomerCity AS City,
 				ddp.AcademicSpeciality AS AcademicService,
@@ -907,6 +909,8 @@ AS
 				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
 			INNER JOIN 
 				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+			INNER JOIN 
+				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
 			INNER JOIN 
 				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
 			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
@@ -920,8 +924,10 @@ AS
 				prj.ProjectStatusId AS ApprovalStatus,
 				pp.ProductId,
 				prj.UserRole AS CreatedRole,
+				vEmployeeAll.Name as CreatedBy,
 				tmn.TerritoryName AS Territory,
 				prj.TeamName AS Team,
+				vEmployeeAll.Active as CreaterEmployeeStatus,
 				prj.CustomerName AS Doctor,
 				prj.CustomerCity AS City,
 				ddp.AcademicSpeciality AS AcademicService,
@@ -939,6 +945,8 @@ AS
 				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
 			INNER JOIN 
 				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+			INNER JOIN 
+				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
 			INNER JOIN 
 				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
 			WHERE 
@@ -962,8 +970,10 @@ AS
 				prj.ProjectStatusId AS ApprovalStatus,
 				pp.ProductId,
 				prj.UserRole AS CreatedRole,
+				vEmployeeAll.Name as CreatedBy,
 				tmn.TerritoryName AS Territory,
 				prj.TeamName AS Team,
+				vEmployeeAll.Active as CreaterEmployeeStatus,
 				prj.CustomerName AS Doctor,
 				prj.CustomerCity AS City,
 				ddp.AcademicSpeciality AS AcademicService,
@@ -979,6 +989,8 @@ AS
 				DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
 			INNER JOIN 
 				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+			INNER JOIN 
+				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
 			INNER JOIN 
 				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
 			INNER JOIN 

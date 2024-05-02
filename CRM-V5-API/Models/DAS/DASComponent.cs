@@ -336,8 +336,11 @@ namespace CRM_V5_API.Models.DAS
                             das.DASID = (int)reader["DasId"];
                             das.ProjectId = (int)reader["ProjectId"];
                             das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ?  DateTime.Parse("01/01/1999") :  (DateTime)reader["CreatedOn"];
+                            //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
                             das.CreatedRole = reader["CreatedRole"].ToString()!;
+                            das.CreatedBy = reader["CreatedBy"].ToString()!;
+                            das.CreaterEmployeeStatus = reader["CreaterEmployeeStatus"].ToString()!;
                             das.TerritoryName = reader["Territory"].ToString()!;
                             das.Team = reader["Team"].ToString()!;
                             das.Doctor = reader["Doctor"].ToString()!;
@@ -454,6 +457,7 @@ namespace CRM_V5_API.Models.DAS
                             das.DASID = (int)reader["DASId"];
                             das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ? DateTime.Parse("01/01/1999") : (DateTime)reader["CreatedOn"];
                             das.CreatedBy = reader["CreatedBy"].ToString()!;
+                            //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;
                             das.CreaterEmployeeStatus = reader["CreaterEmployeeStatus"].ToString()!;
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
                             das.CreatedRole = reader["CreatedRole"].ToString()!;
@@ -587,6 +591,9 @@ namespace CRM_V5_API.Models.DAS
         public int DASID { get; set; }
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
+        public string CreatedBy { get; set; }
+        public string TeamShare { get; set; } = string.Empty;
+        public string CreaterEmployeeStatus { get; set; }
         public enProjectStatus ApprovalStatus { get; set; }
         public string CreatedRole { get; set; } = string.Empty;
         public string TerritoryName { get; set; } = string.Empty;
@@ -611,6 +618,7 @@ namespace CRM_V5_API.Models.DAS
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
         public enProjectStatus ApprovalStatus { get; set; }
+        public string TeamShare { get; set; } = string.Empty;
         public string CreatedRole { get; set; } = string.Empty;
         public string Territory { get; set; } = string.Empty;
         public string CreaterEmployeeStatus { get; set; }
