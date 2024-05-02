@@ -208,7 +208,7 @@ public class DASController : ControllerBase
 
 
     [HttpGet("GetDasForWeb")]
-    public IActionResult GetDasForWeb(int enDASFilter ,  int EmpId , string CreaterRole = "sm")
+    public IActionResult GetDasForWeb(int enDASFilter , string CreaterRole = "sm")
     {
         try
         {
@@ -220,7 +220,7 @@ public class DASController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var FilterDas =  new DASComponent(_configuration).GetFilterationDAS(enDASFilter ,  EmpId , CreaterRole);
+                var FilterDas =  new DASComponent(_configuration).GetFilterationDAS(enDASFilter , CreaterRole);
                 return Ok(FilterDas);
             }
             else
@@ -233,7 +233,7 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-    [HttpGet("DasApprovedOrRejectForWeb")]
+    [HttpPost("DasApprovedOrRejectForWeb")]
     public IActionResult DasApprovedOrRejectForWeb([FromBody] List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
     {
         try
@@ -260,7 +260,7 @@ public class DASController : ControllerBase
         }
     }
     [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
-    public IActionResult DasUserWiseApprovedOrRejectForWeb(int empId , string TerritoryId,  string CreaterRole = "sm" ,  string ApprovalStatus = "All" , string TeamId = "All")
+    public IActionResult DasUserWiseApprovedOrRejectForWeb(int empId , string TerritoryId = "All" ,  string CreaterRole = "sm" ,  string ApprovalStatus = "All" , string TeamId = "All")
     {
         try
         {
