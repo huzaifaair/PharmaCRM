@@ -884,189 +884,151 @@ AS
 	BEGIN
 		IF @enDasFilter = 1
 		BEGIN
-				WITH LatestProjects AS (
-						SELECT 
-							ddp.DasId, 
-							ddp.ProjectId, 
-							ddp.CreatedOn,
-							prj.ProjectStatusId AS ApprovalStatus,
-							pp.ProductId,
-							prj.UserRole AS CreatedRole,
-							tmn.TerritoryName AS Territory,
-							prj.TeamName AS Team,
-							prj.CustomerName AS Doctor,
-							prj.CustomerCity AS City,
-							ddp.AcademicSpeciality AS AcademicService,
-							ddp.Honorarium,
-							ddp.NoofMonths AS NoOfInstallement,
-							ddp.MonthlyInstallments,
-							prj.ProjectDuration AS DASDuration,
-							prod.Product AS Product,
-							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
-						FROM 
-							DAS_DD_DASProject ddp
-						INNER JOIN 
-							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
-						INNER JOIN 
-							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
-						INNER JOIN 
-							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
-						INNER JOIN 
-							SS_Product_Setup prod ON pp.ProductId = prod.ProductID
-						)
-						SELECT
-							DasId,
-							ProjectId,
-							CreatedOn,
-							ApprovalStatus,
-							ProductId,
-							CreatedRole,
-							Territory,
-							Team,
-							Doctor,
-							City,
-							AcademicService,
-							Honorarium,
-							NoOfInstallement,
-							MonthlyInstallments,
-							DASDuration,
-							Product
-						FROM
-							LatestProjects
-						WHERE
-							rn = 1;
+			SELECT 
+				ddp.DasId, 
+				ddp.ProjectId, 
+				ddp.CreatedOn,
+				prj.ProjectStatusId AS ApprovalStatus,
+				pp.ProductId,
+				prj.UserRole AS CreatedRole,
+				vEmployeeAll.Name as CreatedBy,
+				tmn.TerritoryName AS Territory,
+				prj.TeamName AS Team,
+				vEmployeeAll.Active as CreaterEmployeeStatus,
+				prj.CustomerName AS Doctor,
+				prj.CustomerCity AS City,
+				ddp.AcademicSpeciality AS AcademicService,
+				ddp.Honorarium,
+				ddp.NoofMonths AS NoOfInstallement,
+				ddp.MonthlyInstallments,
+				prj.ProjectDuration AS DASDuration,
+				prod.Product AS Product,
+				lastEmp.Name as LastApprovedBy ,
+				trans.DataEntryDateTime as LastApprovedOn,
+				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+			FROM 
+				DAS_DD_DASProject ddp
+			INNER JOIN 
+				DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+			INNER JOIN 
+				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+			INNER JOIN 
+				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+			INNER JOIN 
+				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
+			INNER JOIN 
+				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+			INNER JOIN 
+				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 
+				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 		END
 		ELSE IF @enDasFilter = 2
 		BEGIN
-			WITH LatestProjects AS (
-						SELECT 
-							ddp.DasId, 
-							ddp.ProjectId, 
-							ddp.CreatedOn,
-							prj.ProjectStatusId AS ApprovalStatus,
-							pp.ProductId,
-							prj.UserRole AS CreatedRole,
-							tmn.TerritoryName AS Territory,
-							prj.TeamName AS Team,
-							prj.CustomerName AS Doctor,
-							prj.CustomerCity AS City,
-							ddp.AcademicSpeciality AS AcademicService,
-							ddp.Honorarium,
-							ddp.NoofMonths AS NoOfInstallement,
-							ddp.MonthlyInstallments,
-							prj.ProjectDuration AS DASDuration,
-							prod.Product AS Product,
-							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
-						FROM 
-							DAS_DD_DASProject ddp
-						INNER JOIN 
-							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
-						INNER JOIN 
-							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
-						INNER JOIN 
-							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
-						INNER JOIN 
-							SS_Product_Setup prod ON pp.ProductId = prod.ProductID
-						WHERE 
-							ddp.ProjectId IN (
-								SELECT 
-									FK_DAS_DD_ProjectId 
-								FROM 
-									DAS_DD_ProjTeams 
-								GROUP BY 
-									FK_DAS_DD_ProjectId 
-								HAVING 
-									COUNT(DISTINCT FK_TeamId) = 1
-							) 
-						)
-						SELECT
-							DasId,
-							ProjectId,
-							CreatedOn,
-							ApprovalStatus,
-							ProductId,
-							CreatedRole,
-							Territory,
-							Team,
-							Doctor,
-							City,
-							AcademicService,
-							Honorarium,
-							NoOfInstallement,
-							MonthlyInstallments,
-							DASDuration,
-							Product
-						FROM
-							LatestProjects
-						WHERE
-							rn = 1;
-
+			SELECT 
+				ddp.DasId, 
+				ddp.ProjectId, 
+				ddp.CreatedOn,
+				prj.ProjectStatusId AS ApprovalStatus,
+				pp.ProductId,
+				prj.UserRole AS CreatedRole,
+				vEmployeeAll.Name as CreatedBy,
+				tmn.TerritoryName AS Territory,
+				prj.TeamName AS Team,
+				vEmployeeAll.Active as CreaterEmployeeStatus,
+				prj.CustomerName AS Doctor,
+				prj.CustomerCity AS City,
+				ddp.AcademicSpeciality AS AcademicService,
+				ddp.Honorarium,
+				ddp.NoofMonths AS NoOfInstallement,
+				ddp.MonthlyInstallments,
+				prj.ProjectDuration AS DASDuration,
+				prod.Product AS Product,
+				lastEmp.Name as LastApprovedBy ,
+				trans.DataEntryDateTime as LastApprovedOn,
+				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+			FROM 
+				DAS_DD_DASProject ddp
+			INNER JOIN 
+				DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+			INNER JOIN 
+				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+			INNER JOIN 
+				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+			INNER JOIN 
+				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
+			INNER JOIN 
+				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+			INNER JOIN 
+				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 
+				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			WHERE 
+				ddp.ProjectId IN (
+					SELECT 
+						FK_DAS_DD_ProjectId 
+					FROM 
+						DAS_DD_ProjTeams 
+					GROUP BY 
+						FK_DAS_DD_ProjectId 
+					HAVING 
+						COUNT(DISTINCT FK_TeamId) = 1
+				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) 
+				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 		END
 		ELSE
 		BEGIN
-			WITH LatestProjects AS (
-						SELECT 
-							ddp.DasId, 
-							ddp.ProjectId, 
-							ddp.CreatedOn,
-							prj.ProjectStatusId AS ApprovalStatus,
-							pp.ProductId,
-							prj.UserRole AS CreatedRole,
-							tmn.TerritoryName AS Territory,
-							prj.TeamName AS Team,
-							prj.CustomerName AS Doctor,
-							prj.CustomerCity AS City,
-							ddp.AcademicSpeciality AS AcademicService,
-							ddp.Honorarium,
-							ddp.NoofMonths AS NoOfInstallement,
-							ddp.MonthlyInstallments,
-							prj.ProjectDuration AS DASDuration,
-							prod.Product AS Product,
-							ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
-						FROM 
-							DAS_DD_DASProject ddp
-						INNER JOIN 
-							DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
-						INNER JOIN 
-							tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
-						INNER JOIN 
-							DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
-						INNER JOIN 
-							SS_Product_Setup prod ON pp.ProductId = prod.ProductID
-						WHERE 
-							ddp.ProjectId IN (
-								SELECT 
-									FK_DAS_DD_ProjectId 
-								FROM 
-									DAS_DD_ProjTeams 
-								GROUP BY 
-									FK_DAS_DD_ProjectId 
-								HAVING 
-									COUNT(DISTINCT FK_TeamId) > 1
-							) 
-						)
-						SELECT
-							DasId,
-							ProjectId,
-							CreatedOn,
-							ApprovalStatus,
-							ProductId,
-							CreatedRole,
-							Territory,
-							Team,
-							Doctor,
-							City,
-							AcademicService,
-							Honorarium,
-							NoOfInstallement,
-							MonthlyInstallments,
-							DASDuration,
-							Product
-						FROM
-							LatestProjects
-						WHERE
-							rn = 1;
-
+			SELECT 
+				ddp.DasId, 
+				ddp.ProjectId, 
+				ddp.CreatedOn,
+				prj.ProjectStatusId AS ApprovalStatus,
+				pp.ProductId,
+				prj.UserRole AS CreatedRole,
+				vEmployeeAll.Name as CreatedBy,
+				tmn.TerritoryName AS Territory,
+				prj.TeamName AS Team,
+				vEmployeeAll.Active as CreaterEmployeeStatus,
+				prj.CustomerName AS Doctor,
+				prj.CustomerCity AS City,
+				ddp.AcademicSpeciality AS AcademicService,
+				ddp.Honorarium,
+				ddp.NoofMonths AS NoOfInstallement,
+				ddp.MonthlyInstallments,
+				prj.ProjectDuration AS DASDuration,
+				prod.Product AS Product,
+				lastEmp.Name as LastApprovedBy ,
+				trans.DataEntryDateTime as LastApprovedOn,
+				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+			FROM 
+				DAS_DD_DASProject ddp
+			INNER JOIN 
+				DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+			INNER JOIN 
+				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+			INNER JOIN 
+				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
+			INNER JOIN 
+				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+			INNER JOIN 
+				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+			INNER JOIN 
+				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 
+				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			WHERE 
+				ddp.ProjectId IN (
+					SELECT 
+						FK_DAS_DD_ProjectId 
+					FROM 
+						DAS_DD_ProjTeams 
+					GROUP BY 
+						FK_DAS_DD_ProjectId 
+					HAVING 
+						COUNT(DISTINCT FK_TeamId) > 1
+				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
+				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 		END	
 	END
 GO
@@ -1114,12 +1076,10 @@ Create Procedure [dbo].[Get_UserWiseDAS_SP_ForWEB]
 @ProjectStatusIds varchar(50)
 AS 
 BEGIN
-
 	DECLARE @Xml AS XML = CAST(('<X>' + REPLACE(@ProjectStatusIds, ',', '</X><X>') + '</X>') AS XML);
-
-	With ListingDas As(
 	Select 
 		DAS_DD_DASProject.DASId ,
+		DAS_DD_Project.ProjectId , 
 		DAS_DD_DASProject.ProjectStatusId as ApprovalStatus, 
 		DAS_DD_DASProject.CreatedOn ,
 		vEmployeeAll.Name as CreatedBy ,
@@ -1138,7 +1098,8 @@ BEGIN
 		DAS_DD_DASProject.MonthlyInstallments,
 		DAS_DD_Project.ProjectDuration AS DASDuration,
 		SS_Product_Setup.Product AS Product,
-		
+		Lastemp.Name AS LastApprovedBy,
+		DAS_DD_TransactionLogTAB.DataEntryDateTime AS LastApprovedOn,
 		ROW_NUMBER() OVER (PARTITION BY DAS_DD_DASProject.DasId ORDER BY DAS_DD_DASProject.CreatedOn DESC) AS rn
 
 	from DAS_DD_DASProject
@@ -1146,36 +1107,13 @@ BEGIN
 	INNER JOIN tblTerritoryMasterNew  ON tblTerritoryMasterNew.TerritoryId = DAS_DD_DASProject.TerritoryId
 	INNER JOIN SS_Team  ON SS_Team.TeamId = DAS_DD_Project.TeamId
 	INNER JOIN vEmployeeAll  ON vEmployeeAll.EmpId = DAS_DD_Project.CreatedBy
-	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId = DAS_DD_Project.ProjectId
+	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId =DAS_DD_Project.ProjectId
 	INNER JOIN SS_Product_Setup  ON SS_Product_Setup.ProductId = DAS_DD_ProjProduct.ProductID
 	INNER JOIN DAS_DD_TransactionLogTAB  ON DAS_DD_TransactionLogTAB.Code = DAS_DD_DASProject.DASId
+	INNER JOIN vEmployeeAll Lastemp  ON Lastemp.EmpId = DAS_DD_TransactionLogTAB.EmpId
 	Where DAS_DD_DASProject.ProjectStatusId in (SELECT N.value('.', 'INT') AS Value FROM @Xml.nodes('X') AS T(N) WHERE ISNUMERIC(N.value('.', 'VARCHAR(MAX)')) = 1) 
 	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
-	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId
-	)
-	SELECT
-			DASId,
-			ApprovalStatus,
-			CreatedOn,
-			CreatedBy
-			ProductId,
-			CreatedRole,
-			TerritoryId
-			Territory,
-			TeamId,
-			Team,
-			Doctor,
-			City,
-			AcademicService,
-			Honorarium,
-			NoOfInstallement,
-			MonthlyInstallments,
-			DASDuration,
-			Product
-		FROM
-			ListingDas
-		WHERE
-			rn = 1
+	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId And DAS_DD_TransactionLogTAB.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 END
 GO
 
