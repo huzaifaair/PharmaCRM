@@ -900,6 +900,8 @@ AS
 				ddp.MonthlyInstallments,
 				prj.ProjectDuration AS DASDuration,
 				prod.Product AS Product,
+				lastEmp.Name as LastApprovedBy ,
+				trans.DataEntryDateTime as LastApprovedOn,
 				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
 			FROM 
 				DAS_DD_DASProject ddp
@@ -913,7 +915,11 @@ AS
 				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
 			INNER JOIN 
 				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
-			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
+			INNER JOIN 
+				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 
+				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 		END
 		ELSE IF @enDasFilter = 2
 		BEGIN
@@ -936,6 +942,8 @@ AS
 				ddp.MonthlyInstallments,
 				prj.ProjectDuration AS DASDuration,
 				prod.Product AS Product,
+				lastEmp.Name as LastApprovedBy ,
+				trans.DataEntryDateTime as LastApprovedOn,
 				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
 			FROM 
 				DAS_DD_DASProject ddp
@@ -949,6 +957,10 @@ AS
 				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
 			INNER JOIN 
 				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+			INNER JOIN 
+				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 
+				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
 			WHERE 
 				ddp.ProjectId IN (
 					SELECT 
@@ -959,7 +971,8 @@ AS
 						FK_DAS_DD_ProjectId 
 					HAVING 
 						COUNT(DISTINCT FK_TeamId) = 1
-				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
+				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) 
+				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 		END
 		ELSE
 		BEGIN
@@ -982,6 +995,8 @@ AS
 				ddp.MonthlyInstallments,
 				prj.ProjectDuration AS DASDuration,
 				prod.Product AS Product,
+				lastEmp.Name as LastApprovedBy ,
+				trans.DataEntryDateTime as LastApprovedOn,
 				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
 			FROM 
 				DAS_DD_DASProject ddp
@@ -995,6 +1010,10 @@ AS
 				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
 			INNER JOIN 
 				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+			INNER JOIN 
+				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 
+				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
 			WHERE 
 				ddp.ProjectId IN (
 					SELECT 
@@ -1006,6 +1025,7 @@ AS
 					HAVING 
 						COUNT(DISTINCT FK_TeamId) > 1
 				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
+				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 		END	
 	END
 GO
@@ -1075,7 +1095,8 @@ BEGIN
 		DAS_DD_DASProject.MonthlyInstallments,
 		DAS_DD_Project.ProjectDuration AS DASDuration,
 		SS_Product_Setup.Product AS Product,
-		
+		Lastemp.Name AS LastApprovedBy,
+		DAS_DD_TransactionLogTAB.DataEntryDateTime AS LastApprovedOn,
 		ROW_NUMBER() OVER (PARTITION BY DAS_DD_DASProject.DasId ORDER BY DAS_DD_DASProject.CreatedOn DESC) AS rn
 
 	from DAS_DD_DASProject
@@ -1086,8 +1107,9 @@ BEGIN
 	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId =DAS_DD_Project.ProjectId
 	INNER JOIN SS_Product_Setup  ON SS_Product_Setup.ProductId = DAS_DD_ProjProduct.ProductID
 	INNER JOIN DAS_DD_TransactionLogTAB  ON DAS_DD_TransactionLogTAB.Code = DAS_DD_DASProject.DASId
+	INNER JOIN vEmployeeAll Lastemp  ON Lastemp.EmpId = DAS_DD_TransactionLogTAB.EmpId
 	Where DAS_DD_DASProject.ProjectStatusId in (SELECT N.value('.', 'INT') AS Value FROM @Xml.nodes('X') AS T(N) WHERE ISNUMERIC(N.value('.', 'VARCHAR(MAX)')) = 1) 
 	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
-	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId
+	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId And DAS_DD_TransactionLogTAB.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 END
 GO

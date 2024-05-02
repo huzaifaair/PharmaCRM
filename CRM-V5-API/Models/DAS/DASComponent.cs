@@ -350,6 +350,8 @@ namespace CRM_V5_API.Models.DAS
                             das.MonthlyInstallments = (decimal)reader["MonthlyInstallments"];
                             das.DASDuration = (int)reader["DASDuration"];
                             das.Honorarium = (decimal)reader["Honorarium"];
+                            das.LastApprovedBy = reader["LastApprovedBy"].ToString()!;
+                            das.LastApprovedOn = reader.IsDBNull(reader.GetOrdinal("LastApprovedOn")) ?  DateTime.Parse("01/01/1999") :  (DateTime)reader["LastApprovedOn"];
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
                             string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
@@ -474,6 +476,9 @@ namespace CRM_V5_API.Models.DAS
                             das.TeamId = reader["TeamId"].ToString()!;
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
+                            das.LastApprovedBy = reader["LastApprovedBy"].ToString()!;
+                            das.LastApprovedOn = reader.IsDBNull(reader.GetOrdinal("LastApprovedOn")) ? DateTime.Parse("01/01/1999") : (DateTime)reader["LastApprovedOn"];
+
                             string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
                             Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
                             if (product == null)
@@ -610,6 +615,8 @@ namespace CRM_V5_API.Models.DAS
         public decimal? AvgSales6Months  { get; set; }
         public decimal? AvgSalesperMonthMonths { get; set; }
         public decimal? SalesTargetPerMonth { get; set; } = 0;
+        public string LastApprovedBy { get; set; }
+        public DateTime LastApprovedOn { get; set; }
     }
 
     public class GET_DAS_DD_UserWise
@@ -637,6 +644,8 @@ namespace CRM_V5_API.Models.DAS
         public string TeamId { get; set; }
         public string TerritoryId { get; set; }
         public decimal? SalesTargetPerMonth { get; set; } = 0;
+        public string LastApprovedBy { get; set; }
+        public DateTime LastApprovedOn { get; set; }
     }
     public class Quotation
     {
