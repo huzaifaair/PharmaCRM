@@ -284,7 +284,7 @@ namespace CRM_V5_API.Models.DAS
         {
             byte[] imageData = Convert.FromBase64String(base64ImageData);
             string fileName = $"{Guid.NewGuid()}.jpeg";
-            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Images", fileName);
+            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);
 
             File.WriteAllBytes(filePath, imageData);
 
