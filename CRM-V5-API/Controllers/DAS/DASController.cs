@@ -233,7 +233,7 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-    [HttpGet("DasApprovedOrRejectForWeb")]
+    [HttpPost("DasApprovedOrRejectForWeb")]
     public IActionResult DasApprovedOrRejectForWeb([FromBody] List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
     {
         try
