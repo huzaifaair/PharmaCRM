@@ -117,5 +117,12 @@
         Name = 3
     }
 
+    public enum enBeneficiary
+    {
+        Doctor,
+        Employee,
+        VendorLocal,
+        VendorHeadOffice
+    }
 
 }

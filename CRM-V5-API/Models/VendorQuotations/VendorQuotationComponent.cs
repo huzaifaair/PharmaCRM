@@ -1,4 +1,5 @@
-﻿using CRM_V5_API.Models.Product;
+﻿using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Org.BouncyCastle.Bcpg.Sig;
 using Org.BouncyCastle.Ocsp;
@@ -80,6 +81,7 @@ namespace CRM_V5_API.Models.VendorQuotations
         }
         public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
+            DASComponent dc = new DASComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, DASId) " +
                                  "VALUES (@Vendorname, @Amount, @FilePath, @IsRecommended, @DASId);";
@@ -93,11 +95,12 @@ namespace CRM_V5_API.Models.VendorQuotations
             {
                 //string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(item.Attacthments.FileName);
                 //string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-                
+
                 //using (var fileStream = new FileStream(filePath, FileMode.Create))
                 //{
                 //    item.Attacthments.CopyTo(fileStream);
                 //}
+                var file = dc.SaveImage(item.Attacthments);
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {

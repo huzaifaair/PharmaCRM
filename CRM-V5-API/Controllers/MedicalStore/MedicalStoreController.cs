@@ -71,6 +71,29 @@ namespace CRM_V5_API.Controllers.MedicalStore
             }
         }
 
+        [HttpGet("GetDoctorDetailForApp")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetDoctorDetailForApp()
+        {
+            try
+            {
+                MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
+                var teamlist = MSC.GetDoctorDetailForDasApp();
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
         #endregion 
 
         #region WebAPIs      

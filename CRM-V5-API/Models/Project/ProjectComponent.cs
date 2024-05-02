@@ -30,7 +30,7 @@ namespace CRM_V5_API.Models.Project
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
-        public DAS_DD_Project CreateProject(DAS_DD_Project project, string role)
+        public DAS_DD_Project CreateProject(DAS_DD_Project project, string userRole, int CreatedBy)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -39,8 +39,9 @@ namespace CRM_V5_API.Models.Project
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                project.ProjectStatus = (int)enProjectStatus.PendingAtSM;
-                project.CreatedBy = role;
+                project.ProjectStatus = (int)enProjectStatus.PendingAtDSM;
+                project.CreatedBy = CreatedBy;
+                project.UserRole = userRole;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
@@ -52,7 +53,8 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@TrackingRequest", project.TrackingRequest);
                 cmd.Parameters.AddWithValue("@ProjectDuration", project.ProjectDuration);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
-                cmd.Parameters.AddWithValue("@CreatedBy", role);
+                cmd.Parameters.AddWithValue("@CreatedBy", CreatedBy);
+                cmd.Parameters.AddWithValue("@UserRole", userRole);
 
                 if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
                     throw new ArgumentException("RequestCreatedOn is not within valid range.");
@@ -555,7 +557,7 @@ namespace CRM_V5_API.Models.Project
             else
                 return 0;
         }
-        public DASCreationForWeb DASCreationAndProject(DASCreationForWeb project, string role)
+        public DASCreationForWeb DASCreationAndProject(DASCreationForWeb project, string UserRole, int CreatedBy)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -565,36 +567,37 @@ namespace CRM_V5_API.Models.Project
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                project.ProjectStatusId = (int)enProjectStatus.PendingAtSM;
-                project.CreatedBy = role;
+                project.ProjectStatusId = (int)enProjectStatus.PendingAtDSM;
+                project.CreatedBy = CreatedBy;
+                project.UserRole = UserRole;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
                 cmd.Parameters.AddWithValue("@DoctorCode", project.CustomerDetail.DoctorCode);
                 cmd.Parameters.AddWithValue("@Name", project.CustomerDetail.Name);
                 cmd.Parameters.AddWithValue("@Speciality", project.CustomerDetail.Speciality);
-                cmd.Parameters.AddWithValue("@Address", project.CustomerDetail.City);
+                cmd.Parameters.AddWithValue("@City", project.CustomerDetail.City);
                 cmd.Parameters.AddWithValue("@ProjectDuration", DBNull.Value);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatusId);
-                cmd.Parameters.AddWithValue("@CreatedBy", role);
+                cmd.Parameters.AddWithValue("@CreatedBy",CreatedBy);
                 cmd.Parameters.AddWithValue("@LastClosingMonth", DBNull.Value);
                 cmd.Parameters.AddWithValue("@TrackingRequest", DBNull.Value);
                 cmd.Parameters.AddWithValue("@TeamId", project.TeamId);
                 cmd.Parameters.AddWithValue("@TeamName", project.TeamName);
                 cmd.Parameters.AddWithValue("@RequestCreatedOn", project.RequestCreatedOn);
+                cmd.Parameters.AddWithValue("@UserRole", UserRole);
 
                 SqlParameter projectIdParam = new SqlParameter("@ProjectId", SqlDbType.Int);
                 projectIdParam.Direction = ParameterDirection.Output;
                 cmd.Parameters.Add(projectIdParam);
                 con.Open();
 
-
                 cmd.ExecuteNonQuery();
 
                 int projectId = (int)projectIdParam.Value;
                 project.ProjectId = projectId;
 
-                int DASID = SaveAcademicAndBeneficiaries(con, projectId, project.ProjectStatusId, project.AcademicServices, project.Benificiaries);
+                int DASID = SaveAcademicAndBeneficiaries(con, projectId, project.ProjectStatusId, project.AcademicServices, project.Benificiaries, project);
 
                 if (project.vendorQuotations.Count() > 0)
                 {
@@ -637,7 +640,7 @@ namespace CRM_V5_API.Models.Project
             }
             return project;
         }
-        public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, AcademicService academicServices, Benificiary beneficiaries)
+        public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, AcademicService academicServices, Benificiary beneficiaries, DASCreationForWeb project )
         {
             int dasId = 0;
             SqlTransaction transaction = con.BeginTransaction();
@@ -720,7 +723,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.ExecuteNonQuery();
             }
         }
-        public string GetRoleByEmpId(string empId)
+        public string GetRoleByEmpId(int empId)
         {
             string Role = string.Empty;
             string connectionString = _configuration.GetConnectionString("ConnectionString");
@@ -759,7 +762,8 @@ namespace CRM_V5_API.Models.Project
         public List<ProjectTeam> Teams { get; set; }
         public int ProjectStatus { get; set; }
         public DateTime RequestCreatedOn { get; set; }
-        public string CreatedBy { get; set; }
+        public int CreatedBy { get; set; }
+        public string UserRole { get; set; }
     }
 
     public class EDIT_DAS_DD_Project
@@ -924,7 +928,8 @@ namespace CRM_V5_API.Models.Project
         public DateTime RequestCreatedOn { get; set; }
         public int ProjectStatusId { get; set; }
         public int ProjectId { get; set; }
-        public string CreatedBy { get; set; }
+        public int CreatedBy { get; set; }
+        public string UserRole { get; set; }
         public DateTime ApprovedOn { get; set; }
         public string ApprovedBy { get; set; }
     }
@@ -932,7 +937,7 @@ namespace CRM_V5_API.Models.Project
     public class CustomerDetailForWeb
     {
         public string DoctorId { get; set; }
-        public string DoctorCode { get; set; }
+        public int DoctorCode { get; set; }
         public string Name { get; set; }
         public int SpecialityId { get; set; }
         public string Speciality { get; set; }
@@ -940,6 +945,8 @@ namespace CRM_V5_API.Models.Project
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
         public List<Address> Addresses { get; set; }
+        public int PendingRequestCount { get; set; }
+        public int ApprovedRequestCount { get; set; }
 
     }
     public class CustomerDetailForCreateDASWeb
