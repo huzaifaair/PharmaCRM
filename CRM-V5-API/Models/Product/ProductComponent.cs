@@ -91,7 +91,8 @@ namespace CRM_V5_API.Models.Product
                             productData.Units = Convert.ToDecimal(reader["Units"]);
                             productData.Rate = Convert.ToDecimal(reader["Rate"]);
                             productData.Months = reader.IsDBNull(reader.GetOrdinal("Month")) ? 0 : reader.GetInt32(reader.GetOrdinal("Month"));
-                            productData.Year = reader.IsDBNull(reader.GetOrdinal("Year")) ? 0 : reader.GetInt32(reader.GetOrdinal("Year"));
+                            productData.Year = reader.IsDBNull(reader.GetOrdinal("Year")) ? 0 : reader.GetInt32(reader.GetOrdinal("Year"));                            
+                            productData.ProductId = reader["ProductID"].ToString();
                             productData.ProductName = reader["Product"].ToString();
 
                             productList.Add(productData);
@@ -99,6 +100,7 @@ namespace CRM_V5_API.Models.Product
                     }
                     if (productList.Any())
                     {
+                        prod.ProductId = productList[0].ProductId;
                         prod.ProductName = productList[0].ProductName;
                         prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units;
                         prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate;
@@ -110,6 +112,7 @@ namespace CRM_V5_API.Models.Product
             }
             return new Product()
             {
+                ProductId = prod?.ProductId ?? string.Empty,
                 ProductName = prod?.ProductName ?? string.Empty,
                 LastMnthRate = prod?.LastMnthRate ?? 0,
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,
@@ -282,6 +285,7 @@ namespace CRM_V5_API.Models.Product
     }
     public class Product
     {
+        public string ProductId { get; set; }
         public string ProductName { get; set; }
         public decimal Units { get; set; }
         public decimal Rate { get; set; }
