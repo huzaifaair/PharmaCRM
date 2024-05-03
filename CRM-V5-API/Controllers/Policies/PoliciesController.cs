@@ -21,7 +21,7 @@ public class PoliciesController : ControllerBase
         _tokenService = tokenService;
     }
     [HttpPost("DasSuccessfull")]
-    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria)
+    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria, string UserId)
     {
         try
         {
@@ -32,7 +32,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria);
+                var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria, UserId);
                 return Ok(result);
             }
             else
@@ -46,4 +46,37 @@ public class PoliciesController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
+
+    [HttpPost("ProofOfReceiptPolicy")]
+    public IActionResult ProofOfReceiptPolicy([FromBody] ProofOfReceiptPolicy proofOfReceiptPolicy, string ID)
+    {
+        try
+        {
+            var result = new PoliciesComponent(_configuration).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
+
+            return Ok(result);
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }        
+    }
+
+
+    [HttpPost("ConsentFormPolicy")]
+    public IActionResult ConsentFormPolicy([FromBody] ConsentFormPolicy consentForm, string ID)
+    {
+        try
+        {
+            var result = new PoliciesComponent(_configuration).ConsentFormPolicy(consentForm, ID);
+
+            return Ok(result);
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
 }
