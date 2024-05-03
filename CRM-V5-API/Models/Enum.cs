@@ -125,4 +125,17 @@
         VendorHeadOffice
     }
 
+
+    public enum enDAS_DD_PoliciesMasterTAB
+    {
+        EmailIntimationPolicy = 1,
+        EscalationPolicy = 2,
+        ConsentFormPolicy = 3,
+        VendorQuotationPolicy = 4,
+        ProofOfReceptPolicy = 5,
+        RejectedDAS = 6,
+        UnderperformingDASResponsibility = 7,
+        CriteriaForDASSuccessful = 8
+    }
+
 }
