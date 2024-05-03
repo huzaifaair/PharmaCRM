@@ -1192,12 +1192,13 @@ BEGIN
     SET @DASID = SCOPE_IDENTITY();
 
 END
-GO;
+GO
+--added by Areeb Shahid 03-May-2024
 CREATE TABLE DAS_DD_PoliciesMasterTAB (
     ID int IDENTITY(1,1) PRIMARY KEY,
 	Name nVarchar(500),
 );
-GO;
+GO
 
 CREATE TABLE DAS_DD_PoliciesDetailTAB (
     ID int IDENTITY(1,1) PRIMARY KEY,
@@ -1206,4 +1207,35 @@ CREATE TABLE DAS_DD_PoliciesDetailTAB (
 	DataEntryEditUserId Varchar(255) , 
 	DataEntryEditDateTime DateTime
 );
-GO;
+GO
+Create Procedure [dbo].[DD_SP_PoliciesMasterOrDetail]
+	@PoliciesId int ,
+	@Settings nvarchar(Max) ,
+	@DataEntryEditUserId int 
+	AS
+		BEGIN
+			IF Exists (Select * From DAS_DD_PoliciesDetailTAB Where PolicyId = @PoliciesId)
+			BEGIN
+				Update DAS_DD_PoliciesDetailTAB 
+				Set Settings = @Settings , DataEntryEditDateTime = GETDATE() , DataEntryEditUserId = @DataEntryEditUserId
+				Where PolicyId = @PoliciesId
+				Select 1 as UpdateSuccess
+			END
+			ELSE
+			BEGIN
+				Insert DAS_DD_PoliciesDetailTAB (PolicyId , Settings , DataEntryEditUserId , DataEntryEditDateTime)
+				Values (@PoliciesId , @Settings , @DataEntryEditUserId , GETDATE())
+				Select 1 as SaveSuccess
+			END
+		END
+GO
+
+Create	Procedure [dbo].[DD_SP_GetPoliciesMasterOrDetail]
+@PolicyId int
+AS
+BEGIN
+	Select Settings From DAS_DD_PoliciesDetailTAB
+	Where PolicyId = @PolicyId
+END
+GO
+

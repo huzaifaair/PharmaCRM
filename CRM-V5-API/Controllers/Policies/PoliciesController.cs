@@ -21,7 +21,7 @@ public class PoliciesController : ControllerBase
         _tokenService = tokenService;
     }
     [HttpPost("DasSuccessfull")]
-    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria)
+    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria , string UserId)
     {
         try
         {
@@ -32,7 +32,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria);
+                var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria , UserId);
                 return Ok(result);
             }
             else
@@ -45,5 +45,110 @@ public class PoliciesController : ControllerBase
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
+    }
+
+    [HttpPost("RejectedDas")]
+    public IActionResult RejectedDas([FromBody] List<RejectedDas> rejectedDas , string UserId)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).DasRejected(rejectedDas, UserId);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpPost("EscalationPolicy")]
+    public IActionResult EscalationPolicy([FromBody] EscalationPolicy escalationPolicy, string UserId)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).EscalationPolicy(escalationPolicy, UserId);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpPost("ApprovalAuthority")]
+    public IActionResult ApprovalAuthority([FromBody] ApprovalAuthority approvalAuthority, string UserId)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).ApprovalAuthority(approvalAuthority, UserId);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpGet("GetPoliciesbyId")]
+    public IActionResult GetPoliciesbyId(int PolicyId)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).GetPoliciesbyId(PolicyId);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }   
     }
 }

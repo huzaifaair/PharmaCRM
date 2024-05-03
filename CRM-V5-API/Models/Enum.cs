@@ -135,7 +135,8 @@
         ProofOfReceptPolicy = 5,
         RejectedDAS = 6,
         UnderperformingDASResponsibility = 7,
-        CriteriaForDASSuccessful = 8
+        CriteriaForDASSuccessful = 8,
+        ApprovalAuthority = 9
     }
 
 }
