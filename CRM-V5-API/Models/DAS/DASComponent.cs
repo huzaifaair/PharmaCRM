@@ -6,6 +6,8 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Drawing;
 using System.Collections.Generic;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.Product;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -22,49 +24,80 @@ namespace CRM_V5_API.Models.DAS
             dataService.BeginProcess(connectionString);
         }
 
-        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request)
+        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role)
         {
-            var custDetails = new CustomerDetail();
-            string insertQuery = @"
-        INSERT INTO DAS_DD_DASProject 
-        (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, 
-        AcademicSpeciality,PlannedExecutionDate, Honorarium, NoofMonths, 
-        MonthlyInstallments, Beneficiary, PaymentMode, Bankname, IBAN, TitleofAccount, ProjectStatusId, ProjectId) 
-        VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, 
-        @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, 
-        @MonthlyInstallments, @Beneficiary, @PaymentMode, @Bankname, @IBAN, @TitleofAccount, @ProjectStatusId, @ProjectId);
-        SELECT SCOPE_IDENTITY();";
+            string storedProcedureName = "DD_SP_InsertDASProject";
+            int dasId = 0;
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
-                SqlCommand cmd = new SqlCommand(insertQuery, con);
+                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
-                cmd.Parameters.AddWithValue("@CustomerName", custDetails.CustomerName);
-                cmd.Parameters.AddWithValue("@CustomerCode", custDetails.CustomerCode);
-                cmd.Parameters.AddWithValue("@CustomerSpeciality", custDetails.Speciality);
-                cmd.Parameters.AddWithValue("@CustomerCity", custDetails.City);
+
+                cmd.Parameters.AddWithValue("@DoctorName", request.CustomerDetail.Name);
+                cmd.Parameters.AddWithValue("@DoctorCode", request.CustomerDetail.DoctorCode);
+                cmd.Parameters.AddWithValue("@DoctorSpeciality", request.CustomerDetail.Speciality);
+                cmd.Parameters.AddWithValue("@DoctorCity", request.CustomerDetail.City);
+                cmd.Parameters.AddWithValue("@PendingCount", request.CustomerDetail.PendingRequestCount);
+                cmd.Parameters.AddWithValue("@ApprovedCount", request.CustomerDetail.ApprovedRequestCount);
+
                 cmd.Parameters.AddWithValue("@AcademicSpeciality", request.AcademicSpeciality);
                 cmd.Parameters.AddWithValue("@PlannedExecutionDate", request.PlannedExecutionDate);
-                cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@Honorarium", request.Honorarium);
                 cmd.Parameters.AddWithValue("@NoofMonths", request.NoofMonths);
                 cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
-                cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
-                cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
-                cmd.Parameters.AddWithValue("@Bankname", request.Bankname);
-                cmd.Parameters.AddWithValue("@IBAN", request.IBAN);
-                cmd.Parameters.AddWithValue("@TitleofAccount", request.TitleofAccount);
-                cmd.Parameters.AddWithValue("@ProjectStatusId", (int)enProjectStatus.PendingAtSM);
+
+                if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
+                {
+                    cmd.Parameters.AddWithValue("@PaymentMode", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Bankname", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@TitleofAccount", DBNull.Value);
+                }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
+                    cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
+
+                    if (request.PaymentMode == (int)enPaymentMode.Online)
+                    {
+                        cmd.Parameters.AddWithValue("@Bankname", request.Bankname);
+                        cmd.Parameters.AddWithValue("@IBAN", request.IBAN);
+                        cmd.Parameters.AddWithValue("@TitleofAccount", DBNull.Value);
+                    }
+                    else
+                    {
+                        cmd.Parameters.AddWithValue("@TitleofAccount", request.TitleofAccount);
+                        cmd.Parameters.AddWithValue("@Bankname", DBNull.Value);
+                        cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
+                    }
+                }
+
+                cmd.Parameters.AddWithValue("@CreatedBy", role);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", (int)enProjectStatus.PendingAtDSM);
+                cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
 
-                int id = Convert.ToInt32(cmd.ExecuteScalar());
+                SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
+                dasIdParam.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(dasIdParam);
+
+                cmd.ExecuteNonQuery();
+
+                if (dasIdParam.Value != DBNull.Value)
+                {
+                    dasId = Convert.ToInt32(dasIdParam.Value);
+                }
 
                 if (request.Quotations.Count > 0)
-                    SaveQuotations(request.Quotations, id);
+                    SaveQuotations(request.Quotations, dasId);
+
+                return request;
             }
-            return request;
         }
 
         public GET_DAS_DD_DAS GetDAS(int dasId)
@@ -77,8 +110,9 @@ namespace CRM_V5_API.Models.DAS
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@DASId", dasId);
-                cmd.ExecuteScalar();
                 con.Open();
+                cmd.ExecuteScalar();
+                
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
@@ -254,7 +288,7 @@ namespace CRM_V5_API.Models.DAS
 
             File.WriteAllBytes(filePath, imageData);
 
-            return fileName;
+            return fileName;           
         }
 
 
@@ -560,20 +594,20 @@ namespace CRM_V5_API.Models.DAS
     {
         public string TerritoryId { get; set; } = string.Empty;
         public string SPO_Name { get; set; } = string.Empty;
-        public CustomerDetail CustomerDetail { get; set; }
+        public CustomerDetailForWeb CustomerDetail { get; set; }
         public string AcademicSpeciality { get; set; } = string.Empty;
         public DateTime PlannedExecutionDate { get; set; }
-        public DateTime CreatedOn { get; set; }
         public decimal Honorarium { get; set; }
         public int NoofMonths { get; set; }
         public decimal MonthlyInstallments { get; set; }
-        public string Beneficiary { get; set; } = string.Empty;
-        public enPaymentMode PaymentMode { get; set; }
+        public enBeneficiary Beneficiary { get; set; } 
+        public enPaymentMode? PaymentMode { get; set; }
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
         public List<Quotation> Quotations { get; set; }
         public int ProjectId { get; set; }
+        public DateTime CreatedOn { get; set; }
     }
 
     public class GET_DAS_DD_DAS

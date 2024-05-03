@@ -158,7 +158,10 @@ CREATE TABLE DAS_DD_DASProject (
     TitleofAccount VARCHAR(100),
     ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),
     ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
-    CreatedBy VARCHAR(50) -- New column added
+    CreatedBy VARCHAR(50),
+	PendingCount INT,
+    ApprovedCount INT
+	
 );
 
 
@@ -559,7 +562,7 @@ CREATE PROCEDURE DD_SP_InsertProjectForWeb
     @DoctorCode VARCHAR(50),
     @Name VARCHAR(100),
     @Speciality VARCHAR(100),
-    @Address VARCHAR(200),
+    @City VARCHAR(200),
     @ProjectDuration INT,
     @ProjectStatusId INT,
     @CreatedBy VARCHAR(50),
@@ -568,13 +571,14 @@ CREATE PROCEDURE DD_SP_InsertProjectForWeb
     @RequestCreatedOn DATETIME,
     @TeamId INT,
     @TeamName VARCHAR(50),
+	@UserRole VARCHAR(50),
     @ProjectId INT OUTPUT -- Added output parameter for ProjectId
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, [Address], ProjectDuration, ProjectStatusId, CreatedBy, LastClosingMonth, TrackingRequest, RequestCreatedOn, TeamId, TeamName)
-    VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @Address, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName);
+    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, [Address], ProjectDuration, ProjectStatusId, CreatedBy, LastClosingMonth, TrackingRequest, RequestCreatedOn, TeamId, TeamName,UserRole)
+    VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @City, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName,@UserRole);
 
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
 END;
@@ -585,7 +589,7 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertProject
-(
+(  
     @TerritoryId INT,
     @SPO_Name NVARCHAR(100),
     @CustomerName NVARCHAR(100),
@@ -596,20 +600,19 @@ CREATE PROCEDURE DD_SP_InsertProject
     @TrackingRequest NVARCHAR(100),
     @ProjectDuration INT,
     @ProjectStatusId INT,
-    @CreatedBy NVARCHAR(50),
+    @CreatedBy INT,
     @RequestCreatedOn DATETIME,	
+	@UserRole VARCHAR(50),
     @ProjectId INT OUTPUT 
-
 )
 AS
 BEGIN
     SET NOCOUNT ON;
 	
-	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn)
-    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn);
+	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole)
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole);
 	
 	SET @ProjectId = SCOPE_IDENTITY();
-
 
 END;
 
@@ -1113,3 +1116,47 @@ BEGIN
 	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId And DAS_DD_TransactionLogTAB.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
 END
 GO
+
+
+
+CREATE PROCEDURE DD_SP_InsertDASProject
+	ALTER PROCEDURE DD_SP_InsertDASProject
+    @TerritoryId INT,
+    @SPO_Name NVARCHAR(100),
+    @DoctorName NVARCHAR(100),
+    @DoctorCode INT,
+    @DoctorSpeciality NVARCHAR(100),
+    @DoctorCity NVARCHAR(100),
+    @PendingCount INT,
+    @ApprovedCount INT,
+    @AcademicSpeciality NVARCHAR(100),
+    @PlannedExecutionDate DATE,
+    @Honorarium DECIMAL(18, 2),
+    @NoofMonths INT,
+    @MonthlyInstallments DECIMAL(18, 2),
+    @Beneficiary INT, -- Assuming enBeneficiary is an enum and is stored as an integer in the database
+    @PaymentMode INT, -- Assuming enPaymentMode is an enum and is stored as an integer in the database
+    @Bankname NVARCHAR(100),
+    @IBAN NVARCHAR(50),
+    @TitleofAccount NVARCHAR(100),
+    @CreatedBy NVARCHAR(100),
+    @ProjectStatusId INT,
+    @CreatedOn DATETIME,
+    @ProjectId INT,
+    @DASID INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_DASProject (
+        TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, PendingCount, ApprovedCount, AcademicSpeciality, PlannedExecutionDate, 
+        Honorarium, NoofMonths, MonthlyInstallments, Beneficiary, PaymentMode, Bankname, IBAN, TitleofAccount, CreatedBy, ProjectStatusId, CreatedOn, ProjectId
+    )
+    VALUES (
+        @TerritoryId, @SPO_Name, @DoctorName, @DoctorCode, @DoctorSpeciality, @DoctorCity, @PendingCount, @ApprovedCount, @AcademicSpeciality, @PlannedExecutionDate, 
+        @Honorarium, @NoofMonths, @MonthlyInstallments, @Beneficiary, @PaymentMode, @Bankname, @IBAN, @TitleofAccount, @CreatedBy, @ProjectStatusId, @CreatedOn, @ProjectId
+    );
+
+    SET @DASID = SCOPE_IDENTITY();
+
+END

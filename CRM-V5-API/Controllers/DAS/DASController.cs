@@ -26,7 +26,9 @@ public class DASController : ControllerBase
     {
         try
         {
-            var createProject = new DASComponent(_configuration).CreateDAS(request);
+            var data = _tokenService.GetUserData();
+            var role = data.UserRole;
+            var createProject = new DASComponent(_configuration).CreateDAS(request,role);
             if (createProject != null)
                 return Ok(new
                 {
@@ -41,7 +43,6 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-
 
     [HttpGet("GetDAS")]
     [Service.Authorize]

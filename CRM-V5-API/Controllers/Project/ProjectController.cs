@@ -32,11 +32,12 @@ namespace CRM_V5_API.Controllers.Project
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
                 var data = _tokenService.GetUserData();
-                var role = data.UserRole;
+                var UserRole = data.UserRole;
+                var createdBy = data.EmployeeId;
 
-                if (data != null && role != null)
+                if (data != null && UserRole != null)
                 {
-                    var createProject = PC.CreateProject(projectList, role);
+                    var createProject = PC.CreateProject(projectList, UserRole, createdBy);
                     if (createProject != null)
                     {
                         string successMessage = ConstantMessages.PROJECT_SUCCESS;
@@ -203,11 +204,13 @@ namespace CRM_V5_API.Controllers.Project
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var role = PC.GetRoleByEmpId(DasData.CreatedBy);
-                    
-                    if (role != null)
+                    var createdBy = DasData.CreatedBy;
+                    var UserRole = PC.GetRoleByEmpId(createdBy);
+                    UserRole = connectivity.GetRole(UserRole);
+
+                    if (UserRole != null)
                     {
-                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, createdBy);
 
                         if (DASCreationForWeb != null)
                         {
