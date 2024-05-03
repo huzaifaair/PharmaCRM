@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Controllers.DAS;
 using Newtonsoft.Json;
 using SoftronicServices;
+using System.Text.Json;
 
 namespace CRM_V5_API.Models.Policies
 {
@@ -23,8 +24,8 @@ namespace CRM_V5_API.Models.Policies
         }
 
         private string GenericListCovertToJson<T>(T GenericList)
-        {
-            string Json = JsonConvert.SerializeObject(GenericList, Formatting.Indented);
+            {
+            string Json = System.Text.Json.JsonSerializer.Serialize(GenericList);
             return Json;
         }
     }
