@@ -1,0 +1,49 @@
+﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.Security;
+using CRM_V5_API.Service;
+using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
+
+namespace CRM_V5_API.Controllers.DAS;
+
+[Produces("application/json")]
+[Route("api/PoliciesManagement")]
+public class PoliciesController : ControllerBase 
+{
+    public readonly IConfiguration _configuration;
+    public readonly ITokenService _tokenService;
+
+    public PoliciesController(IConfiguration configuration, ITokenService tokenService)
+    {
+        _configuration = configuration;
+        _tokenService = tokenService;
+    }
+    [HttpPost("DasSuccessfull")]
+    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+}

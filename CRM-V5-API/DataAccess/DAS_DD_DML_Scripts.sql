@@ -1153,7 +1153,6 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProject
-	ALTER PROCEDURE DD_SP_InsertDASProject
     @TerritoryId INT,
     @SPO_Name NVARCHAR(100),
     @DoctorName NVARCHAR(100),
@@ -1193,3 +1192,18 @@ BEGIN
     SET @DASID = SCOPE_IDENTITY();
 
 END
+GO;
+CREATE TABLE DAS_DD_PoliciesMasterTAB (
+    ID int IDENTITY(1,1) PRIMARY KEY,
+	Name nVarchar(500),
+);
+GO;
+
+CREATE TABLE DAS_DD_PoliciesDetailTAB (
+    ID int IDENTITY(1,1) PRIMARY KEY,
+	PolicyId int FOREIGN KEY REFERENCES DAS_DD_PoliciesMasterTAB(ID), 
+	Settings nVarchar(Max) , 
+	DataEntryEditUserId Varchar(255) , 
+	DataEntryEditDateTime DateTime
+);
+GO;
