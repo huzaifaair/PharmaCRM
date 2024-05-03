@@ -1159,7 +1159,6 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProject
-	ALTER PROCEDURE DD_SP_InsertDASProject
     @TerritoryId INT,
     @SPO_Name NVARCHAR(100),
     @DoctorName NVARCHAR(100),

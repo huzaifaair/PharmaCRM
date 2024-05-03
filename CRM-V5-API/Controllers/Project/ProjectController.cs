@@ -206,7 +206,7 @@ namespace CRM_V5_API.Controllers.Project
                 {
                     var createdBy = DasData.CreatedBy;
                     var UserRole = PC.GetRoleByEmpId(createdBy);
-                    UserRole = connectivity.GetRole(UserRole);
+                    //UserRole = connectivity.GetRole(UserRole);
 
                     if (UserRole != null)
                     {
