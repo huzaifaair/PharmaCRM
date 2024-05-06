@@ -146,6 +146,7 @@ namespace CRM_V5_API.Models.Product
                     fellowApprover.DsgId = Convert.ToInt32(reader["DsgId"]);
                     fellowApprover.Designation = reader["Designation"].ToString();
                     fellowApprover.Team = reader["Team"].ToString();
+                    fellowApprover.TeamID = teamId;
 
                     fellowApprovers.Add(fellowApprover);
                 }
@@ -303,6 +304,7 @@ namespace CRM_V5_API.Models.Product
         public int DsgId { get; set; }
         public string Designation { get; set; }
         public string Team { get; set; }
+        public int TeamID { get; set; }
     }
 
     public class Team

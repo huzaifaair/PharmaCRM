@@ -160,9 +160,9 @@ namespace CRM_V5_API.Controllers.MedicalStore
             //        return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
             //    }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.InternalServerError, ex.Message);
             }
         }
 
