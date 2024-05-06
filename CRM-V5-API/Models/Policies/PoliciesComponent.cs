@@ -16,19 +16,23 @@ namespace CRM_V5_API.Models.Policies
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
         private readonly string connectionString;
+        private readonly ILogger<PoliciesController> _logger;
 
-        public PoliciesComponent(IConfiguration configuration)
+        public PoliciesComponent(IConfiguration configuration , ILogger<PoliciesController> logger)
         {
             connectionString = configuration.GetConnectionString("ConnectionString");
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
+            _logger = logger;
         }
 
         public string DasSuccessfull(DasSuccessfullCriteria dasSuccessfullCriteria, string UserId)
         {
+            _logger.LogInformation("Das SuccessFull Method Start");
             string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
             string SettingJson = GenericListCovertToJson<DasSuccessfullCriteria>(dasSuccessfullCriteria);
             SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
+            _logger.LogInformation("Das Succfull End");
             return "Save SuccessFully";
         }
 
