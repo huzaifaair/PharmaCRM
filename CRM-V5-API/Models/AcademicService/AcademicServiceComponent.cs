@@ -53,11 +53,10 @@ namespace CRM_V5_API.Models.AcademicService
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "DD_SP_ACADEMICSERVICE";
+                string _sp = "select * from DAS_DD_AcademicService";
 
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
                     con.Open();
                     cmd.ExecuteNonQuery();
 
@@ -86,11 +85,10 @@ namespace CRM_V5_API.Models.AcademicService
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "DD_SP_ACADEMICSERVICE";
+                string _sp = "select Description from DAS_DD_AcademicService";
 
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
                     con.Open();
                     cmd.ExecuteNonQuery();
 
@@ -98,8 +96,7 @@ namespace CRM_V5_API.Models.AcademicService
                     {
                         while (reader.Read())
                         {
-                            SelectListItem academicService = new SelectListItem();
-                            academicService.Value = reader["Code"].ToString()!;
+                            SelectListItem academicService = new SelectListItem();                            
                             academicService.Text = reader["Description"].ToString()!;
                             academicServiceList.Add(academicService);
                         }

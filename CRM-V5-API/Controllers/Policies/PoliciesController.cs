@@ -27,6 +27,7 @@ public class PoliciesController : ControllerBase
     {
         try
         {
+            _logger.LogInformation("In Das successfull.");
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
             string prefix = string.Empty;
             LoginComponent ERPLoginComp = new LoginComponent(_configuration);
@@ -45,6 +46,7 @@ public class PoliciesController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
