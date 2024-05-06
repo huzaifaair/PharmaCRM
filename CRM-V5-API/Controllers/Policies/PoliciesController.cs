@@ -12,13 +12,15 @@ namespace CRM_V5_API.Controllers.DAS;
 [Route("api/PoliciesManagement")]
 public class PoliciesController : ControllerBase 
 {
-    public readonly IConfiguration _configuration;
-    public readonly ITokenService _tokenService;
+    private readonly IConfiguration _configuration;
+    private readonly ITokenService _tokenService;
+    private readonly ILogger<PoliciesController> _logger;
 
-    public PoliciesController(IConfiguration configuration, ITokenService tokenService)
+    public PoliciesController(IConfiguration configuration, ITokenService tokenService , ILogger<PoliciesController> logger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
+        _logger = logger;
     }
     [HttpPost("DasSuccessfull")]
     public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria , string UserId)
@@ -32,7 +34,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria , UserId);
+                var result = new PoliciesComponent(_configuration , _logger).DasSuccessfull(dasSuccessfullCriteria , UserId);
                 return Ok(result);
             }
             else
@@ -59,7 +61,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).DasRejected(rejectedDas, UserId);
+                var result = new PoliciesComponent(_configuration, _logger).DasRejected(rejectedDas, UserId);
                 return Ok(result);
             }
             else
@@ -85,7 +87,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).EscalationPolicy(escalationPolicy, UserId);
+                var result = new PoliciesComponent(_configuration, _logger).EscalationPolicy(escalationPolicy, UserId);
                 return Ok(result);
             }
             else
@@ -111,7 +113,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).ApprovalAuthority(approvalAuthority, UserId);
+                var result = new PoliciesComponent(_configuration, _logger).ApprovalAuthority(approvalAuthority, UserId);
                 return Ok(result);
             }
             else
@@ -137,7 +139,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).Metrics(metrics, UserId);
+                var result = new PoliciesComponent(_configuration , _logger).Metrics(metrics, UserId);
                 return Ok(result);
             }
             else
@@ -163,7 +165,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).AnnualBudget(annualBudget, UserId);
+                var result = new PoliciesComponent(_configuration , _logger).AnnualBudget(annualBudget, UserId);
                 return Ok(result);
             }
             else
@@ -189,7 +191,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).GetPoliciesbyId(PolicyId);
+                var result = new PoliciesComponent(_configuration, _logger).GetPoliciesbyId(PolicyId);
                 return Ok(result);
             }
             else
@@ -215,7 +217,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).GetEmployeebyCode(EmpCode);
+                var result = new PoliciesComponent(_configuration, _logger).GetEmployeebyCode(EmpCode);
                 return Ok(result);
             }
             else
@@ -241,7 +243,7 @@ public class PoliciesController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var result = new PoliciesComponent(_configuration).GetAllFiscalYear();
+                var result = new PoliciesComponent(_configuration , _logger).GetAllFiscalYear();
                 return Ok(result);
             }
             else
