@@ -137,33 +137,36 @@ namespace CRM_V5_API.Controllers.MedicalStore
             try
             {
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-                if (!string.IsNullOrEmpty(prefix))
+                var teamlist = MSC.GetCustomerDetailForWeb();
+                if (teamlist != null)
                 {
-                    var teamlist = MSC.GetCustomerDetailForWeb();
-                    if (teamlist != null)
-                    {
-                        return Ok(teamlist);
-                    }
-                    else
-                    {
-                        return StatusCode(404, $"Not Found:");
-                    }
+                    return Ok(teamlist);
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode(404, $"Not Found:");
                 }
+                //var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                //string prefix = string.Empty;
+                //LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                //prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+                //if (!string.IsNullOrEmpty(prefix))
+                //{
+
+            //}
+            //    else
+            //    {
+            //        return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            //    }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.InternalServerError, ex.Message);
             }
         }
+
+
         #endregion
 
 
