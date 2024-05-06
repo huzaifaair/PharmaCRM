@@ -1247,7 +1247,6 @@ BEGIN
 END
 Go
 Create Procedure DD_SP_GetAllFiscalYears
-@EmpCode varchar(250) = ''
 AS
 BEGIN
 	Select  (CONVERT(varchar(100), FiscalYearFromDate  , 103) + ' - ' + CONVERT(varchar(100), FiscalYearToDate  , 103)) as AnnualYear From SS_FiscalYear
