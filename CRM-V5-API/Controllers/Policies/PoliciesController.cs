@@ -263,7 +263,7 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
+            var result = new PoliciesComponent(_configuration, _logger).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
 
             return Ok(result);
         }
@@ -279,7 +279,7 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration).ConsentFormPolicy(consentForm, ID);
+            var result = new PoliciesComponent(_configuration, _logger).ConsentFormPolicy(consentForm, ID);
 
             return Ok(result);
         }
@@ -295,7 +295,7 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration).UnderperformingDAS(underperformingDAS, ID);
+            var result = new PoliciesComponent(_configuration, _logger).UnderperformingDAS(underperformingDAS, ID);
 
             return Ok(result);
         }
@@ -313,7 +313,7 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration).VendorQuotationPolicy(vendorQuotation, ID);
+            var result = new PoliciesComponent(_configuration, _logger).VendorQuotationPolicy(vendorQuotation, ID);
 
             return Ok(result);
         }
