@@ -79,4 +79,37 @@ public class PoliciesController : ControllerBase
     }
 
 
+    [HttpPost("UnderperformingDAS")]
+    public IActionResult UnderperformingDAS([FromBody] UnderperformingDAS underperformingDAS, string ID)
+    {
+        try
+        {
+            var result = new PoliciesComponent(_configuration).UnderperformingDAS(underperformingDAS, ID);
+
+            return Ok(result);
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+
+    [HttpPost("VendorQuotationPolicy")]
+    public IActionResult VendorQuotationPolicy([FromBody] VendorQuotationPolicy vendorQuotation, string ID)
+    {
+        try
+        {
+            var result = new PoliciesComponent(_configuration).VendorQuotationPolicy(vendorQuotation, ID);
+
+            return Ok(result);
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
 }

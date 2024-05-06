@@ -255,15 +255,13 @@ GO
 
 CREATE PROCEDURE DD_SP_UpdateProject
     @TerritoryId INT,
-    @SPO_Name NVARCHAR(100),
-    @ProjectStatusId INT,
+    @SPO_Name NVARCHAR(100),   
     @ProjectId INT
 AS
 BEGIN
     UPDATE DAS_DD_Project
     SET SPO_Name = @SPO_Name,
-        TerritoryId = @TerritoryId, 
-        ProjectStatusId = @ProjectStatusId		
+        TerritoryId = @TerritoryId      
     WHERE ProjectId = @ProjectId;
 END;
 
@@ -285,7 +283,7 @@ END;
 GO
 
 CREATE PROCEDURE DD_SP_UpdateProjProduct
-    @ProductId INT,
+  @ProductId VARCHAR(50),
     @Units INT,
     @Value DECIMAL(18, 2),
     @ProjectId INT
@@ -347,8 +345,8 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
-       @AcademicSpeciality NVARCHAR(100),
-    @PlannedExecutionDate DATE,
+      @AcademicSpeciality NVARCHAR(100),
+    @PlannedExecutionDate VARCHAR(100),
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
@@ -366,7 +364,7 @@ BEGIN
     SET NOCOUNT ON;
 
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
-        AcademicSpeciality, PlannedExecutionDate, Honorarium, NoofMonths, MonthlyInstallments,
+        AcademicSpeciality, MonthYear , Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
         ProjectStatusId, DsDuration 
     )

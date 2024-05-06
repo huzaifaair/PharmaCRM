@@ -77,12 +77,12 @@ namespace CRM_V5_API.Models.Policies
         public string ProofOfReceiptPolicy(ProofOfReceiptPolicy proofOfReceiptPolicy, string ID)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string storedProcedureName = "DAS_DD_PoliciesMasterOrDetailSP";
+            string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
             string SettingJson = GenericListCovertToJson<ProofOfReceiptPolicy>(proofOfReceiptPolicy);
 
             SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy).ToString(), SettingJson, ID }, storedProcedureName);
 
-            return "Proof Of Receipt Policy Save SuccessFully";
+            return "Proof Of Receipt Policy has been Saved SuccessFully";
         }
 
 
@@ -90,12 +90,35 @@ namespace CRM_V5_API.Models.Policies
         public string ConsentFormPolicy(ConsentFormPolicy consentFormPolicy, string ID)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string storedProcedureName = "DAS_DD_PoliciesMasterOrDetailSP";
+            string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
             string SettingJson = GenericListCovertToJson<ConsentFormPolicy>(consentFormPolicy);
 
             SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy).ToString(), SettingJson, ID }, storedProcedureName);
 
-            return "Proof Of Receipt Policy Save SuccessFully";
+            return "Consent Form Policy has been Saved SuccessFully";
+        }
+
+
+        public string UnderperformingDAS(UnderperformingDAS underperformingDAS, string ID)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+            string SettingJson = GenericListCovertToJson<UnderperformingDAS>(underperformingDAS);
+
+            SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility).ToString(), SettingJson, ID }, storedProcedureName);
+
+            return "Consent Form Policy has been Saved SuccessFully";
+        }
+
+        public string VendorQuotationPolicy(VendorQuotationPolicy vendorQuotation, string ID)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+            string SettingJson = GenericListCovertToJson<VendorQuotationPolicy>(vendorQuotation);
+
+            SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+
+            return "Consent Form Policy has been Saved SuccessFully";
         }
 
 
@@ -125,4 +148,26 @@ namespace CRM_V5_API.Models.Policies
         public string Role { get; set; }
         public EmployeType Acknowledgment { get; set; }
     }
+
+    public class UnderperformingDAS
+    {
+        public string Role { get; set; }
+        public int Date1 { get; set; }
+        public int Date2 { get; set; }
+    }
+
+    public class VendorQuotationPolicy
+    {
+        public string Role { get; set; }
+        public int MinimumNumberOfQuotation { get; set; }
+        public int MinimumNumberOfQuotationInUploads { get; set; }
+        public List<Employee> Employees { get; set; }
+
+    }
+    public class Employee
+    {
+        public string EmployeeCode { get; set; }
+        public string EmployeeName { get; set; }
+    }
+    
 }

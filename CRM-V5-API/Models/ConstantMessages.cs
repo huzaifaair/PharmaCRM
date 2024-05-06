@@ -53,6 +53,13 @@
 
         public static readonly string UPDATE_ACCOUNT_FAILED = "Failed To Updated Account Title";
         public static readonly string UPDATE_ACCOUNT_SUCCESS = "Account Title has been updated. ";
+       
+        
+        public static readonly string UPDATE_APPROVED_SUCCESS = "Project has been Approved. ";
+        public static readonly string UPDATE_REJECT_SUCCESS = "Project has been Rejected. ";
+        public static readonly string UPDATE_STATUS_FAILED = "Failed to update the Project Status. ";
+
+
 
 
     }
