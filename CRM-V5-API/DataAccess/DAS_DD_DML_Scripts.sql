@@ -1238,4 +1238,18 @@ BEGIN
 	Where PolicyId = @PolicyId
 END
 GO
-
+Create Procedure DD_SP_GetEmployeeFromEMPCODE
+@EmpCode varchar(250) = ''
+AS
+BEGIN
+	Select EmpCode , [Name] as EmpName From vEmployeeAll
+	Where EmpCode = @EmpCode
+END
+Go
+Create Procedure DD_SP_GetAllFiscalYears
+@EmpCode varchar(250) = ''
+AS
+BEGIN
+	Select  (CONVERT(varchar(100), FiscalYearFromDate  , 103) + ' - ' + CONVERT(varchar(100), FiscalYearToDate  , 103)) as AnnualYear From SS_FiscalYear
+END
+Go

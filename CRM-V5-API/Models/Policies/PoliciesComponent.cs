@@ -5,6 +5,7 @@ using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Text;
 using System.Text.Json;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 
@@ -27,7 +28,7 @@ namespace CRM_V5_API.Models.Policies
         {
             string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
             string SettingJson = GenericListCovertToJson<DasSuccessfullCriteria>(dasSuccessfullCriteria);
-            SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] {((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString() , SettingJson  , UserId } , storedProcedureName);
+            SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
             return "Save SuccessFully";
         }
 
@@ -53,6 +54,20 @@ namespace CRM_V5_API.Models.Policies
             SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority).ToString(), SettingJson, UserId }, storedProcedureName);
             return "Save SuccessFully";
         }
+        public string Metrics(Metrics metrics, string UserId)
+        {
+            string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+            string SettingJson = GenericListCovertToJson<Metrics>(metrics);
+            SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.Metrics).ToString(), SettingJson, UserId }, storedProcedureName);
+            return "Save SuccessFully";
+        }
+        public string AnnualBudget(AnnualBudget annualBudget, string UserId)
+        {
+            string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+            string SettingJson = GenericListCovertToJson<AnnualBudget>(annualBudget);
+            SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.AnnualBudgets).ToString(), SettingJson, UserId }, storedProcedureName);
+            return "Save SuccessFully";
+        }
 
         public string GetPoliciesbyId(int PolicyId)
         {
@@ -75,13 +90,41 @@ namespace CRM_V5_API.Models.Policies
             }
             return Settings;
         }
+        public string GetEmployeebyCode(string EmpCode)
+        {
+            string storedProcedureName = "DD_SP_GetEmployeeFromEMPCODE";
+            DataTable dt = new DataTable();
 
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                SqlDataAdapter da = new SqlDataAdapter(storedProcedureName, con);
+                da.SelectCommand.CommandType = CommandType.StoredProcedure;
+                da.SelectCommand.Parameters.AddWithValue("@EmpCode", EmpCode);
+                da.Fill(dt);
+            }
+            return DataTableToJSONWithStringBuilder(dt);
+        }
+        public string GetAllFiscalYear()
+        {
+            string storedProcedureName = "DD_SP_GetAllFiscalYears";
+            DataTable dt = new DataTable();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                SqlDataAdapter da = new SqlDataAdapter(storedProcedureName, con);
+                da.SelectCommand.CommandType = CommandType.StoredProcedure;
+                da.Fill(dt);
+            }
+            return DataTableToJSONWithStringBuilder(dt);
+        }
         private string GenericListCovertToJson<T>(T GenericList)
         {
-            string Json = System.Text.Json.JsonSerializer.Serialize(GenericList , new JsonSerializerOptions { WriteIndented = true });
+            string Json = System.Text.Json.JsonSerializer.Serialize(GenericList, new JsonSerializerOptions { WriteIndented = true });
             return Json;
         }
-        private void SavePolicesInDb(string[] nParameter , string[] nValues , string nSpName)
+        private void SavePolicesInDb(string[] nParameter, string[] nValues, string nSpName)
         {
             try
             {
@@ -93,7 +136,7 @@ namespace CRM_V5_API.Models.Policies
                     int i = 0;
                     foreach (var item in nParameter)
                     {
-                        cmd.Parameters.AddWithValue(item , nValues[i]);
+                        cmd.Parameters.AddWithValue(item, nValues[i]);
                         i++;
                     }
                     var Id = cmd.ExecuteNonQuery();
@@ -103,9 +146,43 @@ namespace CRM_V5_API.Models.Policies
             catch (Exception ex)
             {
                 throw;
-            } 
+            }
+        }
+        public string DataTableToJSONWithStringBuilder(DataTable table)
+        {
+            var JSONString = new StringBuilder();
+            if (table.Rows.Count > 0)
+            {
+                JSONString.Append("[");
+                for (int i = 0; i < table.Rows.Count; i++)
+                {
+                    JSONString.Append("{");
+                    for (int j = 0; j < table.Columns.Count; j++)
+                    {
+                        if (j < table.Columns.Count - 1)
+                        {
+                            JSONString.Append("\"" + table.Columns[j].ColumnName.ToString() + "\":" + "\"" + table.Rows[i][j].ToString() + "\",");
+                        }
+                        else if (j == table.Columns.Count - 1)
+                        {
+                            JSONString.Append("\"" + table.Columns[j].ColumnName.ToString() + "\":" + "\"" + table.Rows[i][j].ToString() + "\"");
+                        }
+                    }
+                    if (i == table.Rows.Count - 1)
+                    {
+                        JSONString.Append("}");
+                    }
+                    else
+                    {
+                        JSONString.Append("},");
+                    }
+                }
+                JSONString.Append("]");
+            }
+            return JSONString.ToString();
         }
     }
+
     public class DasSuccessfullCriteria
     {
         public decimal DeviationPercentage { get; set; }
@@ -126,12 +203,32 @@ namespace CRM_V5_API.Models.Policies
 
     public class ApprovalAuthority
     {
-        public bool SM { get; set; }
-        public bool DSM { get; set; }
-        public bool PM { get; set; }
-        public bool BUH { get; set; }
-        public bool SPO { get; set; }
-        public bool TeamHead { get; set; }
-        public bool TeamDirector { get; set; }
+        public decimal HonorariumAmount { get; set; }
+        public int SalesTarget { get; set; }
+        public string UserRoles { get; set; }
+        public List<ApprovalAuthorityList> Role { get; set; }
+    }
+    public class  Metrics
+    {
+        public int Teambudget { get; set; }
+        public int ApprovalDays { get; set; }
+    }
+    public class AnnualBudget
+    {
+        public string FiscalYear { get; set; }
+        public List<AnnualBudgetList> Team { get; set; }
+    }
+    public class ApprovalAuthorityList
+    {
+        public string Role { get; set; }
+        public bool RoleVal { get; set; }
+    }
+    public class AnnualBudgetList
+    {
+        public string TeamId { get; set; }
+        public int BudgetRs  { get; set; }
+        public bool allow_budget_to_be_exceeded { get; set; }
+        public string added_by { get; set; }
+        public string added_on { get; set; }
     }
 }

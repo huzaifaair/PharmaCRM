@@ -125,6 +125,58 @@ public class PoliciesController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
+    [HttpPost("Metrics")]
+    public IActionResult Metrics([FromBody] Metrics metrics, string UserId)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).Metrics(metrics, UserId);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpPost("AnnualBudget")]
+    public IActionResult AnnualBudget([FromBody] AnnualBudget annualBudget, string UserId)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).AnnualBudget(annualBudget, UserId);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
     [HttpGet("GetPoliciesbyId")]
     public IActionResult GetPoliciesbyId(int PolicyId)
     {
@@ -150,5 +202,57 @@ public class PoliciesController : ControllerBase
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }   
+    }
+    [HttpGet("GetEmployeebyCode")]
+    public IActionResult GetEmployeebyCode(string EmpCode)
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).GetEmployeebyCode(EmpCode);
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpGet("GetAllFiscalYear")]
+    public IActionResult GetAllFiscalYear()
+    {
+        try
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var result = new PoliciesComponent(_configuration).GetAllFiscalYear();
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
     }
 }
