@@ -86,10 +86,7 @@ namespace CRM_V5_API.Models.Project
 
                 if (project.Products.Count() > 0)
                 {
-                    foreach (var product in project.Products)
-                    {
-                        SaveProjectProducts(con, project.ProjectId, project.Products);
-                    }
+                    SaveProjectProducts(con, project.ProjectId, project.Products);                    
                 }
 
                 if (project.Teams.Count() > 0)
@@ -146,7 +143,7 @@ namespace CRM_V5_API.Models.Project
 
         private int SaveProduct(int projectId, ProjProd product)
         {
-            string insertProductQuery = "DD_SP_InsertProjProduct";
+            string insertProductQuery = "DD_SP_InsertProjProduct ";
             int productId = 0;
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
 
@@ -157,10 +154,11 @@ namespace CRM_V5_API.Models.Project
                     cmd.CommandType = CommandType.StoredProcedure;
                     con.Open();
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                    cmd.Parameters.AddWithValue("@ProductId", product.ProductId);
                     cmd.Parameters.AddWithValue("@Units", product.ExpectedSalesUnits);
                     cmd.Parameters.AddWithValue("@Value", product.ExpectedSalesValue);
 
-                    SqlParameter productIdParam = new SqlParameter("@ProductId", SqlDbType.Int);
+                    SqlParameter productIdParam = new SqlParameter("@ProductIdOutput", SqlDbType.Int);
                     productIdParam.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(productIdParam);
 
@@ -235,7 +233,6 @@ namespace CRM_V5_API.Models.Project
                 using (SqlCommand cmd = new SqlCommand("DD_SP_GetPendingProjectsAtMyEnd", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@ProjectStatusId", projectStatusId);
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -610,6 +607,8 @@ namespace CRM_V5_API.Models.Project
 
                 cmd.ExecuteNonQuery();
 
+                con.Close();
+
                 int projectId = (int)projectIdParam.Value;
                 project.ProjectId = projectId;
 
@@ -654,6 +653,7 @@ namespace CRM_V5_API.Models.Project
         public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, AcademicService academicServices, Benificiary beneficiaries, DASCreationForWeb project)
         {
             int dasId = 0;
+            con.Open();
             SqlTransaction transaction = con.BeginTransaction();
 
             try
@@ -698,12 +698,12 @@ namespace CRM_V5_API.Models.Project
                         cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                         cmd.Parameters.AddWithValue("@TitleofAccount", beneficiaries.TitleOfAccount);
                     }
-
                     cmd.ExecuteNonQuery();
-
+                   
                     dasId = Convert.ToInt32(cmd.Parameters["@DASId"].Value);
                 }
                 transaction.Commit();
+                con.Close();
             }
             catch (Exception ex)
             {
@@ -837,7 +837,6 @@ namespace CRM_V5_API.Models.Project
 
     public class CompetitorListForEdit
     {
-        public string ProdCompetitorId { get; set; }
         public string Name { get; set; }
         public int Units { get; set; }
     }

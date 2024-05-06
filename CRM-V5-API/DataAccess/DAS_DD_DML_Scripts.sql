@@ -90,8 +90,8 @@ CREATE TABLE DAS_DD_ProjProduct (
     DAS_DD_ProjProduct INT PRIMARY KEY IDENTITY(1,1),   
 	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
 	ProductId VARCHAR(10) ,
-	Units int,
-	[Value]  DECIMAL(5, 2)
+	Units Decimal(18,2) NULL ,
+	Value Decimal(18,2) NULL 
 );
 
 CREATE TABLE DAS_DD_ProjTeams (
@@ -223,28 +223,29 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
-     @ProjectStatusId INT,
+CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd   
     @TeamId INT	
 AS
 	BEGIN
+			Select P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
+			cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
+			p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
+			SS_Product_Setup.Product, pr.Units, pr.Value, st.Name
 
-				Select P.ProjectId, Pr.ProductID, cp.ProductId as CP_ID ,cp.ProductName as CP_NAME,cp.Units as Units ,tr.TerritoryName,p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality,p.CustomerCity		
-		, SS_Product_Setup.Product ,pr.Units,pr.Value,st.Name
-		from DAS_DD_Project as P
+			from DAS_DD_Project as P
 
-		JOIN DAS_DD_ProjProduct Pr on  P.ProjectId = pr.ProjectId
-		JOIN DAS_DD_ProjTeams Prt on  p.ProjectId = Prt.FK_DAS_DD_ProjectId
-		JOIN DAS_DD_CompetitorProduct cp on pr.ProductId = cp.ProductId
-		JOIN tblTerritoryMasterNew tr on p.TerritoryId = tr.TerritoryId	
-		JOIN SS_Product_Setup on SS_Product_Setup.ProductID = Pr.ProductId
-		JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
-		JOIN SS_Team  St on t.FK_TeamId= st.TeamId
+			Inner JOIN DAS_DD_ProjProduct Pr on  P.ProjectId = pr.ProjectId
+			Inner JOIN DAS_DD_ProjTeams Prt on  p.ProjectId = Prt.FK_DAS_DD_ProjectId
+			Inner JOIN DAS_DD_CompetitorProduct cp on  cp.ProductId = pr.ProductId And cp.projectId  = pr.ProjectId
+			Inner JOIN tblTerritoryMasterNew tr on p.TerritoryId = tr.TerritoryId	
+			Inner JOIN SS_Product_Setup on SS_Product_Setup.ProductID = Pr.ProductId
+			Inner JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+			Inner JOIN SS_Team  St on t.FK_TeamId= st.TeamId
 
-		where P.ProjectStatusId = 1 and Prt.FK_TeamId = 14
-		
-		AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);
-
+			where
+			P.ProjectStatusId IN (1,2,4,5,6,7) AND Prt.FK_TeamId = @TeamId		
+			 And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId)
+			 And SS_Product_Setup.ProductID = Pr.ProductId
 	END;
 GO
 
@@ -1256,3 +1257,23 @@ BEGIN
 	Select  (CONVERT(varchar(100), FiscalYearFromDate  , 103) + ' - ' + CONVERT(varchar(100), FiscalYearToDate  , 103)) as AnnualYear From SS_FiscalYear
 END
 Go
+
+
+CREATE PROCEDURE DD_SP_InsertProjProduct
+    @ProjectId INT,
+    @ProductId VARCHAR(100),
+    @Units DECIMAL(18, 2), 
+    @Value DECIMAL(18, 2),
+    @ProductIdOutput INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value)
+    VALUES (@ProjectId, @ProductId, @Units, @Value);
+
+    SET @ProductIdOutput = SCOPE_IDENTITY(); 
+END
+GO
+
+
