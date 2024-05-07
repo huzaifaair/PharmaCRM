@@ -15,8 +15,17 @@ using System.Text;
 using CRM_V5_API.Service;
 using System.Configuration;
 using Microsoft.OpenApi.Models;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var logger = new LoggerConfiguration()
+  .ReadFrom.Configuration(builder.Configuration)
+  .Enrich.FromLogContext()
+  .CreateLogger();
+
+builder.Logging.ClearProviders();
+builder.Logging.AddSerilog(logger);
 
 // Read CORS settings from configuration
 var corsSettings = builder.Configuration.GetSection("CorsSettings");

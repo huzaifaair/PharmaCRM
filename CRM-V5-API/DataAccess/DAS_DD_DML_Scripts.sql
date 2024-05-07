@@ -90,8 +90,8 @@ CREATE TABLE DAS_DD_ProjProduct (
     DAS_DD_ProjProduct INT PRIMARY KEY IDENTITY(1,1),   
 	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
 	ProductId VARCHAR(10) ,
-	Units int,
-	[Value]  DECIMAL(5, 2)
+	Units Decimal(18,2) NULL ,
+	Value Decimal(18,2) NULL 
 );
 
 CREATE TABLE DAS_DD_ProjTeams (
@@ -223,28 +223,29 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
-     @ProjectStatusId INT,
+CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd   
     @TeamId INT	
 AS
 	BEGIN
+			Select P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
+			cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
+			p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
+			SS_Product_Setup.Product, pr.Units, pr.Value, st.Name
 
-				Select P.ProjectId, Pr.ProductID, cp.ProductId as CP_ID ,cp.ProductName as CP_NAME,cp.Units as Units ,tr.TerritoryName,p.SPO_Name,p.RequestCreatedOn,p.CustomerName,p.CustomerSpeciality,p.CustomerCity		
-		, SS_Product_Setup.Product ,pr.Units,pr.Value,st.Name
-		from DAS_DD_Project as P
+			from DAS_DD_Project as P
 
-		JOIN DAS_DD_ProjProduct Pr on  P.ProjectId = pr.ProjectId
-		JOIN DAS_DD_ProjTeams Prt on  p.ProjectId = Prt.FK_DAS_DD_ProjectId
-		JOIN DAS_DD_CompetitorProduct cp on pr.ProductId = cp.ProductId
-		JOIN tblTerritoryMasterNew tr on p.TerritoryId = tr.TerritoryId	
-		JOIN SS_Product_Setup on SS_Product_Setup.ProductID = Pr.ProductId
-		JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
-		JOIN SS_Team  St on t.FK_TeamId= st.TeamId
+			Inner JOIN DAS_DD_ProjProduct Pr on  P.ProjectId = pr.ProjectId
+			Inner JOIN DAS_DD_ProjTeams Prt on  p.ProjectId = Prt.FK_DAS_DD_ProjectId
+			Inner JOIN DAS_DD_CompetitorProduct cp on  cp.ProductId = pr.ProductId And cp.projectId  = pr.ProjectId
+			Inner JOIN tblTerritoryMasterNew tr on p.TerritoryId = tr.TerritoryId	
+			Inner JOIN SS_Product_Setup on SS_Product_Setup.ProductID = Pr.ProductId
+			Inner JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+			Inner JOIN SS_Team  St on t.FK_TeamId= st.TeamId
 
-		where P.ProjectStatusId = 1 and Prt.FK_TeamId = 14
-		
-		AND SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId);
-
+			where
+			P.ProjectStatusId IN (1,2,4,5,6,7) AND Prt.FK_TeamId = @TeamId		
+			 And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId)
+			 And SS_Product_Setup.ProductID = Pr.ProductId
 	END;
 GO
 
@@ -255,15 +256,13 @@ GO
 
 CREATE PROCEDURE DD_SP_UpdateProject
     @TerritoryId INT,
-    @SPO_Name NVARCHAR(100),
-    @ProjectStatusId INT,
+    @SPO_Name NVARCHAR(100),   
     @ProjectId INT
 AS
 BEGIN
     UPDATE DAS_DD_Project
     SET SPO_Name = @SPO_Name,
-        TerritoryId = @TerritoryId, 
-        ProjectStatusId = @ProjectStatusId		
+        TerritoryId = @TerritoryId      
     WHERE ProjectId = @ProjectId;
 END;
 
@@ -285,7 +284,7 @@ END;
 GO
 
 CREATE PROCEDURE DD_SP_UpdateProjProduct
-    @ProductId INT,
+  @ProductId VARCHAR(50),
     @Units INT,
     @Value DECIMAL(18, 2),
     @ProjectId INT
@@ -347,8 +346,8 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProjectForWeb
-       @AcademicSpeciality NVARCHAR(100),
-    @PlannedExecutionDate DATE,
+      @AcademicSpeciality NVARCHAR(100),
+    @PlannedExecutionDate VARCHAR(100),
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
@@ -366,7 +365,7 @@ BEGIN
     SET NOCOUNT ON;
 
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
-        AcademicSpeciality, PlannedExecutionDate, Honorarium, NoofMonths, MonthlyInstallments,
+        AcademicSpeciality, MonthYear , Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
         ProjectStatusId, DsDuration 
     )
@@ -484,12 +483,51 @@ CREATE PROCEDURE DD_SP_GetRateAndUnits
 	@productId varchar(10)
 AS
     BEGIN	
-	    SELECT Sum(Units) as Units , Sum(Rate) as Rate , Month(InvoiceDate) as [Month] , Year(InvoiceDate)  as [Year] From SS_Vw_Sales
-	    WHERE 
-	    InvoiceDate >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 6, 0) And InvoiceDate < DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)
-	    AND
-	    [3S ProductID] = @productId 
-	    GROUP BY Month(InvoiceDate) , Year(InvoiceDate)
+	  
+
+ SELECT 
+SUM(Units) as Units,
+SUM(Rate) as Rate,
+MONTH(InvoiceDate) as [Month],
+YEAR(InvoiceDate) as [Year],
+   SS_Product_Setup.ProductID,
+   SS_Product_Setup.Product
+FROM 
+	SS_Vw_Sales
+	LEFT JOIN 
+	SS_Product_Setup ON SS_Product_Setup.ProductID = SS_Vw_Sales.[3S ProductID]
+WHERE 
+	InvoiceDate >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 6, 0) 
+	AND InvoiceDate < DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)
+	AND [3S ProductID] = @productId
+GROUP BY 
+	MONTH(InvoiceDate), 
+	YEAR(InvoiceDate), 
+	SS_Product_Setup.Product,
+	SS_Product_Setup.ProductID
+UNION ALL
+SELECT 
+	0 AS Units,
+	0 AS Rate,
+	Null as [Month],
+	Null AS [Year],
+	ProductID,
+	Product
+FROM 
+	SS_Product_Setup
+WHERE 
+	ProductID = @productId
+	AND NOT EXISTS (
+		SELECT 1
+		FROM SS_Vw_Sales
+		JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = SS_Vw_Sales.[3S ProductID]
+		WHERE 
+			InvoiceDate >= DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 6, 0) 
+			AND InvoiceDate < DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()), 0)
+			AND [3S ProductID] = @productId
+	)
+	AND FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID =@productId)
+			
     END
 GO
 
@@ -1120,7 +1158,6 @@ GO
 
 
 CREATE PROCEDURE DD_SP_InsertDASProject
-	ALTER PROCEDURE DD_SP_InsertDASProject
     @TerritoryId INT,
     @SPO_Name NVARCHAR(100),
     @DoctorName NVARCHAR(100),
@@ -1160,3 +1197,83 @@ BEGIN
     SET @DASID = SCOPE_IDENTITY();
 
 END
+GO
+--added by Areeb Shahid 03-May-2024
+CREATE TABLE DAS_DD_PoliciesMasterTAB (
+    ID int IDENTITY(1,1) PRIMARY KEY,
+	Name nVarchar(500),
+);
+GO
+
+CREATE TABLE DAS_DD_PoliciesDetailTAB (
+    ID int IDENTITY(1,1) PRIMARY KEY,
+	PolicyId int FOREIGN KEY REFERENCES DAS_DD_PoliciesMasterTAB(ID), 
+	Settings nVarchar(Max) , 
+	DataEntryEditUserId Varchar(255) , 
+	DataEntryEditDateTime DateTime
+);
+GO
+Create Procedure [dbo].[DD_SP_PoliciesMasterOrDetail]
+	@PoliciesId int ,
+	@Settings nvarchar(Max) ,
+	@DataEntryEditUserId int 
+	AS
+		BEGIN
+			IF Exists (Select * From DAS_DD_PoliciesDetailTAB Where PolicyId = @PoliciesId)
+			BEGIN
+				Update DAS_DD_PoliciesDetailTAB 
+				Set Settings = @Settings , DataEntryEditDateTime = GETDATE() , DataEntryEditUserId = @DataEntryEditUserId
+				Where PolicyId = @PoliciesId
+				Select 1 as UpdateSuccess
+			END
+			ELSE
+			BEGIN
+				Insert DAS_DD_PoliciesDetailTAB (PolicyId , Settings , DataEntryEditUserId , DataEntryEditDateTime)
+				Values (@PoliciesId , @Settings , @DataEntryEditUserId , GETDATE())
+				Select 1 as SaveSuccess
+			END
+		END
+GO
+
+Create	Procedure [dbo].[DD_SP_GetPoliciesMasterOrDetail]
+@PolicyId int
+AS
+BEGIN
+	Select Settings From DAS_DD_PoliciesDetailTAB
+	Where PolicyId = @PolicyId
+END
+GO
+Create Procedure DD_SP_GetEmployeeFromEMPCODE
+@EmpCode varchar(250) = ''
+AS
+BEGIN
+	Select EmpCode , [Name] as EmpName From vEmployeeAll
+	Where EmpCode = @EmpCode
+END
+Go
+Create Procedure DD_SP_GetAllFiscalYears
+AS
+BEGIN
+	Select  (CONVERT(varchar(100), FiscalYearFromDate  , 103) + ' - ' + CONVERT(varchar(100), FiscalYearToDate  , 103)) as AnnualYear From SS_FiscalYear
+END
+Go
+
+
+CREATE PROCEDURE DD_SP_InsertProjProduct
+    @ProjectId INT,
+    @ProductId VARCHAR(100),
+    @Units DECIMAL(18, 2), 
+    @Value DECIMAL(18, 2),
+    @ProductIdOutput INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value)
+    VALUES (@ProjectId, @ProductId, @Units, @Value);
+
+    SET @ProductIdOutput = SCOPE_IDENTITY(); 
+END
+GO
+
+

@@ -26,7 +26,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody]DAS_DD_Project projectList)
+        public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
         {
             try
             {
@@ -65,7 +65,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId, [FromBody]EDIT_DAS_DD_Project projectData, bool IsApproved)
+        public IActionResult EditProject(int projectId, [FromBody] EDIT_DAS_DD_Project projectData)
         {
             try
             {
@@ -73,19 +73,7 @@ namespace CRM_V5_API.Controllers.Project
                 var data = _tokenService.GetUserData();
                 if (data != null && projectData != null)
                 {
-                    if (IsApproved)
-                    {
-                        int projectStatus = PC.ApprovedStatusByRole(data.UserRole);
-                        projectData.ProjectStatus = projectStatus;
-                    }
-                    else
-                    {
-                        int projectStatus = PC.RejectStatusByRole(data.UserRole);
-                        projectData.ProjectStatus = projectStatus;
-                    }
-
                     var UpdatedProject = PC.EditProject(projectId, projectData);
-
                     if (UpdatedProject != null)
                     {
                         string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
@@ -110,7 +98,6 @@ namespace CRM_V5_API.Controllers.Project
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
@@ -189,6 +176,43 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
+
+        [HttpPost("ApprovedRejectProject")]
+        [Service.Authorize]
+        public IActionResult ApprovedRejectProject(int projectId, bool IsApproved)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+                int projectStatus = 0;
+                string message = string.Empty;
+
+                if (IsApproved)
+                {
+                    projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                    message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
+                }
+                else
+                {
+                    projectStatus = PC.RejectStatusByRole(data.UserRole);
+                    message = ConstantMessages.UPDATE_REJECT_SUCCESS;
+                }
+                var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);                
+                
+                if(approvedReject)
+                    return Ok(message);
+                else
+                    return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
+
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
         [HttpPost("DASCreationForWeb")]
         public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
         {
@@ -206,7 +230,7 @@ namespace CRM_V5_API.Controllers.Project
                 {
                     var createdBy = DasData.CreatedBy;
                     var UserRole = PC.GetRoleByEmpId(createdBy);
-                    UserRole = connectivity.GetRole(UserRole);
+                    UserRole = PC.GetInitials(UserRole);
 
                     if (UserRole != null)
                     {

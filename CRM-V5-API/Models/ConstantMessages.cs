@@ -53,7 +53,48 @@
 
         public static readonly string UPDATE_ACCOUNT_FAILED = "Failed To Updated Account Title";
         public static readonly string UPDATE_ACCOUNT_SUCCESS = "Account Title has been updated. ";
+       
+        
+        public static readonly string UPDATE_APPROVED_SUCCESS = "Project has been Approved. ";
+        public static readonly string UPDATE_REJECT_SUCCESS = "Project has been Rejected. ";
+        public static readonly string UPDATE_STATUS_FAILED = "Failed to update the Project Status. ";
 
 
+
+
+
+
+        public static readonly string CREATE_PROJECT_CREATION_POLICY_SUCCESS = "Project Creation Policy Has Been Created.";
+        public static readonly string CREATE_PROJECT_CREATION_POLICY_FAILURE = "Failed to create the project creation policy.";
+
+        public static readonly string CREATE_VENDOR_QUOTATION_SUCCESS = "Vendor Quotation Policy Has Been Created.";
+        public static readonly string CREATE_VENDOR_QUOTATION_FAILURE = "Failed to create the vendor quotation policy.";
+
+        public static readonly string CREATE_UNDERPERFORMING_SUCCESS = "Underperforming Policy Has Been Created.";
+        public static readonly string CREATE_UNDERPERFORMING_FAILURE = "Failed to create the Underperforming policy.";
+
+        public static readonly string CREATE_CONSENT_FORM_SUCCESS = "Consent form Policy Has Been Created.";
+        public static readonly string CREATE_CONSENT_FORM_FAILURE = "Failed to create the consent form policy."; 
+        
+        public static readonly string CREATE_PROOF_OF_RECEIPT_SUCCESS = "Proof Of Receipt Policy Has Been Created.";
+        public static readonly string CREATE_PROOF_OF_RECEIPT_FAILURE = "Failed to create the Proof Of Receipt Policy.";   
+        
+        public static readonly string CREATE_ANNUAL_BUDGET_SUCCESS = "Annual Budget Has Been Created.";
+        public static readonly string CREATE_ANNUAL_BUDGET_FAILURE = "Failed to create the Annual Budget";
+
+        public static readonly string CREATE_DAS_SUCCECCFULL_SUCCESS = "DAS Successful Policy Has Been Created.";
+        public static readonly string CREATE_DAS_SUCCECCFULL_FAILURE = "Failed to create the DAS Successful Policy.";
+
+        public static readonly string CREATE_REJECT_DAS_SUCCESS = "Annual Budget Has Been Created.";
+        public static readonly string CREATE_REJECT_DAS_FAILURE = "Failed to create the Annual Budget";
+
+        public static readonly string CREATE_ESCALATION_POLICY_SUCCESS = "Escalation Policy Has Been Created.";
+        public static readonly string CREATE_ESCALATION_POLICY_FAILURE = "Failed to create the Escalation Policy.";
+
+        public static readonly string CREATE_APPROVAL_AUTH_SUCCESS = "Approval Authority Has Been Created.";
+        public static readonly string CREATE_APPROVAL_AUTH_FAILURE = "Failed to create the Approval Authority.";
+
+        public static readonly string CREATE_METRICS_SUCCESS = "Metrics Has Been Created.";
+        public static readonly string CREATE_METRICS_FAILURE = "Failed to create the Metrics.";
     }
 }

@@ -24,6 +24,7 @@ namespace CRM_V5_API.Controllers.AcademicService
         }
 
         [HttpGet("GetAcademicServiceDropdownForApp")]
+        [Service.Authorize]
         public IActionResult GetAcademicServiceDropdownForApp()
         {
             try
