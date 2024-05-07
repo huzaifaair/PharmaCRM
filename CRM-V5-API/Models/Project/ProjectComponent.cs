@@ -234,6 +234,7 @@ namespace CRM_V5_API.Models.Project
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -530,6 +531,29 @@ namespace CRM_V5_API.Models.Project
             }
 
             return projectDetails;
+        }
+
+        public int GetProjectStatusIdByRole(string role)
+        {
+            role = role.ToLower();
+
+            if (role == enApproverAuthority.spo.ToString())
+                return (int)enProjectStatus.PendingAtDSM;
+            else if (role == enApproverAuthority.dsm.ToString())
+                return (int)enProjectStatus.PendingAtDSM;
+            else if (role == enApproverAuthority.sm.ToString())
+                return (int)enProjectStatus.PendingAtSM;
+            else if (role == enApproverAuthority.pm.ToString())
+                return (int)enProjectStatus.PendingAtPM;
+            else if (role == enApproverAuthority.buh.ToString())
+                return (int)enProjectStatus.PendingAtBUH;
+            else if (role == enApproverAuthority.th.ToString())
+                return (int)enProjectStatus.PendingAtTH;
+            else if (role == enApproverAuthority.td.ToString())
+                return (int)enProjectStatus.PendingAtTD;
+            else
+                return 0;
+
         }
         public int ApprovedStatusByRole(string role)
         {
