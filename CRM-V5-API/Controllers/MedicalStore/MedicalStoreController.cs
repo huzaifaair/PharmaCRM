@@ -148,7 +148,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
             {
                 _logger.LogInformation("In GetDoctorDetailForApp");
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var teamlist = MSC.GetCustomerDetailForWeb();
+                var teamlist = MSC.GetDoctorDetailForDasApp();
                 if (teamlist != null)
                 {
                     return Ok(teamlist);
@@ -173,7 +173,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
             {
                 _logger.LogInformation("In GetCustomerDetails For Web ");
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var teamlist = MSC.GetDoctorDetailForDasApp();
+                var teamlist = MSC.GetCustomerDetailForWeb();
                 if (teamlist != null)
                 {
                     return Ok(teamlist);
