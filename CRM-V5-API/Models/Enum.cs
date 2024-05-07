@@ -23,7 +23,12 @@
         Approved = 2,
         Rejected = 3
     }
-
+    public enum enDASFilter
+    {
+        ShowAllDas = 1,
+        SinlgleTeamDas = 2,
+        MultiTeamDas = 3
+    }
     public enum enPaymentMode
     {
         Online,
@@ -55,6 +60,7 @@
 
     public enum enApproverAuthority
     {
+        spo,
         sm,
         dsm,
         pm,
@@ -98,10 +104,10 @@
         SPO = 1,
         DSM = 2,
         SM = 3,
-        ProductManager = 4,
+        PM = 4,
         BUH = 5,
-        TeamHead = 6,
-        TeamDirector = 7
+        TH = 6,
+        TD = 7
     }
 
     public enum enRecordconsent
@@ -111,5 +117,29 @@
         Name = 3
     }
 
+    public enum enBeneficiary
+    {
+        Doctor,
+        Employee,
+        VendorLocal,
+        VendorHeadOffice
+    }
+
+
+    public enum enDAS_DD_PoliciesMasterTAB
+    {
+        EmailIntimationPolicy = 1,
+        EscalationPolicy = 2,
+        ConsentFormPolicy = 3,
+        VendorQuotationPolicy = 4,
+        ProofOfReceptPolicy = 5,
+        RejectedDAS = 6,
+        UnderperformingDASResponsibility = 7,
+        CriteriaForDASSuccessful = 8,
+        ApprovalAuthority = 9,
+        Metrics = 10 , 
+        AnnualBudgets = 11 ,
+        ProjectCreationPolicy = 12
+    }
 
 }

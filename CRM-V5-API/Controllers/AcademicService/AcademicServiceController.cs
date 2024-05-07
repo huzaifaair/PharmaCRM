@@ -23,6 +23,28 @@ namespace CRM_V5_API.Controllers.AcademicService
             _tokenService = tokenService;
         }
 
+        [HttpGet("GetAcademicServiceDropdownForApp")]
+        [Service.Authorize]
+        public IActionResult GetAcademicServiceDropdownForApp()
+        {
+            try
+            {
+                var response = new AcademicServiceComponent(_configuration).GetAcademicServiceDropdown();
+                if (response != null)
+                    return Ok(new
+                    {
+                        response = response,
+                    });
+                else
+                    return BadRequest();
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
 
         [HttpPost("CreateAcademicService")]
         public IActionResult CreateAcademicService([FromBody] DAS_DD_ACADEMICSERVICE request)
@@ -57,7 +79,7 @@ namespace CRM_V5_API.Controllers.AcademicService
         }
 
 
-        [HttpGet("GetAcademicService")]        
+        [HttpGet("GetAcademicService")]
         public IActionResult GetAcademicService()
         {
             try
@@ -89,7 +111,7 @@ namespace CRM_V5_API.Controllers.AcademicService
             }
         }
 
-        [HttpGet("GetAcademicService/dropdown")]      
+        [HttpGet("GetAcademicService/dropdown")]
         public IActionResult GetAcademicServiceDropdown()
         {
             try

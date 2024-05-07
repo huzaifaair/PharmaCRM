@@ -86,17 +86,22 @@ namespace CRM_V5_API.Models.Product
                     {
                         while (reader.Read())
                         {
+                            int val = 0;
                             Product productData = new Product();
                             productData.Units = Convert.ToDecimal(reader["Units"]);
                             productData.Rate = Convert.ToDecimal(reader["Rate"]);
-                            productData.Months = Convert.ToInt32(reader["Month"]);
-                            productData.Year = Convert.ToInt32(reader["Year"]);
+                            productData.Months = reader.IsDBNull(reader.GetOrdinal("Month")) ? 0 : reader.GetInt32(reader.GetOrdinal("Month"));
+                            productData.Year = reader.IsDBNull(reader.GetOrdinal("Year")) ? 0 : reader.GetInt32(reader.GetOrdinal("Year"));                            
+                            productData.ProductId = reader["ProductID"].ToString();
+                            productData.ProductName = reader["Product"].ToString();
 
                             productList.Add(productData);
                         }
                     }
                     if (productList.Any())
                     {
+                        prod.ProductId = productList[0].ProductId;
+                        prod.ProductName = productList[0].ProductName;
                         prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units;
                         prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate;
                         prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
@@ -107,6 +112,8 @@ namespace CRM_V5_API.Models.Product
             }
             return new Product()
             {
+                ProductId = prod?.ProductId ?? string.Empty,
+                ProductName = prod?.ProductName ?? string.Empty,
                 LastMnthRate = prod?.LastMnthRate ?? 0,
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
@@ -139,6 +146,7 @@ namespace CRM_V5_API.Models.Product
                     fellowApprover.DsgId = Convert.ToInt32(reader["DsgId"]);
                     fellowApprover.Designation = reader["Designation"].ToString();
                     fellowApprover.Team = reader["Team"].ToString();
+                    fellowApprover.TeamID = teamId;
 
                     fellowApprovers.Add(fellowApprover);
                 }
@@ -278,6 +286,8 @@ namespace CRM_V5_API.Models.Product
     }
     public class Product
     {
+        public string ProductId { get; set; }
+        public string ProductName { get; set; }
         public decimal Units { get; set; }
         public decimal Rate { get; set; }
         public int Months { get; set; }
@@ -294,6 +304,7 @@ namespace CRM_V5_API.Models.Product
         public int DsgId { get; set; }
         public string Designation { get; set; }
         public string Team { get; set; }
+        public int TeamID { get; set; }
     }
 
     public class Team

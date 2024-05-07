@@ -5,8 +5,9 @@ using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
-using StackExchange.Redis;
-using static CRM_V5_API.Models.Project.ProjectComponent;
+using Microsoft.AspNetCore.Http;
+using CRM_V5_API.Claims;
+
 
 namespace CRM_V5_API.Controllers.Project
 {
@@ -25,17 +26,18 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody] ProjectComponent.DAS_DD_Project projectList)
+        public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
                 var data = _tokenService.GetUserData();
-                var role = data.UserRole;
+                var UserRole = data.UserRole;
+                var createdBy = data.EmployeeId;
 
-                if (data != null && role != null)
+                if (data != null && UserRole != null)
                 {
-                    var createProject = PC.CreateProject(projectList, role);
+                    var createProject = PC.CreateProject(projectList, UserRole, createdBy);
                     if (createProject != null)
                     {
                         string successMessage = ConstantMessages.PROJECT_SUCCESS;
@@ -63,7 +65,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPut("EditProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult EditProject(int projectId , [FromBody] ProjectComponent.DAS_DD_Project projectData, bool IsApproved)
+        public IActionResult EditProject(int projectId, [FromBody] EDIT_DAS_DD_Project projectData)
         {
             try
             {
@@ -71,19 +73,7 @@ namespace CRM_V5_API.Controllers.Project
                 var data = _tokenService.GetUserData();
                 if (data != null && projectData != null)
                 {
-                    if (IsApproved)
-                    {
-                        int projectStatus = PC.ApprovedStatusByRole(data.UserRole);
-                        projectData.ProjectStatus = projectStatus;
-                    }
-                    else
-                    {
-                        int projectStatus = PC.RejectStatusByRole(data.UserRole);
-                        projectData.ProjectStatus = projectStatus;
-                    }
-
                     var UpdatedProject = PC.EditProject(projectId, projectData);
-
                     if (UpdatedProject != null)
                     {
                         string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
@@ -109,7 +99,6 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
-
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
         public IActionResult PendingRequestAtMyEnd(int projectStatusId)
@@ -122,14 +111,14 @@ namespace CRM_V5_API.Controllers.Project
                 if (data != null)
                 {
                     var role = data.UserRole;
-                    int teamId =Convert.ToInt32(data.TeamId);
+                    int teamId = Convert.ToInt32(data.TeamId);
 
                     var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
                     if (pendingProjects != null)
                     {
                         return Ok(new
                         {
-                            approvedProjects = pendingProjects
+                            pendingProjects = pendingProjects
                         });
                     }
                     else
@@ -187,25 +176,65 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
-        [HttpPost("DASCreationForWeb")]
-        public IActionResult DASCreationForWeb( ProjectComponent.DASCreationForWeb DasData)
+
+        [HttpPost("ApprovedRejectProject")]
+        [Service.Authorize]
+        public IActionResult ApprovedRejectProject(int projectId, bool IsApproved)
         {
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+                int projectStatus = 0;
+                string message = string.Empty;
+
+                if (IsApproved)
+                {
+                    projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                    message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
+                }
+                else
+                {
+                    projectStatus = PC.RejectStatusByRole(data.UserRole);
+                    message = ConstantMessages.UPDATE_REJECT_SUCCESS;
+                }
+                var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);                
+                
+                if(approvedReject)
+                    return Ok(message);
+                else
+                    return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
+
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
+        [HttpPost("DASCreationForWeb")]
+        public IActionResult DASCreationForWeb([FromBody] DASCreationForWeb DasData)
+        {
+            try
+            {
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                LoginComponent connectivity = new LoginComponent(_configuration);
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;                
+                string prefix = string.Empty;
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var role = PC.GetRoleByEmpId(DasData.CreatedBy);
+                    var createdBy = DasData.CreatedBy;
+                    var UserRole = PC.GetRoleByEmpId(createdBy);
+                    UserRole = PC.GetInitials(UserRole);
 
-                    if (role != null)
+                    if (UserRole != null)
                     {
-                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, role);
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, createdBy);
 
                         if (DASCreationForWeb != null)
                         {

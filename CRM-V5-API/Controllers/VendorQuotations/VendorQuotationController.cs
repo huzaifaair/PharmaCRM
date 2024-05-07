@@ -24,7 +24,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         #region WebAPIs
 
         [HttpPost("CreateVendorQuotationForWeb")]
-        public IActionResult CreateVendorQuotationForWeb([FromBody] vendorQuotation vendorQuotation)
+        public IActionResult CreateVendorQuotationForWeb(List<VendorQuotation> vendorQuotation)
         {
             try
             {
@@ -33,7 +33,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 string prefix = string.Empty;
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (vendorQuotation != null)
+                if (vendorQuotation != null && !string.IsNullOrEmpty(prefix))
                 {
                     var vendorData = VQC.CreateVendorQuotation(vendorQuotation);
                     if (vendorData != null)
@@ -43,7 +43,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                             successMessage = ConstantMessages.CREATE_VENDOR_SUCCESS
                         });
                     else
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_VENDOR_FAILED);                   
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_VENDOR_FAILED);
                 }
                 else
                 {
@@ -58,7 +58,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
 
 
         [HttpPut("UpdateVendorQuotationForWeb")]
-        public IActionResult UpdateVendorQuotationForWeb(int Id, [FromBody] vendorQuotation vendorQuotation)
+        public IActionResult UpdateVendorQuotationForWeb(int Id, VendorQuotation vendorQuotation)
         {
             try
             {
@@ -89,7 +89,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
 
             }
@@ -132,6 +132,74 @@ namespace CRM_V5_API.Controllers.VendorQuotations
             }
         }
 
+
+        [HttpGet("GetVendorQuotationByDasId")]
+        public IActionResult GetVendorQuotationByDasId(int Id)
+        {
+            try
+            {
+                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (Id > 0 && !string.IsNullOrEmpty(prefix))
+                {
+                    var venderData = VQC.GetVendorQuotationByDasId(Id);
+                    if (venderData != null)
+                    {
+                        return Ok(venderData);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        [HttpPut("UpdateAccountTitleByDasId")]
+        public IActionResult UpdateAccountTitleByDasId(int Id,string AccountTitle)
+        {
+            try
+            {
+                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (Id > 0 && !string.IsNullOrEmpty(prefix))
+                {
+                    var venderData = VQC.UpdateAccountTile(Id, AccountTitle);
+                    if (venderData != null)
+                    {
+                        return Ok(ConstantMessages.UPDATE_ACCOUNT_SUCCESS);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_ACCOUNT_FAILED);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UNAUTHORIZED_ACCESS);
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
         //This API is for both vendorQuotation and Doctor Cheque. 
         [HttpGet("ShowAllDas")]
         public IActionResult ShowAllDas(int en)
@@ -158,7 +226,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
             }
             catch (Exception)

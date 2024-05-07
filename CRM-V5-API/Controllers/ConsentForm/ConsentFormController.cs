@@ -5,6 +5,7 @@ using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models;
 using Org.BouncyCastle.Asn1.Pkcs;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.Security;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -47,7 +48,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
         [HttpPost("InsertConsentForm")]
         [Service.Authorize]
-        public IActionResult InsertConsentForm([FromBody] ConsentFormComponent.ConsentForm consentForm, int consentFormType)
+        public IActionResult InsertConsentForm([FromBody] CRM_V5_API.Models.ConsentForm.ConsentForm consentForm, int consentFormType)
         {
             try
             {
@@ -104,22 +105,33 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var roles = cfc.GetAllRoles();
-                if (roles != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    return Ok(roles);
+                    var roles = cfc.GetAllRoles();
+                    if (roles != null)
+                    {
+                        return Ok(roles);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
+              
             }
             catch (Exception)
             {
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
-
 
         [HttpGet("GetConsentType")]
         public IActionResult GetConsentType()
@@ -127,14 +139,25 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var ConsentType = cfc.GetConsentType();
-                if (ConsentType != null)
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
                 {
-                    return Ok(ConsentType);
+                    var ConsentType = cfc.GetConsentType();
+                    if (ConsentType != null)
+                    {
+                        return Ok(ConsentType);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
             }
             catch (Exception)
@@ -143,21 +166,39 @@ namespace CRM_V5_API.Controllers.ConsentForm
             }
         }
 
-        [HttpGet("GetData")]
-        public IActionResult GetData(enRecordconsent consent, string EmpId)
+        [HttpGet("GetEmployeeData")]
+        public IActionResult GetEmployeeData(enRecordconsent consent, enRoles ntype)
         {
-            ProjectComponent PC = new ProjectComponent(_configuration);
-            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            var role = PC.GetRoleByEmpId(EmpId);
-
-           // cfc.getData(consent,role);
-
-
-            return Ok(cfc.getData(consent, role));
+            try
+            {
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string prefix = string.Empty;
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                if (!string.IsNullOrEmpty(prefix))
+                {
+                    var employeeData = cfc.GetData(consent, (int)ntype);
+                    if (employeeData != null)
+                    {
+                        return Ok(employeeData);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
+                }
+               
+            }
+            catch (Exception)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
         }
-
-
-
 
         #endregion
     }

@@ -1,0 +1,435 @@
+﻿using CRM_V5_API.Controllers.DAS;
+using Newtonsoft.Json;
+using Org.BouncyCastle.Ocsp;
+using SoftronicServices;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+
+namespace CRM_V5_API.Models.Policies
+{
+    public class PoliciesComponent
+    {
+        private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+        static DataServices dataService = new DataServices(_configuration);
+        private readonly string connectionString;
+        private readonly ILogger<PoliciesController> _logger;
+
+
+        public PoliciesComponent(IConfiguration configuration, ILogger<PoliciesController> logger)
+        {
+            connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+            _logger = logger;
+
+        }
+
+        public bool DasSuccessfull(DasSuccessfullCriteria dasSuccessfullCriteria, string UserId)
+        {
+            try
+            {
+                _logger.LogInformation("Das SuccessFull Method Start");
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<DasSuccessfullCriteria>(dasSuccessfullCriteria);
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
+                _logger.LogInformation("Das Succfull End");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+        public bool DasRejected(List<RejectedDas> rejectedDas, string UserId)
+        {
+            try
+            {
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<List<RejectedDas>>(rejectedDas);
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.RejectedDAS).ToString(), SettingJson, UserId }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+        public bool EscalationPolicy(EscalationPolicy escalationPolicy, string UserId)
+        {
+            try
+            {
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<EscalationPolicy>(escalationPolicy);
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EscalationPolicy).ToString(), SettingJson, UserId }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }         
+        }
+
+        public bool ApprovalAuthority(ApprovalAuthority approvalAuthority, string UserId)
+        {
+            try
+            {
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<ApprovalAuthority>(approvalAuthority);
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority).ToString(), SettingJson, UserId }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }            
+        }
+        public bool Metrics(Metrics metrics, string UserId)
+        {
+            try
+            {
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<Metrics>(metrics);
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.Metrics).ToString(), SettingJson, UserId }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+        public bool AnnualBudget(AnnualBudget annualBudget, string UserId)
+        {
+            try
+            {
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<AnnualBudget>(annualBudget);
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.AnnualBudgets).ToString(), SettingJson, UserId }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }           
+        }
+
+        public string GetPoliciesbyId(int PolicyId)
+        {
+            string storedProcedureName = "DD_SP_GetPoliciesMasterOrDetail";
+            string Settings = string.Empty;
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@PolicyId", PolicyId);
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Settings = reader["Settings"].ToString();
+                }
+                reader.Close();
+            }
+            return Settings;
+        }
+        public string GetEmployeebyCode(string EmpCode)
+        {
+            string storedProcedureName = "DD_SP_GetEmployeeFromEMPCODE";
+            DataTable dt = new DataTable();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                SqlDataAdapter da = new SqlDataAdapter(storedProcedureName, con);
+                da.SelectCommand.CommandType = CommandType.StoredProcedure;
+                da.SelectCommand.Parameters.AddWithValue("@EmpCode", EmpCode);
+                da.Fill(dt);
+            }
+            return DataTableToJSONWithStringBuilder(dt);
+        }
+        public string GetAllFiscalYear()
+        {
+            string storedProcedureName = "DD_SP_GetAllFiscalYears";
+            DataTable dt = new DataTable();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                SqlDataAdapter da = new SqlDataAdapter(storedProcedureName, con);
+                da.SelectCommand.CommandType = CommandType.StoredProcedure;
+                da.Fill(dt);
+            }
+            return DataTableToJSONWithStringBuilder(dt);
+        }
+        private string GenericListCovertToJson<T>(T GenericList)
+        {
+            string Json = System.Text.Json.JsonSerializer.Serialize(GenericList, new JsonSerializerOptions { WriteIndented = true });
+            return Json;
+        }
+        private void SavePolicesInDb(string[] nParameter, string[] nValues, string nSpName)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand(nSpName, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    int i = 0;
+                    foreach (var item in nParameter)
+                    {
+                        cmd.Parameters.AddWithValue(item, nValues[i]);
+                        i++;
+                    }
+                    var Id = cmd.ExecuteNonQuery();
+                    con.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+        public string DataTableToJSONWithStringBuilder(DataTable table)
+        {
+            var JSONString = new StringBuilder();
+            if (table.Rows.Count > 0)
+            {
+                JSONString.Append("[");
+                for (int i = 0; i < table.Rows.Count; i++)
+                {
+                    JSONString.Append("{");
+                    for (int j = 0; j < table.Columns.Count; j++)
+                    {
+                        if (j < table.Columns.Count - 1)
+                        {
+                            JSONString.Append("\"" + table.Columns[j].ColumnName.ToString() + "\":" + "\"" + table.Rows[i][j].ToString() + "\",");
+                        }
+                        else if (j == table.Columns.Count - 1)
+                        {
+                            JSONString.Append("\"" + table.Columns[j].ColumnName.ToString() + "\":" + "\"" + table.Rows[i][j].ToString() + "\"");
+                        }
+                    }
+                    if (i == table.Rows.Count - 1)
+                    {
+                        JSONString.Append("}");
+                    }
+                    else
+                    {
+                        JSONString.Append("},");
+                    }
+                }
+                JSONString.Append("]");
+            }
+            return JSONString.ToString();
+        }
+
+
+        public bool ProofOfReceiptPolicy(ProofOfReceiptPolicy proofOfReceiptPolicy, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<ProofOfReceiptPolicy>(proofOfReceiptPolicy);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+        public bool ConsentFormPolicy(ConsentFormPolicy consentFormPolicy, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<ConsentFormPolicy>(consentFormPolicy);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+
+        public bool UnderperformingDAS(UnderperformingDAS underperformingDAS, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<UnderperformingDAS>(underperformingDAS);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility).ToString(), SettingJson, ID }, storedProcedureName);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+        public bool VendorQuotationPolicy(VendorQuotationPolicy vendorQuotation, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<VendorQuotationPolicy>(vendorQuotation);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+
+        public bool ProjectCreationPolicy(ProjectCreationPolicy projectCreationPolicy, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<ProjectCreationPolicy>(projectCreationPolicy);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+
+
+
+    }
+
+    public class DasSuccessfullCriteria
+    {
+        public decimal DeviationPercentage { get; set; }
+    }
+
+    public class ProofOfReceiptPolicy
+    {
+        public decimal Amount { get; set; }
+        public string ResponsiblePerson1 { get; set; }
+        public string ResponsiblePerson2 { get; set; }
+        public EmployeType Acknowledgment { get; set; }
+    }
+    public class EmployeType
+    {
+        public string EmployeeType1 { get; set; }
+        public string EmployeeValue1 { get; set; }
+        public string EmployeeType2 { get; set; }
+        public string EmployeeValue2 { get; set; }
+    }
+
+    public class ConsentFormPolicy
+    {
+        public string Role { get; set; }
+        public EmployeType Acknowledgment { get; set; }
+    }
+
+    public class UnderperformingDAS
+    {
+        public string Role { get; set; }
+        public int Date1 { get; set; }
+        public int Date2 { get; set; }
+    }
+
+    public class VendorQuotationPolicy
+    {
+        public string Role { get; set; }
+        public int MinimumNumberOfQuotation { get; set; }
+        public int MinimumNumberOfQuotationInUploads { get; set; }
+        public List<Employee> Employees { get; set; }
+
+    }
+    public class Employee
+    {
+        public string EmployeeCode { get; set; }
+        public string EmployeeName { get; set; }
+    }
+
+    public class RejectedDas
+    {
+        public string Role { get; set; }
+        public bool IsShow { get; set; }
+        public bool IsShowTBD { get; set; }
+    }
+    public class EscalationPolicy
+    {
+        public decimal SM { get; set; }
+        public decimal DSM { get; set; }
+        public decimal PM { get; set; }
+        public decimal BUH { get; set; }
+    }
+
+    public class ApprovalAuthority
+    {
+        public decimal HonorariumAmount { get; set; }
+        public int SalesTarget { get; set; }
+        public string UserRoles { get; set; }
+        public List<ApprovalAuthorityList> Role { get; set; }
+    }
+    public class Metrics
+    {
+        public int Teambudget { get; set; }
+        public int ApprovalDays { get; set; }
+    }
+    public class AnnualBudget
+    {
+        public string FiscalYear { get; set; }
+        public List<AnnualBudgetList> Team { get; set; }
+    }
+    public class ApprovalAuthorityList
+    {
+        public string Role { get; set; }
+        public bool RoleVal { get; set; }
+    }
+    public class AnnualBudgetList
+    {
+        public string TeamId { get; set; }
+        public int BudgetRs { get; set; }
+        public bool allow_budget_to_be_exceeded { get; set; }
+        public string added_by { get; set; }
+        public string added_on { get; set; }
+    }
+    public class ProjectCreationPolicy
+    {
+        public string Role { get; set; }
+    }
+}

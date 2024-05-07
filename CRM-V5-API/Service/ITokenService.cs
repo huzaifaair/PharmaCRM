@@ -6,7 +6,7 @@ namespace CRM_V5_API.Service
     public interface ITokenService
     {
         TokenApiModel CreateToken();
-        TokenApiModel CreateToken(string UserId, string UserRole, string TeamId);        
+        TokenApiModel CreateToken(string UserId, string UserRole, string TeamId, int EmpId);        
         JwtSecurityToken ValidateToken(string token);
         bool IsTokenExpired(string token);
         UserData GetUserData();
