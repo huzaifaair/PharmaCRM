@@ -15,32 +15,38 @@ public class PoliciesController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly ITokenService _tokenService;
     private readonly ILogger<PoliciesController> _logger;
+    private readonly PrefixHelper _prefixHelper;
+
 
     public PoliciesController(IConfiguration configuration, ITokenService tokenService , ILogger<PoliciesController> logger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
         _logger = logger;
+        _prefixHelper = new PrefixHelper(configuration);
     }
+
+
+
+
     [HttpPost("DasSuccessfull")]
     public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria , string UserId)
     {
         try
         {
-            _logger.LogInformation("In Das successfull.");
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration , _logger).DasSuccessfull(dasSuccessfullCriteria , UserId);
-                return Ok(result);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+                };
+                return Ok(response);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
@@ -56,24 +62,25 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).DasRejected(rejectedDas, UserId);
-                return Ok(result);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+                };
+                return Ok(response);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -82,24 +89,20 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).EscalationPolicy(escalationPolicy, UserId);
                 return Ok(result);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -108,24 +111,20 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).ApprovalAuthority(approvalAuthority, UserId);
                 return Ok(result);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -134,24 +133,20 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration , _logger).Metrics(metrics, UserId);
                 return Ok(result);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -160,24 +155,25 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration , _logger).AnnualBudget(annualBudget, UserId);
-                return Ok(result);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+                };
+                return Ok(response);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -186,24 +182,20 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).GetPoliciesbyId(PolicyId);
                 return Ok(result);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }   
     }
@@ -212,24 +204,21 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            _logger.LogInformation("In GetEmployeebyCode Policies Controller");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).GetEmployeebyCode(EmpCode);
                 return Ok(result);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -238,24 +227,20 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration , _logger).GetAllFiscalYear();
                 return Ok(result);
             }
             else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
 
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -265,12 +250,24 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration, _logger).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
-
-            return Ok(result);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_PROOF_OF_RECEIPT_SUCCESS : ConstantMessages.CREATE_PROOF_OF_RECEIPT_FAILURE
+                };
+                return Ok(response);                
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }        
     }
@@ -281,9 +278,20 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration, _logger).ConsentFormPolicy(consentForm, ID);
-
-            return Ok(result);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).ConsentFormPolicy(consentForm, ID);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_CONSENT_FORM_SUCCESS : ConstantMessages.CREATE_CONSENT_FORM_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
         }
         catch (Exception)
         {
@@ -297,17 +305,27 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration, _logger).UnderperformingDAS(underperformingDAS, ID);
-
-            return Ok(result);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).UnderperformingDAS(underperformingDAS, ID);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_UNDERPERFORMING_SUCCESS : ConstantMessages.CREATE_UNDERPERFORMING_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+           
         }
         catch (Exception)
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-
-
 
 
     [HttpPost("VendorQuotationPolicy")]
@@ -315,14 +333,55 @@ public class PoliciesController : ControllerBase
     {
         try
         {
-            var result = new PoliciesComponent(_configuration, _logger).VendorQuotationPolicy(vendorQuotation, ID);
-
-            return Ok(result);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).VendorQuotationPolicy(vendorQuotation, ID);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_VENDOR_QUOTATION_SUCCESS : ConstantMessages.CREATE_VENDOR_QUOTATION_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }           
         }
         catch (Exception)
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
+
+    [HttpPost("ProjectCreationPolicy")]
+    public IActionResult ProjectCreationPolicy([FromBody] ProjectCreationPolicy projectCreationPolicy, string ID)
+    {
+        try
+        {
+            _logger.LogInformation("In ProjectCreationPolicy Controller");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).ProjectCreationPolicy(projectCreationPolicy, ID);              
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_PROJECT_CREATION_POLICY_SUCCESS : ConstantMessages.CREATE_PROJECT_CREATION_POLICY_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex.Message);
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
 
 }

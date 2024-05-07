@@ -180,17 +180,17 @@ namespace CRM_V5_API.Models.ConsentForm
                 switch (type)
                 {
                     case (int)enRoles.SPO :
-                        return type == (int)enRoles.SPO ? enRoles.DSM : "";
+                        return type == (int)enRoles.SPO ? enRoles.DSM.ToString() : "";
                     case (int)enRoles.DSM :
-                        return type == (int)enRoles.DSM ? enRoles.SM : "";
+                        return type == (int)enRoles.DSM ? enRoles.SM.ToString() : "";
                     case (int)enRoles.SM:
-                        return type == (int)enRoles.SM ? enRoles.PM : "";
+                        return type == (int)enRoles.SM ? enRoles.PM.ToString() : "";
                     case (int)enRoles.PM:
-                        return type == (int)enRoles.PM ? enRoles.BUH : "";
+                        return type == (int)enRoles.PM ? enRoles.BUH.ToString() : "";
                     case (int)enRoles.BUH:
-                        return type == (int)enRoles.BUH ? enRoles.TH : "";
+                        return type == (int)enRoles.BUH ? enRoles.TH.ToString() : "";
                     case (int)enRoles.TH:
-                        return type == (int)enRoles.TH ? enRoles.TD : "";
+                        return type == (int)enRoles.TH ? enRoles.TD.ToString() : "";
                     case (int)enRoles.TD:
                         return "";
                 }

@@ -141,6 +141,31 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
 
+        [HttpGet("GetDoctorDetailForWeb")]
+        public IActionResult GetDoctorDetailForWeb()
+        {
+            try
+            {
+                _logger.LogInformation("In GetDoctorDetailForApp");
+                MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
+                var teamlist = MSC.GetCustomerDetailForWeb();
+                if (teamlist != null)
+                {
+                    return Ok(teamlist);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
         [HttpGet("GetCustomerDetails")]
         public IActionResult GetCustomerDetails()
         {
@@ -148,7 +173,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
             {
                 _logger.LogInformation("In GetCustomerDetails For Web ");
                 MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-                var teamlist = MSC.GetCustomerDetailForWeb();
+                var teamlist = MSC.GetDoctorDetailForDasApp();
                 if (teamlist != null)
                 {
                     return Ok(teamlist);
