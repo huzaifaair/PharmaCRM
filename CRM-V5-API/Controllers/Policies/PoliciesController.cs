@@ -10,7 +10,7 @@ namespace CRM_V5_API.Controllers.DAS;
 
 [Produces("application/json")]
 [Route("api/PoliciesManagement")]
-public class PoliciesController : ControllerBase 
+public class PoliciesController : ControllerBase
 {
     private readonly IConfiguration _configuration;
     private readonly ITokenService _tokenService;
@@ -18,7 +18,7 @@ public class PoliciesController : ControllerBase
     private readonly PrefixHelper _prefixHelper;
 
 
-    public PoliciesController(IConfiguration configuration, ITokenService tokenService , ILogger<PoliciesController> logger)
+    public PoliciesController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
@@ -30,17 +30,17 @@ public class PoliciesController : ControllerBase
 
 
     [HttpPost("DasSuccessfull")]
-    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria , string UserId)
+    public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria, string UserId)
     {
         try
         {
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var result = new PoliciesComponent(_configuration , _logger).DasSuccessfull(dasSuccessfullCriteria , UserId);
+                var result = new PoliciesComponent(_configuration, _logger).DasSuccessfull(dasSuccessfullCriteria, UserId);
                 var response = new
                 {
                     Result = result,
-                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+                    Message = result ? ConstantMessages.CREATE_DAS_SUCCECCFULL_SUCCESS : ConstantMessages.CREATE_DAS_SUCCECCFULL_FAILURE
                 };
                 return Ok(response);
             }
@@ -58,7 +58,7 @@ public class PoliciesController : ControllerBase
     }
 
     [HttpPost("RejectedDas")]
-    public IActionResult RejectedDas([FromBody] List<RejectedDas> rejectedDas , string UserId)
+    public IActionResult RejectedDas([FromBody] List<RejectedDas> rejectedDas, string UserId)
     {
         try
         {
@@ -68,7 +68,7 @@ public class PoliciesController : ControllerBase
                 var response = new
                 {
                     Result = result,
-                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+                    Message = result ? ConstantMessages.CREATE_REJECT_DAS_SUCCESS : ConstantMessages.CREATE_REJECT_DAS_FAILURE
                 };
                 return Ok(response);
             }
@@ -92,7 +92,12 @@ public class PoliciesController : ControllerBase
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).EscalationPolicy(escalationPolicy, UserId);
-                return Ok(result);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_ESCALATION_POLICY_SUCCESS : ConstantMessages.CREATE_ESCALATION_POLICY_FAILURE
+                };
+                return Ok(response);
             }
             else
             {
@@ -114,7 +119,12 @@ public class PoliciesController : ControllerBase
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var result = new PoliciesComponent(_configuration, _logger).ApprovalAuthority(approvalAuthority, UserId);
-                return Ok(result);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_APPROVAL_AUTH_SUCCESS : ConstantMessages.CREATE_APPROVAL_AUTH_FAILURE
+                };
+                return Ok(response); ;
             }
             else
             {
@@ -135,8 +145,13 @@ public class PoliciesController : ControllerBase
         {
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var result = new PoliciesComponent(_configuration , _logger).Metrics(metrics, UserId);
-                return Ok(result);
+                var result = new PoliciesComponent(_configuration, _logger).Metrics(metrics, UserId);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_METRICS_SUCCESS : ConstantMessages.CREATE_METRICS_FAILURE
+                };
+                return Ok(response);
             }
             else
             {
@@ -157,7 +172,7 @@ public class PoliciesController : ControllerBase
         {
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var result = new PoliciesComponent(_configuration , _logger).AnnualBudget(annualBudget, UserId);
+                var result = new PoliciesComponent(_configuration, _logger).AnnualBudget(annualBudget, UserId);
                 var response = new
                 {
                     Result = result,
@@ -197,7 +212,7 @@ public class PoliciesController : ControllerBase
         {
             _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-        }   
+        }
     }
     [HttpGet("GetEmployeebyCode")]
     public IActionResult GetEmployeebyCode(string EmpCode)
@@ -229,7 +244,7 @@ public class PoliciesController : ControllerBase
         {
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var result = new PoliciesComponent(_configuration , _logger).GetAllFiscalYear();
+                var result = new PoliciesComponent(_configuration, _logger).GetAllFiscalYear();
                 return Ok(result);
             }
             else
@@ -258,7 +273,7 @@ public class PoliciesController : ControllerBase
                     Result = result,
                     Message = result ? ConstantMessages.CREATE_PROOF_OF_RECEIPT_SUCCESS : ConstantMessages.CREATE_PROOF_OF_RECEIPT_FAILURE
                 };
-                return Ok(response);                
+                return Ok(response);
             }
             else
             {
@@ -269,7 +284,7 @@ public class PoliciesController : ControllerBase
         {
             _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-        }        
+        }
     }
 
 
@@ -319,7 +334,7 @@ public class PoliciesController : ControllerBase
             {
                 return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
-           
+
         }
         catch (Exception)
         {
@@ -346,7 +361,7 @@ public class PoliciesController : ControllerBase
             else
             {
                 return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }           
+            }
         }
         catch (Exception)
         {
@@ -362,7 +377,7 @@ public class PoliciesController : ControllerBase
             _logger.LogInformation("In ProjectCreationPolicy Controller");
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var result = new PoliciesComponent(_configuration, _logger).ProjectCreationPolicy(projectCreationPolicy, ID);              
+                var result = new PoliciesComponent(_configuration, _logger).ProjectCreationPolicy(projectCreationPolicy, ID);
                 var response = new
                 {
                     Result = result,

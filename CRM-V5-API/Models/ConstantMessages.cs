@@ -88,6 +88,13 @@
         public static readonly string CREATE_REJECT_DAS_SUCCESS = "Annual Budget Has Been Created.";
         public static readonly string CREATE_REJECT_DAS_FAILURE = "Failed to create the Annual Budget";
 
+        public static readonly string CREATE_ESCALATION_POLICY_SUCCESS = "Escalation Policy Has Been Created.";
+        public static readonly string CREATE_ESCALATION_POLICY_FAILURE = "Failed to create the Escalation Policy.";
 
+        public static readonly string CREATE_APPROVAL_AUTH_SUCCESS = "Approval Authority Has Been Created.";
+        public static readonly string CREATE_APPROVAL_AUTH_FAILURE = "Failed to create the Approval Authority.";
+
+        public static readonly string CREATE_METRICS_SUCCESS = "Metrics Has Been Created.";
+        public static readonly string CREATE_METRICS_FAILURE = "Failed to create the Metrics.";
     }
 }
