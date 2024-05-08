@@ -1,6 +1,8 @@
 ﻿using CRM_V5_API.Controllers.DAS;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Ocsp;
+using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
@@ -109,22 +111,141 @@ namespace CRM_V5_API.Models.Policies
                 return false;
             }
         }
-        public bool AnnualBudget(AnnualBudget annualBudget, string UserId)
+        public List<AnnualBudgetResponse> GetAnnualBudget(string year)
         {
             try
             {
-                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
-                string SettingJson = GenericListCovertToJson<AnnualBudget>(annualBudget);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.AnnualBudgets).ToString(), SettingJson, UserId }, storedProcedureName);
+                List<AnnualBudgetResponse> annualBudgetList = new List<AnnualBudgetResponse>();
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "select * from DAS_DD_AnnualBudget_Teams where FiscalYear=@FiscalYear";
+
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        con.Open();
+                        cmd.Parameters.AddWithValue("@FiscalYear", year);
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                AnnualBudgetResponse budget = new AnnualBudgetResponse();
+                                budget.Id = (int)reader["Id"]!;
+                                budget.FiscalYear = reader["FiscalYear"].ToString()!;
+                                budget.TeamId = reader["TeamId"].ToString()!;
+                                budget.TeamName = reader["TeamName"].ToString()!;
+                                budget.BudgetRps = (int)reader["BudgetRps"]!;
+                                budget.CanBudgetExceed = (bool)reader["CanBudgetExceed"]!;
+                                budget.LastSavedOn = (DateTime)reader["LastSavedOn"]!;
+                                budget.LastSavedBy = reader["LastSavedBy"].ToString()!;
+                                annualBudgetList.Add(budget);
+                            }
+                        }
+                    }
+                }
+                return annualBudgetList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return null;
+            }           
+        }
+        public bool CreateAnnualBudget(AnnualBudgetRequest request)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = @"INSERT INTO DAS_DD_AnnualBudget_Teams (FiscalYear, TeamId, TeamName, BudgetRps, CanBudgetExceed, LastSavedBy, LastSavedOn) 
+                        VALUES (@FiscalYear, @TeamId, @TeamName, @BudgetRps, @CanBudgetExceed, @LastSavedBy, @LastSavedOn);";
+
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        con.Open();
+                        cmd.Parameters.AddWithValue("@FiscalYear", request.FiscalYear);
+                        cmd.Parameters.AddWithValue("@TeamId", request.TeamId);
+                        cmd.Parameters.AddWithValue("@TeamName", request.TeamName);
+                        cmd.Parameters.AddWithValue("@BudgetRps", request.BudgetRps);
+                        cmd.Parameters.AddWithValue("@CanBudgetExceed", request.CanBudgetExceed);
+                        cmd.Parameters.AddWithValue("@LastSavedBy", request.LastSavedBy);
+                        cmd.Parameters.AddWithValue("@LastSavedOn", request.LastSavedOn);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
                 return true;
             }
             catch (Exception ex)
             {
                 _logger.LogInformation(ex.Message);
                 return false;
-            }           
+            }
         }
 
+        public bool UpdateAnnualBudget(AnnualBudgetResponse updateRequest)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = @"UPDATE DAS_DD_AnnualBudget_Teams 
+                 SET TeamId = @TeamId,
+                 TeamName = @TeamName,
+                 BudgetRps = @BudgetRps,
+                 CanBudgetExceed = @CanBudgetExceed,
+                 LastSavedBy = @LastSavedBy,
+                 LastSavedOn = @LastSavedOn 
+                 WHERE Id = @Id";
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.Parameters.Clear();
+                        con.Open();
+                        cmd.Parameters.AddWithValue("@Id", updateRequest.Id);
+                        cmd.Parameters.AddWithValue("@TeamId", updateRequest.TeamId);
+                        cmd.Parameters.AddWithValue("@TeamName", updateRequest.TeamName);
+                        cmd.Parameters.AddWithValue("@BudgetRps", updateRequest.BudgetRps);
+                        cmd.Parameters.AddWithValue("@CanBudgetExceed", updateRequest.CanBudgetExceed);
+                        cmd.Parameters.AddWithValue("@LastSavedBy", updateRequest.LastSavedBy);
+                        cmd.Parameters.AddWithValue("@LastSavedOn", updateRequest.LastSavedOn);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        if (rowsAffected > 0)
+                            return true;
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return false;
+            }
+        }
+        public bool DeleteAnnualBudget(int Id)
+        {
+            bool IsDeleted = false;
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "delete from DAS_DD_AnnualBudget_Teams where Id = @Id";
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+
+                    con.Open();
+                    cmd.Parameters.AddWithValue("@Id", Id);
+
+                    cmd.ExecuteScalar();
+                    return IsDeleted = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex.Message);
+                return IsDeleted;
+            }
+        }
         public string GetPoliciesbyId(int PolicyId)
         {
             string storedProcedureName = "DD_SP_GetPoliciesMasterOrDetail";
@@ -410,26 +531,39 @@ namespace CRM_V5_API.Models.Policies
         public int Teambudget { get; set; }
         public int ApprovalDays { get; set; }
     }
-    public class AnnualBudget
-    {
-        public string FiscalYear { get; set; }
-        public List<AnnualBudgetList> Team { get; set; }
-    }
     public class ApprovalAuthorityList
     {
         public string Role { get; set; }
         public bool RoleVal { get; set; }
     }
-    public class AnnualBudgetList
-    {
-        public string TeamId { get; set; }
-        public int BudgetRs { get; set; }
-        public bool allow_budget_to_be_exceeded { get; set; }
-        public string added_by { get; set; }
-        public string added_on { get; set; }
-    }
+   
     public class ProjectCreationPolicy
     {
         public string Role { get; set; }
     }
+
+    #region Annual Budget
+
+    public class AnnualBudgetResponse
+    {
+        public int Id { get; set; }
+        public string FiscalYear { get; set; }
+        public string TeamId { get; set; }
+        public string TeamName { get; set; }
+        public int BudgetRps { get; set; }
+        public bool CanBudgetExceed { get; set; }
+        public string LastSavedBy { get; set; }
+        public DateTime LastSavedOn { get; set; }
+    }
+    public class AnnualBudgetRequest
+    {
+        public string FiscalYear { get; set; }
+        public string TeamId { get; set; }
+        public string TeamName { get; set; }
+        public int BudgetRps { get; set; }
+        public bool CanBudgetExceed { get; set; } = false;
+        public string LastSavedBy { get; set; }
+        public DateTime LastSavedOn { get; set; }
+    }
+    #endregion
 }
