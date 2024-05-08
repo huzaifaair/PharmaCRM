@@ -176,6 +176,23 @@ public class DASController : ControllerBase
         }
     }
 
+    [HttpGet("GetBankName")]
+    [Service.Authorize]
+    public IActionResult GetBankName()
+    {
+        try
+        {
+            var bankName = new DASComponent(_configuration).GetBankNames();
+            if (bankName != null)
+                return Ok(bankName);
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
 
 
     #region WebAPIs
