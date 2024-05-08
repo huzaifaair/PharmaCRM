@@ -1287,3 +1287,19 @@ Id int primary key identity(1,1),
 BankName varchar(50)
 )
 GO
+
+CREATE TABLE DAS_DD_FormData
+(
+Id int primary key identity(1,1),
+FormName varchar(50)
+)
+GO
+
+CREATE TABLE DAS_DD_PaymentMode
+(
+Id int primary key identity(1,1),
+Mode varchar(50)
+)
+GO
+
+

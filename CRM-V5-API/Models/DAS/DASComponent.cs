@@ -53,17 +53,15 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
 
                 if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
-                {
-                    cmd.Parameters.AddWithValue("@PaymentMode", DBNull.Value);
+                {                    
+
                     cmd.Parameters.AddWithValue("@Bankname", DBNull.Value);
                     cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                     cmd.Parameters.AddWithValue("@TitleofAccount", DBNull.Value);
                 }
                 else
                 {
-                    cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
-                    cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
-
+                   
                     if (request.PaymentMode == (int)enPaymentMode.Online)
                     {
                         cmd.Parameters.AddWithValue("@Bankname", request.Bankname);
@@ -77,6 +75,9 @@ namespace CRM_V5_API.Models.DAS
                         cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                     }
                 }
+
+                cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
+                cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
 
                 cmd.Parameters.AddWithValue("@CreatedBy", role);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", (int)enProjectStatus.PendingAtDSM);
@@ -134,7 +135,7 @@ namespace CRM_V5_API.Models.DAS
                     das.Honorarium = (decimal)reader["Honorarium"];
                     das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
                     das.Beneficiary = reader["Beneficiary"].ToString()!;
-                    das.PaymentMode = (enPaymentMode)reader["PaymentMode"];
+                    das.PaymentMode = reader["PaymentMode"].ToString();
                     das.CreatedOn = (DateTime)reader["CreatedOn"];
                 }
                 reader.Close();
@@ -148,10 +149,10 @@ namespace CRM_V5_API.Models.DAS
             List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _query = @"SELECT * FROM DAS_DD_DASProject AS d
-                INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
-                INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
-                WHERE team.TeamId = @TeamId AND d.ProjectStatusId = " + (int)enProjectStatus.Approved;
+                string _query = @"SELECT d.DASId, d.CreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
+                                d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate FROM DAS_DD_DASProject AS d
+                                INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId 
+                                INNER JOIN SS_Team as team ON t.TeamId = team.TeamId WHERE d.ProjectStatusId =3";
 
                 if (status == enDASStatus.Pending)
                 {
@@ -181,24 +182,40 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
-                            das.ProjectId = (int)reader["ProjectId"];
-                            das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                            das.TerritoryId = reader["TerritoryId"].ToString()!;
-                            das.TeamId = reader["TeamId"].ToString()!;
-                            das.TeamName = reader["Name"].ToString()!;
+                            das.ProjectId = (int)reader["DASId"];
+                            das.CreatedOn = (DateTime)reader["CreatedOn"];
+                            //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
+                            //das.TeamId = reader["TeamId"].ToString()!;
+                            
+                            das.TerritoryId = reader["TerritoryName"].ToString()!;
                             das.SPO_Name = reader["SPO_Name"].ToString()!;
                             das.CustomerDetail = new CustomerDetail
                             {
                                 CustomerName = reader["CustomerName"].ToString()!,
-                                CustomerCode = reader["CustomerCode"].ToString()!,
                                 Speciality = reader["CustomerSpeciality"].ToString()!,
                                 City = reader["CustomerCity"].ToString()!
                             };
-                            das.Honorarium = (decimal)reader["Honorarium"];
+                            
                             das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
-                            das.Beneficiary = reader["Beneficiary"].ToString()!;
-                            das.PaymentMode = (enPaymentMode)reader["PaymentMode"];
-                            das.CreatedOn = (DateTime)reader["CreatedOn"];
+                            das.Honorarium = (decimal)reader["Honorarium"];
+                            das.Beneficiary = reader["Beneficiary"].ToString()!;                           
+                            int paymentModeValue = (int)reader["PaymentMode"];
+                            switch (paymentModeValue)
+                            {
+                                case 0:
+                                    das.PaymentMode = enPaymentMode.Online.ToString();
+                                    break;
+                                case 1:
+                                    das.PaymentMode = enPaymentMode.Cheque.ToString();
+                                    break;
+                                default:
+                                    das.PaymentMode = "";
+                                    break;
+                            }
+                            das.BankName = reader["Bankname"].ToString()!;
+                            das.IBAN = reader["IBAN"].ToString()!;
+                            das.StartTrackingFrom = Convert.ToDateTime(reader["PlannedExecutionDate"])!;
+
                             dasList.Add(das);
                         }
                     }
@@ -248,7 +265,7 @@ namespace CRM_V5_API.Models.DAS
                             das.Honorarium = (decimal)reader["Honorarium"];
                             das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
                             das.Beneficiary = reader["Beneficiary"].ToString()!;
-                            das.PaymentMode = (enPaymentMode)reader["PaymentMode"];
+                            das.PaymentMode = reader["PaymentMode"].ToString();
                             das.CreatedOn = (DateTime)reader["CreatedOn"];
                         }
                     }
@@ -664,9 +681,12 @@ namespace CRM_V5_API.Models.DAS
         public DateTime CreatedOn { get; set; }
         public decimal Honorarium { get; set; }
         public string Beneficiary { get; set; } = string.Empty;
-        public enPaymentMode PaymentMode { get; set; }
+        public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
         public int ProjectId { get; set; }
+        public string BankName { get; set; }
+        public string IBAN { get; set; }
+        public DateTime StartTrackingFrom { get; set; }
     }
     public class GET_DAS_DD_FilterDAS
     {
@@ -759,6 +779,7 @@ namespace CRM_V5_API.Models.DAS
     public class BankList
     {
         public string BankName { get; set; }
+    }
     public class DD_DAS_Filters_ApprovedOrReject
     {
         public int EmpId { get; set; }
