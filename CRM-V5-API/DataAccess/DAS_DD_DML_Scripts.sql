@@ -1277,4 +1277,9 @@ BEGIN
 END
 GO
 
-
+--added by Muhammad Shoaib On 08-May-2024
+CREATE TABLE DAS_DD_BankData(			
+Id int primary key identity(1,1),
+BankName varchar(50)
+)
+GO

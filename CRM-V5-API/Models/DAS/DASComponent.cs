@@ -591,8 +591,29 @@ namespace CRM_V5_API.Models.DAS
 
         }
 
+        public List<string> GetBankNames()
+        {
+            List<string> bankNames = new List<string>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "SELECT BankName FROM DAS_DD_BankData";
+
+                SqlCommand cmd = new SqlCommand(_sp, con);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    string bankName = reader["BankName"].ToString();
+                    bankNames.Add(bankName);
+                }
+                reader.Close();
+            }
+            return bankNames;
+        }
     }
-    
+
     public class DAS_DD_DAS
     {
         public string TerritoryId { get; set; } = string.Empty;
@@ -714,5 +735,9 @@ namespace CRM_V5_API.Models.DAS
     {
         public string ProductId { get; set; }
         public string Product { get; set; }
+    }
+    public class BankList
+    {
+        public string BankName { get; set; }
     }
 }
