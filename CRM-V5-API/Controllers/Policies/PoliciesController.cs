@@ -165,33 +165,7 @@ public class PoliciesController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-    [HttpPost("AnnualBudget")]
-    public IActionResult AnnualBudget([FromBody] AnnualBudget annualBudget, string UserId)
-    {
-        try
-        {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
-            {
-                var result = new PoliciesComponent(_configuration, _logger).AnnualBudget(annualBudget, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-        }
-    }
+    
     [HttpGet("GetPoliciesbyId")]
     public IActionResult GetPoliciesbyId(int PolicyId)
     {
@@ -397,6 +371,117 @@ public class PoliciesController : ControllerBase
         }
     }
 
+    #region Annual Budget Team
+    [HttpGet("GetAnnualBudget")]
+    public IActionResult GetAnnualBudget(string FiscalYear)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).GetAnnualBudget(FiscalYear);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.ANNUAL_BUDGET_GET_SUCCESS : ConstantMessages.ANNUAL_BUDGET_GET_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex.Message);
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpPost("AddAnnualBudget")]
+    public IActionResult AddAnnualBudget([FromBody]AnnualBudgetRequest request)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).CreateAnnualBudget(request);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex.Message);
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpPost("UpdateAnnualBudget")]
+    public IActionResult UpdateAnnualBudget([FromBody] AnnualBudgetResponse request)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).UpdateAnnualBudget(request);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.ANNUAL_BUDGET_UPDATE_SUCCESS : ConstantMessages.ANNUAL_BUDGET_UPDATE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex.Message);
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("DeleteAnnualBudget")]
+    public IActionResult DeleteAnnualBudget(int Id)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new PoliciesComponent(_configuration, _logger).DeleteAnnualBudget(Id);
+                var response = new
+                {
+                    Result = result,
+                    Message = result ? ConstantMessages.ANNUAL_BUDGET_REMOVE_SUCCESS : ConstantMessages.ANNUAL_BUDGET_REMOVE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex.Message);
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    #endregion
 
 
 }
