@@ -65,7 +65,7 @@ public class DASController : ControllerBase
         }
     }
 
-    [HttpGet("GetPendingDAS/{teamId}")]
+    [HttpGet("GetPendingDAS")]
     [Service.Authorize]
     public IActionResult GetPendingDAS()
     {
@@ -84,7 +84,7 @@ public class DASController : ControllerBase
         }
     }
 
-    [HttpGet("GetApprovedDAS/{teamId}")]
+    [HttpGet("GetApprovedDAS")]
     [Service.Authorize]
     public IActionResult GetApprovedDAS()
     {
@@ -103,7 +103,7 @@ public class DASController : ControllerBase
         }
     }
 
-    [HttpGet("GetRejectedDAS/{teamId}")]
+    [HttpGet("GetRejectedDAS")]
     [Service.Authorize]
     public IActionResult GetRejectedDAS()
     {
