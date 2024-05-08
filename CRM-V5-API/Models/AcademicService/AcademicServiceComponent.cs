@@ -53,7 +53,7 @@ namespace CRM_V5_API.Models.AcademicService
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "select * from DAS_DD_AcademicService";
+                string _sp = "SELECT ac.Id, ac.Code, ac.Description, emp.Name, ac.ApprovedOn from DAS_DD_AcademicService ac JOIN vEmployeeAll emp ON ac.ApprovedBy = emp.EmpId";
 
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
@@ -68,7 +68,7 @@ namespace CRM_V5_API.Models.AcademicService
                             academicService.Id =  (int)reader["Id"]!;
                             academicService.Code = reader["Code"].ToString()!;
                             academicService.Description = reader["Description"].ToString()!;
-                            academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
+                            academicService.ApprovedBy = reader["Name"].ToString()!;
                             academicService.ApprovedOn = (DateTime)reader["ApprovedOn"]!;
                             academicServiceList.Add(academicService);
                         }

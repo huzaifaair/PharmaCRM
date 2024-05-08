@@ -101,7 +101,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestAtMyEnd(int projectStatusId)
+        public IActionResult PendingRequestAtMyEnd()
         {
             try
             {
@@ -112,6 +112,7 @@ namespace CRM_V5_API.Controllers.Project
                 {
                     var role = data.UserRole;
                     int teamId = Convert.ToInt32(data.TeamId);
+                    var projectStatusId = PC.GetProjectStatusIdByRole(role);
 
                     var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
                     if (pendingProjects != null)
