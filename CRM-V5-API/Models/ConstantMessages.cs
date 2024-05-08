@@ -102,5 +102,18 @@
 
         public static readonly string CREATE_METRICS_SUCCESS = "Metrics Has Been Created.";
         public static readonly string CREATE_METRICS_FAILURE = "Failed to create the Metrics.";
+
+
+        public static readonly string EDIT_DAS_SUCCESS = "Das has been updated Successfully.";
+        public static readonly string EDIT_DAS_FAILURE = "Failed to Update the Das.";
+
+
+
+        public static readonly string APPROVED_DAS_SUCCESS = "Das has been updated Successfully.";
+        public static readonly string APPROVED_DAS_FAILURE = "Failed to Update the Das.";
+
+
+        public static readonly string UPDATE_APPROVED_DAS_SUCCESS = "Das has been Approved. ";
+        public static readonly string UPDATE_REJECT_DAS_SUCCESS = "Das has been Rejected. ";
     }
 }

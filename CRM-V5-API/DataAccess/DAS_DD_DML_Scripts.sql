@@ -1302,4 +1302,32 @@ Mode varchar(50)
 )
 GO
 
-
+CREATE PROCEDURE DD_SP_UpdateDAS
+(
+    @DASId INT,
+    @AcademicSpeciality NVARCHAR(MAX),
+    @PlannedExecutionDate DATE,
+    @Honorarium DECIMAL,
+    @MonthlyInstallments INT,
+    @PaymentMode INT,
+    @Beneficiary NVARCHAR(MAX),
+    @Bankname NVARCHAR(MAX),
+    @IBAN NVARCHAR(MAX),
+    @TitleofAccount NVARCHAR(MAX)
+)
+AS
+BEGIN
+    UPDATE DAS_DD_DASProject 
+    SET 
+        AcademicSpeciality = @AcademicSpeciality,
+        PlannedExecutionDate = @PlannedExecutionDate,
+        Honorarium = @Honorarium,
+        MonthlyInstallments = @MonthlyInstallments,
+        PaymentMode = @PaymentMode,
+        Beneficiary = @Beneficiary,
+        Bankname = @Bankname,
+        IBAN = @IBAN,
+        TitleofAccount = @TitleofAccount
+    WHERE 
+        DASId = @DASId;
+END;

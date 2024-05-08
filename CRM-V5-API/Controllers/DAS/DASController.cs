@@ -1,5 +1,6 @@
 ﻿using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +14,13 @@ public class DASController : ControllerBase
 {
     public readonly IConfiguration _configuration;
     public readonly ITokenService _tokenService;
+    private readonly ILogger<PoliciesController> _logger;
 
-    public DASController(IConfiguration configuration, ITokenService tokenService)
+    public DASController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
+        _logger = logger;
     }
 
     [HttpPost("CreateDAS")]
@@ -28,7 +31,7 @@ public class DASController : ControllerBase
         {
             var data = _tokenService.GetUserData();
             var role = data.UserRole;
-            var createProject = new DASComponent(_configuration).CreateDAS(request,role);
+            var createProject = new DASComponent(_configuration).CreateDAS(request, role);
             if (createProject != null)
                 return Ok(new
                 {
@@ -40,6 +43,75 @@ public class DASController : ControllerBase
         }
         catch (Exception)
         {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpPut("EditDAS")]
+    [Service.Authorize]
+    public IActionResult EditDAS(int DasId, [FromBody] EDIT_DAS_DD_DAS editRequest)
+    {
+        try
+        {
+            _logger.LogInformation("In Edit DAS");
+            DASComponent dc = new DASComponent(_configuration);
+            var EditDasData = dc.EditDas(DasId, editRequest);
+            if(EditDasData != null)
+            {
+                return Ok(new
+                {
+                    EditDasData = EditDasData,
+                    successMessage = ConstantMessages.EDIT_DAS_SUCCESS
+                });
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.EDIT_DAS_FAILURE);
+            }
+        }
+        catch(Exception ex)
+        {
+            _logger.LogError(ex.Message);
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+    [HttpPost("ApproveRejectDASByDasId")]
+    [Service.Authorize]
+    public IActionResult ApproveRejectDASByDasId(int DasId, bool IsApproved)
+    {
+        try
+        {
+            _logger.LogInformation("In Approve Reject DAS");
+            DASComponent dc = new DASComponent(_configuration);
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+            int projectStatus = 0;
+            string message = string.Empty;
+
+
+            if (IsApproved)
+            {
+                projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
+            }
+            else
+            {
+                projectStatus = PC.RejectStatusByRole(data.UserRole);
+                message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
+            }
+            var ApprovedReject = dc.AcceptRejectDAS(DasId, projectStatus);
+            if (ApprovedReject)
+                return Ok(message);
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.EDIT_DAS_FAILURE);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
@@ -217,7 +289,7 @@ public class DASController : ControllerBase
 
 
     [HttpGet("GetDasForWeb")]
-    public IActionResult GetDasForWeb(int enDASFilter , string CreaterRole = "sm")
+    public IActionResult GetDasForWeb(int enDASFilter, string CreaterRole = "sm")
     {
         try
         {
@@ -229,7 +301,7 @@ public class DASController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var FilterDas =  new DASComponent(_configuration).GetFilterationDAS(enDASFilter , CreaterRole);
+                var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole);
                 return Ok(FilterDas);
             }
             else
