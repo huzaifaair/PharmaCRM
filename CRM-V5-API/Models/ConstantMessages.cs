@@ -81,6 +81,12 @@
         
         public static readonly string CREATE_ANNUAL_BUDGET_SUCCESS = "Annual Budget Has Been Created.";
         public static readonly string CREATE_ANNUAL_BUDGET_FAILURE = "Failed to create the Annual Budget";
+        public static readonly string ANNUAL_BUDGET_UPDATE_SUCCESS = "Successfully updated data.";
+        public static readonly string ANNUAL_BUDGET_UPDATE_FAILURE = "Failed to update record.";
+        public static readonly string ANNUAL_BUDGET_REMOVE_SUCCESS = "Successfully removed the record.";
+        public static readonly string ANNUAL_BUDGET_REMOVE_FAILURE = "Failed to remove record.";
+        public static readonly string ANNUAL_BUDGET_GET_SUCCESS = "Successfully fetched data";
+        public static readonly string ANNUAL_BUDGET_GET_FAILURE = "Failed to fetch the Annual Budget";
 
         public static readonly string CREATE_DAS_SUCCECCFULL_SUCCESS = "DAS Successful Policy Has Been Created.";
         public static readonly string CREATE_DAS_SUCCECCFULL_FAILURE = "Failed to create the DAS Successful Policy.";
