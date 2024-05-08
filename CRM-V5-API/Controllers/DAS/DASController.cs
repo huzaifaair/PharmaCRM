@@ -278,7 +278,7 @@ public class DASController : ControllerBase
         }
     }
     [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
-    public IActionResult DasUserWiseApprovedOrRejectForWeb(int empId , string TerritoryId = "All" ,  string CreaterRole = "sm" ,  string ApprovalStatus = "All" , string TeamId = "All")
+    public IActionResult DasUserWiseApprovedOrRejectForWeb([FromBody] DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
     {
         try
         {
@@ -290,7 +290,7 @@ public class DASController : ControllerBase
 
             if (!string.IsNullOrEmpty(prefix))
             {
-                var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(empId,  CreaterRole , ApprovalStatus , TeamId , TerritoryId);
+                var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject);
                 return Ok(FilterDas);
             }
             else

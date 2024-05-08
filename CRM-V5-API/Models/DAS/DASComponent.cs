@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Product;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using Microsoft.IdentityModel.Tokens;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -457,7 +458,7 @@ namespace CRM_V5_API.Models.DAS
             }
             return dasList;
         }
-        public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(int EmpId, string CreaterRole , string ApprovalStatus , string Team , string TerritoryId)
+        public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
         {
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -467,24 +468,26 @@ namespace CRM_V5_API.Models.DAS
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                if(ApprovalStatus == "All")
+                cmd.Parameters.AddWithValue("@EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
+                if(dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
                 {
-                    var AccProjectStatusId = ApproveDASStatusByRole(CreaterRole);
-                    var RejProjectStatusId = RejectDASStatusByRole(CreaterRole);
+                    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
+                    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
                     ProjectStatusIds = AccProjectStatusId.ToString() + "," + RejProjectStatusId.ToString();
                 }
-                else if (ApprovalStatus == "Approved")
+                else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
                 {
-                    var AccProjectStatusId = ApproveDASStatusByRole(CreaterRole);
+                    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
                     ProjectStatusIds = AccProjectStatusId.ToString();
                 }
                 else
                 {
-                    var RejProjectStatusId = RejectDASStatusByRole(CreaterRole);
+                    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
                     ProjectStatusIds = RejProjectStatusId.ToString();
                 }
                 cmd.Parameters.AddWithValue("@ProjectStatusIds", ProjectStatusIds);
+                cmd.Parameters.AddWithValue("@FromDate", dD_DAS_Filters_ApprovedOrReject.FromDate);
+                cmd.Parameters.AddWithValue("@ToDate", dD_DAS_Filters_ApprovedOrReject.ToDate);
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -503,6 +506,7 @@ namespace CRM_V5_API.Models.DAS
                             das.Territory = reader["Territory"].ToString()!;
                             das.Team = reader["Team"].ToString()!;
                             das.Doctor = reader["Doctor"].ToString()!;
+                            das.DoctorId = reader["DoctorId"].ToString()!;
                             das.City = reader["City"].ToString()!;
                             das.AcademicService = reader["AcademicService"].ToString()!;
                             das.NoOfInstallement = (int)reader["NoOfInstallement"];
@@ -543,13 +547,28 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
-            if(!string.IsNullOrEmpty(Team) && !Team.Equals("All") )
+            if(!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("All") )
             {
-                dasList = dasList.Where(i => i.TeamId == Team).ToList();
+                dasList = dasList.Where(i => i.TeamId == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
             }
-            if (!string.IsNullOrEmpty(TerritoryId) && !TerritoryId.Equals("All"))
+            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("All"))
             {
-                dasList = dasList.Where(i => i.TerritoryId == TerritoryId).ToList();
+                dasList = dasList.Where(i => i.TerritoryId == dD_DAS_Filters_ApprovedOrReject.TerritoryId).ToList();
+            }
+            if(!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.CustomerCode))
+            {
+                dasList = dasList.Where(i => i.DoctorId == dD_DAS_Filters_ApprovedOrReject.CustomerCode).ToList();
+            }
+            if(!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.HonoriumAmount) && !string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs))
+            {
+                if(dD_DAS_Filters_ApprovedOrReject.HonoriumAmount == "Greater Than")
+                {
+                    dasList = dasList.Where(i => i.Honorarium > Convert.ToDecimal(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs)).ToList();
+                }
+                else
+                {
+                    dasList = dasList.Where(i => i.Honorarium < Convert.ToDecimal(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs)).ToList();
+                }
             }
             return dasList;
         }
@@ -689,6 +708,7 @@ namespace CRM_V5_API.Models.DAS
         public string CreaterEmployeeStatus { get; set; }
         public string Team { get; set; } = string.Empty;
         public string Doctor { get; set; } = string.Empty;
+        public string DoctorId { get; set; } = string.Empty;
         public string City { get; set; }
         public string AcademicService { get; set; } = string.Empty;
         public int NoOfInstallement { get; set; }
@@ -739,5 +759,21 @@ namespace CRM_V5_API.Models.DAS
     public class BankList
     {
         public string BankName { get; set; }
+    public class DD_DAS_Filters_ApprovedOrReject
+    {
+        public int EmpId { get; set; }
+        public string CreaterRole { get; set; } = "sm";
+        public string ApprovalStatus { get; set; } = "All";
+        public string Team { get; set; } = "All";
+        public string TerritoryId { get; set; } = "All";
+        public string HonoriumAmount { get; set; } = string.Empty;
+        public string HonoriumAmountInRs { get; set; } = string.Empty;
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; } 
+        public string CustomerCode { get; set; } = string.Empty;
+        public string Region { get; set; } = string.Empty;
+        public string District { get; set; } = string.Empty;
+
+
     }
 }
