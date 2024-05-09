@@ -54,19 +54,19 @@ public class DASController : ControllerBase
         try
         {
             _logger.LogInformation("In Edit DAS");
-            DASComponent dc = new DASComponent(_configuration);
-            var EditDasData = dc.EditDas(DasId, editRequest);
-            if(EditDasData != null)
+            var component = new DASComponent(_configuration);
+            var editDasdata = component.EditDas(DasId, editRequest);
+            if(editDasdata != null)
             {
                 return Ok(new
                 {
-                    EditDasData = EditDasData,
+                    EditDasData = editDasdata,
                     successMessage = ConstantMessages.EDIT_DAS_SUCCESS
                 });
             }
             else
             {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.EDIT_DAS_FAILURE);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.EDIT_DAS_FAILURE);
             }
         }
         catch(Exception ex)
@@ -84,25 +84,25 @@ public class DASController : ControllerBase
         try
         {
             _logger.LogInformation("In Approve Reject DAS");
-            DASComponent dc = new DASComponent(_configuration);
-            ProjectComponent PC = new ProjectComponent(_configuration);
-            var data = _tokenService.GetUserData();
+            DASComponent dasComponent = new DASComponent(_configuration);
+            ProjectComponent projectComponent = new ProjectComponent(_configuration);
+            var user = _tokenService.GetUserData();
             int projectStatus = 0;
             string message = string.Empty;
 
 
             if (IsApproved)
             {
-                projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);
                 message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
             }
             else
             {
-                projectStatus = PC.RejectStatusByRole(data.UserRole);
+                projectStatus = projectComponent.RejectStatusByRole(user.UserRole);
                 message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
             }
-            var ApprovedReject = dc.AcceptRejectDAS(DasId, projectStatus);
-            if (ApprovedReject)
+            var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
+            if (result)
                 return Ok(message);
             else
             {

@@ -222,8 +222,7 @@ namespace CRM_V5_API.Models.DAS
                             das.BankName = reader["Bankname"].ToString()!;
                             das.IBAN = reader["IBAN"].ToString()!;
                             das.TitleAccount = reader["TitleofAccount"].ToString()!;
-                            das.StartTrackingFrom = Convert.ToDateTime(reader["PlannedExecutionDate"])!;
-
+                            das.StartTrackingFrom = Convert.ToDateTime(reader["PlannedExecutionDate"])!;                           
                             dasList.Add(das);
                         }
                     }
@@ -853,7 +852,7 @@ namespace CRM_V5_API.Models.DAS
         public DateTime StartTrackingFrom { get; set; }
         public DateTime ApprovedOn { get; set; }
         public string VendorName { get; set; }
-        public decimal Amount { get; set; }
+        public decimal? Amount { get; set; } 
         public bool IsRecommended { get; set; }
     }
     public class GET_DAS_DD_FilterDAS
