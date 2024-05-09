@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Claims;
+using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.VisualBasic;
@@ -68,6 +69,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string message = string.Empty;
+            DASComponent dc = new DASComponent(_configuration);
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -79,7 +81,8 @@ namespace CRM_V5_API.Models.ConsentForm
 
                 if (type == (int)enConsentForm.uploadConsent)
                 {
-                    cmd.Parameters.AddWithValue("@UploadConsent", consentForm.UploadConsent);
+                    var file = dc.SaveImage(consentForm.UploadConsent);
+                    cmd.Parameters.AddWithValue("@UploadConsent", file);
                     cmd.Parameters.AddWithValue("@Refusal", DBNull.Value);
                     cmd.Parameters.AddWithValue("@Designation", DBNull.Value);
                     cmd.Parameters.AddWithValue("@PersonName", DBNull.Value);
@@ -138,7 +141,6 @@ namespace CRM_V5_API.Models.ConsentForm
                                 Designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? null : reader.GetString(reader.GetOrdinal("Designation")),
                                 Name = reader.IsDBNull(reader.GetOrdinal("PersonName")) ? null : reader.GetString(reader.GetOrdinal("PersonName")),
                             };
-
                             ConsentData.Add(ConsentForm);
                         }
                     }
@@ -179,9 +181,9 @@ namespace CRM_V5_API.Models.ConsentForm
             {
                 switch (type)
                 {
-                    case (int)enRoles.SPO :
+                    case (int)enRoles.SPO:
                         return type == (int)enRoles.SPO ? enRoles.DSM.ToString() : "";
-                    case (int)enRoles.DSM :
+                    case (int)enRoles.DSM:
                         return type == (int)enRoles.DSM ? enRoles.SM.ToString() : "";
                     case (int)enRoles.SM:
                         return type == (int)enRoles.SM ? enRoles.PM.ToString() : "";
@@ -202,22 +204,22 @@ namespace CRM_V5_API.Models.ConsentForm
                 switch (type)
                 {
                     case (int)enRoles.SPO:
-                        roles.AddRange(new string[] {enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString()});
+                        roles.AddRange(new string[] { enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
                         break;
                     case (int)enRoles.DSM:
                         roles.AddRange(new string[] { enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
                         break;
                     case (int)enRoles.SM:
-                        roles.AddRange(new string[] {enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        roles.AddRange(new string[] { enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
                         break;
                     case (int)enRoles.PM:
-                        roles.AddRange(new string[] {enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        roles.AddRange(new string[] { enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
                         break;
                     case (int)enRoles.BUH:
-                        roles.AddRange(new string[] {enRoles.TH.ToString(), enRoles.TD.ToString() });
+                        roles.AddRange(new string[] { enRoles.TH.ToString(), enRoles.TD.ToString() });
                         break;
                     case (int)enRoles.TH:
-                        roles.AddRange(new string[] {enRoles.TD.ToString() });
+                        roles.AddRange(new string[] { enRoles.TD.ToString() });
                         break;
                     case (int)enRoles.TD:
                         roles.Add("");
@@ -261,7 +263,42 @@ namespace CRM_V5_API.Models.ConsentForm
             return null;
         }
 
+        public List<employeeData> GetFelloData(string role)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<employeeData> empData = new List<employeeData>();
 
+            string getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE dsgId = @dsgId";
+
+            SqlConnection con = new SqlConnection(connectionString);
+            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
+
+            con.Open();
+
+            if (role == enRoles.DSM.ToString().ToLower())
+            {
+                cmd.Parameters.AddWithValue("@dsgId", 2236);
+            }
+            else
+            {
+                cmd.Parameters.AddWithValue("@dsgId", 2203);
+            }
+
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    employeeData emp = new employeeData();
+                    emp.EmpId = Convert.ToInt32(reader["EmpId"]);
+                    emp.Name = reader["Name"].ToString();
+                    emp.Designation = reader["Designation"].ToString();
+
+                    empData.Add(emp);
+                }
+            }
+
+            return empData;
+        }
 
     }
 

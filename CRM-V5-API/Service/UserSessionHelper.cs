@@ -4,7 +4,7 @@
     {
         public string UserId { get; set; }
         public string UserRole { get; set; }
-        public string TeamId { get; set; }
+        public int TeamId { get; set; }
         public string Token { get; set; }
         public int EmployeeId { get; set; }
     }

@@ -1374,7 +1374,7 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
                             securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
                             securityUserData.City = GetEmployeeReader["city"].ToString();
-                            securityUserData.DepartmentId = GetEmployeeReader["TeamId"].ToString();
+                            securityUserData.DepartmentId = Convert.ToInt32(GetEmployeeReader["TeamId"]);
                             securityUserData.DepartmentName = GetEmployeeReader["Name"].ToString();
                         }
                         GetEmployeeReader.Close();

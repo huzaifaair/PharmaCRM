@@ -44,7 +44,7 @@ namespace CRM_V5_API.Service
             };
         }
 
-        public TokenApiModel CreateToken(string UserId,string UserRole, string TeamId, int EmpId)
+        public TokenApiModel CreateToken(string UserId,string UserRole, int TeamId, int EmpId)
         {
             UserSessionHelper user = new UserSessionHelper();
             user.UserId = UserId;
@@ -59,7 +59,7 @@ namespace CRM_V5_API.Service
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
             
-            DateTime expiresIn = DateTime.Now.AddDays(1);
+            DateTime expiresIn = DateTime.Now.AddMonths(1);
 
             var tokenDescriptor = new JwtSecurityToken(issuer, issuer, expires: expiresIn , claims: claims, signingCredentials: credentials);
             var token = new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);

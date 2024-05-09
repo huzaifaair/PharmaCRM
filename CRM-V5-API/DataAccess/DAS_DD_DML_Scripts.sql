@@ -642,18 +642,21 @@ CREATE PROCEDURE DD_SP_InsertProject
     @CreatedBy INT,
     @RequestCreatedOn DATETIME,	
 	@UserRole VARCHAR(50),
+	@TeamId INT,
     @ProjectId INT OUTPUT 
 )
 AS
 BEGIN
     SET NOCOUNT ON;
 	
-	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole)
-    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole);
+	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole,TeamId)
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole,@TeamId);
 	
 	SET @ProjectId = SCOPE_IDENTITY();
 
 END;
+
+
 
 
 CREATE TABLE DAS_DD_CompetitorProduct (
@@ -927,7 +930,7 @@ AS
 				ddp.DasId, 
 				ddp.ProjectId, 
 				ddp.CreatedOn,
-				prj.ProjectStatusId AS ApprovalStatus,
+				ddp.ProjectStatusId AS ApprovalStatus,
 				pp.ProductId,
 				prj.UserRole AS CreatedRole,
 				vEmployeeAll.Name as CreatedBy,
@@ -961,7 +964,7 @@ AS
 				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
 			INNER JOIN 
 				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
-			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
+			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
 		END
 		ELSE IF @enDasFilter = 2
 		BEGIN
@@ -969,7 +972,7 @@ AS
 				ddp.DasId, 
 				ddp.ProjectId, 
 				ddp.CreatedOn,
-				prj.ProjectStatusId AS ApprovalStatus,
+				ddp.ProjectStatusId AS ApprovalStatus,
 				pp.ProductId,
 				prj.UserRole AS CreatedRole,
 				vEmployeeAll.Name as CreatedBy,
@@ -1014,7 +1017,7 @@ AS
 					HAVING 
 						COUNT(DISTINCT FK_TeamId) = 1
 				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) 
-				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
+				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
 		END
 		ELSE
 		BEGIN
@@ -1022,7 +1025,7 @@ AS
 				ddp.DasId, 
 				ddp.ProjectId, 
 				ddp.CreatedOn,
-				prj.ProjectStatusId AS ApprovalStatus,
+				ddp.ProjectStatusId AS ApprovalStatus,
 				pp.ProductId,
 				prj.UserRole AS CreatedRole,
 				vEmployeeAll.Name as CreatedBy,
@@ -1067,7 +1070,7 @@ AS
 					HAVING 
 						COUNT(DISTINCT FK_TeamId) > 1
 				) And  prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
-				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
+				And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
 		END	
 	END
 GO
@@ -1112,7 +1115,9 @@ CREATE TABLE DAS_DD_TransactionLogTAB (
 GO
 Create Procedure [dbo].[Get_UserWiseDAS_SP_ForWEB]
 @EmpId int,
-@ProjectStatusIds varchar(50)
+@ProjectStatusIds varchar(50),
+@FromDate dateTime,
+@ToDate dateTime
 AS 
 BEGIN
 	DECLARE @Xml AS XML = CAST(('<X>' + REPLACE(@ProjectStatusIds, ',', '</X><X>') + '</X>') AS XML);
@@ -1130,6 +1135,7 @@ BEGIN
 		DAS_DD_Project.TeamId as TeamId, 
 		DAS_DD_ProjProduct.ProductId ,
 		DAS_DD_DASProject.CustomerName as Doctor , 
+		DAS_DD_DASProject.CustomerCode as DoctorId, 
 		DAS_DD_DASProject.CustomerCity as City , 
 		DAS_DD_DASProject.AcademicSpeciality  AS AcademicService, 
 		DAS_DD_DASProject.Honorarium , 
@@ -1138,7 +1144,7 @@ BEGIN
 		DAS_DD_Project.ProjectDuration AS DASDuration,
 		SS_Product_Setup.Product AS Product,
 		Lastemp.Name AS LastApprovedBy,
-		DAS_DD_TransactionLogTAB.DataEntryDateTime AS LastApprovedOn,
+		trans.DataEntryDateTime AS LastApprovedOn,
 		ROW_NUMBER() OVER (PARTITION BY DAS_DD_DASProject.DasId ORDER BY DAS_DD_DASProject.CreatedOn DESC) AS rn
 
 	from DAS_DD_DASProject
@@ -1148,11 +1154,12 @@ BEGIN
 	INNER JOIN vEmployeeAll  ON vEmployeeAll.EmpId = DAS_DD_Project.CreatedBy
 	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId =DAS_DD_Project.ProjectId
 	INNER JOIN SS_Product_Setup  ON SS_Product_Setup.ProductId = DAS_DD_ProjProduct.ProductID
-	INNER JOIN DAS_DD_TransactionLogTAB  ON DAS_DD_TransactionLogTAB.Code = DAS_DD_DASProject.DASId
-	INNER JOIN vEmployeeAll Lastemp  ON Lastemp.EmpId = DAS_DD_TransactionLogTAB.EmpId
+	INNER JOIN DAS_DD_TransactionLogTAB trans  ON trans.Code = DAS_DD_DASProject.DASId
+	INNER JOIN vEmployeeAll Lastemp  ON Lastemp.EmpId = trans.EmpId
 	Where DAS_DD_DASProject.ProjectStatusId in (SELECT N.value('.', 'INT') AS Value FROM @Xml.nodes('X') AS T(N) WHERE ISNUMERIC(N.value('.', 'VARCHAR(MAX)')) = 1) 
 	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
-	AND DAS_DD_TransactionLogTAB.EmpId = @EmpId And DAS_DD_TransactionLogTAB.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB)
+	AND trans.EmpId = @EmpId And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
+	And trans.DataEntryDateTime between @FromDate + ' 12:00 Am' And @ToDate + + ' 11:59 Pm' 
 END
 GO
 
@@ -1283,3 +1290,81 @@ Id int primary key identity(1,1),
 BankName varchar(50)
 )
 GO
+
+CREATE TABLE DAS_DD_FormData
+(
+Id int primary key identity(1,1),
+FormName varchar(50)
+)
+GO
+
+CREATE TABLE DAS_DD_PaymentMode
+(
+Id int primary key identity(1,1),
+Mode varchar(50)
+)
+GO
+
+CREATE PROCEDURE DD_SP_UpdateDAS
+(
+    @DASId INT,
+    @AcademicSpeciality NVARCHAR(MAX),
+    @PlannedExecutionDate DATE,
+    @Honorarium DECIMAL,
+    @MonthlyInstallments INT,
+    @PaymentMode INT,
+    @Beneficiary NVARCHAR(MAX),
+    @Bankname NVARCHAR(MAX),
+    @IBAN NVARCHAR(MAX),
+    @TitleofAccount NVARCHAR(MAX)
+)
+AS
+BEGIN
+    UPDATE DAS_DD_DASProject 
+    SET 
+        AcademicSpeciality = @AcademicSpeciality,
+        PlannedExecutionDate = @PlannedExecutionDate,
+        Honorarium = @Honorarium,
+        MonthlyInstallments = @MonthlyInstallments,
+        PaymentMode = @PaymentMode,
+        Beneficiary = @Beneficiary,
+        Bankname = @Bankname,
+        IBAN = @IBAN,
+        TitleofAccount = @TitleofAccount
+    WHERE 
+        DASId = @DASId;
+END;
+GO
+
+
+--added by Muhammad Shoaib On 09-May-2024
+CREATE PROCEDURE DD_SP_GetDASPendingInMyTerritories
+	@TeamId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+	SELECT 
+		das.DASId, t.TerritoryName, pro.SPO_Name, pro.RequestCreatedOn, 
+		pro.CustomerName, pro.CustomerSpeciality, pro.CustomerCity, 
+		tm.Name AS TeamName, das.AcademicSpeciality, das.Honorarium, 
+		das.Beneficiary, das.PaymentMode,das.IBAN,das.TitleofAccount,das.Bankname, v.Vendorname, v.Amount, 
+		v.IsRecommended
+
+	FROM 
+		DAS_DD_DASProject das 
+	INNER JOIN 
+		DAS_DD_Project pro ON das.DASId = pro.ProjectId
+	INNER JOIN 
+		DAS_DD_DASVendorQuotation v ON das.DASId = v.DASId 
+	INNER JOIN 
+		tblTerritoryMasterNew t ON pro.TerritoryId = t.TerritoryId
+	INNER JOIN 
+		SS_Team tm ON pro.TeamId = tm.TeamId
+	WHERE 
+		das.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+		AND pro.TeamId = @TeamId;
+END;
+GO
+
+
