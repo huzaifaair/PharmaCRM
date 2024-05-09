@@ -10,6 +10,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Numerics;
 using System.Runtime.Intrinsics.Arm;
 
 namespace CRM_V5_API.Models.VendorQuotations
@@ -180,7 +181,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
-                {
+                {                    
                     VendorQuotation vendor = new VendorQuotation();
                     vendor.Id = Convert.ToInt32(reader["Id"]);
                     vendor.VenderName = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
@@ -191,8 +192,16 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                     vendorQuotations.Add(vendor);
                 }
-            }
+                foreach (var vendor in vendorQuotations)
+                {
+                    if (!string.IsNullOrEmpty(vendor.Attacthments))
+                    {
+                        vendor.Attacthments = DASComponent.ImageToBase64(vendor.Attacthments);
+                    }
+                }
 
+
+            }
             return vendorQuotations;
         }
 
