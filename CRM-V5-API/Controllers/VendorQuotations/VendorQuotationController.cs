@@ -145,7 +145,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
                 if (Id > 0 && !string.IsNullOrEmpty(prefix))
                 {
-                    var venderData = VQC.GetVendorQuotationByDasId(Id);
+                    var venderData = VQC.GetVendorQuotationsByDasId(Id);
                     if (venderData != null)
                     {
                         return Ok(venderData);

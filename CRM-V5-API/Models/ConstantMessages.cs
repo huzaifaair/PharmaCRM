@@ -115,5 +115,9 @@
 
         public static readonly string UPDATE_APPROVED_DAS_SUCCESS = "Das has been Approved. ";
         public static readonly string UPDATE_REJECT_DAS_SUCCESS = "Das has been Rejected. ";
+
+
+        public static readonly string CREATE_DAS_CONSENT_SUCCESS = "Das consent has been created successfully. ";
+        public static readonly string CREATE_DAS_CONSENT_FAILURE = "Failure to create the Das consent. ";
     }
 }

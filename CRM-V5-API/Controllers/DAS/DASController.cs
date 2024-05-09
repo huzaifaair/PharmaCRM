@@ -143,7 +143,9 @@ public class DASController : ControllerBase
     {
         try
         {
-            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var data = _tokenService.GetUserData();
+            var teamId = data.TeamId;
+
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
             if (das != null)
                 return Ok(das);
@@ -156,13 +158,45 @@ public class DASController : ControllerBase
         }
     }
 
+
+    [HttpGet("GetPendingDASInTerritories")]
+    [Service.Authorize]
+    public IActionResult GetPendingDASInTerritories()
+    {
+        try
+        {
+            var data = _tokenService.GetUserData();
+            var teamId = data.TeamId;
+
+            var das = new DASComponent(_configuration).GeDASInMyTerritories(teamId);
+
+            if (das != null)
+                return Ok(das);
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+
+
+
+
+
+
     [HttpGet("GetApprovedDAS")]
     [Service.Authorize]
     public IActionResult GetApprovedDAS()
     {
         try
         {
-            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var data = _tokenService.GetUserData();
+            var teamId = data.TeamId;
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
             if (das != null)
                 return Ok(das);
@@ -181,7 +215,8 @@ public class DASController : ControllerBase
     {
         try
         {
-            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var data = _tokenService.GetUserData();
+            var teamId = data.TeamId;
             var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
             if (das != null)
                 return Ok(das);

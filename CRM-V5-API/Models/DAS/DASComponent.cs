@@ -101,7 +101,7 @@ namespace CRM_V5_API.Models.DAS
 
                 if (request.Quotations.Count > 0)
                     SaveQuotations(request.Quotations, dasId);
-
+                request.DasId = dasId;
                 return request;
             }
         }
@@ -148,30 +148,33 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS> GeDASbyStatus(string teamId, enDASStatus status)
+        public List<GET_DAS_DD_DAS> GeDASbyStatus(int teamId, enDASStatus status)
         {
             List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _query = @"SELECT d.DASId, d.CreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
-                                d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate FROM DAS_DD_DASProject AS d
+                                d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate,d.TitleofAccount ,team.Name FROM DAS_DD_DASProject AS d
+                                INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
                                 INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId 
-                                INNER JOIN SS_Team as team ON t.TeamId = team.TeamId WHERE d.ProjectStatusId =3";
+                                INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId WHERE d.ProjectStatusId =3";
 
                 if (status == enDASStatus.Pending)
                 {
-                    _query = @"SELECT d.DASId,* FROM DAS_DD_DASProject AS d
-                    INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
-                    INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
-                    WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN ({0}, {1}, {2}, {3}, {4}, {5})";
+                    _query = @"SELECT d.DASId,d.TitleofAccount,team.Name, * FROM DAS_DD_DASProject AS d
+                                INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
+                                INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+                                INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
+                                WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN ({0}, {1}, {2}, {3}, {4}, {5})";
                     _query = string.Format(_query, (int)enProjectStatus.PendingAtSM, (int)enProjectStatus.PendingAtDSM, (int)enProjectStatus.PendingAtPM,
                         (int)enProjectStatus.PendingAtBUH, (int)enProjectStatus.PendingAtTH, (int)enProjectStatus.PendingAtTD);
                 }
                 else if (status == enDASStatus.Rejected)
                 {
-                    _query = @"SELECT d.DASId, * FROM DAS_DD_DASProject AS d
-                    INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
-                    INNER JOIN SS_Team as team ON t.TeamId = team.TeamId
+                    _query = @"SELECT d.DASId,d.TitleofAccount,team.Name, * FROM DAS_DD_DASProject AS d                   
+                             INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
+                             INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+                             INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
                     WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN ({0}, {1}, {2}, {3}, {4}, {5})";
                     _query = string.Format(_query, (int)enProjectStatus.RejectBySM, (int)enProjectStatus.RejectByDSM, (int)enProjectStatus.RejectByPM,
                         (int)enProjectStatus.RejectByBUH, (int)enProjectStatus.RejectByTH, (int)enProjectStatus.RejectByTD);
@@ -189,7 +192,7 @@ namespace CRM_V5_API.Models.DAS
                             das.DasId = (int)reader["DASId"];
                             das.CreatedOn = (DateTime)reader["CreatedOn"];
                             //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                            //das.TeamId = reader["TeamId"].ToString()!;
+                            das.TeamId = reader["Name"].ToString()!;
 
                             das.TerritoryId = reader["TerritoryName"].ToString()!;
                             das.SPO_Name = reader["SPO_Name"].ToString()!;
@@ -218,7 +221,72 @@ namespace CRM_V5_API.Models.DAS
                             }
                             das.BankName = reader["Bankname"].ToString()!;
                             das.IBAN = reader["IBAN"].ToString()!;
+                            das.TitleAccount = reader["TitleofAccount"].ToString()!;
                             das.StartTrackingFrom = Convert.ToDateTime(reader["PlannedExecutionDate"])!;
+
+                            dasList.Add(das);
+                        }
+                    }
+                }
+            }
+            return dasList;
+        }
+
+        public List<GET_DAS_DD_DAS> GeDASInMyTerritories(int teamId)
+        {
+            List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _query = "DD_SP_GetDASPendingInMyTerritories";
+
+                using (SqlCommand cmd = new SqlCommand(_query, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
+                            das.DasId = (int)reader["DASId"];
+                            das.CreatedOn = (DateTime)reader["RequestCreatedOn"];
+                            //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
+                            das.TeamId = reader["TeamName"].ToString()!;
+
+                            das.TerritoryId = reader["TerritoryName"].ToString()!;
+                            das.SPO_Name = reader["SPO_Name"].ToString()!;
+                            das.CustomerDetail = new CustomerDetail
+                            {
+                                CustomerName = reader["CustomerName"].ToString()!,
+                                Speciality = reader["CustomerSpeciality"].ToString()!,
+                                City = reader["CustomerCity"].ToString()!
+                            };
+
+                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
+                            das.Honorarium = (decimal)reader["Honorarium"];
+                            das.Beneficiary = reader["Beneficiary"].ToString()!;
+                            int paymentModeValue = (int)reader["PaymentMode"];
+                            switch (paymentModeValue)
+                            {
+                                case 0:
+                                    das.PaymentMode = enPaymentMode.Online.ToString();
+                                    break;
+                                case 1:
+                                    das.PaymentMode = enPaymentMode.Cheque.ToString();
+                                    break;
+                                default:
+                                    das.PaymentMode = "";
+                                    break;
+                            }
+                            das.BankName = reader["Bankname"].ToString()!;
+                            das.IBAN = reader["IBAN"].ToString()!;
+                            das.TitleAccount = reader["TitleofAccount"].ToString()!;
+                            das.VendorName = reader["Vendorname"].ToString()!;
+                            das.Amount = (decimal)reader["Amount"]; 
+
+                            object isRecommendedValue = reader["IsRecommended"];
+                            das.IsRecommended = (isRecommendedValue != DBNull.Value) ? (bool)isRecommendedValue : false;
 
                             dasList.Add(das);
                         }
@@ -277,7 +345,7 @@ namespace CRM_V5_API.Models.DAS
             }
             return das;
         }
-
+        
         public void SaveQuotations(List<Quotation> quotations, int id)
         {
             foreach (Quotation quotation in quotations)
@@ -673,7 +741,7 @@ namespace CRM_V5_API.Models.DAS
                     cmd.Parameters.AddWithValue("@AcademicSpeciality", editRequest.AcademicSpeciality);
                     cmd.Parameters.AddWithValue("@PlannedExecutionDate", editRequest.PlannedExecutionDate);
                     cmd.Parameters.AddWithValue("@Honorarium", editRequest.Honorarium);
-                    cmd.Parameters.AddWithValue("@MonthlyInstallments", editRequest.MonthlyInstallments);
+                    cmd.Parameters.AddWithValue("@MonthlyInstallments", DBNull.Value);
                     cmd.Parameters.AddWithValue("@PaymentMode", editRequest.PaymentMode);
                     cmd.Parameters.AddWithValue("@Beneficiary", editRequest.Beneficiary);
 
@@ -761,6 +829,7 @@ namespace CRM_V5_API.Models.DAS
         public List<Quotation> Quotations { get; set; }
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
+        public int DasId { get; set; }
     }
 
     public class GET_DAS_DD_DAS
@@ -777,10 +846,14 @@ namespace CRM_V5_API.Models.DAS
         public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
         public int DasId { get; set; }
+        public string TitleAccount { get; set; }
         public string BankName { get; set; }
         public string IBAN { get; set; }
         public DateTime StartTrackingFrom { get; set; }
         public DateTime ApprovedOn { get; set; }
+        public string VendorName { get; set; }
+        public decimal Amount { get; set; }
+        public bool IsRecommended { get; set; }
     }
     public class GET_DAS_DD_FilterDAS
     {

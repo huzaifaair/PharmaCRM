@@ -32,7 +32,7 @@ namespace CRM_V5_API.Models.Project
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
-        public DAS_DD_Project CreateProject(DAS_DD_Project project, string userRole, int CreatedBy)
+        public DAS_DD_Project CreateProject(DAS_DD_Project project, string userRole, int CreatedBy, int TeamId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -44,6 +44,7 @@ namespace CRM_V5_API.Models.Project
                 project.ProjectStatus = (int)enProjectStatus.PendingAtDSM;
                 project.CreatedBy = CreatedBy;
                 project.UserRole = userRole;
+                project.TeamId = TeamId;
 
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
@@ -57,6 +58,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
                 cmd.Parameters.AddWithValue("@CreatedBy", CreatedBy);
                 cmd.Parameters.AddWithValue("@UserRole", userRole);
+                cmd.Parameters.AddWithValue("@TeamId", TeamId);
 
                 if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
                     throw new ArgumentException("RequestCreatedOn is not within valid range.");
@@ -394,7 +396,7 @@ namespace CRM_V5_API.Models.Project
                 }
             }
         }
-        public List<ProjectDetails> GetProjectList(string teamId, string roleUser, int status)
+        public List<ProjectDetails> GetProjectList(int teamId, string roleUser, int status)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
             ProductComponent pc = new ProductComponent(_configuration);
@@ -812,6 +814,7 @@ namespace CRM_V5_API.Models.Project
         public DateTime RequestCreatedOn { get; set; }
         public int CreatedBy { get; set; }
         public string UserRole { get; set; }
+        public int TeamId { get; set; }
     }
 
     public class EDIT_DAS_DD_Project
