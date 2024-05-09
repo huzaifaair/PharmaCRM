@@ -250,7 +250,8 @@ namespace CRM_V5_API.Models.DAS
                         {
                             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
                             das.DasId = (int)reader["DASId"];
-                            das.CreatedOn = (DateTime)reader["RequestCreatedOn"];
+                            object requestCreatedOnValue = reader["RequestCreatedOn"];
+                            das.CreatedOn = requestCreatedOnValue == DBNull.Value ? DateTime.MinValue : (DateTime)requestCreatedOnValue;
                             //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
                             das.TeamId = reader["TeamName"].ToString()!;
 
