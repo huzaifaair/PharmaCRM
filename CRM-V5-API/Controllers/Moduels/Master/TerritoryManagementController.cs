@@ -9,6 +9,7 @@ using CRM_V5_API.Models.Modules.Setup;
 using System.Security.Cryptography;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using CRM_V5_API.Service;
+using CRM_V5_API.Models;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -1174,12 +1175,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
                 else
                 {
-                    return NotFound(new APIResponse { StatusCode = 100, Message = "Insufficient data tables found" });
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Getting the territories: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
 
         }
@@ -1204,12 +1205,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
                 else
                 {
-                    return NotFound(new APIResponse { StatusCode = 100, Message = "Data not found " });
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, $"An error occurred while Getting the SPO: {ex.Message}");
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
 
         }

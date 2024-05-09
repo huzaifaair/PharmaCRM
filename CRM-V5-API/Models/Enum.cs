@@ -17,10 +17,129 @@
         Approved = 3,
     }
 
+    public enum enDASStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
+    }
+    public enum enDASFilter
+    {
+        ShowAllDas = 1,
+        SinlgleTeamDas = 2,
+        MultiTeamDas = 3
+    }
+    public enum enPaymentMode
+    {
+        Online,
+        Cheque
+    }
+    
     public enum enStatusList
     {
         PendingAtMyTerritories =1,
         Approved=2,
         Rejected=3,
+    }  
+    public enum enConsentForm
+    {
+        uploadConsent =1,
+        RefusualComments =2,
+        DelegateThisTask =3
     }
+
+    public enum enStatusCodes
+    {
+        Success = 200,
+        BadRequest =400,
+        Unauthorized = 401,
+        NotFound = 404,
+        InternalServerError = 500
+
+    }
+
+    public enum enApproverAuthority
+    {
+        spo,
+        sm,
+        dsm,
+        pm,
+        buh,
+        th,
+        td
+    }
+
+    public enum enConsent
+    {
+        refused = 0,
+        recieved = 1
+    }
+
+    public enum enMonths
+    {
+        Jan = 1,
+        February = 2,
+        March = 3,
+        April = 4,
+        May = 5,
+        June = 6,
+        July = 7,
+        August = 8,
+        September = 9,
+        October = 10,
+        November = 11,
+        December = 12,
+    }
+
+    public enum enUnderApprovalProcess
+    {
+        quotation = 1,
+        showAll = 2,
+        finalApprovedBy = 3,
+        showAllApproved = 4
+    }
+
+    public enum enRoles
+    {
+        SPO = 1,
+        DSM = 2,
+        SM = 3,
+        PM = 4,
+        BUH = 5,
+        TH = 6,
+        TD = 7
+    }
+
+    public enum enRecordconsent
+    {
+        Supervisor = 1,
+        Role = 2,
+        Name = 3
+    }
+
+    public enum enBeneficiary
+    {
+        Doctor,
+        Employee,
+        VendorLocal,
+        VendorHeadOffice
+    }
+
+
+    public enum enDAS_DD_PoliciesMasterTAB
+    {
+        EmailIntimationPolicy = 1,
+        EscalationPolicy = 2,
+        ConsentFormPolicy = 3,
+        VendorQuotationPolicy = 4,
+        ProofOfReceptPolicy = 5,
+        RejectedDAS = 6,
+        UnderperformingDASResponsibility = 7,
+        CriteriaForDASSuccessful = 8,
+        ApprovalAuthority = 9,
+        Metrics = 10 , 
+        AnnualBudgets = 11 ,
+        ProjectCreationPolicy = 12
+    }
+
 }

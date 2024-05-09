@@ -1,0 +1,171 @@
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using SoftronicServices;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace CRM_V5_API.Models.AcademicService
+{
+    public class AcademicServiceComponent
+    {
+        private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+        static DataServices dataService = new DataServices(_configuration);
+        private readonly string connectionString;
+
+        public AcademicServiceComponent(IConfiguration configuration)
+        {
+            connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+        }
+
+        public GET_DAS_DD_ACADEMICSERVICE CreateAcademicService(DAS_DD_ACADEMICSERVICE request)
+        {
+            string insertQuery = @"INSERT INTO DAS_DD_AcademicService 
+                (Code, Description, ApprovedBy, ApprovedOn) 
+                VALUES (@Code, @Description, @ApprovedBy, @ApprovedOn);
+                SELECT SCOPE_IDENTITY();";
+            int id = 0;
+            DateTime approvedOn = DateTime.Now;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                SqlCommand cmd = new SqlCommand(insertQuery, con);
+                cmd.Parameters.AddWithValue("@Code", request.Code);
+                cmd.Parameters.AddWithValue("@Description", request.Description);
+                cmd.Parameters.AddWithValue("@ApprovedBy", request.UserId);
+                cmd.Parameters.AddWithValue("@ApprovedOn", approvedOn);
+
+                id = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            return new GET_DAS_DD_ACADEMICSERVICE
+            {
+                Id = id,
+                Code = request.Code,
+                Description = request.Description,
+                ApprovedBy = request.UserId.ToString(),
+                ApprovedOn = approvedOn
+            };
+        }
+
+        public List<GET_DAS_DD_ACADEMICSERVICE> GetAcademicService()
+        {
+            List<GET_DAS_DD_ACADEMICSERVICE> academicServiceList = new List<GET_DAS_DD_ACADEMICSERVICE>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "select * from DAS_DD_AcademicService";
+
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            GET_DAS_DD_ACADEMICSERVICE academicService = new GET_DAS_DD_ACADEMICSERVICE();
+                            academicService.Id =  (int)reader["Id"]!;
+                            academicService.Code = reader["Code"].ToString()!;
+                            academicService.Description = reader["Description"].ToString()!;
+                            academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
+                            academicService.ApprovedOn = (DateTime)reader["ApprovedOn"]!;
+                            academicServiceList.Add(academicService);
+                        }
+                    }
+                }
+            }
+            return academicServiceList;
+        }
+
+
+        public List<SelectListItem> GetAcademicServiceDropdown()
+        {
+            List<SelectListItem> academicServiceList = new List<SelectListItem>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "select Description from DAS_DD_AcademicService";
+
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            SelectListItem academicService = new SelectListItem();                            
+                            academicService.Text = reader["Description"].ToString()!;
+                            academicServiceList.Add(academicService);
+                        }
+                    }
+                }
+            }
+            return academicServiceList;
+        }
+        public GET_DAS_DD_ACADEMICSERVICE UpdateAcademicService(DAS_DD_ACADEMICSERVICE request)
+        {
+            GET_DAS_DD_ACADEMICSERVICE academicService = new GET_DAS_DD_ACADEMICSERVICE();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DD_SP_Update_AcademicService";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                con.Open();
+                cmd.Parameters.AddWithValue("@Description", request.Description);
+                cmd.Parameters.AddWithValue("@Id", request.Id);
+                cmd.ExecuteNonQuery();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+
+                    while (reader.Read())
+                    {
+                        academicService.Code = reader["Code"].ToString()!;
+                        academicService.Description  = reader["Description"].ToString()!;
+                        academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
+                        academicService.ApprovedOn = Convert.ToDateTime(reader["ApprovedOn"])!;
+                    }
+                }
+            }
+            return academicService;
+        }
+        public int DeleteAcademicService(int? Id)
+        {
+            int IsDeleted = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DD_SP_Delete_AcademicService";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                con.Open();
+                cmd.Parameters.AddWithValue("@Id", Id);
+
+                IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            return IsDeleted;
+        }
+    }
+
+    public class DAS_DD_ACADEMICSERVICE
+    {
+        public int? Id { get; set; }
+        public int UserId { get; set; }
+        public string Code { get; set; }
+        public string Description { get; set; }
+    }
+    public class DAS_DD_ACADEMICSERVICE_REMOVE
+    {
+        public int? Id { get; set; }
+    }
+
+    public class GET_DAS_DD_ACADEMICSERVICE
+    {
+        public int Id { get; set; }
+        public string Code { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public string ApprovedBy { get; set; } = string.Empty;
+        public DateTime ApprovedOn { get; set; }
+    }
+}

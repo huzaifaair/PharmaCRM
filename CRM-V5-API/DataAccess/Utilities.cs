@@ -16,6 +16,10 @@ using Newtonsoft.Json.Linq;
 using System.Data.SqlClient;
 using System.Net;
 using CRM_V5_API.Models.Security;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
+using System.Net.Mail;
 //using OfficeOpenXml;
 //using OfficeOpenXml.Style;
 
@@ -51,7 +55,7 @@ public class RedisService
         _connection = ConnectionMultiplexer.Connect(_redisConnectionString);
 
         RedisDatabase = _connection.GetDatabase();
-       // InitializeConnection();
+        // InitializeConnection();
     }
 
     public async Task<string> GetUserRightsInRedis(string key)
@@ -85,7 +89,7 @@ public class Utilities
 
     private readonly IConfiguration _configuration;
     public static DataServices dataService = null;
-    private  IDatabase _redisDatabase;
+    private IDatabase _redisDatabase;
     private IHttpContextAccessor _httpContextAccessor;
 
 
@@ -100,7 +104,7 @@ public class Utilities
     public Utilities(IConfiguration configuration)
     {
         _configuration = configuration;
-        
+
         dataService = new DataServices(_configuration);
         // Initialization logic, use _configuration to access configurations
         // e.g., _configuration.GetConnectionString("ConnectionString")
@@ -130,7 +134,7 @@ public class Utilities
     {
         return _configuration.GetValue<int>("RedisPort");
     }
-    public string UploadtoDrive(IFormFile htp, string strID, string strModuleID, string strFormIDParam, bool NameAsIs,string Compcode)
+    public string UploadtoDrive(IFormFile htp, string strID, string strModuleID, string strFormIDParam, bool NameAsIs, string Compcode)
     {
         string Result = "0";
         try
@@ -239,7 +243,7 @@ public class Utilities
         return MachindPwd.ToLower() == "machine123";
     }
     public string UploadToAzure(IFormFile htp, string strID, string strModuleID, string strFormIDParam,
-                                ContentType contentType, string strFileName, string strFileExt, bool NameAsIs,string Compcode)
+                                ContentType contentType, string strFileName, string strFileExt, bool NameAsIs, string Compcode)
     {
         string Result = "0";
         int FileType = 0;
@@ -328,7 +332,7 @@ public class Utilities
     }
     public string UploadtoPremisis(IFormFile htp, string strID, string strModuleID, string strFormIDParam,
                                     ContentType contentType,
-                                    string strFileName, string strFileExt, bool NameAsIs,string Compcode)
+                                    string strFileName, string strFileExt, bool NameAsIs, string Compcode)
     {
         string Result = "0";
         int FileType = 0;
@@ -551,7 +555,7 @@ public class Utilities
         var auditTrailConnectionString = utilities._configuration.GetConnectionString("vCurioAuditTrailConnectionString");
 
         dataService.BeginProcess(ConnectionString);
-       // dataServiceAuditTrail.BeginProcess(auditTrailConnectionString);
+        // dataServiceAuditTrail.BeginProcess(auditTrailConnectionString);
     }
 
     public static DataTable GetDataTable(string strQuery)
@@ -587,14 +591,14 @@ public class Utilities
 
         return returnVal;
     }
-    public string GetEmployeeId(HttpContext context,string UserID)
+    public string GetEmployeeId(HttpContext context, string UserID)
     {
         string _EmpId = string.Empty;
 
         if (context.Request.Headers.TryGetValue("login", out var loginValues))
         {
-            string prefix =GetPrefix(loginValues.FirstOrDefault());
-            string loginDetail =GetKeyInRedis(prefix + "OtherData",_configuration);
+            string prefix = GetPrefix(loginValues.FirstOrDefault());
+            string loginDetail = GetKeyInRedis(prefix + "OtherData", _configuration);
             DataTable dtloginDetail = new DataTable();
 
             if (!string.IsNullOrEmpty(loginDetail))
@@ -609,7 +613,7 @@ public class Utilities
             }
             else
             {
-                _EmpId =GetScalarData($"SELECT EmpId FROM EXTERNAL_SECURITY_USERMAPPING WHERE UserId='{UserID}'").ToString();
+                _EmpId = GetScalarData($"SELECT EmpId FROM EXTERNAL_SECURITY_USERMAPPING WHERE UserId='{UserID}'").ToString();
             }
         }
 
@@ -695,7 +699,7 @@ public class Utilities
         try
         {
             string connectionString = configuration.GetConnectionString("KnowledgebaseConnectionString");
-            
+
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
@@ -801,7 +805,7 @@ public class Utilities
             string exx = ex.Message;
         }
         return _value;
-        
+
     }
     //public string GetCompanyId()
     //{
@@ -834,8 +838,8 @@ public class Utilities
 
     public String GetApplicationId()
     {
-         return _configuration.GetSection("CorsSettings:ApplicationId").Value;
-        
+        return _configuration.GetSection("CorsSettings:ApplicationId").Value;
+
         //return "PharmaCRMv2";
     }
 
@@ -847,9 +851,9 @@ public class Utilities
             string AppUICulture = string.Empty;
 
             // var _clientIP = HttpContext.Current.Request.Headers["login"];
-            string prefix =GetPrefix(_clientIP);
+            string prefix = GetPrefix(_clientIP);
 
-            string _loginDetail =GetKeyInRedis(prefix + "OtherData",_configuration);
+            string _loginDetail = GetKeyInRedis(prefix + "OtherData", _configuration);
             DataTable dtloginDetail = new DataTable();
 
             if (!String.IsNullOrEmpty(_loginDetail))
@@ -880,14 +884,14 @@ public class Utilities
 
         try
         {
-            prefix =GetPrefix(_clientIP);
+            prefix = GetPrefix(_clientIP);
         }
         catch
         {
             prefix = "x";
         }
 
-        string _loginDetail = GetKeyInRedis(prefix + "OtherData",_configuration);
+        string _loginDetail = GetKeyInRedis(prefix + "OtherData", _configuration);
         DataTable dtloginDetail = new DataTable();
 
         if (!String.IsNullOrEmpty(_loginDetail))
@@ -926,17 +930,17 @@ public class Utilities
         try
         {
             //   var clientIP = _httpContextAccessor.HttpContext.Request.Headers["login"].FirstOrDefault();
-            
+
             string prefix = GetPrefix(clientIP);
-               
+
             //string prefix = clientIP;
 
 
             if (!string.IsNullOrEmpty(prefix))
 
             {
-                
-                string loginDetail =GetKeyInRedis(prefix + "DecryptLoginDetail", _configuration);
+
+                string loginDetail = GetKeyInRedis(prefix + "DecryptLoginDetail", _configuration);
                 DataTable dtLoginDetail = JsonConvert.DeserializeObject<DataTable>(loginDetail);
 
                 if (dtLoginDetail != null && dtLoginDetail.Rows.Count != 0)
@@ -1046,7 +1050,7 @@ public class Utilities
 
         return EmpName;
     }
-    
+
     public string GetUserRole(string clientIP)
     {
         string UserRole = string.Empty;
@@ -1087,7 +1091,7 @@ public class Utilities
             //var clientIP = HttpContext.Request.Headers["login"].FirstOrDefault();
             //string prefix = Utilities.GetPrefix(clientIP);
 
-            string loginDetail =GetKeyInRedis(prefix + "DecryptLoginDetail",_configuration);
+            string loginDetail = GetKeyInRedis(prefix + "DecryptLoginDetail", _configuration);
             DataTable dtloginDetail = new DataTable();
 
             if (!string.IsNullOrEmpty(loginDetail))
@@ -1185,7 +1189,7 @@ public class Utilities
     }
     public async Task SetKeyInRedisAsync(string key, string value, string prefix, string KeepMeSignIn)
     {
-        
+
         try
         {
             string timeout = "2";
@@ -1238,8 +1242,8 @@ public class Utilities
                 _redisDatabase = redisService.RedisDatabase;
             }
             _value = _redisDatabase.StringGet(Key);
-            
-            
+
+
         }
         catch (Exception ex)
         {
@@ -1266,7 +1270,7 @@ public class Utilities
         }
     }
 
-    public  bool RemoveAllKeyInRedis(string pattern, IConfiguration configuration)
+    public bool RemoveAllKeyInRedis(string pattern, IConfiguration configuration)
     {
         bool isRecordDeleted = false;
         try
@@ -1300,12 +1304,12 @@ public class Utilities
 
         try
         {
-           //var key = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            //var key = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
 
-            key =GetPrefix(key);
+            key = GetPrefix(key);
             string userId = GetUserid(key);
-            string keepMeSignIn =GetKeyInRedis(key + "KeepMeSignin", _configuration);
+            string keepMeSignIn = GetKeyInRedis(key + "KeepMeSignin", _configuration);
 
             if (String.IsNullOrEmpty(keepMeSignIn))
             {
@@ -1323,7 +1327,7 @@ public class Utilities
                 SetSessionTimeOut(key);
             }
 
-            string changePwd =GetUserRightInRedis(userId + "ChangePassword").ToString().ToLower();
+            string changePwd = GetUserRightInRedis(userId + "ChangePassword").ToString().ToLower();
 
             if (changePwd == "y")
             {
@@ -1414,7 +1418,7 @@ public class Utilities
             }
             if (key == "LoginDetail" || key == "DecryptLoginDetail" || key == "IsLogin")
             {
-                _value=await _redisDatabase.StringGetAsync(key);
+                _value = await _redisDatabase.StringGetAsync(key);
             }
             else
             {
@@ -1509,7 +1513,7 @@ public class Utilities
         {
             timeout = _configuration["SessionTimeOut"];
         }
-        
+
 
         TimeSpan timeSpan = TimeSpan.FromDays(Convert.ToDouble(timeout));
 
@@ -1517,7 +1521,7 @@ public class Utilities
         {
             _redisDatabase.StringSet(prefix + "SessionTimeOut" + applicationId, "1", timeSpan);
 
-           // _redisDatabase.StringSet(prefix + "SessionTimeOutPharmaCRMv2", "1", timeSpan);
+            // _redisDatabase.StringSet(prefix + "SessionTimeOutPharmaCRMv2", "1", timeSpan);
         }
         catch (Exception ex)
         {
@@ -1585,7 +1589,7 @@ public class Utilities
         }
     }
 
-    
+
 
 
 
@@ -1599,6 +1603,35 @@ public class Utilities
         if (obj == null)
             return "";
         return obj;
+    }
+
+
+    public async Task SendEmailAsync(string recipient, string subject, string body)
+    {
+        await SendEmailAsync(new List<string> { recipient }, subject, body);
+    }
+
+    public async Task SendEmailAsync(List<string> recipients, string subject, string body)
+    {
+        var email = new MimeMessage();
+        email.Sender = MailboxAddress.Parse(_configuration.GetSection("MailSettings:Email").Value);
+
+        foreach (var recipient in recipients)
+            email.To.Add(MailboxAddress.Parse(recipient));
+
+        email.Subject = subject;
+        var builder = new BodyBuilder();
+        builder.HtmlBody = body;
+        email.Body = builder.ToMessageBody();
+
+        using (var smtp = new MailKit.Net.Smtp.SmtpClient())
+        {
+            int.TryParse(_configuration.GetSection("MailSettings:Port").Value, out int _port);
+            await smtp.ConnectAsync(_configuration.GetSection("MailSettings:Host").Value, _port, SecureSocketOptions.StartTls);
+            await smtp.AuthenticateAsync(_configuration.GetSection("MailSettings:Email").Value, _configuration.GetSection("MailSettings:Password").Value);
+            await smtp.SendAsync(email);
+            await smtp.DisconnectAsync(true);
+        }
     }
 
     public enum LockControl
@@ -1646,7 +1679,7 @@ public class Utilities
         NoEvent
     }
 
-    
+
 
     public void ProcessRequest(HttpContext _hCon)
     {
@@ -1677,7 +1710,7 @@ public class Utilities
 
 
 
-    
+
 
     private BlobContainerClient GetBlobReference()
     {

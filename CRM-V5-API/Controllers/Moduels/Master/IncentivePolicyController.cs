@@ -13,6 +13,9 @@ using static CRM_V5_API.Models.Modules.Master.TerritoryManagementComponent;
 using System;
 using System.Net;
 using CRM_V5_API.Models.Modules.Personal;
+using CRM_V5_API.Controllers.Lookup;
+using Newtonsoft.Json;
+using static CRM_V5_API.Models.General.GeneralComponent;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -128,12 +131,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return "Failed";
             }
         }
-        [HttpGet("GetIncentivePolicyData/{companyId}/{FiscalYearCode}")]
-        public IActionResult GetIncentivePolicyData(string companyId, string FiscalYearCode)
+        [HttpGet("GetIncentivePolicyData/{companyId}/{FiscalYearCode}/{TeamID}")]
+        public IActionResult GetIncentivePolicyData(string companyId, string FiscalYearCode,string TeamID)
         {
             PharmaCRMCommonMethods PharmaCRMCommonMethods = new PharmaCRMCommonMethods(_configuration);
-            DataSet IncentivePolicyData = IncentivePolicyManagement.GetIncentivePolicyData(companyId, FiscalYearCode,_configuration.GetConnectionString("ConnectionString").ToString());
-            List<EmployeeModel> EmployeeList = new List<EmployeeModel>();
+            DataSet IncentivePolicyData = IncentivePolicyManagement.GetIncentivePolicyData(companyId, FiscalYearCode, TeamID,_configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentivePolicyManagement.EmployeeModel> EmployeeList = new List<IncentivePolicyManagement.EmployeeModel>();
             List<EmployeeModelSM> EmployeeListSM = new List<EmployeeModelSM>();
             List<IncetivePolicyHeaderModel> IncetivePolicyHeaderList = new List<IncetivePolicyHeaderModel>();
             List<EmployeeAchievementModel> EmployeeAchievementList = new List<EmployeeAchievementModel>();
@@ -159,6 +162,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjIncetivePolicyHeader.FiscalYearFromDate = Convert.ToString(IncetivePolicyHeader.Rows[i]["FiscalYearFromDate"]);
                         ObjIncetivePolicyHeader.FiscalYearToDate = Convert.ToString(IncetivePolicyHeader.Rows[i]["FiscalYearToDate"]);
                         ObjIncetivePolicyHeader.ID = Convert.ToInt32(IncetivePolicyHeader.Rows[i]["ID"]);
+                        ObjIncetivePolicyHeader.ExceedMonth = 0;
+                        ObjIncetivePolicyHeader.TeamID = Convert.ToString(IncetivePolicyHeader.Rows[i]["TeamID"]);
                         ObjIncetivePolicyHeader.AttachmentFileName = Convert.ToString(IncetivePolicyHeader.Rows[i]["AttachmentFileName"]);
                         ObjIncetivePolicyHeader.AttachmentFileNameWithPath = PharmaCRMCommonMethods.GetAttachmentFileNameWithPath(ObjIncetivePolicyHeader.AttachmentFileName, companyId, Constants.IncentivePolicyManagementSetups);
                         IncetivePolicyHeaderList.Add(ObjIncetivePolicyHeader);
@@ -167,7 +172,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                     for (int i = 0; i < Employee.Rows.Count; i++)
                     {
-                        EmployeeModel ObjEmployee = new EmployeeModel();
+                        IncentivePolicyManagement.EmployeeModel ObjEmployee = new IncentivePolicyManagement.EmployeeModel();
                         ObjEmployee.Compcode = Convert.ToString(Employee.Rows[i]["Compcode"]);
                         ObjEmployee.EmployeeRole = Convert.ToString(Employee.Rows[i]["EmployeeRole"]);
                         ObjEmployee.FiscalYearCode = Convert.ToString(Employee.Rows[i]["FiscalYearCode"]);
@@ -306,8 +311,77 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
             }
         }
+        [HttpPost("TeamLookupSearch")]
+        public async Task<ActionResult<List<object>>> TeamLookupSearch([FromBody] object value, string FiscalYearCode, int employeeType, string TeamID, string EmpId = "")
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                dynamic serializeObject = JsonConvert.DeserializeObject<LookupSearchModel>(value.ToString());
+
+                //string CompanyID = serializeObject.CompanyID.ToString();
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                string ColumnsToHide = "";
+
+                string WhereClause = " 1=1 ";
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetTeamLookupIncentivePolicy(" + LoginCompanyId + ",'" + FiscalYearCode + "'," + employeeType + ",'" + TeamID + "','" + EmpId + "')"
+                             , ColumnsToHide
+                             , "TeamId", "RolesConfigured", "TeamName", "LastSavedon", "LastSavedBy"
+                             , "Compcode"
+                            );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+        [HttpPost("TeamLookup")]
+        public async Task<ActionResult<List<object>>> TeamLookup([FromBody] object value, string FiscalYearCode , int employeeType, string TeamID, string EmpId = "")
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                dynamic serializeObject = JsonConvert.DeserializeObject<dynamic>(value.ToString());
+
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetLookupQuery("1=1 order by TeamName", "PharmaCRM_fn_GetTeamLookupIncentivePolicy(" + LoginCompanyId + ",'" + FiscalYearCode + "'," + employeeType + ",'" + TeamID + "','" + EmpId + "')"
+                          , "TeamId", "RolesConfigured", "TeamName", "LastSavedon", "LastSavedBy"
+                          , "Compcode"
+                          );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
+
         [HttpPost("SaveIncentivePolicySM")]
-        public IActionResult SaveIncentivePolicySM([FromBody] SMEmployeeTypeData SMEmployeeTypeData, string FiscalYearCode,string AttachmentFileName,int ID)
+        public IActionResult SaveIncentivePolicySM([FromBody] SMEmployeeTypeData SMEmployeeTypeData, string FiscalYearCode,string AttachmentFileName,int ID, string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -405,7 +479,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 GeneraldataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySM(SMEmployeeTypeData.EmployeeListSM, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySM(SMEmployeeTypeData.EmployeeListSM, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -428,7 +502,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentivePolicyDSM")]
-        public IActionResult SaveIncentivePolicyDSM([FromBody] DSMEmployeeTypeData DSMEmployeeTypeData,string FiscalYearCode,string AttachmentFileName, int ID)
+        public IActionResult SaveIncentivePolicyDSM([FromBody] DSMEmployeeTypeData DSMEmployeeTypeData,string FiscalYearCode,string AttachmentFileName, int ID,string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -526,7 +600,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 GeneraldataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicyDSM(DSMEmployeeTypeData.EmployeeList, GeneraldataTable, dataTable.Rows[0], Compcode,FiscalYearCode,AttachmentFileName, ID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicyDSM(DSMEmployeeTypeData.EmployeeList, GeneraldataTable, dataTable.Rows[0], Compcode,FiscalYearCode,AttachmentFileName, ID,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -545,11 +619,82 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        
-        
+
+        [HttpPost("CopyIncentivePolicyData")]
+        public IActionResult CopyIncentivePolicyData(string FiscalYearCode, 
+        string AttachmentFileName, string FromTeamID, string ToTeamID)
+        {
+
+            APIResponse response = new APIResponse();
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            string Message = "";
+
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("UserRole", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            dataTable.Columns.Add("LastSavedDate", typeof(string));
+
+            DataRow newRow = dataTable.NewRow();
+            newRow["Compcode"] = Compcode;
+            newRow["EntUser"] = EntUser;
+            newRow["EntTerm"] = EntTerm;
+            newRow["EntTermIP"] = EntTermIP;
+            newRow["EntUserCode"] = EntUserCode;
+            newRow["EntUserEmpName"] = EntUserEmpName;
+            newRow["UserRole"] = UserRole;
+            newRow["EntUserEmpID"] = EntUserEmpID;
+            dataTable.Rows.Add(newRow);
+
+
+
+            bool Status = IncentivePolicyManagement.CopyIncentivePolicyData(dataTable.Rows[0], Compcode,FiscalYearCode, AttachmentFileName, FromTeamID, ToTeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            if (Status)
+            {
+
+                response.IsValid = true;
+                response.Message = Message;
+                return Ok(new { Response = response });
+
+            }
+            else
+            {
+                response.IsValid = false;
+                response.Message = "Failed";
+                return Ok(new { Response = response });
+
+            }
+
+
+        }
+
+
         [HttpPost("SaveIncentivePolicySPO")]
         public IActionResult SaveIncentivePolicySPO([FromBody] SPOEmployeeTypeData SPOEmployeeTypeData, 
-            string EmployeeTypeCode, string FiscalYearCode,string AttachmentFileName,int ID)
+            string EmployeeTypeCode, string FiscalYearCode,string AttachmentFileName,int ID,string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -647,7 +792,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 SPODiscountdataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode,AttachmentFileName,ID,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode,AttachmentFileName,ID, TeamID,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -875,11 +1020,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
             return Ok(EmployeeTypeDiscountList);
         }
-        [HttpGet("GetEmployeeTypeData/{companyId}/{EmployeeTypeCode}/{FiscalYearCode}")]
-        public IActionResult GetEmployeeTypeData(string companyId, string EmployeeTypeCode,string FiscalYearCode)
+        [HttpGet("GetEmployeeTypeData/{companyId}/{EmployeeTypeCode}/{FiscalYearCode}/{TeamID}")]
+        public IActionResult GetEmployeeTypeData(string companyId, string EmployeeTypeCode,string FiscalYearCode,string TeamID)
         {
             
-            DataSet EmployeeTypeData = IncentivePolicyManagement.GetEmployeeTypeData(companyId, EmployeeTypeCode, FiscalYearCode,_configuration.GetConnectionString("ConnectionString").ToString());
+            DataSet EmployeeTypeData = IncentivePolicyManagement.GetEmployeeTypeData(companyId, EmployeeTypeCode, FiscalYearCode,TeamID,_configuration.GetConnectionString("ConnectionString").ToString());
             List<EmployeeTypeModel> EmployeeTypeList = new List<EmployeeTypeModel>();
             List<EmployeeTypeDiscountModel> EmployeeTypeDiscountList = new List<EmployeeTypeDiscountModel>();
             if (EmployeeTypeData.Tables.Count >= 2)
@@ -910,6 +1055,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployeeTypeModel.TCClessthanpotmt = Convert.ToDecimal(EmployeeType.Rows[i]["TCClessthanpotmt"]);
                         ObjEmployeeTypeModel.TCCQTAmorethanp = Convert.ToDecimal(EmployeeType.Rows[i]["TCCQTAmorethanp"]);
                         ObjEmployeeTypeModel.TCCad = Convert.ToDecimal(EmployeeType.Rows[i]["TCCad"]);
+                        ObjEmployeeTypeModel.CDBeforeMonth = Convert.ToInt32(EmployeeType.Rows[i]["CDBeforeMonth"]);
+                        ObjEmployeeTypeModel.ExceedMonth = Convert.ToInt32(EmployeeType.Rows[i]["ExceedMonth"]);
                         ObjEmployeeTypeModel.TeamIDs = Convert.ToString(EmployeeType.Rows[i]["TeamIDs"]);
                         EmployeeTypeList.Add(ObjEmployeeTypeModel);
 

@@ -534,7 +534,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             {
                 response.IsValid = true;
-                response.Message = "successfull";
+                response.Message = Message;
                 return Ok(response);
             }
             else

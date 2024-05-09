@@ -1,0 +1,291 @@
+﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Security;
+using CRM_V5_API.Service;
+using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
+
+namespace CRM_V5_API.Controllers.DAS;
+
+[Produces("application/json")]
+[Route("api/DASManagement")]
+public class DASController : ControllerBase
+{
+    public readonly IConfiguration _configuration;
+    public readonly ITokenService _tokenService;
+
+    public DASController(IConfiguration configuration, ITokenService tokenService)
+    {
+        _configuration = configuration;
+        _tokenService = tokenService;
+    }
+
+    [HttpPost("CreateDAS")]
+    [Service.Authorize]
+    public IActionResult CreateDAS([FromBody] DAS_DD_DAS request)
+    {
+        try
+        {
+            var data = _tokenService.GetUserData();
+            var role = data.UserRole;
+            var createProject = new DASComponent(_configuration).CreateDAS(request,role);
+            if (createProject != null)
+                return Ok(new
+                {
+                    createProject = createProject,
+                    successMessage = ConstantMessages.CREATE_DAS_SUCCESS
+                });
+            else
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetDAS")]
+    [Service.Authorize]
+    public IActionResult GetDAS(int dasId)
+    {
+        try
+        {
+            var das = new DASComponent(_configuration).GetDAS(dasId);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetPendingDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetPendingDAS()
+    {
+        try
+        {
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetApprovedDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetApprovedDAS()
+    {
+        try
+        {
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("GetRejectedDAS/{teamId}")]
+    [Service.Authorize]
+    public IActionResult GetRejectedDAS()
+    {
+        try
+        {
+            string teamId = _tokenService.GetUserData().TeamId ?? string.Empty;
+            var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das
+                });
+            else
+                return BadRequest();
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+    [HttpGet("ApproveRejectDAS/{dasId}/{isApproved}")]
+    [Service.Authorize]
+    public IActionResult ApproveRejectDAS(int dasId, bool isApproved)
+    {
+        try
+        {
+            var role = _tokenService.GetUserData().UserRole;
+            var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved);
+            if (das != null)
+                return Ok(new
+                {
+                    das = das,
+                    successMessage = ConstantMessages.UPDATE_DAS_SUCCESS
+                });
+            else
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_DAS_FAILED);
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpPost("CreateQuotation")]
+    [Service.Authorize]
+    public IActionResult CreateQuotation(int dasId, [FromBody] List<Quotation> request)
+    {
+        try
+        {
+            new DASComponent(_configuration).SaveQuotations(request, dasId);
+
+            return Ok(new
+            {
+                createProject = ConstantMessages.CREATE_QUOTATION_SUCCESS,
+                successMessage = ConstantMessages.CREATE_DAS_SUCCESS
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+    #region WebAPIs
+
+    [HttpGet("GetAllDAS")]
+    public IActionResult GetAllDAS(int dasId)
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                return Ok();
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
+    [HttpGet("GetDasForWeb")]
+    public IActionResult GetDasForWeb(int enDASFilter , string CreaterRole = "sm")
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var FilterDas =  new DASComponent(_configuration).GetFilterationDAS(enDASFilter , CreaterRole);
+                return Ok(FilterDas);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpPost("DasApprovedOrRejectForWeb")]
+    public IActionResult DasApprovedOrRejectForWeb([FromBody] List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var FilterDas = new DASComponent(_configuration).DasApprovedOrReject(approvedOrRejectForWeb);
+                return Ok(FilterDas);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+    [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
+    public IActionResult DasUserWiseApprovedOrRejectForWeb(int empId , string TerritoryId = "All" ,  string CreaterRole = "sm" ,  string ApprovalStatus = "All" , string TeamId = "All")
+    {
+        try
+        {
+            DASComponent dasComp = new DASComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(empId,  CreaterRole , ApprovalStatus , TeamId , TerritoryId);
+                return Ok(FilterDas);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    #endregion
+}
