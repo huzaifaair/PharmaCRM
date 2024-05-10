@@ -162,7 +162,7 @@ namespace CRM_V5_API.Models.DAS
 
                 if (status == enDASStatus.Pending)
                 {
-                    _query = @"SELECT d.DASId,d.TitleofAccount,team.Name, * FROM DAS_DD_DASProject AS d
+                    _query = @"SELECT d.DASId,d.TitleofAccount,team.Name,pro.CustomerName,pro.CustomerSpeciality,pro.CustomerCity, * FROM DAS_DD_DASProject AS d
                                 LEFT JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
                                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
@@ -799,7 +799,7 @@ namespace CRM_V5_API.Models.DAS
                     throw;
                 }
             }
-            return editDas;
+            return editRequest;
         }
 
 

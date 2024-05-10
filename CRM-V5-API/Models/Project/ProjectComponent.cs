@@ -235,8 +235,8 @@ namespace CRM_V5_API.Models.Project
                 using (SqlCommand cmd = new SqlCommand("DD_SP_GetPendingProjectsAtMyEnd", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
+                    //cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    //cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
