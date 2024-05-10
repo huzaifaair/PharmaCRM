@@ -1249,10 +1249,12 @@ Create	Procedure [dbo].[DD_SP_GetPoliciesMasterOrDetail]
 @PolicyId int
 AS
 BEGIN
-	Select Settings From DAS_DD_PoliciesDetailTAB
+	Select pol.Settings, emp.Name, pol.DataEntryEditDateTime From DAS_DD_PoliciesDetailTAB pol
+	JOIN vEmployeeAll emp ON pol.DataEntryEditUserId = emp.EmpId
 	Where PolicyId = @PolicyId
 END
 GO
+
 Create Procedure DD_SP_GetEmployeeFromEMPCODE
 @EmpCode varchar(250) = ''
 AS
@@ -1261,6 +1263,7 @@ BEGIN
 	Where EmpCode = @EmpCode
 END
 Go
+
 Create Procedure DD_SP_GetAllFiscalYears
 AS
 BEGIN

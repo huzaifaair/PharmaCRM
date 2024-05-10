@@ -246,11 +246,10 @@ namespace CRM_V5_API.Models.Policies
                 return IsDeleted;
             }
         }
-        public string GetPoliciesbyId(int PolicyId)
+        public GetPolicy GetPoliciesbyId(int PolicyId)
         {
             string storedProcedureName = "DD_SP_GetPoliciesMasterOrDetail";
-            string Settings = string.Empty;
-
+            GetPolicy policy = new GetPolicy();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(storedProcedureName, con);
@@ -261,11 +260,14 @@ namespace CRM_V5_API.Models.Policies
 
                 while (reader.Read())
                 {
-                    Settings = reader["Settings"].ToString();
+
+                    policy.Settings = reader["Settings"].ToString();
+                    policy.editBy = reader["Name"].ToString();
+                    policy.editOn = Convert.ToDateTime(reader["DataEntryEditDateTime"]);
                 }
                 reader.Close();
             }
-            return Settings;
+            return policy;
         }
         public string GetEmployeebyCode(string EmpCode)
         {
@@ -457,7 +459,12 @@ namespace CRM_V5_API.Models.Policies
 
 
     }
-
+    public class GetPolicy
+    {
+        public string Settings { get; set; }
+        public string editBy { get; set; }
+        public DateTime editOn { get; set; }
+    }
     public class DasSuccessfullCriteria
     {
         public decimal DeviationPercentage { get; set; }

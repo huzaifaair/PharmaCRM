@@ -44,8 +44,8 @@ namespace CRM_V5_API.Models.VendorQuotations
                 else if (enType == (int)enUnderApprovalProcess.quotation)
                 {
                     showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject AS P " +
-                                       "LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId " +
-                                       "LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId AND P.ProjectStatusId IN(1,2,4,5,6,7) AND (v.Vendorname IS NULL AND v.Amount IS NULL AND v.FilePath IS NULL AND v.IsRecommended IS NULL)";
+                                        "LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId " +
+                                        "LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7) AND V.DASId IS NULL;";
                 }
                 else if (enType == (int)enUnderApprovalProcess.finalApprovedBy)
                 {
@@ -92,8 +92,8 @@ namespace CRM_V5_API.Models.VendorQuotations
             List<VendorQuotation> insertedVendorQuotations = new List<VendorQuotation>();
             foreach (var item in vendorData)
             {
-                DeleteVendorQuotation(item.DasId);
-                var file = dc.SaveImage(item.Attacthments);
+                DeleteVendorQuotationByDasId(item.DasId);
+                var file = dc.SaveImageWeb(item.Attacthments);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -165,6 +165,23 @@ namespace CRM_V5_API.Models.VendorQuotations
             }
             return IsDeleted;
         }
+
+        public int DeleteVendorQuotationByDasId(int? DasId)
+        {
+            int rowsAffected = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                con.Open();
+                cmd.Parameters.AddWithValue("@DasId", DasId);
+
+                rowsAffected = cmd.ExecuteNonQuery();
+            }
+            return rowsAffected;
+        }
+
+
 
         public List<VendorQuotation> GetVendorQuotationsByDasId(int? dasId)
         {

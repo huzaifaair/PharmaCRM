@@ -153,7 +153,7 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }

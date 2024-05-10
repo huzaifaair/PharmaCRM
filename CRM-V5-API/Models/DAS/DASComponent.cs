@@ -14,6 +14,9 @@ using System.Web.Http;
 using Pipelines.Sockets.Unofficial.Arenas;
 using System;
 using System.Drawing.Imaging;
+using static System.Net.Mime.MediaTypeNames;
+using System.Text.RegularExpressions;
+using CRM_V5_API.Models.VendorQuotations;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -85,6 +88,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
 
                 cmd.Parameters.AddWithValue("@CreatedBy", role);
+
                 cmd.Parameters.AddWithValue("@ProjectStatusId", (int)enProjectStatus.PendingAtDSM);
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
@@ -149,9 +153,10 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS> GeDASbyStatus(int teamId, enDASStatus status)
+        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status)
         {
-            List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
+            List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
+            VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _query = @"SELECT d.DASId, d.CreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
@@ -162,11 +167,14 @@ namespace CRM_V5_API.Models.DAS
 
                 if (status == enDASStatus.Pending)
                 {
-                    _query = @"SELECT d.DASId,d.TitleofAccount,team.Name,pro.CustomerName,pro.CustomerSpeciality,pro.CustomerCity, * FROM DAS_DD_DASProject AS d
-                                LEFT JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
-                                LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
-                                LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                                WHERE team.TeamId = 14 AND d.ProjectStatusId =1";
+                    _query = @"SELECT d.DASId,pro.RequestCreatedOn, d.TitleofAccount,team.Name, t.TerritoryName, pro.SPO_Name, pro.CustomerName,pro.CustomerSpeciality,pro.CustomerCity, 
+                                d.AcademicSpeciality,d.Honorarium , d.Beneficiary, d.PaymentMode, d.Bankname, d.IBAN,d.TitleofAccount,d.PlannedExecutionDate,
+                                v.Vendorname,v.Amount,v.IsRecommended,v.FilePath FROM DAS_DD_DASProject AS d
+                                INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
+                                INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+                                INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
+                                INNER JOIN DAS_DD_DASVendorQuotation v on d.DASId = v.DASId
+                                WHERE team.TeamId = 14 AND d.ProjectStatusId = 1 ";
                     _query = string.Format(_query, (int)enProjectStatus.PendingAtSM);
                 }
                 else if (status == enDASStatus.Rejected)
@@ -188,10 +196,10 @@ namespace CRM_V5_API.Models.DAS
                     {
                         while (reader.Read())
                         {
-                            GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
+                            GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
                             das.DasId = (int)reader["DASId"];
 
-                            object requestCreatedOnValue = reader["CreatedOn"];
+                            object requestCreatedOnValue = reader["RequestCreatedOn"];
                             das.CreatedOn = (requestCreatedOnValue != DBNull.Value) ? (DateTime)requestCreatedOnValue : DateTime.MinValue;
 
                             // Handle other properties similarly
@@ -232,6 +240,20 @@ namespace CRM_V5_API.Models.DAS
                             das.StartTrackingFrom = (reader["PlannedExecutionDate"] != DBNull.Value) ? Convert.ToDateTime(reader["PlannedExecutionDate"]) : DateTime.MinValue;
                             dasList.Add(das);
 
+                        }
+                        foreach (var item in dasList)
+                        {
+                            var quotation = vendorQuotation.GetVendorQuotationsByDasId(item.DasId);
+                            if (quotation.Count > 0)
+                            {
+                                item.Quotations = quotation.Select(x => new Quotation
+                                {
+                                    Vendorname = x.VenderName,
+                                    Amount = x.QuotationRPs,
+                                    File = x.Attacthments,
+                                    IsRecommended = x.IsRecommended
+                                }).ToList();
+                            }
                         }
                     }
                 }
@@ -290,7 +312,7 @@ namespace CRM_V5_API.Models.DAS
                             das.BankName = reader["Bankname"].ToString()!;
                             das.IBAN = reader["IBAN"].ToString()!;
                             das.TitleAccount = reader["TitleofAccount"].ToString()!;
-                            das.VendorName = reader["Vendorname"].ToString()!;
+                            das.Vendorname = reader["Vendorname"].ToString()!;
                             das.Amount = (decimal)reader["Amount"];
 
                             object isRecommendedValue = reader["IsRecommended"];
@@ -358,7 +380,7 @@ namespace CRM_V5_API.Models.DAS
         {
             foreach (Quotation quotation in quotations)
             {
-                var file = SaveImage(quotation.File);
+                var file = SaveImageWeb(quotation.File);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -385,6 +407,7 @@ namespace CRM_V5_API.Models.DAS
                 return string.Empty;
 
             byte[] imageData = Convert.FromBase64String(base64ImageData.Split(",")[1]);
+
             string fileName = $"{Guid.NewGuid()}.jpeg";
             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);
 
@@ -392,12 +415,53 @@ namespace CRM_V5_API.Models.DAS
             return filePath;
         }
 
+        public string SaveImageWeb(string base64ImageData)
+        {
+            if (base64ImageData == null)
+                return string.Empty;
+
+            string mimeType = GetImageFormat(base64ImageData);
+            byte[] imageData = Convert.FromBase64String(base64ImageData.Split(",")[1]);
+
+            string fileName = $"{Guid.NewGuid()}.{mimeType}";
+            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);
+
+            File.WriteAllBytes(filePath, imageData);
+            return filePath;
+        }
+
+        static string GetImageFormat(string image)
+        {
+            Regex regex = new Regex(@"^data:image/([a-z]+);base64,");
+            Match match = regex.Match(image);
+            if (match.Success)
+            {
+                return match.Groups[1].Value;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
         public static string ImageToBase64(string imagePath)
         {
-            byte[] imageBytes = File.ReadAllBytes(imagePath);
-            string base64String = Convert.ToBase64String(imageBytes);
+            if (File.Exists(imagePath))
+            {
+                byte[] imageBytes = File.ReadAllBytes(imagePath);
+                string fileName = imagePath.Split("\\")[8];
+                fileName = fileName.Split(".")[1];
 
-            return base64String;
+                string extention = $"data:image/{fileName};base64,";
+                string base64String = Convert.ToBase64String(imageBytes);
+
+                return extention + base64String;
+            }
+            else
+            {
+                return "";
+            }
+
         }
 
 
@@ -867,10 +931,35 @@ namespace CRM_V5_API.Models.DAS
         public string IBAN { get; set; }
         public DateTime StartTrackingFrom { get; set; }
         public DateTime ApprovedOn { get; set; }
-        public string VendorName { get; set; }
-        public decimal? Amount { get; set; }
+        public string Vendorname { get; set; }
+        public decimal Amount { get; set; }
         public bool IsRecommended { get; set; }
+        public string File { get; set; }
     }
+
+
+    public class GET_DAS_DD_DAS_Get_Pending
+    {
+        public string TerritoryId { get; set; } = string.Empty;
+        public string TeamId { get; set; } = string.Empty;
+        public string TeamName { get; set; } = string.Empty;
+        public string SPO_Name { get; set; } = string.Empty;
+        public CustomerDetail CustomerDetail { get; set; }
+        public string AcademicSpeciality { get; set; } = string.Empty;
+        public DateTime CreatedOn { get; set; }
+        public decimal Honorarium { get; set; }
+        public string Beneficiary { get; set; } = string.Empty;
+        public string PaymentMode { get; set; }
+        public enProjectStatus ProjectStatusId { get; set; }
+        public int DasId { get; set; }
+        public string TitleAccount { get; set; }
+        public string BankName { get; set; }
+        public string IBAN { get; set; }
+        public DateTime StartTrackingFrom { get; set; }
+        public DateTime ApprovedOn { get; set; }
+        public List<Quotation> Quotations { get; set; }
+    }
+
     public class GET_DAS_DD_FilterDAS
     {
         public int DASID { get; set; }
@@ -930,10 +1019,14 @@ namespace CRM_V5_API.Models.DAS
     }
     public class Quotation
     {
+        public int Id { get; set; }
         public string Vendorname { get; set; }
         public decimal Amount { get; set; }
         public bool IsRecommended { get; set; }
         public string File { get; set; }
+        public int DasId { get; set; }
+        public string LastSavedBy { get; set; }
+        public DateTime LastSavedOn { get; set; }
     }
     public class ApprovedOrRejectForWeb
     {
