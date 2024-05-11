@@ -80,7 +80,13 @@ namespace CRM_V5_API.Models.Security
                 }
             }
         }
-
+        /// <summary>
+        /// /
+        /// </summary>
+        /// <param name="cipherText"></param>
+        /// <param name="passPhrase"></param>
+        /// <param name="saltValue"></param>
+        /// <returns></returns>
         public static string DecryptPlain(string cipherText, string passPhrase, string saltValue)
         {
             byte[] initVectorBytes = Encoding.ASCII.GetBytes(initVector);
