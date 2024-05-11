@@ -26,8 +26,8 @@ namespace CRM_V5_API.Models.Modules.Master
             // Use Regex.IsMatch to check if the input matches the pattern
             return Regex.IsMatch(input, pattern);
         }
-        public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail, 
-            string Compcode,string FiscalYearCode,string AttachmentFileName, int ID,string TeamID,string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail,
+            string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -78,6 +78,8 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
                             new SqlParameter("@AchievementXML", AchievementXML),
                             new SqlParameter("@AttachmentFileName", AttachmentFileName),
+                            new SqlParameter("@CCmy3",EmployeeList[0].CCmy3),
+                            new SqlParameter("@Dedbg", EmployeeList[0].Dedbg),
                             new SqlParameter("@Message", SqlDbType.NVarChar,1000)
                          }
                     );
@@ -96,7 +98,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
-        public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode,string AttachmentFileName,int ID,string TeamID, string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -147,6 +149,8 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
                             new SqlParameter("@AchievementXML", AchievementXML),
                             new SqlParameter("@AttachmentFileName", AttachmentFileName),
+                            new SqlParameter("@CCmy3", 0),
+                            new SqlParameter("@Dedbg", 0),
                             new SqlParameter("@Message", SqlDbType.NVarChar,1000)
                          }
                     );
@@ -165,7 +169,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
-        public static bool CopyIncentivePolicyData(DataRow AuditTrail,string Compcode,string FiscalYearCode, string AttachmentFileName,string FromTeamID,string ToTeamID, string Connectionstring, out string Message)
+        public static bool CopyIncentivePolicyData(DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, string FromTeamID, string ToTeamID, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
@@ -215,7 +219,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList,DataTable SPODiscountdataTable,DataRow AuditTrail,string Compcode,string EmployeeTypeCode,string FiscalYearCode,string AttachmentFileName,int ID,string TeamID,string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList, DataTable SPODiscountdataTable, DataRow AuditTrail, string Compcode, string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsSPODiscount = new DataSet("ds");
             dsSPODiscount.Tables.Add(SPODiscountdataTable);
@@ -262,6 +266,14 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@TCCad", EmployeeTypeList[0].TCCad),
                             new SqlParameter("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth),
                             new SqlParameter("@ExceedMonth", EmployeeTypeList[0].ExceedMonth),
+                            new SqlParameter("@CCRupees", EmployeeTypeList[0].CCRupees),
+                            new SqlParameter("@CCMaxPer", EmployeeTypeList[0].CCMaxPer),
+                            new SqlParameter("@NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths),
+
+                            new SqlParameter("@ECmy", EmployeeTypeList[0].ECmy),
+                            new SqlParameter("@CCmy1", EmployeeTypeList[0].CCmy1),
+                            new SqlParameter("@CCmy2", EmployeeTypeList[0].CCmy2),
+                            new SqlParameter("@Dedbg", EmployeeTypeList[0].Dedbg),
                             new SqlParameter("@TeamIDs", EmployeeTypeList[0].TeamIDs),
                             new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
                             new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
@@ -425,13 +437,13 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static bool DeleteRegionDistricts(int DID,string EntUser,string EntTerm, string Connectionstring, out string Message)
+        public static bool DeleteRegionDistricts(int DID, string EntUser, string EntTerm, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
             SqlTransaction oTransaction = null;
 
-            
+
             try
             {
                 using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
@@ -470,7 +482,7 @@ namespace CRM_V5_API.Models.Modules.Master
         public static DataTable SaveRegionDistricts(DataTable regionDistricts, string operation, string connectionString, out string message)
         {
             message = "";
-           // SqlTransaction oTransaction = null;
+            // SqlTransaction oTransaction = null;
 
             DataSet dsRegionDistricts = new DataSet("ds");
             dsRegionDistricts.Tables.Add(regionDistricts);
@@ -545,7 +557,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        
+
         public static DataTable GetDistricts(string companyid, string teamId, string RegionID, string DistrictID, string ConnectionString)
         {
             using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -597,7 +609,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataSet GetEmployeeTypeData(string companyid, string EmployeeTypeCode,string FiscalYearCode,string TeamID,string ConnectionString)
+        public static DataSet GetEmployeeTypeData(string companyid, string EmployeeTypeCode, string FiscalYearCode, string TeamID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -623,7 +635,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID,string Operation,string ConnectionString)
+        public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID, string Operation, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -705,7 +717,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataTable GetTeamRegionBUH(string companyid,int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        public static DataTable GetTeamRegionBUH(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -733,7 +745,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole,string ConnectionString)
+        public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -860,8 +872,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable(); // or null, depending on your preference
             }
         }
-        
-        public static DataTable GetEmployeeTypeDataSPOGrid(DataTable SPODiscountdataTable,string connectionString, out string message)
+
+        public static DataTable GetEmployeeTypeDataSPOGrid(DataTable SPODiscountdataTable, string connectionString, out string message)
         {
             message = "";
             // SqlTransaction oTransaction = null;
@@ -912,7 +924,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataSet GetIncentivePolicyData(string companyid, string FiscalYearCode,string TeamID,string ConnectionString)
+        public static DataSet GetIncentivePolicyData(string companyid, string FiscalYearCode, string TeamID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -1005,6 +1017,16 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public int ExceedMonth { get; set; }
 
+            public decimal CCRupees { get; set; }
+            public decimal CCMaxPer { get; set; }
+            public int NPPExceedsMonths { get; set; }
+
+            public int ECmy { get; set; }
+            public int CCmy1 { get; set; }
+            public int CCmy2 { get; set; }
+
+            public int Dedbg { get; set; }
+
             public string? TeamIDs { get; set; }
 
         }
@@ -1026,6 +1048,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public decimal CCmax { get; set; }
             public decimal CClessthan { get; set; }
+            public int CCmy3 { get; set; }
+            public int Dedbg { get; set; }
             public string? TeamIDs { get; set; }
 
         }
@@ -1048,6 +1072,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public decimal CCmax { get; set; }
             public decimal CClessthan { get; set; }
+            public int CCmy3 { get; set; }
             public string? TeamIDs { get; set; }
 
         }
@@ -1064,6 +1089,10 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal AchievementTo { get; set; }
             public decimal Amount { get; set; }
             public decimal MinAchievement { get; set; }
+            public int CCmy3 { get; set; }
+
+            public string? CCmy3Value { get; set; }
+
             public string? DelFlag { get; set; }
 
 
@@ -1083,6 +1112,10 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal Amount { get; set; }
             public decimal MinAchievement { get; set; }
             public string? DelFlag { get; set; }
+            public int CCmy3 { get; set; }
+
+            public string? CCmy3Value { get; set; }
+
 
 
 
@@ -1102,8 +1135,12 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal DiscountTo { get; set; }
             public int PerPackvalueCode { get; set; }
             public string? PerPackvalue { get; set; }
+            public int PriceCode { get; set; }
+            public string? PriceValue { get; set; }
+
+
             public string? DelFlag { get; set; }
-            
+
 
 
         }
@@ -1138,6 +1175,6 @@ namespace CRM_V5_API.Models.Modules.Master
             public APIResponse Response { get; set; }
             public List<EmployeeAchievementModelSM> EmployeeAchievementListSM { get; set; }
         }
-        
+
     }
 }

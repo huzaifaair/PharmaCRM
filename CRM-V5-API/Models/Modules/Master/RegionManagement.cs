@@ -25,7 +25,7 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
-        public static DataTable SaveRegionSMs(DataTable RegionSMs,string Operation, string Connectionstring, out string Message)
+        public static DataTable SaveRegionSMs(DataTable RegionSMs, string Operation, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
@@ -83,8 +83,8 @@ namespace CRM_V5_API.Models.Modules.Master
             catch (Exception ex)
             {
 
-               // oTransaction.Rollback();
-                return new DataTable(); 
+                // oTransaction.Rollback();
+                return new DataTable();
             }
         }
         public static bool UpdateApprovalStatusRegionSM(DataTable RegionSM, string Connectionstring, out string Message)
@@ -223,13 +223,13 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static bool DeleteRegionDistricts(int DID,string EntUser,string EntTerm, string Connectionstring, out string Message)
+        public static bool DeleteRegionDistricts(int DID, string EntUser, string EntTerm, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
             SqlTransaction oTransaction = null;
 
-            
+
             try
             {
                 using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
@@ -268,7 +268,7 @@ namespace CRM_V5_API.Models.Modules.Master
         public static DataTable SaveRegionDistricts(DataTable regionDistricts, string operation, string connectionString, out string message)
         {
             message = "";
-           // SqlTransaction oTransaction = null;
+            // SqlTransaction oTransaction = null;
 
             DataSet dsRegionDistricts = new DataSet("ds");
             dsRegionDistricts.Tables.Add(regionDistricts);
@@ -343,7 +343,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        
+
         public static DataTable GetDistricts(string companyid, string teamId, string RegionID, string DistrictID, string ConnectionString)
         {
             using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -395,7 +395,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamRegionDistricts(string companyid, string teamId, string RegionID,string Operation, string ConnectionString)
+        public static DataTable GetTeamRegionDistricts(string companyid, string teamId, string RegionID, string Operation, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -421,7 +421,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID,string Operation,string ConnectionString)
+        public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID, string Operation, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -503,7 +503,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataTable GetTeamRegionBUH(string companyid,int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        public static DataTable GetTeamRegionBUH(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -531,7 +531,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole,string ConnectionString)
+        public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -586,7 +586,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        
+
         public class SPOEmployeeModel
         {
             public string? EmpCode { get; set; }
@@ -603,7 +603,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
         }
-        
+
 
         public class RegionDistrictsModel
         {
@@ -616,7 +616,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? PKID { get; set; }
             public bool Active { get; set; }
             public string? AllDistrictDID { get; set; }
-            
+
 
 
             public string? Allocatedwef { get; set; }
@@ -627,7 +627,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? EntUserCode { get; set; }
             public string? EntUserEmpID { get; set; }
             public string? EntUserEmpName { get; set; }
-            
+
             public string? EntTerm { get; set; }
             public string? EntTermIP { get; set; }
             public string? Operation { get; set; }
@@ -656,10 +656,10 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? EntUser { get; set; }
             public string? EntUserCode { get; set; }
-            
+
             public string? EntUserEmpID { get; set; }
             public string? EntUserEmpName { get; set; }
-            
+
 
             public string? EntdateTime { get; set; }
 
