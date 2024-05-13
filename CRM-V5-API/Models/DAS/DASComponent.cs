@@ -59,6 +59,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@Honorarium", request.Honorarium);
                 cmd.Parameters.AddWithValue("@NoofMonths", request.NoofMonths);
                 cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
+                cmd.Parameters.AddWithValue("@TeamId", request.TeamId);
 
                 if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
                 {
@@ -910,6 +911,7 @@ namespace CRM_V5_API.Models.DAS
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
         public int DasId { get; set; }
+        public int TeamId { get; set; }
     }
 
     public class GET_DAS_DD_DAS

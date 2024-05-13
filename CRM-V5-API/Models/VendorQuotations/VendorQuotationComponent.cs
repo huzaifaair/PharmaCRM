@@ -144,6 +144,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 updateCmd.Parameters.AddWithValue("@Amount", vendorData.QuotationRPs);
                 updateCmd.Parameters.AddWithValue("@IsRecommended", vendorData.IsRecommended);
                 updateCmd.Parameters.AddWithValue("@NewFilePath", file);
+
                 updateCmd.Parameters.AddWithValue("@Id", Id);
                 updateCmd.ExecuteNonQuery();
             }         
@@ -152,18 +153,18 @@ namespace CRM_V5_API.Models.VendorQuotations
 
         public int DeleteVendorQuotation(int? Id)
         {
-            int IsDeleted = 0;
+            int rowsAffected = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "delete from DAS_DD_DASVendorQuotation where Id = @Id";
+                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation where DASId  = @DASId";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 
                 con.Open();
-                cmd.Parameters.AddWithValue("@Id", Id);
+                cmd.Parameters.AddWithValue("@DASId", Id);
 
-                IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
+                rowsAffected = cmd.ExecuteNonQuery();
             }
-            return IsDeleted;
+            return rowsAffected;
         }
 
         public int DeleteVendorQuotationByDasId(int? DasId)

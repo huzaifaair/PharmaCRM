@@ -24,7 +24,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         #region WebAPIs
 
         [HttpPost("CreateVendorQuotationForWeb")]
-        public IActionResult CreateVendorQuotationForWeb([FromBody]List<VendorQuotation> vendorQuotation)
+        public IActionResult CreateVendorQuotationForWeb([FromBody] List<VendorQuotation> vendorQuotation)
         {
             try
             {

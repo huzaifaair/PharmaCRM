@@ -116,6 +116,9 @@ namespace CRM_V5_API.Models.AcademicService
                 con.Open();
                 cmd.Parameters.AddWithValue("@Description", request.Description);
                 cmd.Parameters.AddWithValue("@Id", request.Id);
+                cmd.Parameters.AddWithValue("@ApprovedBy", request.ApprovedBy);
+                cmd.Parameters.AddWithValue("@ApprovedOn", request.ApprovedOn);
+
                 cmd.ExecuteNonQuery();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -154,6 +157,8 @@ namespace CRM_V5_API.Models.AcademicService
         public int UserId { get; set; }
         public string Code { get; set; }
         public string Description { get; set; }
+        public string ApprovedBy { get; set; }   
+        public DateTime ApprovedOn { get; set; }   
     }
     public class DAS_DD_ACADEMICSERVICE_REMOVE
     {
