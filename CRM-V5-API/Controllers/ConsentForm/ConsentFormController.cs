@@ -84,12 +84,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 if (type == (int)enConsent.refused)
                 {
-                    var RecConsentData = cfc.GetConsentFormPolicy(type);
+                    var RecConsentData = cfc.GetRefusedConsentPolicy(type);
                     return Ok(RecConsentData);
                 }
                 else if (type == (int)enConsent.recieved)
                 {
-                    var RecConsentData = cfc.GetConsentFormPolicy(type);
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
                     return Ok(RecConsentData);
                 }
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);

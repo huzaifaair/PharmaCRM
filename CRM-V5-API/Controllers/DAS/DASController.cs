@@ -31,6 +31,9 @@ public class DASController : ControllerBase
         {
             var data = _tokenService.GetUserData();
             var role = data.UserRole;
+            var teamId = data.TeamId;
+            request.TeamId = teamId;
+
             var createProject = new DASComponent(_configuration).CreateDAS(request, role);
             if (createProject != null)
                 return Ok(new
