@@ -141,5 +141,11 @@
         AnnualBudgets = 11 ,
         ProjectCreationPolicy = 12
     }
-
+    
+    public enum enDesignationIds
+    {
+        spo = 2270,
+        dsm = 2236,
+        sm = 2203
+    }
 }

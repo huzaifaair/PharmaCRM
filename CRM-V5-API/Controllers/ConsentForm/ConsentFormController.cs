@@ -30,7 +30,9 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var ConsentData = cfc.GetConsentForm();
+                var data = _tokenService.GetUserData();
+                int empId = data.EmployeeId;
+                var ConsentData = cfc.GetConsentForm(empId);
                 if (ConsentData != null)
                 {
                     return Ok(ConsentData);
@@ -105,21 +107,25 @@ namespace CRM_V5_API.Controllers.ConsentForm
         public IActionResult GetRoleForApp()
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            var roles = cfc.GetAllRoles();
+            var data = _tokenService.GetUserData();
+            var role = data.UserRole;
+            var roles = cfc.GetAllRolesForApp(role);
             return Ok(roles);
         }
 
 
         [HttpGet("GetRoleWiseEmpName")]
         [Service.Authorize]
-        public IActionResult GetRoleWiseEmpName(string role)
+        public IActionResult GetRoleWiseEmpName()
         {
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                role = role.ToLower();
-                var data = cfc.GetFelloData(role);
-                return Ok(data);
+                var data = _tokenService.GetUserData();
+                var role = data.UserRole;
+
+                var fellowData = cfc.GetFelloData(role);
+                return Ok(fellowData);
             }
             catch (Exception ex)
             {

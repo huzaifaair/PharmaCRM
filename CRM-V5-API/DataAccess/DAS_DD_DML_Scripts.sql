@@ -16,6 +16,7 @@ CREATE TABLE DAS_DD_ProjProduct (
 	Value Decimal(18,2) NULL 
 );
 
+
 CREATE TABLE DAS_DD_ProjTeams (
      DAS_DD_ProjTeams INT PRIMARY KEY IDENTITY(1,1),   
 	 FK_TeamId INT foreign key references  SS_Team(TeamId),   
@@ -108,9 +109,15 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
     Id INT PRIMARY KEY IDENTITY(1, 1),
     UploadConsent NVARCHAR(MAX) NULL,
     Refusal NVARCHAR(MAX) NULL,
+	EmpId INT,
     Designation NVARCHAR(50) NULL,
     PersonName NVARCHAR(50) NULL,
-    DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId)
+    DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+	IsAckowledge bit NOT NULL,
+    IsTitleOfAccount bit NOT NULL,
+    AcknowledgedBy VARCHAR(50) NOT NULL,
+    AcknowledgedOn DATETIME NOT NULL,
+	TitleOfAccount NVARCHAR(50) NOT NULL
 );
 GO
 
@@ -549,14 +556,15 @@ GO
 
 -- added by : Muhammad Shoaib on 17 April 2024
 
-CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
-	@nsType int =0
+CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary	
+	@nsType int = 0
 AS 
 BEGIN
 
 	IF @nsType = 0
 	BEGIN
-		SELECT das.DASId,t.TeamId, t.Name as TeamName ,tr.TerritoryId,tr.TerritoryName,das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium ,trans.DataEntryDateTime, cf.Refusal , em.Name
+		
+		SELECT das.DASId,t.TeamId, t.Name as TeamName ,tr.TerritoryId,tr.TerritoryName,das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium ,trans.DataEntryDateTime, cf.Refusal , em.Name, trans.DataEntryDateTime as RefusalDate
 
 		FROM DAS_DD_DASProject das
 		INNER JOIN SS_Team t ON das.TeamId = t.TeamId
@@ -564,7 +572,6 @@ BEGIN
 		INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
 		INNER JOIN DAS_DD_InsertConsentPolicy cf  ON das.DASId = cf.DAS_ID AND das.ProjectStatusId = 3 AND cf.Refusal IS NOT NULL
 		INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
-
 	END
 
 	ELSE
@@ -586,7 +593,9 @@ BEGIN
 	END
 END
 
-GO
+
+
+
 GO
 
 CREATE PROCEDURE DD_SP_GetRateAndUnits
@@ -1453,4 +1462,50 @@ BEGIN
     SELECT * FROM SS_Team;
 END;
 GO
+
+
+--added by Muhammad Shoaib On 13-May-2024
+
+CREATE PROCEDURE DD_SP_DelegateTask_For_Consent
+    @UploadConsent NVARCHAR(MAX) = NULL,
+    @Refusal NVARCHAR(MAX) = NULL,
+	@EmpId INT ,
+    @PersonName NVARCHAR(MAX),
+    @Designation NVARCHAR(MAX) ,
+	@DasId INT
+AS
+BEGIN
+    INSERT INTO DAS_DD_InsertConsentPolicy (UploadConsent, Refusal, EmpId, PersonName, Designation,DAS_ID)
+    VALUES (@UploadConsent, @Refusal, @EmpId , @PersonName, @Designation,@DasId);
+END
+
+GO
+
+--added by : Muhammad Shoaib On 14 May 2024
+
+CREATE PROCEDURE DD_SP_GetDASProjectDetails
+	@empId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT 
+        das.DASId, t.TeamId,  t.Name AS TeamName, tr.TerritoryId, tr.TerritoryName,  das.SPO_Name,  das.CustomerName, 
+        das.CustomerCity, das.Honorarium, trans.DataEntryDateTime,das.Beneficiary,das.PaymentMode, das.TitleofAccount, cf.EmpId,cf.Designation, cf.PersonName 
+    FROM 
+        DAS_DD_DASProject das 
+    LEFT JOIN 
+        SS_Team t ON das.TeamId = t.TeamId 
+    LEFT JOIN 
+        tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId 
+    LEFT JOIN 
+        DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
+    LEFT JOIN 
+        DAS_DD_InsertConsentPolicy cf ON das.DASId = cf.DAS_ID 
+    WHERE 
+        das.ProjectStatusId = 3 OR cf.EmpId = @empId 
+    ORDER BY 
+        trans.DataEntryDateTime DESC;
+END
+
+
 
