@@ -96,8 +96,7 @@ public class DASController : ControllerBase
 
             if (IsApproved)
             {
-                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);
-                projectStatus = 3;
+                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);                
                 message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
             }
             else

@@ -30,12 +30,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                int empId = data.EmployeeId;
-                var ConsentData = cfc.GetConsentForm(empId);
-                if (ConsentData != null)
+                var user = _tokenService.GetUserData();
+                int empId = user.EmployeeId;
+                var consentData = cfc.GetConsentForm(empId);
+                if (consentData != null)
                 {
-                    return Ok(ConsentData);
+                    return Ok(consentData);
                 }
                 else
                 {
@@ -57,12 +57,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 string message = string.Empty;
-                var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType);
-                if (ConsentData != null)
+                var consentData = cfc.InsertConsentForm(consentForm, consentFormType);
+                if (consentData != null)
                 {
                     return Ok(new
                     {
-                        das = ConsentData,
+                        das = consentData,
                         successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
                     });
                 }
@@ -107,8 +107,8 @@ namespace CRM_V5_API.Controllers.ConsentForm
         public IActionResult GetRoleForApp()
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            var data = _tokenService.GetUserData();
-            var role = data.UserRole;
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
             var roles = cfc.GetAllRolesForApp(role);
             return Ok(roles);
         }
@@ -121,8 +121,8 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                var role = data.UserRole;
+                var user = _tokenService.GetUserData();
+                var role = user.UserRole;
 
                 var fellowData = cfc.GetFelloData(role);
                 return Ok(fellowData);
