@@ -225,8 +225,23 @@ ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] ADD  CONSTRAINT [DF_DAS_DD_AnnualB
 GO
 
 
+-- added by:  Muhammad Shoaib on 15 May 24 ---
+CREAtE TABLE DAS_DD_InsertProofOfReceipt
+(
+  Id INT PRIMARY KEY IDENTITY(1, 1),
+  UploadConsent NVARCHAR(MAX) NULL,
+  Refusal NVARCHAR(MAX) NULL,
+  EmpId INT,
+  Designation NVARCHAR(50) NULL,
+  PersonName NVARCHAR(50) NULL,
+  DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+  IsAckowledge bit NULL,
+  AcknowledgedBy VARCHAR(50) NULL,
+  AcknowledgedOn DATETIME NULL
+)
 
 
+GO
 
 
 --Stored Procedures QUERY 
@@ -1484,28 +1499,58 @@ GO
 --added by : Muhammad Shoaib On 14 May 2024
 
 CREATE PROCEDURE DD_SP_GetDASProjectDetails
-	@empId INT
+		@empId INT
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT 
         das.DASId, t.TeamId,  t.Name AS TeamName, tr.TerritoryId, tr.TerritoryName,  das.SPO_Name,  das.CustomerName, 
-        das.CustomerCity, das.Honorarium, trans.DataEntryDateTime,das.Beneficiary,das.PaymentMode, das.TitleofAccount, cf.EmpId,cf.Designation, cf.PersonName 
+        das.CustomerCity, das.Honorarium, trans.DataEntryDateTime,das.Beneficiary,das.PaymentMode, das.TitleofAccount, cf.EmpId,cf.Designation, cf.PersonName ,cf.UploadConsent
     FROM 
         DAS_DD_DASProject das 
-    LEFT JOIN 
+    INNER JOIN 
         SS_Team t ON das.TeamId = t.TeamId 
-    LEFT JOIN 
+    INNER JOIN 
         tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId 
-    LEFT JOIN 
+    INNER JOIN 
         DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
-    LEFT JOIN 
-        DAS_DD_InsertConsentPolicy cf ON das.DASId = cf.DAS_ID 
+    INNER JOIN 
+        DAS_DD_InsertConsentPolicy cf ON das.DASId = cf.DAS_ID  AND cf.UploadConsent IS NULL
     WHERE 
-        das.ProjectStatusId = 3 OR cf.EmpId = @empId 
+        das.ProjectStatusId = 3 OR cf.EmpId = @empId
     ORDER BY 
-        trans.DataEntryDateTime DESC;
+        das.DASId ASC;
 END
 
+GO
 
+
+
+
+--added by : Muhammad Shoaib On 15 May 2024
+
+Create Procedure DD_SP_InsertProofofReceipt
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@Upload NVARCHAR(MAX)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @constId INT
+			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID) VALUES(@Upload, @DasId)
+
+			 SET @constId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
 

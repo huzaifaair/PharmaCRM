@@ -6,6 +6,7 @@ using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using CRM_V5_API.Models.VendorQuotations;
+using Microsoft.Extensions.Logging;
 
 namespace CRM_V5_API.Controllers.VendorQuotations
 {
@@ -15,10 +16,15 @@ namespace CRM_V5_API.Controllers.VendorQuotations
     public class VendorQuotationController : ControllerBase
     {
         public readonly IConfiguration _configuration;
+        public readonly ILogger<VendorQuotationController> _logger;
+        private readonly PrefixHelper _prefixHelper;
 
-        public VendorQuotationController(IConfiguration configuration)
+
+        public VendorQuotationController(IConfiguration configuration, ILogger<VendorQuotationController> logger)
         {
             _configuration = configuration;
+            _logger = logger;
+            _prefixHelper = new PrefixHelper(configuration);
         }
 
         #region WebAPIs
@@ -138,12 +144,9 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         {
             try
             {
-                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (Id > 0 && !string.IsNullOrEmpty(prefix))
+                _logger.LogInformation("Starts Here GetVendorQuotationByDasId" +  DateTime.Now);
+                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);                
+                if ( Id >0 && !string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))                    
                 {
                     var venderData = VQC.GetVendorQuotationsByDasId(Id);
                     if (venderData != null)
@@ -161,8 +164,9 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 }
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex.Message);
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }

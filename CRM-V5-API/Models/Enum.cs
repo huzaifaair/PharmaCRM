@@ -148,4 +148,10 @@
         dsm = 2236,
         sm = 2203
     }
+    public enum enpendingPORTypes
+    {
+        SinglePORType = 1,
+        MultiplePORType = 2
+    }
+
 }

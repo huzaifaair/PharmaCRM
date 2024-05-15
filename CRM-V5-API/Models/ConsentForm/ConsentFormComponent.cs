@@ -41,6 +41,7 @@ namespace CRM_V5_API.Models.ConsentForm
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
                     cmd.Parameters.AddWithValue("@empId", empId);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -58,11 +59,11 @@ namespace CRM_V5_API.Models.ConsentForm
                             pendingConsentData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
                             pendingConsentData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
                             pendingConsentData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                            pendingConsentData.TitleOfAccount = reader.IsDBNull(reader.GetOrdinal("TitleofAccount")) ? null : reader.GetString("TitleofAccount");
+                            pendingConsentData.TitleOfAccount = reader.IsDBNull(reader.GetOrdinal("TitleofAccount")) ? null : reader.GetString(reader.GetOrdinal("TitleofAccount"));
 
-                            int beneficiaryValue;
-                            if (int.TryParse(reader["Beneficiary"].ToString(), out beneficiaryValue))
+                            if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
+                                int beneficiaryValue = reader.GetOrdinal("Beneficiary");
                                 switch (beneficiaryValue)
                                 {
                                     case 0:
@@ -78,14 +79,13 @@ namespace CRM_V5_API.Models.ConsentForm
                                         pendingConsentData.Beneficiary = enBeneficiary.VendorHeadOffice.ToString();
                                         break;
                                     default:
-                                        pendingConsentData.PaymentMode = "";
+                                        pendingConsentData.Beneficiary = null;
                                         break;
                                 }
                             }
-
-                            int paymentModeValue;
-                            if (int.TryParse(reader["PaymentMode"].ToString(), out paymentModeValue))
+                            if (!reader.IsDBNull(reader.GetOrdinal("PaymentMode")))
                             {
+                                int paymentModeValue = reader.GetInt32(reader.GetOrdinal("PaymentMode"));
                                 switch (paymentModeValue)
                                 {
                                     case 0:
@@ -95,7 +95,7 @@ namespace CRM_V5_API.Models.ConsentForm
                                         pendingConsentData.PaymentMode = enPaymentMode.Cheque.ToString();
                                         break;
                                     default:
-                                        pendingConsentData.PaymentMode = "";
+                                        pendingConsentData.PaymentMode = null;
                                         break;
                                 }
                             }
@@ -131,7 +131,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                 if (type == (int)enConsentForm.uploadConsent)
                 {
-                    var file = dc.SaveImageWeb(consentForm.uploadConsent);
+                    var file = dc.SaveImage(consentForm.uploadConsent);
                     cmd.Parameters["@UploadConsent"].Value = file;
                     cmd.Parameters["@IsTitleOfAccountParam"].Value = consentForm.IsTitleOfAccount;
                     cmd.Parameters["@TitleOfAccountParam"].Value = consentForm.TitleOfAccount;
@@ -386,20 +386,17 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<employeeData> empData = new List<employeeData>();
-
-            string getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE dsgId = @dsgId";
-
+            role = role.ToLower();
             SqlConnection con = new SqlConnection(connectionString);
-            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
-
             con.Open();
-
+            string getEmpDataSP = "";
             if (role == enRoles.SPO.ToString().ToLower())
-                cmd.Parameters.AddWithValue("@dsgId", (int)enDesignationIds.spo);
+                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Promotion Officer'";
             else if (role == enRoles.DSM.ToString().ToLower())
-                cmd.Parameters.AddWithValue("@dsgId", (int)enDesignationIds.dsm);
+                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation ='District Sales Manager'";
             else if (role == enRoles.SM.ToString().ToLower())
-                cmd.Parameters.AddWithValue("@dsgId", (int)enDesignationIds.sm);
+                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Manager'";            
+            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
 
             using (SqlDataReader reader = cmd.ExecuteReader())
             {
@@ -417,40 +414,69 @@ namespace CRM_V5_API.Models.ConsentForm
             return empData;
         }
 
-        public List<string> GetAllRolesForApp(string type)
+        public List<Role> GetAllRolesForApp(string type)
         {
-            List<string> roles = new List<string>();
+            List<Role> roles = new List<Role>();
             type = type.ToUpper();
+
             switch (type)
             {
                 case nameof(enRoles.SPO):
-                    roles.Add("");
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
                     break;
                 case nameof(enRoles.DSM):
-                    roles.AddRange(new string[] { enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.SPO.ToString()});
+                    roles.Add(new Role { Name = enRoles.DSM.ToString()});
                     break;
                 case nameof(enRoles.SM):
-                    roles.AddRange(new string[] { enRoles.SPO.ToString(), enRoles.DSM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.DSM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SM.ToString() });
                     break;
                 case nameof(enRoles.PM):
-                    roles.AddRange(new string[] { enRoles.SPO.ToString(), enRoles.DSM.ToString(), enRoles.SM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.DSM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SM.ToString() });
+                    roles.Add(new Role { Name = enRoles.PM.ToString() });
                     break;
                 case nameof(enRoles.BUH):
-                    roles.AddRange(new string[] { enRoles.SPO.ToString(), enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.DSM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SM.ToString() });
+                    roles.Add(new Role { Name = enRoles.PM.ToString() });
+                    roles.Add(new Role { Name = enRoles.BUH.ToString() });
                     break;
                 case nameof(enRoles.TH):
-                    roles.AddRange(new string[] { enRoles.SPO.ToString(), enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString() });
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.DSM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SM.ToString() });
+                    roles.Add(new Role { Name = enRoles.PM.ToString() });
+                    roles.Add(new Role { Name = enRoles.BUH.ToString() });
+                    roles.Add(new Role { Name = enRoles.TH.ToString() });
                     break;
                 case nameof(enRoles.TD):
-                    roles.AddRange(new string[] { enRoles.SPO.ToString(), enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString() });
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.DSM.ToString() });
+                    roles.Add(new Role { Name = enRoles.SM.ToString() });
+                    roles.Add(new Role { Name = enRoles.PM.ToString() });
+                    roles.Add(new Role { Name = enRoles.BUH.ToString() });
+                    roles.Add(new Role { Name = enRoles.TH.ToString() });
+                    roles.Add(new Role { Name = enRoles.TD.ToString() });
                     break;
                 default:
-                    roles.Add("");
+                    roles.Add(new Role { Name = "" });
                     break;
             }
+
             return roles;
         }
+
     }
+    public class Role
+    {
+        public string Name { get; set; }
+    }
+
 
     public class employeeData
     {

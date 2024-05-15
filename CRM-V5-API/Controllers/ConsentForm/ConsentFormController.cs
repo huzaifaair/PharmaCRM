@@ -16,11 +16,13 @@ namespace CRM_V5_API.Controllers.ConsentForm
     {
         public readonly IConfiguration _configuration;
         public readonly ITokenService _tokenService;
+        private readonly ILogger<ConsentFormController> _logger;
 
-        public ConsentFormController(IConfiguration configuration, ITokenService tokenService)
+        public ConsentFormController(IConfiguration configuration, ITokenService tokenService, ILogger<ConsentFormController> logger)
         {
             _configuration = configuration;
             _tokenService = tokenService;
+            _logger = logger;
         }
         #region MobileAPIs
         [HttpGet("PendingConsentForm")]
@@ -42,8 +44,9 @@ namespace CRM_V5_API.Controllers.ConsentForm
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex.Message);
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
@@ -116,14 +119,11 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
         [HttpGet("GetRoleWiseEmpName")]
         [Service.Authorize]
-        public IActionResult GetRoleWiseEmpName()
+        public IActionResult GetRoleWiseEmpName(string role)
         {
             try
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                var role = data.UserRole;
-
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);                
                 var fellowData = cfc.GetFelloData(role);
                 return Ok(fellowData);
             }
