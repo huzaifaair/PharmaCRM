@@ -114,6 +114,7 @@ namespace CRM_V5_API.Controllers.Project
                     var role = data.UserRole;
                     int teamId = Convert.ToInt32(data.TeamId);
                     var projectStatusId = PC.GetProjectStatusIdByRole(role);
+                    projectStatusId = (int)enApproverAuthority.sm;
 
                     var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
                     if (pendingProjects != null)
