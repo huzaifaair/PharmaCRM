@@ -1118,7 +1118,7 @@ namespace CRM_V5_API.Controllers.Security
             IActionResult response = Unauthorized();
             var userData_ = connectivity.AuthenticateUserForMobileLogin(user.Username, user.Password);
 
-            if (userData_ != null && userData_.UserName != null && userData_.Password != null)
+            if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
             {
                 userData_.Designation = connectivity.GetRole(userData_.Designation);
                 var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId);
@@ -1128,7 +1128,7 @@ namespace CRM_V5_API.Controllers.Security
             }
             else 
             {
-                response = BadRequest(new { message = ConstantMessages.INVALID_USERNAME });
+                response = BadRequest(new { message = userData_.ErrorMessage });
                 return response;
             }
 
