@@ -407,7 +407,7 @@ namespace CRM_V5_API.Models.DAS
             if (base64ImageData == null)
                 return string.Empty;
 
-            byte[] imageData = Convert.FromBase64String(base64ImageData.Split(",")[1]);
+            byte[] imageData = Convert.FromBase64String(base64ImageData);
 
             string fileName = $"{Guid.NewGuid()}.jpeg";
             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);

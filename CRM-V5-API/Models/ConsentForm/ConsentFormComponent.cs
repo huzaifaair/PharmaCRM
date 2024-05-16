@@ -109,56 +109,55 @@ namespace CRM_V5_API.Models.ConsentForm
         }
 
 
-        public ConsentForm InsertConsentForm(ConsentForm consentForm, int type)
+        public ConsentForm InsertConsentForm(ConsentForm request, int type, int empId, string empRole, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DASComponent dc = new DASComponent(_configuration);
-
+            string insertQuery = string.Empty;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                con.Open();
-                string insertQuery = @"INSERT INTO DAS_DD_InsertConsentPolicy (UploadConsent, Refusal, Designation, PersonName, DAS_ID, IsTitleOfAccount, TitleOfAccount )
-                               VALUES (@UploadConsent, @Refusal, @Designation, @PersonName, @DAS_ID, @IsTitleOfAccountParam, @TitleOfAccountParam)";
-
-                SqlCommand cmd = new SqlCommand(insertQuery, con);
-                cmd.Parameters.AddWithValue("@UploadConsent", DBNull.Value);
-                cmd.Parameters.AddWithValue("@Refusal", DBNull.Value);
-                cmd.Parameters.AddWithValue("@Designation", DBNull.Value);
-                cmd.Parameters.AddWithValue("@PersonName", DBNull.Value);
-                cmd.Parameters.AddWithValue("@DAS_ID", DBNull.Value);
-                cmd.Parameters.AddWithValue("@IsTitleOfAccountParam", DBNull.Value);
-                cmd.Parameters.AddWithValue("@TitleOfAccountParam", DBNull.Value);
-
                 if (type == (int)enConsentForm.uploadConsent)
                 {
-                    var file = dc.SaveImage(consentForm.uploadConsent);
-                    cmd.Parameters["@UploadConsent"].Value = file;
-                    cmd.Parameters["@IsTitleOfAccountParam"].Value = consentForm.IsTitleOfAccount;
-                    cmd.Parameters["@TitleOfAccountParam"].Value = consentForm.TitleOfAccount;
+                    con.Open();
+                    insertQuery = "DD_SP_InsertConsentUpload";
+                    SqlCommand cmd = new SqlCommand(insertQuery, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    var file = dc.SaveImage(request.uploadConsent);
+
+                    cmd.Parameters.AddWithValue("@Upload", file);
+                    cmd.Parameters.AddWithValue("@DasId", request.DasId);
+                    cmd.Parameters.AddWithValue("@StatusId", status);
+                    cmd.Parameters.AddWithValue("@EmpId", empId);
+                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.ExecuteNonQuery();
                 }
                 else if (type == (int)enConsentForm.RefusualComments)
                 {
-                    cmd.Parameters["@Refusal"].Value = consentForm.refusual;
-                    cmd.Parameters["@IsTitleOfAccountParam"].Value = consentForm.IsTitleOfAccount;
-                    cmd.Parameters["@TitleOfAccountParam"].Value = consentForm.TitleOfAccount;
+                    con.Open();
+                    insertQuery = "DD_SP_InsertConsentRefusal";
+                    SqlCommand cmd = new SqlCommand(insertQuery, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Refusal", request.refusual);
+                    cmd.Parameters.AddWithValue("@DasId", request.DasId);
+                    cmd.Parameters.AddWithValue("@StatusId", status);
+                    cmd.Parameters.AddWithValue("@EmpId", empId);
+                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.ExecuteNonQuery();
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
                 {
-                    if (consentForm.delegateTaks.Count > 0)
+                    if (request.delegateTaks.Count > 0)
                     {
-                        SaveDelegateTask(consentForm.delegateTaks, consentForm.DasId);
+                        SaveDelegateTask(request.delegateTaks, request.DasId, status);
                     }
                 }
-                cmd.Parameters["@DAS_ID"].Value = consentForm.DasId;
-
-                cmd.ExecuteNonQuery();
             }
-
-            return consentForm;
+            return request;
         }
 
 
-        public void SaveDelegateTask(List<ConsentDelegateTask> delegateTasks, int dasId)
+        public void SaveDelegateTask(List<ConsentDelegateTask> delegateTasks, int dasId, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             foreach (ConsentDelegateTask task in delegateTasks)
@@ -167,14 +166,13 @@ namespace CRM_V5_API.Models.ConsentForm
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    using (SqlCommand cmd = new SqlCommand("DD_SP_DelegateTask_For_Consent", con))
+                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertDelegateTaskConsent", con))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@UploadConsent", DBNull.Value);
-                        cmd.Parameters.AddWithValue("@Refusal", DBNull.Value);
+                        cmd.Parameters.AddWithValue("@StatusId", status);
                         cmd.Parameters.AddWithValue("@EmpId", task.EmpId);
+                        cmd.Parameters.AddWithValue("@EmpRole", task.Designation);
                         cmd.Parameters.AddWithValue("@PersonName", task.Name);
-                        cmd.Parameters.AddWithValue("@Designation", task.Designation);
                         cmd.Parameters.AddWithValue("@DasId", dasId);
 
                         cmd.ExecuteNonQuery();
@@ -395,7 +393,7 @@ namespace CRM_V5_API.Models.ConsentForm
             else if (role == enRoles.DSM.ToString().ToLower())
                 getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation ='District Sales Manager'";
             else if (role == enRoles.SM.ToString().ToLower())
-                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Manager'";            
+                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Manager'";
             SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
 
             using (SqlDataReader reader = cmd.ExecuteReader())
@@ -425,8 +423,8 @@ namespace CRM_V5_API.Models.ConsentForm
                     roles.Add(new Role { Name = enRoles.SPO.ToString() });
                     break;
                 case nameof(enRoles.DSM):
-                    roles.Add(new Role { Name = enRoles.SPO.ToString()});
-                    roles.Add(new Role { Name = enRoles.DSM.ToString()});
+                    roles.Add(new Role { Name = enRoles.SPO.ToString() });
+                    roles.Add(new Role { Name = enRoles.DSM.ToString() });
                     break;
                 case nameof(enRoles.SM):
                     roles.Add(new Role { Name = enRoles.SPO.ToString() });

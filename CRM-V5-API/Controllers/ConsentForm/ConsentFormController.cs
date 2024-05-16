@@ -7,6 +7,8 @@ using Org.BouncyCastle.Asn1.Pkcs;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using System.Web.Http.Results;
+using CRM_V5_API.Models.Product;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -59,13 +61,19 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                ProjectComponent projectComponent = new ProjectComponent(_configuration);
                 string message = string.Empty;
-                var consentData = cfc.InsertConsentForm(consentForm, consentFormType);
-                if (consentData != null)
+                var _user = _tokenService.GetUserData();
+                var EmpId = _user.EmployeeId;
+                var EmpRole = _user.UserRole;
+                var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+
+                var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType, EmpId, EmpRole, projectStatus);
+                if (ConsentData != null)
                 {
                     return Ok(new
                     {
-                        das = consentData,
+                        das = ConsentData,
                         successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
                     });
                 }
@@ -123,10 +131,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
         {
             try
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var user = _tokenService.GetUserData();
-                var role = user.UserRole;
-
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);                
                 var fellowData = cfc.GetFelloData(role);
                 return Ok(fellowData);
             }

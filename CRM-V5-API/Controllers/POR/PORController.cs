@@ -87,6 +87,57 @@ namespace CRM_V5_API.Controllers.POR
             }
         }
 
+        [HttpPost("InsertMultiplePOR")]
+        [Service.Authorize]
+        public IActionResult InsertMultiplePOR([FromBody] DAS_MULTIPLE_POR_INSERT request, int type)
+        {
+            try
+            {
+                _logger.LogInformation("In InsertSinglePOR");
+                PORComponent porComponent = new PORComponent(_configuration);
+                ProjectComponent projectComponent = new ProjectComponent(_configuration);
+
+                if (request != null)
+                {
+                    var _user = _tokenService.GetUserData();
+
+                    var EmpId = _user.EmployeeId;
+                    var EmpRole = _user.UserRole;
+                    var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+
+                    var _porData = porComponent.InsertMultiplePOR(request, type, EmpId, EmpRole, projectStatus);
+                    return Ok(new
+                    {
+                        das = _porData,
+                        successMessage = ConstantMessages.CREATE_POR_SUCCESS
+                    });
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
+        [HttpGet("uploadedRefusedPOR")]
+        [Service.Authorize]
+        public IActionResult uploadedRefusedPOR(int type)
+        {
+            _logger.LogInformation("In pendingPORSingleInstallment");
+            PORComponent porComponent = new PORComponent(_configuration);
+            var _uploadData = porComponent.GetProofOfReceiptData(type);            
+            return Ok(_uploadData);
+        
+        
+        
+        
+        }
 
 
 
