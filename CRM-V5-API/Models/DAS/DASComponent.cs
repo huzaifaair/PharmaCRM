@@ -13,6 +13,7 @@ using System.Numerics;
 using System.Web.Http;
 using Pipelines.Sockets.Unofficial.Arenas;
 using System;
+using CRM_V5_API.Helper;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -461,35 +462,34 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_FilterDAS das = new GET_DAS_DD_FilterDAS();
-                            das.DASID = (int)reader["DasId"];
-                            das.ProjectId = (int)reader["ProjectId"];
-                            das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ? DateTime.Parse("01/01/1999") : (DateTime)reader["CreatedOn"];
-                            //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;
+                            das.DASID = reader.IsDBNullOrEmpty<int>("DasId");
+                            das.ProjectId = reader.IsDBNullOrEmpty<int>("ProjectId");
+                            das.CreatedOn = reader.IsDBNullOrEmpty<DateTime>("CreatedOn");
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                            das.CreatedRole = reader["CreatedRole"].ToString()!;
-                            das.CreatedBy = reader["CreatedBy"].ToString()!;
-                            das.CreaterEmployeeStatus = reader["CreaterEmployeeStatus"].ToString()!;
-                            das.TerritoryName = reader["Territory"].ToString()!;
-                            das.Team = reader["Team"].ToString()!;
-                            das.Doctor = reader["Doctor"].ToString()!;
-                            das.City = reader["City"].ToString()!;
-                            das.AcademicService = reader["AcademicService"].ToString()!;
-                            das.NoOfInstallement = (int)reader["NoOfInstallement"];
-                            das.MonthlyInstallments = (decimal)reader["MonthlyInstallments"];
-                            das.DASDuration = (int)reader["DASDuration"];
-                            das.Honorarium = (decimal)reader["Honorarium"];
-                            das.LastApprovedBy = reader["LastApprovedBy"].ToString()!;
-                            das.LastApprovedOn = reader.IsDBNull(reader.GetOrdinal("LastApprovedOn")) ? DateTime.Parse("01/01/1999") : (DateTime)reader["LastApprovedOn"];
+                            das.CreatedRole = reader.IsDBNullOrEmpty<string>("CreatedRole");
+                            das.CreatedBy = reader.IsDBNullOrEmpty<string>("CreatedBy");
+                            das.CreaterEmployeeStatus = reader.IsDBNullOrEmpty<string>("CreaterEmployeeStatus");
+                            das.TerritoryName = reader.IsDBNullOrEmpty<string>("Territory");
+                            das.Team = reader.IsDBNullOrEmpty<string>("Team");
+                            das.Doctor = reader.IsDBNullOrEmpty<string>("Doctor");
+                            das.City = reader.IsDBNullOrEmpty<string>("City");
+                            das.AcademicService = reader.IsDBNullOrEmpty<string>("AcademicService");
+                            das.NoOfInstallement = reader.IsDBNullOrEmpty<int>("NoOfInstallement");
+                            das.MonthlyInstallments = reader.IsDBNullOrEmpty<decimal>("MonthlyInstallments");
+                            das.DASDuration = reader.IsDBNullOrEmpty<int>("DASDuration");
+                            das.Honorarium = reader.IsDBNullOrEmpty<decimal>("Honorarium");
+                            das.LastApprovedBy = reader.IsDBNullOrEmpty<string>("LastApprovedBy");
+                            das.LastApprovedOn = reader.IsDBNullOrEmpty<DateTime>("LastApprovedOn");
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
-                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
+                            string productId = reader.IsDBNullOrEmpty<string>("ProductId");
                             Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
                             if (product == null)
                             {
                                 product = new Products
                                 {
-                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId")),
-                                    Product = reader.IsDBNull(reader.GetOrdinal("Product")) ? "" : reader.GetString(reader.GetOrdinal("Product")),
+                                    ProductId = reader.IsDBNullOrEmpty<string>("ProductId"),
+                                    Product = reader.IsDBNullOrEmpty<string>("Product")
                                 };
                                 das.products.Add(product);
                                 das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));

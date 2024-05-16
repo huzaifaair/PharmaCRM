@@ -19,7 +19,7 @@ namespace CRM_V5_API.ExceptionHandler
         public async Task Invoke(HttpContext context)
         {
             try
-            {
+            {   
                 await _next(context);
             }
             catch (Exception ex)
