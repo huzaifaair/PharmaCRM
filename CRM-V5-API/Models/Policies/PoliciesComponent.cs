@@ -462,8 +462,8 @@ namespace CRM_V5_API.Models.Policies
     public class GetPolicy
     {
         public string Settings { get; set; }
-        public string editBy { get; set; }
-        public DateTime editOn { get; set; }
+        public string EditBy { get; set; }
+        public DateTime EditOn { get; set; }
     }
     public class DasSuccessfullCriteria
     {
