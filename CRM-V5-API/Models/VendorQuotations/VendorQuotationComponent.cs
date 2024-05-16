@@ -10,6 +10,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Numerics;
 using System.Runtime.Intrinsics.Arm;
 
 namespace CRM_V5_API.Models.VendorQuotations
@@ -43,8 +44,8 @@ namespace CRM_V5_API.Models.VendorQuotations
                 else if (enType == (int)enUnderApprovalProcess.quotation)
                 {
                     showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject AS P " +
-                                       "LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId " +
-                                       "LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId AND P.ProjectStatusId IN(1,2,4,5,6,7) AND (v.Vendorname IS NULL AND v.Amount IS NULL AND v.FilePath IS NULL AND v.IsRecommended IS NULL)";
+                                        "LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId " +
+                                        "LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7) AND V.DASId IS NULL;";
                 }
                 else if (enType == (int)enUnderApprovalProcess.finalApprovedBy)
                 {
@@ -90,9 +91,9 @@ namespace CRM_V5_API.Models.VendorQuotations
             
             List<VendorQuotation> insertedVendorQuotations = new List<VendorQuotation>();
             foreach (var item in vendorData)
-            {    
-                DeleteVendorQuotation(item.DasId);
-                var file = dc.SaveImage(item.Attacthments);
+            {
+                DeleteVendorQuotationByDasId(item.DasId);
+                var file = dc.SaveImageWeb(item.Attacthments);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -166,6 +167,23 @@ namespace CRM_V5_API.Models.VendorQuotations
             return rowsAffected;
         }
 
+        public int DeleteVendorQuotationByDasId(int? DasId)
+        {
+            int rowsAffected = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                con.Open();
+                cmd.Parameters.AddWithValue("@DasId", DasId);
+
+                rowsAffected = cmd.ExecuteNonQuery();
+            }
+            return rowsAffected;
+        }
+
+
+
         public List<VendorQuotation> GetVendorQuotationsByDasId(int? dasId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -181,7 +199,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
-                {
+                {                    
                     VendorQuotation vendor = new VendorQuotation();
                     vendor.Id = Convert.ToInt32(reader["Id"]);
                     vendor.VenderName = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
@@ -192,8 +210,16 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                     vendorQuotations.Add(vendor);
                 }
-            }
+                foreach (var vendor in vendorQuotations)
+                {
+                    if (!string.IsNullOrEmpty(vendor.Attacthments))
+                    {
+                        vendor.Attacthments = DASComponent.ImageToBase64(vendor.Attacthments);
+                    }
+                }
 
+
+            }
             return vendorQuotations;
         }
 

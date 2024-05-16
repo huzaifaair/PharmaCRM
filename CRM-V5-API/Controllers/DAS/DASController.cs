@@ -96,7 +96,7 @@ public class DASController : ControllerBase
 
             if (IsApproved)
             {
-                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);
+                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);                
                 message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
             }
             else
@@ -155,7 +155,7 @@ public class DASController : ControllerBase
             else
                 return BadRequest();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
@@ -183,13 +183,6 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-
-
-
-
-
-
-
 
 
     [HttpGet("GetApprovedDAS")]
