@@ -6,6 +6,7 @@ using CRM_V5_API.Models;
 using Org.BouncyCastle.Asn1.Pkcs;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
+using System.Web.Http.Results;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -29,10 +30,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var ConsentData = cfc.GetConsentForm();
-                if (ConsentData != null)
+                var user = _tokenService.GetUserData();
+                int empId = user.EmployeeId;
+                var consentData = cfc.GetConsentForm(empId);
+                if (consentData != null)
                 {
-                    return Ok(ConsentData);
+                    return Ok(consentData);
                 }
                 else
                 {
@@ -54,10 +57,14 @@ namespace CRM_V5_API.Controllers.ConsentForm
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 string message = string.Empty;
-                var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType);
-                if (ConsentData != null)
+                var consentData = cfc.InsertConsentForm(consentForm, consentFormType);
+                if (consentData != null)
                 {
-                    return Ok(ConsentData);
+                    return Ok(new
+                    {
+                        das = consentData,
+                        successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
+                    });
                 }
                 else
                 {
@@ -79,12 +86,12 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 if (type == (int)enConsent.refused)
                 {
-                    var RecConsentData = cfc.GetConsentFormPolicy(type);
+                    var RecConsentData = cfc.GetRefusedConsentPolicy(type);
                     return Ok(RecConsentData);
                 }
                 else if (type == (int)enConsent.recieved)
                 {
-                    var RecConsentData = cfc.GetConsentFormPolicy(type);
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
                     return Ok(RecConsentData);
                 }
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
@@ -94,6 +101,41 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
             }
         }
+
+        [HttpGet("GetRoleForApp")]
+        [Service.Authorize]
+        public IActionResult GetRoleForApp()
+        {
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
+            var roles = cfc.GetAllRolesForApp(role);
+            return Ok(roles);
+        }
+
+
+        [HttpGet("GetRoleWiseEmpName")]
+        [Service.Authorize]
+        public IActionResult GetRoleWiseEmpName()
+        {
+            try
+            {
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                var user = _tokenService.GetUserData();
+                var role = user.UserRole;
+
+                var fellowData = cfc.GetFelloData(role);
+                return Ok(fellowData);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+
+
+
 
         #endregion
 
@@ -125,7 +167,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 {
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
-              
+
             }
             catch (Exception)
             {
@@ -192,7 +234,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 {
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
                 }
-               
+
             }
             catch (Exception)
             {

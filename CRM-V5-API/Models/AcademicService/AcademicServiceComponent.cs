@@ -53,7 +53,7 @@ namespace CRM_V5_API.Models.AcademicService
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "select * from DAS_DD_AcademicService";
+                string _sp = "SELECT ac.Id, ac.Code, ac.Description, emp.Name, ac.ApprovedOn from DAS_DD_AcademicService ac JOIN vEmployeeAll emp ON ac.ApprovedBy = emp.EmpId";
 
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
@@ -68,7 +68,7 @@ namespace CRM_V5_API.Models.AcademicService
                             academicService.Id =  (int)reader["Id"]!;
                             academicService.Code = reader["Code"].ToString()!;
                             academicService.Description = reader["Description"].ToString()!;
-                            academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
+                            academicService.ApprovedBy = reader["Name"].ToString()!;
                             academicService.ApprovedOn = (DateTime)reader["ApprovedOn"]!;
                             academicServiceList.Add(academicService);
                         }
@@ -116,6 +116,9 @@ namespace CRM_V5_API.Models.AcademicService
                 con.Open();
                 cmd.Parameters.AddWithValue("@Description", request.Description);
                 cmd.Parameters.AddWithValue("@Id", request.Id);
+                cmd.Parameters.AddWithValue("@ApprovedBy", request.ApprovedBy);
+                cmd.Parameters.AddWithValue("@ApprovedOn", request.ApprovedOn);
+
                 cmd.ExecuteNonQuery();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -154,6 +157,8 @@ namespace CRM_V5_API.Models.AcademicService
         public int UserId { get; set; }
         public string Code { get; set; }
         public string Description { get; set; }
+        public string ApprovedBy { get; set; }   
+        public DateTime ApprovedOn { get; set; }   
     }
     public class DAS_DD_ACADEMICSERVICE_REMOVE
     {

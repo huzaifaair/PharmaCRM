@@ -1374,7 +1374,7 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
                             securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
                             securityUserData.City = GetEmployeeReader["city"].ToString();
-                            securityUserData.DepartmentId = GetEmployeeReader["TeamId"].ToString();
+                            securityUserData.DepartmentId = Convert.ToInt32(GetEmployeeReader["TeamId"]);
                             securityUserData.DepartmentName = GetEmployeeReader["Name"].ToString();
                         }
                         GetEmployeeReader.Close();
@@ -1393,15 +1393,26 @@ namespace CRM_V5_API.Models.Security
                     var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
                     securityUserData.DesignationId = designationId ?? string.Empty;
 
-                    return securityUserData;
 
                 }
-                else
+                else if(string.IsNullOrEmpty(securityUserData.UserName) && string.IsNullOrEmpty(securityUserData.Password))
                 {
-                    return null;
+                    securityUserData.ErrorMessage = ConstantMessages.INVALID_USERNAMEORPASSWORD;
+                }
+                else if (string.IsNullOrEmpty(securityUserData.UserName))
+                {
+
+                    securityUserData.ErrorMessage = ConstantMessages.INVALID_USERNAME;
+                }
+                else if (!string.IsNullOrEmpty(securityUserData.Password) && !securityUserData.Password.Equals(password))
+                {
+
+                    securityUserData.ErrorMessage = ConstantMessages.INVALID_PASSWORD;
                 }
 
             }
+
+            return securityUserData;
         }
 
 

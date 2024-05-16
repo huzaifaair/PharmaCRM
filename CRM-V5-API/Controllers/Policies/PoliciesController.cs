@@ -14,15 +14,13 @@ public class PoliciesController : ControllerBase
 {
     private readonly IConfiguration _configuration;
     private readonly ITokenService _tokenService;
-    private readonly ILogger<PoliciesController> _logger;
     private readonly PrefixHelper _prefixHelper;
 
 
-    public PoliciesController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger)
+    public PoliciesController(IConfiguration configuration, ITokenService tokenService)
     {
         _configuration = configuration;
         _tokenService = tokenService;
-        _logger = logger;
         _prefixHelper = new PrefixHelper(configuration);
     }
 
@@ -32,258 +30,152 @@ public class PoliciesController : ControllerBase
     [HttpPost("DasSuccessfull")]
     public IActionResult DasSuccessfull([FromBody] DasSuccessfullCriteria dasSuccessfullCriteria, string UserId)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).DasSuccessfull(dasSuccessfullCriteria, UserId);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).DasSuccessfull(dasSuccessfullCriteria, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_DAS_SUCCECCFULL_SUCCESS : ConstantMessages.CREATE_DAS_SUCCECCFULL_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_DAS_SUCCECCFULL_SUCCESS : ConstantMessages.CREATE_DAS_SUCCECCFULL_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
 
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-        }
     }
 
     [HttpPost("RejectedDas")]
     public IActionResult RejectedDas([FromBody] List<RejectedDas> rejectedDas, string UserId)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).DasRejected(rejectedDas, UserId);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).DasRejected(rejectedDas, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_REJECT_DAS_SUCCESS : ConstantMessages.CREATE_REJECT_DAS_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_REJECT_DAS_SUCCESS : ConstantMessages.CREATE_REJECT_DAS_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
     [HttpPost("EscalationPolicy")]
     public IActionResult EscalationPolicy([FromBody] EscalationPolicy escalationPolicy, string UserId)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).EscalationPolicy(escalationPolicy, UserId);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).EscalationPolicy(escalationPolicy, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_ESCALATION_POLICY_SUCCESS : ConstantMessages.CREATE_ESCALATION_POLICY_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_ESCALATION_POLICY_SUCCESS : ConstantMessages.CREATE_ESCALATION_POLICY_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
     [HttpPost("ApprovalAuthority")]
     public IActionResult ApprovalAuthority([FromBody] ApprovalAuthority approvalAuthority, string UserId)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).ApprovalAuthority(approvalAuthority, UserId);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).ApprovalAuthority(approvalAuthority, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_APPROVAL_AUTH_SUCCESS : ConstantMessages.CREATE_APPROVAL_AUTH_FAILURE
-                };
-                return Ok(response); ;
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_APPROVAL_AUTH_SUCCESS : ConstantMessages.CREATE_APPROVAL_AUTH_FAILURE
+            };
+            return Ok(response); ;
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
     [HttpPost("Metrics")]
     public IActionResult Metrics([FromBody] Metrics metrics, string UserId)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).Metrics(metrics, UserId);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).Metrics(metrics, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_METRICS_SUCCESS : ConstantMessages.CREATE_METRICS_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_METRICS_SUCCESS : ConstantMessages.CREATE_METRICS_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
-    [HttpPost("AnnualBudget")]
-    public IActionResult AnnualBudget([FromBody] AnnualBudget annualBudget, string UserId)
-    {
-        try
-        {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
-            {
-                var result = new PoliciesComponent(_configuration, _logger).AnnualBudget(annualBudget, UserId);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-        }
-    }
+    
     [HttpGet("GetPoliciesbyId")]
     public IActionResult GetPoliciesbyId(int PolicyId)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
-            {
-                var result = new PoliciesComponent(_configuration, _logger).GetPoliciesbyId(PolicyId);
-                return Ok(result);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+            var result = new PoliciesComponent(_configuration).GetPoliciesbyId(PolicyId);
+            return Ok(result);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
     [HttpGet("GetEmployeebyCode")]
     public IActionResult GetEmployeebyCode(string EmpCode)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            _logger.LogInformation("In GetEmployeebyCode Policies Controller");
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
-            {
-                var result = new PoliciesComponent(_configuration, _logger).GetEmployeebyCode(EmpCode);
-                return Ok(result);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+            var result = new PoliciesComponent(_configuration).GetEmployeebyCode(EmpCode);
+            return Ok(result);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
     [HttpGet("GetAllFiscalYear")]
     public IActionResult GetAllFiscalYear()
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
-            {
-                var result = new PoliciesComponent(_configuration, _logger).GetAllFiscalYear();
-                return Ok(result);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+            var result = new PoliciesComponent(_configuration).GetAllFiscalYear();
+            return Ok(result);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
 
     [HttpPost("ProofOfReceiptPolicy")]
     public IActionResult ProofOfReceiptPolicy([FromBody] ProofOfReceiptPolicy proofOfReceiptPolicy, string ID)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).ProofOfReceiptPolicy(proofOfReceiptPolicy, ID);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_PROOF_OF_RECEIPT_SUCCESS : ConstantMessages.CREATE_PROOF_OF_RECEIPT_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_PROOF_OF_RECEIPT_SUCCESS : ConstantMessages.CREATE_PROOF_OF_RECEIPT_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
 
@@ -291,26 +183,19 @@ public class PoliciesController : ControllerBase
     [HttpPost("ConsentFormPolicy")]
     public IActionResult ConsentFormPolicy([FromBody] ConsentFormPolicy consentForm, string ID)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).ConsentFormPolicy(consentForm, ID);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).ConsentFormPolicy(consentForm, ID);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_CONSENT_FORM_SUCCESS : ConstantMessages.CREATE_CONSENT_FORM_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_CONSENT_FORM_SUCCESS : ConstantMessages.CREATE_CONSENT_FORM_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception)
+        else
         {
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
 
@@ -318,27 +203,19 @@ public class PoliciesController : ControllerBase
     [HttpPost("UnderperformingDAS")]
     public IActionResult UnderperformingDAS([FromBody] UnderperformingDAS underperformingDAS, string ID)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).UnderperformingDAS(underperformingDAS, ID);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).UnderperformingDAS(underperformingDAS, ID);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_UNDERPERFORMING_SUCCESS : ConstantMessages.CREATE_UNDERPERFORMING_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
-
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_UNDERPERFORMING_SUCCESS : ConstantMessages.CREATE_UNDERPERFORMING_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception)
+        else
         {
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
 
@@ -346,57 +223,116 @@ public class PoliciesController : ControllerBase
     [HttpPost("VendorQuotationPolicy")]
     public IActionResult VendorQuotationPolicy([FromBody] VendorQuotationPolicy vendorQuotation, string ID)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).VendorQuotationPolicy(vendorQuotation, ID);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).VendorQuotationPolicy(vendorQuotation, ID);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_VENDOR_QUOTATION_SUCCESS : ConstantMessages.CREATE_VENDOR_QUOTATION_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_VENDOR_QUOTATION_SUCCESS : ConstantMessages.CREATE_VENDOR_QUOTATION_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception)
+        else
         {
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
 
     [HttpPost("ProjectCreationPolicy")]
     public IActionResult ProjectCreationPolicy([FromBody] ProjectCreationPolicy projectCreationPolicy, string ID)
     {
-        try
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            _logger.LogInformation("In ProjectCreationPolicy Controller");
-            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            var result = new PoliciesComponent(_configuration).ProjectCreationPolicy(projectCreationPolicy, ID);
+            var response = new
             {
-                var result = new PoliciesComponent(_configuration, _logger).ProjectCreationPolicy(projectCreationPolicy, ID);
-                var response = new
-                {
-                    Result = result,
-                    Message = result ? ConstantMessages.CREATE_PROJECT_CREATION_POLICY_SUCCESS : ConstantMessages.CREATE_PROJECT_CREATION_POLICY_FAILURE
-                };
-                return Ok(response);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
-            }
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_PROJECT_CREATION_POLICY_SUCCESS : ConstantMessages.CREATE_PROJECT_CREATION_POLICY_FAILURE
+            };
+            return Ok(response);
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex.Message);
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
 
+    #region Annual Budget Team
+    [HttpGet("GetAnnualBudget")]
+    public IActionResult GetAnnualBudget(string FiscalYear)
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).GetAnnualBudget(FiscalYear);
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.ANNUAL_BUDGET_GET_SUCCESS : ConstantMessages.ANNUAL_BUDGET_GET_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+    [HttpPost("AddAnnualBudget")]
+    public IActionResult AddAnnualBudget([FromBody]AnnualBudgetRequest request)
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).CreateAnnualBudget(request);
+            var response = new
+            {
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_ANNUAL_BUDGET_SUCCESS : ConstantMessages.CREATE_ANNUAL_BUDGET_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+    [HttpPost("UpdateAnnualBudget")]
+    public IActionResult UpdateAnnualBudget([FromBody] AnnualBudgetResponse request)
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).UpdateAnnualBudget(request);
+            var response = new
+            {
+                Result = result,
+                Message = result ? ConstantMessages.ANNUAL_BUDGET_UPDATE_SUCCESS : ConstantMessages.ANNUAL_BUDGET_UPDATE_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+
+    [HttpGet("DeleteAnnualBudget")]
+    public IActionResult DeleteAnnualBudget(int Id)
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).DeleteAnnualBudget(Id);
+            var response = new
+            {
+                Result = result,
+                Message = result ? ConstantMessages.ANNUAL_BUDGET_REMOVE_SUCCESS : ConstantMessages.ANNUAL_BUDGET_REMOVE_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+    #endregion
 
 
 }
