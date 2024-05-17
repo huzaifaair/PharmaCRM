@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
 using System.Text.RegularExpressions;
+using CRM_V5_API.Helper;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
@@ -212,8 +213,8 @@ namespace CRM_V5_API.Models.Modules.Setup
                         {
                             Team team = new Team
                             {
-                                TeamId = reader["TeamId"].ToString(),
-                                TeamName = reader["Name"].ToString(),
+                                TeamId = reader.TryGetValue<string>("TeamId"),
+                                TeamName = reader.TryGetValue<string>("Name"),
                             };
                             teamList.Add(team);
                         }
@@ -245,8 +246,8 @@ namespace CRM_V5_API.Models.Modules.Setup
                         {
                             Territory team = new Territory
                             {
-                                TerritoryId = reader["TerritoryId"].ToString(),
-                                TerritoryName = reader["TerritoryName"].ToString(),
+                                TerritoryId = reader.TryGetValue<string>("TerritoryId"),
+                                TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                             };
                             teamList.Add(team);
                         }
@@ -275,10 +276,10 @@ namespace CRM_V5_API.Models.Modules.Setup
 
                 if (SPODetailsReader.Read())
                 {
-                    spoData.TerritoryId = SPODetailsReader["TerritoryID"].ToString();
-                    spoData.SPOEmpCode = SPODetailsReader["SPOEmpCode"].ToString();
-                    spoData.SPOId = SPODetailsReader["AllSPOID"].ToString();
-                    spoData.SPOName = SPODetailsReader["AllSPO"].ToString();
+                    spoData.TerritoryId = SPODetailsReader.TryGetValue<string>("TerritoryID");
+                    spoData.SPOEmpCode = SPODetailsReader.TryGetValue<string>("SPOEmpCode");
+                    spoData.SPOId = SPODetailsReader.TryGetValue<string>("AllSPOID");
+                    spoData.SPOName = SPODetailsReader.TryGetValue<string>("AllSPO");
                 }
                 SPODetailsReader.Close();
             }
@@ -286,40 +287,6 @@ namespace CRM_V5_API.Models.Modules.Setup
             return spoData;
         }
 
-        public List<CustomerDetails> GetCustomerDetails()
-        {
-            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
-            List<CustomerDetails> spoDataList = new List<CustomerDetails>();
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string SP_GetSPODetails = "SELECT top(7) d.*, ds.SpecialityId,  s.SpecialiityName, a.Latitude,  a.Longitude FROM  Doctors d INNER JOIN  DoctorSpeciality ds ON d.DoctorId = ds.DoctorId INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId INNER JOIN  tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID; ";
-                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
-
-                con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
-
-                while (SPODetailsReader.Read())
-                {
-                    CustomerDetails spoData = new CustomerDetails
-                    {
-                        DoctorId = SPODetailsReader["DoctorId"].ToString(),
-                        DoctorCode = SPODetailsReader["DoctorCode"].ToString(),
-                        Name = SPODetailsReader["FirstName"].ToString(),
-                        City = SPODetailsReader["City"].ToString(),
-                        Latitude = Convert.ToDecimal(SPODetailsReader["Latitude"]),
-                        Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
-                        SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
-                        Speciality = SPODetailsReader["SpecialiityName"].ToString()
-                    };
-                    spoDataList.Add(spoData);
-                }
-
-                SPODetailsReader.Close();
-            }
-
-            return spoDataList;
-        }
         public TeamBudget CreateTeamBudget(TeamBudget tb)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
@@ -374,12 +341,13 @@ namespace CRM_V5_API.Models.Modules.Setup
                 SqlDataReader GetTeamBudget = cmd.ExecuteReader();
                 if (GetTeamBudget.Read())
                 {
-                    teamBudget.Budget = Convert.ToDecimal( GetTeamBudget["Budget"]);
-                    teamBudget.BudgetApprovedDAS = Convert.ToDecimal(GetTeamBudget["BudgetApprovedDAS"]);
-                    teamBudget.BudgetPendingDAS = Convert.ToDecimal(GetTeamBudget["BudgetPendingDAS"]);
-                    teamBudget.AddedOn = Convert.ToDateTime(GetTeamBudget["AddedOn"]);
-                    teamBudget.DataYear = Convert.ToInt32(GetTeamBudget["DataYear"]);
-                    teamBudget.TeamId = Convert.ToInt32(GetTeamBudget["TeamID"]);                  
+                    teamBudget.Budget = GetTeamBudget.TryGetValue<decimal>("Budget");
+                    teamBudget.BudgetApprovedDAS = GetTeamBudget.TryGetValue<decimal>("BudgetApprovedDAS");
+                    teamBudget.BudgetPendingDAS = GetTeamBudget.TryGetValue<decimal>("BudgetPendingDAS");
+
+                    teamBudget.AddedOn = GetTeamBudget.TryGetValue<DateTime>("AddedOn");
+                    teamBudget.DataYear = GetTeamBudget.TryGetValue<int>("DataYear");
+                    teamBudget.TeamId = GetTeamBudget.TryGetValue<int>("TeamID");                  
                 }
                 GetTeamBudget.Close();
             }

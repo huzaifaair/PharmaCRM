@@ -27,25 +27,17 @@ namespace CRM_V5_API.Controllers.POR
         [Service.Authorize]
         public IActionResult pendingPORInstallments(int type)
         {
-            try
+            _logger.LogInformation("In pendingPORSingleInstallment");
+            PORComponent porComponent = new PORComponent(_configuration);
+            var pendingPORData = porComponent.GetPendingPORs(type);
+            if (pendingPORData != null)
             {
-                _logger.LogInformation("In pendingPORSingleInstallment");
-                PORComponent porComponent = new PORComponent(_configuration);
-                var pendingPORData = porComponent.GetPendingPORs(type);
-                if (pendingPORData != null)
-                {
-                    _logger.LogInformation("successfully fetch the record of pendingPORData");
-                    return Ok(pendingPORData);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                }
+                _logger.LogInformation("successfully fetch the record of pendingPORData");
+                return Ok(pendingPORData);
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogError(ex.Message);
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -54,36 +46,28 @@ namespace CRM_V5_API.Controllers.POR
         [Service.Authorize]
         public IActionResult InsertSinglePOR([FromBody] DAS_SINGLE_POR_INSERT request, int type)
         {
-            try
+            _logger.LogInformation("In InsertSinglePOR");
+            PORComponent porComponent = new PORComponent(_configuration);
+            ProjectComponent projectComponent = new ProjectComponent(_configuration);
+
+            if (request != null)
             {
-                _logger.LogInformation("In InsertSinglePOR");
-                PORComponent porComponent = new PORComponent(_configuration);
-                ProjectComponent projectComponent = new ProjectComponent(_configuration);
+                var user = _tokenService.GetUserData();
 
-                if (request != null)
-                {
-                    var _user = _tokenService.GetUserData();
-                    
-                    var EmpId = _user.EmployeeId;
-                    var EmpRole = _user.UserRole;
-                    var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+                var EmpId = user.EmployeeId;
+                var EmpRole = user.UserRole;
+                var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
 
-                    var _porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus);
-                    return Ok(new
-                    {
-                        das = _porData,
-                        successMessage = ConstantMessages.CREATE_POR_SUCCESS
-                    });
-                }
-                else
+                var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus);
+                return Ok(new
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                }
+                    das = porData,
+                    successMessage = ConstantMessages.CREATE_POR_SUCCESS
+                });
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogError(ex.Message);
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -91,36 +75,28 @@ namespace CRM_V5_API.Controllers.POR
         [Service.Authorize]
         public IActionResult InsertMultiplePOR([FromBody] DAS_MULTIPLE_POR_INSERT request, int type)
         {
-            try
+            _logger.LogInformation("In InsertSinglePOR");
+            PORComponent porComponent = new PORComponent(_configuration);
+            ProjectComponent projectComponent = new ProjectComponent(_configuration);
+
+            if (request != null)
             {
-                _logger.LogInformation("In InsertSinglePOR");
-                PORComponent porComponent = new PORComponent(_configuration);
-                ProjectComponent projectComponent = new ProjectComponent(_configuration);
+                var user = _tokenService.GetUserData();
 
-                if (request != null)
+                var EmpId = user.EmployeeId;
+                var EmpRole = user.UserRole;
+                var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+
+                var porData = porComponent.InsertMultiplePOR(request, type, EmpId, EmpRole, projectStatus);
+                return Ok(new
                 {
-                    var _user = _tokenService.GetUserData();
-
-                    var EmpId = _user.EmployeeId;
-                    var EmpRole = _user.UserRole;
-                    var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
-
-                    var _porData = porComponent.InsertMultiplePOR(request, type, EmpId, EmpRole, projectStatus);
-                    return Ok(new
-                    {
-                        das = _porData,
-                        successMessage = ConstantMessages.CREATE_POR_SUCCESS
-                    });
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                }
+                    das = porData,
+                    successMessage = ConstantMessages.CREATE_POR_SUCCESS
+                });
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogError(ex.Message);
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -131,18 +107,9 @@ namespace CRM_V5_API.Controllers.POR
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration);
-            var _uploadData = porComponent.GetProofOfReceiptData(type);            
-            return Ok(_uploadData);
-        
-        
-        
-        
+            var uploadData = porComponent.GetProofOfReceiptData(type);            
+            return Ok(uploadData);                   
         }
-
-
-
-
-
 
     }
 }

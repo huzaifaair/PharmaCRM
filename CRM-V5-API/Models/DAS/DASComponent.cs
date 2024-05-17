@@ -113,9 +113,9 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
-        public GET_DAS_DD_DAS GetDAS(int dasId)
+        public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
         {
-            GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
+            GET_DAS_DD_DAS_BY_ID das = new GET_DAS_DD_DAS_BY_ID();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _sp = "DD_SP_GETDAS";
@@ -130,24 +130,25 @@ namespace CRM_V5_API.Models.DAS
 
                 while (reader.Read())
                 {
-                    das.DasId = (int)reader["DASId"];
+                    das.DasId = reader.TryGetValue<int>("DASId");
                     das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                    das.TerritoryId = reader["TerritoryId"].ToString()!;
-                    das.TeamId = reader["TeamId"].ToString()!;
-                    das.TeamName = reader["Name"].ToString()!;
-                    das.SPO_Name = reader["SPO_Name"].ToString()!;
+                    das.TerritoryId = reader.TryGetValue<int>("TerritoryId");
+                    das.TeamId = reader.TryGetValue<int>("TeamId");
+                    das.TeamName = reader.TryGetValue<string>("Name");
+                    das.SPO_Name = reader.TryGetValue<string>("SPO_Name");                  
+                                    
                     das.CustomerDetail = new CustomerDetail
                     {
-                        CustomerName = reader["CustomerName"].ToString()!,
-                        CustomerCode = reader["CustomerCode"].ToString()!,
-                        Speciality = reader["CustomerSpeciality"].ToString()!,
-                        City = reader["CustomerCity"].ToString()!
+                        CustomerName = reader.TryGetValue<string>("CustomerName"),
+                        CustomerCode = reader.TryGetValue<string>("CustomerCode"),
+                        Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                        City = reader.TryGetValue<string>("CustomerCity"),                  
                     };
-                    das.Honorarium = (decimal)reader["Honorarium"];
-                    das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
-                    das.Beneficiary = reader["Beneficiary"].ToString()!;
-                    das.PaymentMode = reader["PaymentMode"].ToString();
-                    das.CreatedOn = (DateTime)reader["CreatedOn"];
+                    das.Honorarium = reader.TryGetValue<decimal>("Honorarium");                    
+                    das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
+                    das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
+                    das.PaymentMode = reader.TryGetValue<int>("PaymentMode");                  
+                    das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                 }
                 reader.Close();
             }
@@ -161,7 +162,7 @@ namespace CRM_V5_API.Models.DAS
             VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _query = @"SELECT d.DASId, d.CreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
+                string _query = @"SELECT d.DASId, d.CreatedOn AS RequestCreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
                                 d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate,d.TitleofAccount ,team.Name FROM DAS_DD_DASProject AS d
                                 LEFT JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
                                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId 
@@ -199,26 +200,22 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
-                            das.DasId = (int)reader["DASId"];
-
-                            object requestCreatedOnValue = reader["RequestCreatedOn"];
-                            das.CreatedOn = (requestCreatedOnValue != DBNull.Value) ? (DateTime)requestCreatedOnValue : DateTime.MinValue;
-
-                            // Handle other properties similarly
-                            das.TeamId = reader["Name"].ToString()!;
-
-                            das.TerritoryId = reader["TerritoryName"].ToString()!;
-                            das.SPO_Name = reader["SPO_Name"].ToString()!;
+                           
+                            das.DasId = reader.TryGetValue<int>("DASId");
+                            das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
+                            das.TeamId = reader.TryGetValue<string>("Name");
+                            das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
+                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
                             das.CustomerDetail = new CustomerDetail
                             {
-                                CustomerName = reader["CustomerName"].ToString()!,
-                                Speciality = reader["CustomerSpeciality"].ToString()!,
-                                City = reader["CustomerCity"].ToString()!
+                                
+                                CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                City = reader.TryGetValue<string>("CustomerCity"),                                
                             };
-
-                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
-                            das.Honorarium = (decimal)reader["Honorarium"];
-                            das.Beneficiary = reader["Beneficiary"].ToString()!;
+                            das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
+                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+                            das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
 
                             int paymentModeValue;
                             if (int.TryParse(reader["PaymentMode"].ToString(), out paymentModeValue))
@@ -236,10 +233,11 @@ namespace CRM_V5_API.Models.DAS
                                         break;
                                 }
                             }
-                            das.BankName = reader["Bankname"].ToString()!;
-                            das.IBAN = reader["IBAN"].ToString()!;
-                            das.TitleAccount = reader["TitleofAccount"].ToString()!;
-                            das.StartTrackingFrom = (reader["PlannedExecutionDate"] != DBNull.Value) ? Convert.ToDateTime(reader["PlannedExecutionDate"]) : DateTime.MinValue;
+
+                            das.BankName = reader.TryGetValue<string>("Bankname");
+                            das.IBAN = reader.TryGetValue<string>("IBAN");
+                            das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
+                            das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
                             dasList.Add(das);
 
                         }
@@ -280,24 +278,22 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
-                            das.DasId = (int)reader["DASId"];
-                            object requestCreatedOnValue = reader["RequestCreatedOn"];
-                            das.CreatedOn = requestCreatedOnValue == DBNull.Value ? DateTime.MinValue : (DateTime)requestCreatedOnValue;
+                            das.DasId = reader.TryGetValue<int>("DASId");
+                            das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
                             //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                            das.TeamId = reader["TeamName"].ToString()!;
-
-                            das.TerritoryId = reader["TerritoryName"].ToString()!;
-                            das.SPO_Name = reader["SPO_Name"].ToString()!;
+                            das.TeamId = reader.TryGetValue<string>("TeamName");
+                            das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
+                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");                            
                             das.CustomerDetail = new CustomerDetail
                             {
-                                CustomerName = reader["CustomerName"].ToString()!,
-                                Speciality = reader["CustomerSpeciality"].ToString()!,
-                                City = reader["CustomerCity"].ToString()!
+                                CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                City = reader.TryGetValue<string>("CustomerCity")!
                             };
 
-                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
-                            das.Honorarium = (decimal)reader["Honorarium"];
-                            das.Beneficiary = reader["Beneficiary"].ToString()!;
+                            das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
+                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+                            das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
                             int paymentModeValue = (int)reader["PaymentMode"];
                             switch (paymentModeValue)
                             {
@@ -311,15 +307,13 @@ namespace CRM_V5_API.Models.DAS
                                     das.PaymentMode = "";
                                     break;
                             }
-                            das.BankName = reader["Bankname"].ToString()!;
-                            das.IBAN = reader["IBAN"].ToString()!;
-                            das.TitleAccount = reader["TitleofAccount"].ToString()!;
-                            das.Vendorname = reader["Vendorname"].ToString()!;
-                            das.Amount = (decimal)reader["Amount"];
+                            das.BankName = reader.TryGetValue<string>("Bankname");
+                            das.IBAN = reader.TryGetValue<string>("IBAN");
+                            das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
+                            das.Vendorname = reader.TryGetValue<string>("Vendorname");
+                            das.Amount = reader.TryGetValue<decimal>("Amount");
 
-                            object isRecommendedValue = reader["IsRecommended"];
-                            das.IsRecommended = (isRecommendedValue != DBNull.Value) ? (bool)isRecommendedValue : false;
-
+                            das.IsRecommended = reader.TryGetValue<bool>("IsRecommended");                            
                             dasList.Add(das);
                         }
                     }
@@ -353,24 +347,38 @@ namespace CRM_V5_API.Models.DAS
                     {
                         while (reader.Read())
                         {
-                            das.DasId = (int)reader["DASId"];
+                            das.DasId = reader.TryGetValue<int>("DASId");
                             das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                            das.TerritoryId = reader["TerritoryId"].ToString()!;
-                            das.TeamId = reader["TeamId"].ToString()!;
-                            das.TeamName = reader["Name"].ToString()!;
-                            das.SPO_Name = reader["SPO_Name"].ToString()!;
+
+                            das.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                            das.TeamId = reader.TryGetValue<string>("TeamId");
+                            das.TeamName = reader.TryGetValue<string>("Name");
+                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
                             das.CustomerDetail = new CustomerDetail
                             {
-                                CustomerName = reader["CustomerName"].ToString()!,
-                                CustomerCode = reader["CustomerCode"].ToString()!,
-                                Speciality = reader["CustomerSpeciality"].ToString()!,
-                                City = reader["CustomerCity"].ToString()!
+                                CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                CustomerCode = reader.TryGetValue<string>("CustomerCode"),
+                                Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                City = reader.TryGetValue<string>("CustomerCity")
                             };
-                            das.Honorarium = (decimal)reader["Honorarium"];
-                            das.AcademicSpeciality = reader["AcademicSpeciality"].ToString()!;
-                            das.Beneficiary = reader["Beneficiary"].ToString()!;
-                            das.PaymentMode = reader["PaymentMode"].ToString();
-                            das.CreatedOn = (DateTime)reader["CreatedOn"];
+                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+                            das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
+                            das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
+                            int paymentModeValue = reader.TryGetValue<int>("PaymentMode");
+                            
+                            switch (paymentModeValue)
+                            {
+                                case 0:
+                                    das.PaymentMode = enPaymentMode.Online.ToString();
+                                    break;
+                                case 1:
+                                    das.PaymentMode = enPaymentMode.Cheque.ToString();
+                                    break;
+                                default:
+                                    das.PaymentMode = "";
+                                    break;
+                            }
+                            das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                         }
                     }
                 }
@@ -382,7 +390,7 @@ namespace CRM_V5_API.Models.DAS
         {
             foreach (Quotation quotation in quotations)
             {
-                var file = SaveImageWeb(quotation.File);
+                var file = FileHelper.SaveImageWeb(quotation.File);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -401,69 +409,6 @@ namespace CRM_V5_API.Models.DAS
                     con.Close();
                 }
             }
-        }
-
-        public string SaveImage(string base64ImageData)
-        {
-            if (base64ImageData == null)
-                return string.Empty;
-
-            byte[] imageData = Convert.FromBase64String(base64ImageData);
-
-            string fileName = $"{Guid.NewGuid()}.jpeg";
-            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);
-
-            File.WriteAllBytes(filePath, imageData);
-            return filePath;
-        }
-
-        public string SaveImageWeb(string base64ImageData)
-        {
-            if (base64ImageData == null)
-                return string.Empty;
-
-            string mimeType = GetImageFormat(base64ImageData);
-            byte[] imageData = Convert.FromBase64String(base64ImageData.Split(",")[1]);
-
-            string fileName = $"{Guid.NewGuid()}.{mimeType}";
-            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);
-
-            File.WriteAllBytes(filePath, imageData);
-            return filePath;
-        }
-
-        static string GetImageFormat(string image)
-        {
-            Regex regex = new Regex(@"^data:image/([a-z]+);base64,");
-            Match match = regex.Match(image);
-            if (match.Success)
-            {
-                return match.Groups[1].Value;
-            }
-            else
-            {
-                return null;
-            }
-        }
-
-        public static string ImageToBase64(string imagePath)
-        {
-            if (File.Exists(imagePath))
-            {
-                byte[] imageBytes = File.ReadAllBytes(imagePath);
-                string fileName = imagePath.Split("\\")[8];
-                fileName = fileName.Split(".")[1];
-
-                string extention = $"data:image/{fileName};base64,";
-                string base64String = Convert.ToBase64String(imageBytes);
-
-                return extention + base64String;
-            }
-            else
-            {
-                return "";
-            }
-
         }
 
 
@@ -542,34 +487,34 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_FilterDAS das = new GET_DAS_DD_FilterDAS();
-                            das.DASID = reader.IsDBNullOrEmpty<int>("DasId");
-                            das.ProjectId = reader.IsDBNullOrEmpty<int>("ProjectId");
-                            das.CreatedOn = reader.IsDBNullOrEmpty<DateTime>("CreatedOn");
+                            das.DASID = reader.TryGetValue<int>("DasId");
+                            das.ProjectId = reader.TryGetValue<int>("ProjectId");
+                            das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                            das.CreatedRole = reader.IsDBNullOrEmpty<string>("CreatedRole");
-                            das.CreatedBy = reader.IsDBNullOrEmpty<string>("CreatedBy");
-                            das.CreaterEmployeeStatus = reader.IsDBNullOrEmpty<string>("CreaterEmployeeStatus");
-                            das.TerritoryName = reader.IsDBNullOrEmpty<string>("Territory");
-                            das.Team = reader.IsDBNullOrEmpty<string>("Team");
-                            das.Doctor = reader.IsDBNullOrEmpty<string>("Doctor");
-                            das.City = reader.IsDBNullOrEmpty<string>("City");
-                            das.AcademicService = reader.IsDBNullOrEmpty<string>("AcademicService");
-                            das.NoOfInstallement = reader.IsDBNullOrEmpty<int>("NoOfInstallement");
-                            das.MonthlyInstallments = reader.IsDBNullOrEmpty<decimal>("MonthlyInstallments");
-                            das.DASDuration = reader.IsDBNullOrEmpty<int>("DASDuration");
-                            das.Honorarium = reader.IsDBNullOrEmpty<decimal>("Honorarium");
-                            das.LastApprovedBy = reader.IsDBNullOrEmpty<string>("LastApprovedBy");
-                            das.LastApprovedOn = reader.IsDBNullOrEmpty<DateTime>("LastApprovedOn");
+                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
+                            das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
+                            das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
+                            das.TerritoryName = reader.TryGetValue<string>("Territory");
+                            das.Team = reader.TryGetValue<string>("Team");
+                            das.Doctor = reader.TryGetValue<string>("Doctor");
+                            das.City = reader.TryGetValue<string>("City");
+                            das.AcademicService = reader.TryGetValue<string>("AcademicService");
+                            das.NoOfInstallement = reader.TryGetValue<int>("NoOfInstallement");
+                            das.MonthlyInstallments = reader.TryGetValue<decimal>("MonthlyInstallments");
+                            das.DASDuration = reader.TryGetValue<int>("DASDuration");
+                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+                            das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
+                            das.LastApprovedOn = reader.TryGetValue<DateTime>("LastApprovedOn");
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
-                            string productId = reader.IsDBNullOrEmpty<string>("ProductId");
+                            string productId = reader.TryGetValue<string>("ProductId");
                             Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
                             if (product == null)
                             {
                                 product = new Products
                                 {
-                                    ProductId = reader.IsDBNullOrEmpty<string>("ProductId"),
-                                    Product = reader.IsDBNullOrEmpty<string>("Product")
+                                    ProductId = reader.TryGetValue<string>("ProductId"),
+                                    Product = reader.TryGetValue<string>("Product")
                                 };
                                 das.products.Add(product);
                                 das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
@@ -666,38 +611,42 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_UserWise das = new GET_DAS_DD_UserWise();
-                            das.DASID = (int)reader["DASId"];
-                            das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ? DateTime.Parse("01/01/1999") : (DateTime)reader["CreatedOn"];
-                            das.CreatedBy = reader["CreatedBy"].ToString()!;
-                            //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;
-                            das.CreaterEmployeeStatus = reader["CreaterEmployeeStatus"].ToString()!;
+                            das.DASID = reader.TryGetValue<int>("DASId");
+                            das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
+                            das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
+
+                            //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;                            
+                            das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                            das.CreatedRole = reader["CreatedRole"].ToString()!;
-                            das.Territory = reader["Territory"].ToString()!;
-                            das.Team = reader["Team"].ToString()!;
-                            das.Doctor = reader["Doctor"].ToString()!;
-                            das.DoctorId = reader["DoctorId"].ToString()!;
-                            das.City = reader["City"].ToString()!;
-                            das.AcademicService = reader["AcademicService"].ToString()!;
-                            das.NoOfInstallement = (int)reader["NoOfInstallement"];
-                            das.MonthlyInstallments = (decimal)reader["MonthlyInstallments"];
-                            das.DASDuration = (int)reader["DASDuration"];
-                            das.Honorarium = (decimal)reader["Honorarium"];
-                            das.TerritoryId = reader["TerritoryId"].ToString()!;
-                            das.TeamId = reader["TeamId"].ToString()!;
+
+                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
+                            das.Territory = reader.TryGetValue<string>("Territory");
+                            das.Team = reader.TryGetValue<string>("Team");
+                            das.Doctor = reader.TryGetValue<string>("Doctor");
+                            das.DoctorId = reader.TryGetValue<string>("DoctorId");
+                            das.City = reader.TryGetValue<string>("City");
+                            das.AcademicService = reader.TryGetValue<string>("AcademicService");
+                            das.NoOfInstallement = reader.TryGetValue<int>("NoOfInstallement");
+                            das.MonthlyInstallments = reader.TryGetValue<decimal>("MonthlyInstallments");
+                            das.DASDuration = reader.TryGetValue<int>("DASDuration");
+                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+
+
+                            das.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                            das.TeamId = reader.TryGetValue<string>("TeamId");                            
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
-                            das.LastApprovedBy = reader["LastApprovedBy"].ToString()!;
-                            das.LastApprovedOn = reader.IsDBNull(reader.GetOrdinal("LastApprovedOn")) ? DateTime.Parse("01/01/1999") : (DateTime)reader["LastApprovedOn"];
+                            das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
+                            das.LastApprovedOn = reader.TryGetValue<DateTime>("LastApprovedOn");
 
-                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
+                            string productId = reader.TryGetValue<string>("ProductId");
                             Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
                             if (product == null)
                             {
                                 product = new Products
                                 {
-                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId")),
-                                    Product = reader.IsDBNull(reader.GetOrdinal("Product")) ? "" : reader.GetString(reader.GetOrdinal("Product")),
+                                    ProductId = reader.TryGetValue<string>("ProductId") ,
+                                    Product = reader.TryGetValue<string>("Product"),
                                 };
                                 das.products.Add(product);
                                 das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
@@ -764,10 +713,10 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             ProductSales productData = new ProductSales();
-                            productData.Units = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : Convert.ToDecimal(reader["Units"]);
-                            productData.Rate = reader.IsDBNull(reader.GetOrdinal("Rate")) ? 0 : Convert.ToDecimal(reader["Rate"]);
-                            productData.Months = reader.IsDBNull(reader.GetOrdinal("Month")) ? 0 : Convert.ToInt32(reader["Month"]);
-                            productData.Year = reader.IsDBNull(reader.GetOrdinal("Year")) ? 0 : Convert.ToInt32(reader["Year"]);
+                            productData.Units = reader.TryGetValue<decimal>("Units") ;
+                            productData.Rate = reader.TryGetValue<decimal>("Rate");
+                            productData.Months = reader.TryGetValue<int>("Month") ;
+                            productData.Year = reader.TryGetValue<int>("Year");
                             productData.ProductId = ProductId;
                             productList.Add(productData);
                         }
@@ -794,7 +743,7 @@ namespace CRM_V5_API.Models.DAS
 
                 while (reader.Read())
                 {
-                    string bankName = reader["BankName"].ToString();
+                    string bankName = reader.TryGetValue<string>("BankName");
                     bankNames.Add(bankName);
                 }
                 reader.Close();
@@ -917,7 +866,7 @@ namespace CRM_V5_API.Models.DAS
     public class GET_DAS_DD_DAS
     {
         public string TerritoryId { get; set; } = string.Empty;
-        public string TeamId { get; set; } = string.Empty;
+        public string TeamId { get; set; } 
         public string TeamName { get; set; } = string.Empty;
         public string SPO_Name { get; set; } = string.Empty;
         public CustomerDetail CustomerDetail { get; set; }
@@ -937,6 +886,22 @@ namespace CRM_V5_API.Models.DAS
         public decimal Amount { get; set; }
         public bool IsRecommended { get; set; }
         public string File { get; set; }
+    }
+
+    public class GET_DAS_DD_DAS_BY_ID
+    {
+        public int TerritoryId { get; set; }
+        public int TeamId { get; set; }
+        public string TeamName { get; set; } = string.Empty;
+        public string SPO_Name { get; set; } = string.Empty;
+        public CustomerDetail CustomerDetail { get; set; }
+        public string AcademicSpeciality { get; set; } = string.Empty;
+        public DateTime CreatedOn { get; set; }
+        public decimal Honorarium { get; set; }
+        public string Beneficiary { get; set; } = string.Empty;
+        public int PaymentMode { get; set; }
+        public enProjectStatus ProjectStatusId { get; set; }
+        public int DasId { get; set; }        
     }
 
 

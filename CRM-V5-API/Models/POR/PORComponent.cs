@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Helper;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,6 @@ namespace CRM_V5_API.Models.POR
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
 
-        private readonly ILogger<PORComponent> _logger;
         public PORComponent(IConfiguration configuration)
         {
             string connectionString = configuration.GetConnectionString("ConnectionString");
@@ -62,19 +62,20 @@ namespace CRM_V5_API.Models.POR
                         {
                             pendingPORData pendingData = new pendingPORData();
 
-                            pendingData.DasId = Convert.ToInt32(reader["DASId"]);
-                            pendingData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                            pendingData.TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                            pendingData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                            pendingData.TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                            pendingData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                            pendingData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                            pendingData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                            pendingData.Brick = reader.IsDBNull(reader.GetOrdinal("Brick")) ? null : reader.GetString(reader.GetOrdinal("Brick"));
-                            pendingData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                            pendingData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
+                            pendingData.DasId = reader.TryGetValue<int>("DASId");
+                            pendingData.TeamId = reader.TryGetValue<int>("TeamId");
+                            pendingData.TeamName = reader.TryGetValue<string>("TeamName");
+                            pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                            pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
+                            pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
+                            pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
+                            pendingData.City = reader.TryGetValue<string>("CustomerCity");
+                            pendingData.Brick = reader.TryGetValue<string>("Brick");
+                            pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                            pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+
                             pendingData.ProofRequiredSince = DateTime.MinValue;
-                            pendingData.noOfMonths = Convert.ToInt32(reader["NoofMonths"]);
+                            pendingData.noOfMonths = reader.TryGetValue<int>("NoofMonths");
                             pendingData.Count = uploadedProofCount(pendingData.DasId);
 
                             pendingSinglePORs.Add(pendingData);
@@ -99,7 +100,7 @@ namespace CRM_V5_API.Models.POR
                 SqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
                 {
-                    count = reader["UploadConset"] == DBNull.Value ? 0 : Convert.ToInt32(reader["UploadConset"]);
+                    count = reader.TryGetValue<int>("UploadConset");
                 }
             }
             return count;
@@ -109,7 +110,6 @@ namespace CRM_V5_API.Models.POR
         public DAS_SINGLE_POR_INSERT InsertSinglePOR(DAS_SINGLE_POR_INSERT request, int type, int empId, string empRole, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            DASComponent dc = new DASComponent(_configuration);
             string insertQuery = string.Empty;
 
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -120,7 +120,7 @@ namespace CRM_V5_API.Models.POR
                     insertQuery = "DD_SP_InsertProofofReceipt";
                     SqlCommand cmd = new SqlCommand(insertQuery, con);
                     cmd.CommandType = CommandType.StoredProcedure;
-                    var file = dc.SaveImage(request.UploadProof);
+                    var file = FileHelper.SaveImage(request.UploadProof);
 
                     cmd.Parameters.AddWithValue("@Upload", file);
                     cmd.Parameters.AddWithValue("@DasId", request.Das_ID);
@@ -181,7 +181,6 @@ namespace CRM_V5_API.Models.POR
         public DAS_MULTIPLE_POR_INSERT InsertMultiplePOR(DAS_MULTIPLE_POR_INSERT request, int type, int empId, string empRole, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            DASComponent dc = new DASComponent(_configuration);
             string insertQuery = string.Empty;
 
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -196,7 +195,7 @@ namespace CRM_V5_API.Models.POR
                     {
                         foreach (var item in request.UploadProofs)
                         {
-                            var file = dc.SaveImage(item);
+                            var file = FileHelper.SaveImage(item);
                             cmd.Parameters.AddWithValue("@Upload", file);
                             cmd.Parameters.AddWithValue("@DasId", request.Das_ID);
                             cmd.Parameters.AddWithValue("@StatusId", status);
@@ -229,100 +228,7 @@ namespace CRM_V5_API.Models.POR
             }
             return request;
         }
-        public List<UploadedPORData> GetUploadData(int type)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
-            string query = string.Empty;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                con.Open();
-                query = "DD_SP_GetProofOfReceiptData";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    if (type == (int)enPORType.UploadPOR)
-                        cmd.Parameters.AddWithValue("@ProofType", type);
-                    else if (type == (int)enPORType.RefusedPOR)
-
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                UploadedPORData pendingData = new UploadedPORData();
-
-                                pendingData.DasId = Convert.ToInt32(reader["DASId"]);
-                                pendingData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                                pendingData.TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                                pendingData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                                pendingData.TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                                pendingData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                                pendingData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                                pendingData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                                pendingData.Brick = reader.IsDBNull(reader.GetOrdinal("Brick")) ? null : reader.GetString(reader.GetOrdinal("Brick"));
-                                pendingData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                                pendingData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                                pendingData.UploadedOn = reader.IsDBNull(reader.GetOrdinal("uploadedOn")) ? DateTime.MinValue : Convert.ToDateTime(reader["uploadedOn"]);
-                                pendingData.ProofUploaded = reader.IsDBNull(reader.GetOrdinal("uploadedOn")) ? DateTime.MinValue : Convert.ToDateTime(reader["uploadedOn"]);
-                                pendingData.Message = "Digital Signature of the doctor";
-                                pendingData.Image = reader.IsDBNull(reader.GetOrdinal("Proof")) ? null : reader.GetString(reader.GetOrdinal("Proof"));
-
-
-                                pendingSinglePORs.Add(pendingData);
-                            }
-                        }
-                }
-            }
-            return pendingSinglePORs;
-        }
-
-        public List<UploadedPORData> GetRefusedData(int type)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
-            string query = string.Empty;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                con.Open();
-                query = "DD_SP_GetProofOfReceiptData";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@ProofType", type);
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            UploadedPORData pendingData = new UploadedPORData();
-
-                            pendingData.DasId = Convert.ToInt32(reader["DASId"]);
-                            pendingData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                            pendingData.TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                            pendingData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                            pendingData.TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                            pendingData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                            pendingData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                            pendingData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                            pendingData.Brick = reader.IsDBNull(reader.GetOrdinal("Brick")) ? null : reader.GetString(reader.GetOrdinal("Brick"));
-                            pendingData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                            pendingData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                            pendingData.UploadedOn = reader.IsDBNull(reader.GetOrdinal("uploadedOn")) ? DateTime.MinValue : Convert.ToDateTime(reader["uploadedOn"]);
-                            pendingData.ProofUploaded = reader.IsDBNull(reader.GetOrdinal("uploadedOn")) ? DateTime.MinValue : Convert.ToDateTime(reader["uploadedOn"]);
-                            pendingData.Message = "Digital Signature of the doctor";
-                            pendingData.Refusal = reader.IsDBNull(reader.GetOrdinal("Proof")) ? null : reader.GetString(reader.GetOrdinal("Proof"));
-
-
-                            pendingSinglePORs.Add(pendingData);
-                        }
-                    }
-                }
-            }
-            return pendingSinglePORs;
-        }
-
+      
         public List<UploadedPORData> GetProofOfReceiptData(int type)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -344,29 +250,32 @@ namespace CRM_V5_API.Models.POR
                         {
                             UploadedPORData pendingData = new UploadedPORData();
 
-                            pendingData.DasId = Convert.ToInt32(reader["DASId"]);
-                            pendingData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                            pendingData.TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                            pendingData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                            pendingData.TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                            pendingData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                            pendingData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                            pendingData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                            pendingData.Brick = reader.IsDBNull(reader.GetOrdinal("Brick")) ? null : reader.GetString(reader.GetOrdinal("Brick"));
-                            pendingData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                            pendingData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                            pendingData.UploadedOn = reader.IsDBNull(reader.GetOrdinal("uploadedOn")) ? DateTime.MinValue : Convert.ToDateTime(reader["uploadedOn"]);
-                            pendingData.ProofUploaded = reader.IsDBNull(reader.GetOrdinal("uploadedOn")) ? DateTime.MinValue : Convert.ToDateTime(reader["uploadedOn"]);
-                            pendingData.Message = "Digital Signature of the doctor";
 
+                            pendingData.DasId = reader.TryGetValue<int>("DASId");
+                            pendingData.TeamId = reader.TryGetValue<int>("TeamId");
+                            pendingData.TeamName = reader.TryGetValue<string>("TeamName");
+                            pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                            pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
+                            pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
+                            pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
+                            pendingData.City = reader.TryGetValue<string>("CustomerCity");
+                            pendingData.Brick = reader.TryGetValue<string>("Brick");
+                            pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                            pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            pendingData.UploadedOn = reader.TryGetValue<DateTime>("uploadedOn");
+                            pendingData.ProofUploaded = reader.TryGetValue<DateTime>("uploadedOn");
+                            pendingData.Message = "Digital Signature of the doctor";
                             if (type == (int)enPORType.UploadPOR)
                             {
-                                pendingData.Image = reader.IsDBNull(reader.GetOrdinal("Proof")) ? null : reader.GetString(reader.GetOrdinal("Proof"));
+                                pendingData.Image = reader.TryGetValue<string>("Proof");
+                                pendingData.Image = FileHelper.ImageToBase64(pendingData.Image);
                             }
                             else if (type == (int)enPORType.RefusedPOR)
-                            {
-                                pendingData.Refusal = reader.IsDBNull(reader.GetOrdinal("Proof")) ? null : reader.GetString(reader.GetOrdinal("Proof"));
+                            {                                
+                                pendingData.Refusal = reader.TryGetValue<string>("Proof");
                             }
+
+
 
                             pendingSinglePORs.Add(pendingData);
                         }

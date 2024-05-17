@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Reflection.Emit;
 using System.Text.RegularExpressions;
+using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using Softronic.ERP.DbCommon;
@@ -564,8 +565,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     TL.Add(new TerritoryList()
                     {
-                        TerritoryID = TeamAndTerritoryDataReader["TerritoryID"].ToString(),
-                        TerritoryName = TeamAndTerritoryDataReader["TerritoryName"].ToString()
+                        TerritoryID = TeamAndTerritoryDataReader.TryGetValue<string>("TerritoryID"),
+                        TerritoryName = TeamAndTerritoryDataReader.TryGetValue<string>("TerritoryName")
                     });
                 }
 
@@ -590,10 +591,10 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 if (SPODetailsReader.Read())
                 {
-                    spoData.TerritoryId = SPODetailsReader["TerritoryID"].ToString();
-                    spoData.SPOEmpCode = SPODetailsReader["SPOEmpCode"].ToString();
-                    spoData.SPOId = SPODetailsReader["AllSPOID"].ToString();
-                    spoData.SPOName = SPODetailsReader["AllSPO"].ToString();
+                    spoData.TerritoryId = SPODetailsReader.TryGetValue<string>("TerritoryID");
+                    spoData.SPOEmpCode = SPODetailsReader.TryGetValue<string>("SPOEmpCode");
+                    spoData.SPOId = SPODetailsReader.TryGetValue<string>("AllSPOID");
+                    spoData.SPOName = SPODetailsReader.TryGetValue<string>("AllSPO");
                 }
 
                 SPODetailsReader.Close();

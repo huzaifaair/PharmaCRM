@@ -32,33 +32,22 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         [HttpPost("CreateVendorQuotationForWeb")]
         public IActionResult CreateVendorQuotationForWeb([FromBody] List<VendorQuotation> vendorQuotation)
         {
-            try
+            VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (vendorQuotation != null && !string.IsNullOrEmpty(prefix))
-                {
-                    var vendorData = VQC.CreateVendorQuotation(vendorQuotation);
-                    if (vendorData != null)
-                        return Ok(new
-                        {
-                            response = vendorData,
-                            successMessage = ConstantMessages.CREATE_VENDOR_SUCCESS
-                        });
-                    else
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_VENDOR_FAILED);
-                }
+                var vendorData = VQC.CreateVendorQuotation(vendorQuotation);
+                if (vendorData != null)
+                    return Ok(new
+                    {
+                        response = vendorData,
+                        successMessage = ConstantMessages.CREATE_VENDOR_SUCCESS
+                    });
                 else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                }
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_VENDOR_FAILED);
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -66,75 +55,52 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         [HttpPut("UpdateVendorQuotationForWeb")]
         public IActionResult UpdateVendorQuotationForWeb(int Id, VendorQuotation vendorQuotation)
         {
-            try
+            VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (!string.IsNullOrEmpty(prefix))
+                if (vendorQuotation != null)
                 {
-                    if (vendorQuotation != null)
-                    {
-                        var vendorData = VQC.UpdateVendorQuotation(Id, vendorQuotation);
+                    var vendorData = VQC.UpdateVendorQuotation(Id, vendorQuotation);
 
-                        if (vendorData != null)
-                            return Ok(new
-                            {
-                                response = vendorData,
-                                successMessage = ConstantMessages.UPDATE_VENDOR_SUCCESS
-                            });
-                        else
-                            return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_VENDOR_FAILED);
-                    }
+                    if (vendorData != null)
+                        return Ok(new
+                        {
+                            response = vendorData,
+                            successMessage = ConstantMessages.UPDATE_VENDOR_SUCCESS
+                        });
                     else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                    }
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_VENDOR_FAILED);
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
-
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
             }
         }
 
         [HttpPost("DeleteVendorQuotationForWeb")]
         public IActionResult DeleteVendorQuotationForWeb(int Id)
         {
-            try
+            VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (!string.IsNullOrEmpty(prefix))
-                {
-                    var response = VQC.DeleteVendorQuotation(Id);
-                    if (response != null)
-                        return Ok(new
-                        {
-                            response = response,
-                            successMessage = ConstantMessages.DELETE_VENDOR_SUCCESS
-                        });
-                    else
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_VENDOR_FAILED);
-                }
+                var response = VQC.DeleteVendorQuotation(Id);
+                if (response != null)
+                    return Ok(new
+                    {
+                        response = response,
+                        successMessage = ConstantMessages.DELETE_VENDOR_SUCCESS
+                    });
                 else
-                {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
-                }
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_VENDOR_FAILED);
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
             }
         }
 
@@ -142,65 +108,45 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         [HttpGet("GetVendorQuotationByDasId")]
         public IActionResult GetVendorQuotationByDasId(int Id)
         {
-            try
+            _logger.LogInformation("Starts Here GetVendorQuotationByDasId" + DateTime.Now);
+            VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+            if (Id > 0 && !string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                _logger.LogInformation("Starts Here GetVendorQuotationByDasId" +  DateTime.Now);
-                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);                
-                if ( Id >0 && !string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))                    
+                var venderData = VQC.GetVendorQuotationsByDasId(Id);
+                if (venderData != null)
                 {
-                    var venderData = VQC.GetVendorQuotationsByDasId(Id);
-                    if (venderData != null)
-                    {
-                        return Ok(venderData);
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                    }
+                    return Ok(venderData);
                 }
                 else
                 {
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
-
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogError(ex.Message);
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
         [HttpPut("UpdateAccountTitleByDasId")]
         public IActionResult UpdateAccountTitleByDasId(int Id,string AccountTitle)
         {
-            try
+            VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (Id > 0 && !string.IsNullOrEmpty(prefix))
+                var venderData = VQC.UpdateAccountTile(Id, AccountTitle);
+                if (venderData != null)
                 {
-                    var venderData = VQC.UpdateAccountTile(Id, AccountTitle);
-                    if (venderData != null)
-                    {
-                        return Ok(ConstantMessages.UPDATE_ACCOUNT_SUCCESS);
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_ACCOUNT_FAILED);
-                    }
+                    return Ok(ConstantMessages.UPDATE_ACCOUNT_SUCCESS);
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UNAUTHORIZED_ACCESS);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_ACCOUNT_FAILED);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UNAUTHORIZED_ACCESS);
             }
         }
 
@@ -208,34 +154,21 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         [HttpGet("ShowAllDas")]
         public IActionResult ShowAllDas(int en)
         {
-            try
+            VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
-
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-                if (!string.IsNullOrEmpty(prefix))
-                {
-                    var getQuotationData = vendorQuotation.ShowAllDAS(en);
-                    if (getQuotationData != null)
-                        return Ok(new
-                        {
-                            response = getQuotationData
-                        });
-                    else
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_ACADEMICSERVICE_FAILED);
-                }
+                var getQuotationData = vendorQuotation.ShowAllDAS(en);
+                if (getQuotationData != null)
+                    return Ok(new
+                    {
+                        response = getQuotationData
+                    });
                 else
-                {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
-                }
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_ACADEMICSERVICE_FAILED);
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
             }
         }
 

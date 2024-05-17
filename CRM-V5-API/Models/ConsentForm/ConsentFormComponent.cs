@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Claims;
+using CRM_V5_API.Helper;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
@@ -49,18 +50,18 @@ namespace CRM_V5_API.Models.ConsentForm
                         while (reader.Read())
                         {
                             GetConsentFormPolicyData pendingConsentData = new GetConsentFormPolicyData();
-                            pendingConsentData.DasId = Convert.ToInt32(reader["DASId"]);
-                            pendingConsentData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                            pendingConsentData.Team = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                            pendingConsentData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                            pendingConsentData.Territory = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                            pendingConsentData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                            pendingConsentData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                            pendingConsentData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                            pendingConsentData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                            pendingConsentData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                            pendingConsentData.TitleOfAccount = reader.IsDBNull(reader.GetOrdinal("TitleofAccount")) ? null : reader.GetString(reader.GetOrdinal("TitleofAccount"));
-
+                            pendingConsentData.DasId = reader.TryGetValue<int>("DASId");
+                            pendingConsentData.TeamId = reader.TryGetValue<int>("TeamId");
+                            pendingConsentData.Team = reader.TryGetValue<string>("TeamName");
+                            pendingConsentData.TerritoryId = reader.TryGetValue<int>("TerritoryId");
+                            pendingConsentData.Territory = reader.TryGetValue<string>("TerritoryName");
+                            pendingConsentData.SPO = reader.TryGetValue<string>("SPO_Name");
+                            pendingConsentData.CustomerName = reader.TryGetValue<string>("CustomerName");
+                            pendingConsentData.City = reader.TryGetValue<string>("CustomerCity");
+                            pendingConsentData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                            pendingConsentData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            pendingConsentData.TitleOfAccount = reader.TryGetValue<string>("TitleofAccount");
+                            
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
                                 int beneficiaryValue = reader.GetOrdinal("Beneficiary");
@@ -112,7 +113,6 @@ namespace CRM_V5_API.Models.ConsentForm
         public ConsentForm InsertConsentForm(ConsentForm request, int type, int empId, string empRole, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            DASComponent dc = new DASComponent(_configuration);
             string insertQuery = string.Empty;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -122,7 +122,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     insertQuery = "DD_SP_InsertConsentUpload";
                     SqlCommand cmd = new SqlCommand(insertQuery, con);
                     cmd.CommandType = CommandType.StoredProcedure;
-                    var file = dc.SaveImage(request.uploadConsent);
+                    var file = FileHelper.SaveImage(request.uploadConsent);
 
                     cmd.Parameters.AddWithValue("@Upload", file);
                     cmd.Parameters.AddWithValue("@DasId", request.DasId);
@@ -201,19 +201,19 @@ namespace CRM_V5_API.Models.ConsentForm
                         {
                             ConsentFormPolicyData refusedData = new ConsentFormPolicyData();
 
-                            refusedData.DasId = Convert.ToInt32(reader["DASId"]);
-                            refusedData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                            refusedData.Team = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                            refusedData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                            refusedData.Territory = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                            refusedData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                            refusedData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                            refusedData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                            refusedData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                            refusedData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                            refusedData.Refusual = reader.IsDBNull(reader.GetOrdinal("Refusal")) ? null : reader.GetString(reader.GetOrdinal("Refusal"));
-                            refusedData.AcknowledgedBy = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
-                            refusedData.ConsentRefusedOn = reader.IsDBNull(reader.GetOrdinal("RefusalDate")) ? DateTime.MinValue : Convert.ToDateTime(reader["RefusalDate"]);
+                            refusedData.DasId = reader.TryGetValue<int>("DASId");
+                            refusedData.TeamId = reader.TryGetValue<int>("TeamId");
+                            refusedData.Team = reader.TryGetValue<string>("TeamName");
+                            refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                            refusedData.Territory = reader.TryGetValue<string>("TerritoryName");
+                            refusedData.SPO = reader.TryGetValue<string>("SPO_Name");
+                            refusedData.CustomerName = reader.TryGetValue<string>("CustomerName");
+                            refusedData.City = reader.TryGetValue<string>("CustomerCity");
+                            refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                            refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            refusedData.Refusual = reader.TryGetValue<string>("Refusal");
+                            refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
+                            refusedData.ConsentRefusedOn = reader.TryGetValue<DateTime>("RefusalDate");
 
                             ConsentData.Add(refusedData);
                         }
@@ -244,20 +244,20 @@ namespace CRM_V5_API.Models.ConsentForm
                         {
                             ConsentFormPolicyData refusedData = new ConsentFormPolicyData();
 
-                            refusedData.DasId = Convert.ToInt32(reader["DASId"]);
-                            refusedData.TeamId = Convert.ToInt32(reader["TeamId"]);
-                            refusedData.Team = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
-                            refusedData.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetInt32(reader.GetOrdinal("TerritoryId")).ToString();
-                            refusedData.Territory = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
-                            refusedData.SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name"));
-                            refusedData.CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName"));
-                            refusedData.City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"));
-                            refusedData.HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : (decimal)reader["Honorarium"];
-                            refusedData.DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : Convert.ToDateTime(reader["DataEntryDateTime"]);
-                            refusedData.UploadConsent = reader.IsDBNull(reader.GetOrdinal("UploadConsent")) ? null : reader.GetString(reader.GetOrdinal("UploadConsent"));
-                            refusedData.AcknowledgedBy = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
+                            refusedData.DasId = reader.TryGetValue<int>("DASId");
+                            refusedData.TeamId = reader.TryGetValue<int>("TeamId");
+                            refusedData.Team = reader.TryGetValue<string>("TeamName");
+                            refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                            refusedData.Territory = reader.TryGetValue<string>("TerritoryName");
+                            refusedData.SPO = reader.TryGetValue<string>("SPO_Name");
+                            refusedData.CustomerName = reader.TryGetValue<string>("CustomerName");
+                            refusedData.City = reader.TryGetValue<string>("CustomerCity");
+                            refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                            refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
+                            refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
                             refusedData.ConsentReceived = null;
-
+                            
                             ConsentData.Add(refusedData);
                         }
                     }
@@ -366,10 +366,10 @@ namespace CRM_V5_API.Models.ConsentForm
                     while (reader.Read())
                     {
                         employeeData emp = new employeeData();
-                        emp.EmpId = Convert.ToInt32(reader["EmpId"]);
-                        emp.Name = reader["Name"].ToString();
-                        emp.Email = reader["Email"].ToString();
-                        emp.Designation = reader["Designation"].ToString();
+                        emp.EmpId = reader.TryGetValue<int>("EmpId");
+                        emp.Name = reader.TryGetValue<string>("Name");
+                        emp.Email = reader.TryGetValue<string>("Email");
+                        emp.Designation = reader.TryGetValue<string>("Designation");
 
                         empData.Add(emp);
                     }
@@ -400,11 +400,11 @@ namespace CRM_V5_API.Models.ConsentForm
             {
                 while (reader.Read())
                 {
-                    employeeData emp = new employeeData();
-                    emp.EmpId = Convert.ToInt32(reader["EmpId"]);
-                    emp.Name = reader["Name"].ToString();
-                    emp.Designation = reader["Designation"].ToString();
-
+                    employeeData emp = new employeeData();                   
+                    emp.EmpId = reader.TryGetValue<int>("EmpId");
+                    emp.Name = reader.TryGetValue<string>("Name");
+                    emp.Designation = reader.TryGetValue<string>("Designation");
+                    
                     empData.Add(emp);
                 }
             }
@@ -512,7 +512,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string Team { get; set; }
-        public string TerritoryId { get; set; }
+        public int TerritoryId { get; set; }
         public string Territory { get; set; }
         public string SPO { get; set; }
         public string CustomerName { get; set; }

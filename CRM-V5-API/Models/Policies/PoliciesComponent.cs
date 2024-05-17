@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Helper;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Ocsp;
@@ -248,9 +249,9 @@ namespace CRM_V5_API.Models.Policies
                 while (reader.Read())
                 {
 
-                    policy.Settings = reader["Settings"].ToString();
-                    policy.EditBy = reader["Name"].ToString();
-                    policy.EditOn = Convert.ToDateTime(reader["DataEntryEditDateTime"]);
+                    policy.Settings = reader.TryGetValue<string>("Settings");
+                    policy.EditBy = reader.TryGetValue<string>("Name");
+                    policy.EditOn = reader.TryGetValue<DateTime>("DataEntryEditDateTime");
                 }
                 reader.Close();
             }
