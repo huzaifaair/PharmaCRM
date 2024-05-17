@@ -180,7 +180,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
                 {
                     var policies = new PoliciesComponent(_configuration).GetPoliciesbyId(9);
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies);
+                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies.Settings);
                     var response = new
                     {
                         Result = result,

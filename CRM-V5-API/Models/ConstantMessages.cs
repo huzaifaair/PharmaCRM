@@ -126,5 +126,9 @@
         public static readonly string UPDATE_FAILURE = "Unable to update Record!";
         public static readonly string NO_RECORD = "No Record Available!";
         public static readonly string FOUND_RECORD = "Record Fetched Successully";
+
+
+        public static readonly string CREATE_POR_SUCCESS = "Das Proof of receipt has been created successfully.";
+
     }
 }

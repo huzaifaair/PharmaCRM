@@ -113,11 +113,12 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
     Designation NVARCHAR(50) NULL,
     PersonName NVARCHAR(50) NULL,
     DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
-	IsAckowledge bit NOT NULL,
-    IsTitleOfAccount bit NOT NULL,
-    AcknowledgedBy VARCHAR(50) NOT NULL,
-    AcknowledgedOn DATETIME NOT NULL,
-	TitleOfAccount NVARCHAR(50) NOT NULL
+	IsAckowledge bit  NULL,
+    IsTitleOfAccount bit NULL,
+    AcknowledgedBy VARCHAR(50) NULL,
+    AcknowledgedOn DATETIME NULL,
+	TitleOfAccount NVARCHAR(50) NULL,
+	UploadedOn Datetime NULL
 );
 GO
 
@@ -225,8 +226,24 @@ ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] ADD  CONSTRAINT [DF_DAS_DD_AnnualB
 GO
 
 
+-- added by:  Muhammad Shoaib on 15 May 24 ---
+CREAtE TABLE DAS_DD_InsertProofOfReceipt
+(
+  Id INT PRIMARY KEY IDENTITY(1, 1),
+  UploadConsent NVARCHAR(MAX) NULL,
+  Refusal NVARCHAR(MAX) NULL,
+  EmpId INT,
+  Designation NVARCHAR(50) NULL,
+  PersonName NVARCHAR(50) NULL,
+  DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+  IsAckowledge bit NULL,
+  AcknowledgedBy VARCHAR(50) NULL,
+  AcknowledgedOn DATETIME NULL,
+  UploadedOn Datetime NULL
+)
 
 
+GO
 
 
 --Stored Procedures QUERY 
@@ -556,7 +573,7 @@ GO
 
 -- added by : Muhammad Shoaib on 17 April 2024
 
-CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary	
+CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary			
 	@nsType int = 0
 AS 
 BEGIN
@@ -568,32 +585,29 @@ BEGIN
 
 		FROM DAS_DD_DASProject das
 		INNER JOIN SS_Team t ON das.TeamId = t.TeamId
-		INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-		INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
 		INNER JOIN DAS_DD_InsertConsentPolicy cf  ON das.DASId = cf.DAS_ID AND das.ProjectStatusId = 3 AND cf.Refusal IS NOT NULL
+		INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
+		INNER JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code
 		INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
 	END
 
 	ELSE
 	BEGIN
 
-
-		SELECT das.DASId, das.SPO_Name, das.CustomerName,das.CustomerCity,das.TerritoryId,das.TeamId,t.Name as TeamName,tr.TerritoryName, das.Honorarium ,cf.UploadConsent,
-		trans.DataEntryDateTime , em.Name
+		SELECT das.DASId, das.SPO_Name, das.CustomerName,das.CustomerCity,das.TerritoryId,das.TeamId,t.Name as TeamName,tr.TerritoryName, das.Honorarium ,cf.UploadConsent
+		,trans.DataEntryDateTime , em.Name
 
 		FROM DAS_DD_DASProject das
 		INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND cf.UploadConsent IS NOT NULL
 		INNER JOIN SS_Team t ON das.TeamId = t.TeamId
 		INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-		INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
+		INNER JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code
 		INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
 
 		WHERE das.ProjectStatusId =3
 
 	END
 END
-
-
 
 
 GO
@@ -1699,22 +1713,248 @@ BEGIN
     SET NOCOUNT ON;
     SELECT 
         das.DASId, t.TeamId,  t.Name AS TeamName, tr.TerritoryId, tr.TerritoryName,  das.SPO_Name,  das.CustomerName, 
-        das.CustomerCity, das.Honorarium, trans.DataEntryDateTime,das.Beneficiary,das.PaymentMode, das.TitleofAccount, cf.EmpId,cf.Designation, cf.PersonName 
+        das.CustomerCity, das.Honorarium, trans.DataEntryDateTime,das.Beneficiary,das.PaymentMode, das.TitleofAccount, cf.EmpId,cf.Designation, cf.PersonName ,cf.UploadConsent
     FROM 
         DAS_DD_DASProject das 
-    LEFT JOIN 
+    INNER JOIN 
         SS_Team t ON das.TeamId = t.TeamId 
-    LEFT JOIN 
+    INNER JOIN 
         tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId 
-    LEFT JOIN 
+    INNER JOIN 
         DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
-    LEFT JOIN 
-        DAS_DD_InsertConsentPolicy cf ON das.DASId = cf.DAS_ID 
+    INNER JOIN 
+        DAS_DD_InsertConsentPolicy cf ON das.DASId = cf.DAS_ID  AND cf.UploadConsent IS NULL
     WHERE 
-        das.ProjectStatusId = 3 OR cf.EmpId = @empId 
+        das.ProjectStatusId = 3 OR cf.EmpId = @empId
     ORDER BY 
-        trans.DataEntryDateTime DESC;
+        das.DASId ASC;
 END
+
+GO
+
+
+
+
+--added by : Muhammad Shoaib On 15 May 2024
+
+ALTER Procedure DD_SP_InsertProofofReceipt
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@Upload NVARCHAR(MAX)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @constId INT
+			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID, UploadedOn) VALUES(@Upload, @DasId, GETDATE())
+
+			 SET @constId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+--added by : Muhammad Shoaib On 16 May 2024
+
+Create Procedure DD_SP_InsertRefusalPOR
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@refusal NVARCHAR(MAX)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @porId INT
+			INSERT INTO DAS_DD_InsertProofOfReceipt(Refusal, DAS_ID, UploadedOn) VALUES(@refusal, @DasId, GETDATE())
+
+			 SET @porId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@porId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+		
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+
+Create Procedure DD_SP_InsertDelegateTaskPOR
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@PersonName VARCHAR(50)
+
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @PorId INT
+			INSERT INTO DAS_DD_InsertProofOfReceipt (EmpId, PersonName, Designation, DAS_ID) VALUES (@EmpId, @PersonName, @EmpRole, @DasId)
+			
+			SET @PorId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@PorId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+Create Procedure DD_SP_InsertConsentUpload
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@Upload NVARCHAR(MAX)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @constId INT
+			INSERT INTO DAS_DD_InsertConsentPolicy(UploadConsent, DAS_ID, UploadedOn) VALUES(@Upload, @DasId, GETDATE())
+
+			 SET @constId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+Create Procedure DD_SP_InsertConsentRefusal
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@Refusal NVARCHAR(MAX)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @constId INT
+			INSERT INTO DAS_DD_InsertConsentPolicy(Refusal, DAS_ID) VALUES(@Refusal, @DasId)
+
+			 SET @constId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+Create Procedure DD_SP_InsertDelegateTaskConsent
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@PersonName VARCHAR(50)
+
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @ConstId INT
+			INSERT INTO DAS_DD_InsertConsentPolicy(EmpId, PersonName, Designation, DAS_ID) VALUES (@EmpId, @PersonName, @EmpRole, @DasId)
+			
+			SET @ConstId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@ConstId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+CREATE PROCEDURE DD_SP_GetProofOfReceiptData
+@ProofType INT 
+AS
+BEGIN
+    IF @ProofType = 1
+    BEGIN
+        SELECT 
+            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
+        FROM 
+            DAS_DD_DASProject das
+        INNER JOIN 
+            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.UploadConsent IS NOT NULL
+        INNER JOIN 
+            SS_TEAM tm ON das.TeamId = tm.TeamId 
+        INNER JOIN 
+            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+        INNER JOIN 
+            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+        INNER JOIN 
+            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+        INNER JOIN 
+            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+        INNER JOIN 
+            SS_Brick br ON ret.BrickID = br.BrickID 
+		INNER JOIN 
+			DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
+        WHERE 
+            das.ProjectStatusId = 3 
+    END
+    ELSE
+    BEGIN
+        SELECT 
+            das.DASId, das.TeamId, tm.Name AS TeamName,das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
+        FROM 
+            DAS_DD_DASProject das
+        INNER JOIN 
+            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.Refusal IS NOT NULL
+        INNER JOIN 
+            SS_TEAM tm ON das.TeamId = tm.TeamId 
+        INNER JOIN 
+            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+        INNER JOIN 
+            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+        INNER JOIN 
+            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+        INNER JOIN 
+            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+        INNER JOIN 
+            SS_Brick br ON ret.BrickID = br.BrickID 
+		INNER JOIN 
+			DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
+        WHERE 
+            das.ProjectStatusId = 3 
+    END
+END
+GO
+
 
 
 

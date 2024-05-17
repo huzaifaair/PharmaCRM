@@ -160,10 +160,22 @@
         VerificationNotRequired = 3
     }
 
-    public enum enDAS_DD_DoctorRefusalStatus
-    {
+    public enum enDAS_DD_DoctorRefusalStatus {
+
         Approved = 1,
         PendingAtMyEnd = 2,
+    }
+    
+    public enum enpendingPORTypes
+    {
+        SinglePORType = 1,
+        MultiplePORType = 2
+    }
+
+    public enum enPORType
+    {
+        UploadPOR = 1,
+        RefusedPOR = 2
     }
 
 }
