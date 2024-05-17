@@ -28,11 +28,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpGet("GetTeamDistrictTerritories/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmpID}")]
-        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId,string LoginEmpid,int Approvallevel, string UserID, string LoginUserRole,string SelectedEmpID)
+        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmpID)
         {
             APIResponse response = new APIResponse();
 
-            DataSet TeamDistrictTerritoryDSM = DistrictManagement.GetTeamDistrictTerritories(companyId, teamId, LoginEmpid, Approvallevel,UserID,LoginUserRole, SelectedEmpID,_configuration.GetConnectionString("ConnectionString").ToString());
+            DataSet TeamDistrictTerritoryDSM = DistrictManagement.GetTeamDistrictTerritories(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TeamDistrictTerritoriesModel> TeamRegionDistrictTerritoriesList = new List<TeamDistrictTerritoriesModel>();
             List<TeamDistrictDSMModel> TeamDistrictDSMList = new List<TeamDistrictDSMModel>();
 
@@ -103,12 +103,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 if (TeamRegionDistrictTerritoriesList.Count >= 0 || TeamDistrictDSMList.Count >= 0)
                 {
 
-                        return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
+                    return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
                 }
                 else
                 {
-                        return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
-                 }
+                    return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
+                }
             }
             else
             {
@@ -152,7 +152,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpGet("GetTeamDistrictTerritories/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId, string DistrictID, int ApprovalLevel,string Operation)
+        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation)
         {
             //string apiKey = HttpContext.Request.Headers["ApiKey"];
             //string Message = "";
@@ -229,9 +229,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpGet("GetTeamDistrictDSM/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamDistrictDSM(string companyId, string teamId, string DistrictID, int ApprovalLevel,string Operation)
+        public IActionResult GetTeamDistrictDSM(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation)
         {
-            DataTable TeamTerritoryDSM = DistrictManagement.GetTeamDistrictDSM(companyId, teamId, DistrictID, Operation, ApprovalLevel,_configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamTerritoryDSM = DistrictManagement.GetTeamDistrictDSM(companyId, teamId, DistrictID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistrictTerritoriesDSMModel> TeamTerritoryDSMsList = new List<DistrictTerritoriesDSMModel>();
             if (TeamTerritoryDSM.Rows.Count > 0)
             {
@@ -337,7 +337,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntTermIP = Utilities.GetTerminalIP(HttpContext);
             EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
             UserRole = Utilities.GetUserRole(Prefix);
-          //  UserRole = "BUH";
+            //  UserRole = "BUH";
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
             // Create a DataTable
             DataTable dataTable = new DataTable();
@@ -369,41 +369,41 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("ApprovalLevel", typeof(int));
 
 
-            
+
 
             // Add rows to the DataTable
             foreach (var TeamDistrictTerritory in filteredList)
             {
 
-                    DataRow row = dataTable.NewRow();
-                    row["Compcode"] = TeamDistrictTerritory.Compcode;
-                    row["Teamid"] = TeamDistrictTerritory.Teamid;
-                    row["DistrictId"] = TeamDistrictTerritory.DistrictId;
-                    row["Territory"] = TeamDistrictTerritory.Territory;
-                    row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
-                    row["DistrictName"] = TeamDistrictTerritory.DistrictName;
-                    row["DistrictAssignedto"] = TeamDistrictTerritory.DistrictAssignedto;
-                    row["ChangeDescriptionSystemGenerated"] = TeamDistrictTerritory.ChangeDescriptionSystemGenerated;
-                    row["SMComments"] = TeamDistrictTerritory.SMComments;
-                    row["RequestCreatedBySMName"] = TeamDistrictTerritory.RequestCreatedBySMName;
-                    row["RequestCreatedOn"] = TeamDistrictTerritory.RequestCreatedOn;
-                    row["DID"] = TeamDistrictTerritory.DID;
-                    row["ApprovedByBUH"] = TeamDistrictTerritory.ApprovedByBUH;
-                    row["ApprovedDisapprovedOn"] = TeamDistrictTerritory.ApprovedDisapprovedOn;
-                    row["BUHComments"] = TeamDistrictTerritory.BUHComments;
-                    row["BUHName"] = TeamDistrictTerritory.BUHName;
-                    row["EntUser"] = EntUser;
-                    row["EntTerm"] = EntTerm;
-                    row["EntUserEmpID"] = EntUserEmpID;
-                    row["EntTermIP"] = EntTermIP;
-                    row["EntUserCode"] = EntUserCode;
-                    row["UserRole"] = UserRole;
-                    row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
-                    row["Approvallevel"] = Convert.ToInt16(TeamDistrictTerritory.ApprovalLevel);
-                    dataTable.Rows.Add(row);
-                
+                DataRow row = dataTable.NewRow();
+                row["Compcode"] = TeamDistrictTerritory.Compcode;
+                row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["DistrictId"] = TeamDistrictTerritory.DistrictId;
+                row["Territory"] = TeamDistrictTerritory.Territory;
+                row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
+                row["DistrictName"] = TeamDistrictTerritory.DistrictName;
+                row["DistrictAssignedto"] = TeamDistrictTerritory.DistrictAssignedto;
+                row["ChangeDescriptionSystemGenerated"] = TeamDistrictTerritory.ChangeDescriptionSystemGenerated;
+                row["SMComments"] = TeamDistrictTerritory.SMComments;
+                row["RequestCreatedBySMName"] = TeamDistrictTerritory.RequestCreatedBySMName;
+                row["RequestCreatedOn"] = TeamDistrictTerritory.RequestCreatedOn;
+                row["DID"] = TeamDistrictTerritory.DID;
+                row["ApprovedByBUH"] = TeamDistrictTerritory.ApprovedByBUH;
+                row["ApprovedDisapprovedOn"] = TeamDistrictTerritory.ApprovedDisapprovedOn;
+                row["BUHComments"] = TeamDistrictTerritory.BUHComments;
+                row["BUHName"] = TeamDistrictTerritory.BUHName;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
+                row["EntUserEmpID"] = EntUserEmpID;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["UserRole"] = UserRole;
+                row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
+                row["Approvallevel"] = Convert.ToInt16(TeamDistrictTerritory.ApprovalLevel);
+                dataTable.Rows.Add(row);
+
             }
-            if (DistrictManagement.UpdateApprovalStatusDistrictTerritory(dataTable, Text,_configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            if (DistrictManagement.UpdateApprovalStatusDistrictTerritory(dataTable, Text, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
 
             {
                 response.IsValid = true;
@@ -461,7 +461,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
             UserRole = Utilities.GetUserRole(Prefix);
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-           // UserRole = "SM";
+            // UserRole = "SM";
 
 
             // Create a DataTable
@@ -494,7 +494,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("ApprovalLevel", typeof(int));
 
 
-            
+
 
             // Add rows to the DataTable
             foreach (var TeamDistrictDSM in filteredDSMList)
@@ -526,10 +526,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
                 row["Approvallevel"] = Convert.ToInt16(TeamDistrictDSM.ApprovalLevel);
 
-                
+
                 dataTable.Rows.Add(row);
             }
-            
+
             if (DistrictManagement.UpdateApprovalStatusDistrictDSM(dataTable, Text, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
 
             {
@@ -549,14 +549,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveTeamDistrictTerritories")]
-        public IActionResult SaveTeamDistrictTerritories([FromBody] List<DistrictTerritoriesModel> DistrictTerritories, string Operation,int Approvallevel)
+        public IActionResult SaveTeamDistrictTerritories([FromBody] List<DistrictTerritoriesModel> DistrictTerritories, string Operation, int Approvallevel)
 
         {
             APIResponse response = new APIResponse();
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
             string Message = "";
-            
-            
+
+
 
 
             if (DistrictTerritories == null || DistrictTerritories.Count == 0)
@@ -576,7 +576,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
             UserRole = Utilities.GetUserRole(Prefix);
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-           
+
             //UserRole = "BUH";
 
 
@@ -614,8 +614,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["DID"] = districtterritories.DID;
                 row["Allocatedwef"] = districtterritories.Allocatedwef;
                 row["Deallocatedwef"] = districtterritories.Deallocatedwef;
-                row["EntUser"] =EntUser;
-                row["EntTerm"] =EntTerm;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
                 row["Active"] = districtterritories.Active;
                 row["Operation"] = districtterritories.Operation;
                 row["Status"] = districtterritories.Status;
@@ -699,7 +699,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             APIResponse response = new APIResponse();
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
             string Message = "";
-            
+
             if (DSMModel == null || DSMModel.Count == 0)
             {
                 return BadRequest("No data received.");
@@ -761,8 +761,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["DID"] = districtdSM.DID;
                 row["Allocatedwef"] = districtdSM.Allocatedwef;
                 row["Deallocatedwef"] = districtdSM.Deallocatedwef;
-                row["EntUser"] =EntUser;
-                row["EntTerm"] =EntTerm;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
                 row["DSMComments"] = districtdSM.DSMComments;
                 row["Active"] = districtdSM.Active;
                 row["Operation"] = districtdSM.Operation;
@@ -779,7 +779,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
 
-            DataTable TeamDistrictSM= DistrictManagement.SaveTeamDistrictDSMs(dataTable, Operation,Approvallevel, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            DataTable TeamDistrictSM = DistrictManagement.SaveTeamDistrictDSMs(dataTable, Operation, Approvallevel, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             List<DistrictTerritoriesDSMModel> TeamDistrictDSMsList = new List<DistrictTerritoriesDSMModel>();
             if (TeamDistrictSM.Rows.Count >= 0)
             {
@@ -848,9 +848,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
         [HttpGet("GetTerritories/{companyId}/{teamId}/{DistrictID}/{TerritoryID}")]
 
-        public IActionResult GetTerritories(string companyId,string teamId,string DistrictID,string TerritoryID)
+        public IActionResult GetTerritories(string companyId, string teamId, string DistrictID, string TerritoryID)
         {
-            
+
             DataTable Territorys = DistrictManagement.GetTerritories(companyId, teamId, DistrictID, TerritoryID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritoryModel> TerritoryList = new List<TerritoryModel>();
             if (Territorys.Rows.Count > 0)
@@ -860,7 +860,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritoryModel ObjTerritory = new TerritoryModel();
                     ObjTerritory.TerritoryId = Convert.ToString(Territorys.Rows[i]["TerritoryId"]);
                     ObjTerritory.TerritoryName = Convert.ToString(Territorys.Rows[i]["TerritoryName"]);
-                   // ObjTerritory.TeamId = Convert.ToString(Territorys.Rows[i]["TeamId"]);
+                    // ObjTerritory.TeamId = Convert.ToString(Territorys.Rows[i]["TeamId"]);
                     // objDistrict.RegionId = Convert.ToString(Districts.Rows[i]["RegionId"]);
                     TerritoryList.Add(ObjTerritory);
 
@@ -884,7 +884,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
 
-        
+
 
 
 

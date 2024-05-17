@@ -72,7 +72,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static bool DeleteChainPharmacy(int CPDetailID,  string Connectionstring, out string Message)
+        public static bool DeleteChainPharmacy(int CPDetailID, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
