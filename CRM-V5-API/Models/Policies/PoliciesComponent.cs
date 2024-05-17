@@ -21,7 +21,11 @@ namespace CRM_V5_API.Models.Policies
         private readonly string connectionString;
         private readonly ILogger<PoliciesController> _logger;
 
-
+        public PoliciesComponent(IConfiguration configuration) {
+            connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+        }
         public PoliciesComponent(IConfiguration configuration, ILogger<PoliciesController> logger)
         {
             connectionString = configuration.GetConnectionString("ConnectionString");

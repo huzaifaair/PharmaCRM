@@ -1,0 +1,696 @@
+﻿using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
+using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Policies;
+using Newtonsoft.Json.Linq;
+using SoftronicServices;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+
+namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
+{
+    public class AcknowledgementDoctorRefusalComponent
+    {
+        private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+        static DataServices dataService = new DataServices(_configuration);
+        private readonly string connectionString;
+        private readonly ILogger<AcknowledgementDoctorRefusalController> _logger;
+
+        public AcknowledgementDoctorRefusalComponent(IConfiguration configuration, ILogger<AcknowledgementDoctorRefusalController> logger)
+        {
+            connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+            _logger = logger;
+        }
+
+        public List<DoctorRefusalResponse> GetDoctorRefusal(DoctorRefusalRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("get DoctorRefusal Method Start");
+                List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
+
+                if (request.enRefusalType == enDAS_DD_DoctorRefusal.ProofOfReceipt)
+                {
+                    DoctorRefusalList = GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role);
+                }
+                else if (request.enRefusalType == enDAS_DD_DoctorRefusal.DoctorConsent)
+                {
+                    DoctorRefusalList = GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role);
+                }
+                _logger.LogInformation("get DoctorRefusal Method End");
+                return DoctorRefusalList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return null;
+            }
+        }
+        private List<DoctorRefusalResponse> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role)
+        {
+            List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
+            var _sp = string.Empty;
+            var userId = UserId;
+            var employeeData = LoadEmployeeData(role,userId.ToString());
+            //if (DisplayDataToCurrentUser(null, employeeData))
+            //{
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
+                    {
+                        _sp = "DD_SP_GetDoctorsConsentRefusal";
+                        userId = 0;
+                    }
+                    else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
+                    {
+                        _sp = "DD_SP_GetApprovedDoctorsConsentRefusal";
+                        userId = UserId;
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        con.Open();
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        if (userId != 0)
+                        {
+                            cmd.Parameters.AddWithValue("@userId", UserId);
+                        }
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                DoctorRefusalResponse response = new DoctorRefusalResponse();
+                                response.DASID = (int?)reader["DasId"];
+                                response.DASCreatedby = reader["CreatedBy"].ToString()!;
+                                response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
+                                response.Honorarium = reader["Honorarium"].ToString()!;
+                                response.Doctor = reader["CustomerName"].ToString()!;
+                                response.Speciality = reader["CustomerSpeciality"].ToString()!;
+                                response.Brick = reader["Brick"].ToString()!;
+                                response.City = reader["CustomerCity"].ToString()!;
+                                response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
+                                response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                                response.Acknowledgedby = reader["Acknowledgedby"].ToString()!;
+                                response.Acknowledgedon = reader["Acknowledgedon"] != DBNull.Value ? (DateTime?)reader["Acknowledgedon"] : null;
+                                DoctorRefusalList.Add(response);
+                            }
+                        }
+                    }
+                }
+
+            //}
+                return DoctorRefusalList;
+        }
+        private List<DoctorRefusalResponse> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role)
+        {
+
+            List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
+            var _sp = string.Empty;
+            var userId = UserId;
+            var employeeData = LoadEmployeeData(role, userId.ToString());
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
+                {
+                    _sp = "DD_SP_GetDoctorsProofOfReceiptRefusal";
+                    userId = 0;
+                }
+                else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
+                {
+                    _sp = "DD_SP_GetApprovedDoctorsProofOfRecepitRefusal";
+                    userId = UserId;
+                }
+
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    con.Open();
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    if (userId != 0)
+                    {
+                        cmd.Parameters.AddWithValue("@userId", UserId);
+                    }
+                    cmd.ExecuteNonQuery();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            DoctorRefusalResponse response = new DoctorRefusalResponse();
+                            response.DASID = (int?)reader["DasId"];
+                            response.DASCreatedby = reader["CreatedBy"].ToString()!;
+                            response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
+                            response.Honorarium = reader["Honorarium"].ToString()!;
+                            response.Doctor = reader["CustomerName"].ToString()!;
+                            response.Speciality = reader["CustomerSpeciality"].ToString()!;
+                            response.Brick = reader["Brick"].ToString()!;
+                            response.City = reader["CustomerCity"].ToString()!;
+                            response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
+                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                            response.Acknowledgedby = reader["Acknowledgedby"].ToString()!;
+                            response.Acknowledgedon = reader["Acknowledgedon"] != DBNull.Value ? (DateTime?)reader["Acknowledgedon"] : null;
+                            DoctorRefusalList.Add(response);
+                        }
+                    }
+                }
+            }
+
+            return DoctorRefusalList;
+
+        }
+
+        public bool UpdateProofOfReceiptAcknowlegement(List<DoctorRefusalUpdateRequest> request)
+        {
+            try
+            {
+                _logger.LogInformation("UpdateProofOfReceiptAcknowlegement Method Start");
+                foreach (var item in request)
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        string _sp = "DAS_SP_UpdateAcknowledgementProofOfReceiptPolicy";
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
+                            cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
+                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                        con.Close();
+                    }
+                }
+                _logger.LogInformation("UpdateProofOfReceiptAcknowlegement Method End");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return false;
+            }
+        }
+
+        public bool UpdateConcentAcknowlegement(List<DoctorRefusalUpdateRequest> request)
+        {
+            try
+            {
+                _logger.LogInformation("UpdateConcentAcknowlegement Method Start");
+                foreach (var item in request)
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        string _sp = "DD_SP_UpdateAcknowledgementDoctorConsent";
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
+                            cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
+                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                        con.Close();
+                    }
+                }
+                _logger.LogInformation("UpdateConcentAcknowlegement Method End");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return false;
+            }
+        }
+
+        public List<ClosingApprovedDASResponse> GetClosingDAS(ClosingApprovedDASFilterModel request)
+        {
+            try
+            {
+                _logger.LogInformation("get Closing DAS Method Start");
+                List<ClosingApprovedDASResponse> ClosingDASList = new List<ClosingApprovedDASResponse>();
+               
+                var _sp = "DD_SP_GetClosingDAS";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        con.Open();
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                ClosingApprovedDASResponse response = new ClosingApprovedDASResponse();
+                                response.DASId = (int)reader["DASId"];
+                                response.CreatedBy = reader["CreatedBy"].ToString()!;
+                                response.CreatedOn = reader["CreatedOn"] != DBNull.Value ? (DateTime)reader["CreatedOn"] : null;
+                                response.CreatorsEmployeeStatus = reader["Active"].ToString()!;
+                                response.CreatorsRole = reader["UserRole"].ToString()!;
+                                response.Team = reader["TeamName"].ToString()!;
+                                response.Doctor = reader["CustomerName"].ToString()!;
+                                response.City = reader["CustomerCity"].ToString()!;
+                                response.Brick = reader["Brick"].ToString()!;
+                                response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
+                                response.HonorariumAmount = (decimal)reader["Honorarium"];
+                                response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                                response.DASDuration = reader["DsDuration"].ToString()!;
+                                response.DurationPassed = reader["DurationPassed"].ToString()!;
+                                response.TrackingStartedFrom = reader["TrackingRequest"] != DBNull.Value ? reader["TrackingRequest"].ToString()! : string.Empty;
+                                response.LastApprovedBy = reader["ApprovedBy"].ToString()!;
+                                response.LastApprovedOn = reader["ApprovedOn"] != DBNull.Value ? (DateTime)reader["ApprovedOn"] : null;
+                                response.ClosedBy = reader["ClosedBy"].ToString()!;
+                                response.ClosedOn = reader["ClosedOn"] != DBNull.Value ? (DateTime)reader["ClosedOn"] : null;
+                                response.ReasonforClosing = reader["ClosingReason"].ToString()!;
+                                response.isClosed = reader["IsDASClosed"] != DBNull.Value ? (bool)reader["IsDASClosed"] : false;
+                                response.Territory = reader["Territory"].ToString()!;
+                                response.CustomerCode = reader["CustomerCode"].ToString()!;
+                                ClosingDASList.Add(response);
+                            }
+                        }
+                    }
+                }
+                if (request.closingFilter == enDAS_DD_ClosingDAS.RunningDAS)
+                {
+                    ClosingDASList = ClosingDASList.Where(x => !x.isClosed).ToList();
+                }
+                else if (request.closingFilter == enDAS_DD_ClosingDAS.DASClosedAfterApproval)
+                {
+                    ClosingDASList = ClosingDASList.Where(x => x.isClosed).ToList();
+                }
+               
+                ClosingDASList = filteredResponse(ClosingDASList, request);
+                _logger.LogInformation("get Closing DAS Method End");
+                return ClosingDASList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return null;
+            }
+        }
+        public bool UpdateClosingDAS(List<UpdateClosingApprovedDASRequest> request)
+        {
+            try
+            {
+                _logger.LogInformation("UpdateClosingDAS Method Start");
+                foreach (var item in request)
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        string _sp = "DAS_SP_UpdateClosingDAS";
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.AddWithValue("@IsDASClosed", item.closeDas);
+                            cmd.Parameters.AddWithValue("@ClosingReason", item.closingReason);
+                            cmd.Parameters.AddWithValue("@ClosedOn", item.closedOn);
+                            cmd.Parameters.AddWithValue("@ClosedBy", item.closedBy);
+                            cmd.Parameters.AddWithValue("@DASId", item.dasId);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                        con.Close();
+                    }
+                }
+                _logger.LogInformation("UpdateProofOfReceiptAcknowlegement Method End");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return false;
+            }
+        }
+
+        private List<ClosingApprovedDASResponse> filteredResponse(List<ClosingApprovedDASResponse> responses, ClosingApprovedDASFilterModel filter) {
+            var query = responses.AsQueryable();
+
+            if (!string.IsNullOrEmpty(filter.Team))
+            {
+                query = query.Where(r => r.Team == filter.Team);
+            }
+            if (!string.IsNullOrEmpty(filter.Territory))
+            {
+                query = query.Where(r => r.Territory == filter.Territory);
+            }
+            if (!string.IsNullOrEmpty(filter.Customer))
+            {
+                query = query.Where(r => r.Doctor == filter.Customer);
+            }
+            if (!string.IsNullOrEmpty(filter.CustomerCode))
+            {
+                query = query.Where(r => r.CustomerCode == filter.CustomerCode);
+            }
+            if (filter.Amount.HasValue)
+            {
+                if (filter.HonorariumAmount == "Greater Than") { 
+                    query = query.Where(r => r.HonorariumAmount >= filter.Amount.Value);
+                }
+                else if (filter.HonorariumAmount == "Less Than")
+                {
+                    query = query.Where(r => r.HonorariumAmount <= filter.Amount.Value);
+                }
+            }
+            if (filter.StartDate.HasValue)
+            {
+                query = query.Where(r => r.CreatedOn.HasValue && r.CreatedOn.Value >= filter.StartDate.Value);
+            }
+            if (filter.EndDate.HasValue)
+            {
+                query = query.Where(r => r.CreatedOn.HasValue && r.CreatedOn.Value <= filter.EndDate.Value);
+            }
+
+            return query.ToList();
+        }
+
+
+        public List<DASVerificationResponse> GetDASVerificationListing(DASVerificationFilterModel request, string policies)
+        {
+            try
+            {
+                _logger.LogInformation("get Closing DAS Method Start");
+                List<DASVerificationResponse> DASList = new List<DASVerificationResponse>();
+                string lastRoleToApprove = "SM"; //GetLastTrueRole(policies);
+
+                var _sp = "DD_SP_DASVerificationListing";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        con.Open();
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@LastRole", lastRoleToApprove);
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                DASVerificationResponse response = new DASVerificationResponse();
+                                response.DASID = reader["DASId"].ToString();
+                                response.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
+                                response.CreatedBy = reader["CreatedBy"].ToString();
+                                response.CreationDate = reader["CreatedOn"] != DBNull.Value ? (DateTime?)reader["CreatedOn"] : null;
+                                response.Doctor = reader["CustomerName"].ToString();
+                                response.City = reader["CustomerCity"].ToString();
+                                response.Brick = reader["Brick"].ToString();
+                                response.AcademicService = reader["AcademicSpeciality"].ToString();
+                                response.HonorariumRs = (decimal)reader["Honorarium"];
+                                response.Team = reader["TeamName"].ToString();
+                                response.SPO = reader["SPO"].ToString();
+                                response.DSM = reader["DSM"].ToString();
+                                response.SM = reader["SM"].ToString();
+                                response.BUH = reader["BUH"].ToString();
+                                response.TeamHead = reader["TeamHead"].ToString();
+                                response.TeamDirector = reader["TeamDirector"].ToString();
+                                response.ProofofReceipt = reader["UploadConsent"].ToString();
+                                response.ProofofReceiptuploadedby = reader["uploadedBy"].ToString();
+                                response.ProofofReceiptuploadedon = reader["UploadedOn"] != DBNull.Value ? (DateTime?)reader["UploadedOn"] : null;                                
+                                response.DigitalSignature = reader["digitalSignature"].ToString();
+                                response.VerificationDoneby = reader["VerificationDoneby"].ToString();
+                                response.VerificationDoneon = reader["VerificationDoneon"] != DBNull.Value ? (DateTime?)reader["VerificationDoneon"] : null;
+                                response.VerficationOutcome = reader["VerficationOutcome"].ToString();
+                                response.VerfierRemark = reader["VerfierRemark"].ToString();
+                                response.NotToBeVerified = reader["NotToBeVerified"] != DBNull.Value ? (bool)reader["NotToBeVerified"] : false;
+                                response.DASApprovedOn = reader["DasApprovedDate"] != DBNull.Value ? (DateTime?)reader["DasApprovedDate"] : null;
+
+                                DASList.Add(response);
+                            }
+                        }
+                    }
+                }
+
+                if (request.verification == enDAS_DD_DASVerification.Verified)
+                {
+                    DASList = DASList.Where(x => !string.IsNullOrEmpty( x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
+                }
+                else if (request.verification == enDAS_DD_DASVerification.Unverified)
+                {
+                    DASList = DASList.Where(x => string.IsNullOrEmpty(x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
+                }
+                else if (request.verification == enDAS_DD_DASVerification.VerificationNotRequired)
+                {
+                    DASList = DASList.Where(x => x.NotToBeVerified && !x.IsDasClosed.Value).ToList();
+                }
+
+                DASList = filteredResponse(DASList, request);
+                _logger.LogInformation("get Closing DAS Method End");
+                return DASList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return null;
+            }
+        }
+        private string GetLastTrueRole(string json)
+        {
+            JObject settingsObject = JObject.Parse(json);
+            JArray rolesArray = (JArray)settingsObject["Role"];
+
+            string lastTrueRole = null;
+
+            foreach (var role in rolesArray)
+            {
+                if (role["RoleVal"] != null && (bool)role["RoleVal"])
+                {
+                    lastTrueRole = role["Role"].ToString();
+                }
+            }
+
+            return lastTrueRole;
+        }
+        private List<DASVerificationResponse> filteredResponse(List<DASVerificationResponse> responses, DASVerificationFilterModel filter) {
+            var query = responses.AsQueryable();
+
+            if (!string.IsNullOrEmpty(filter.Team))
+            {
+                query = query.Where(r => r.Team == filter.Team);
+            }
+            if (filter.To.HasValue)
+            {
+                query = query.Where(r => r.DASApprovedOn.HasValue && r.DASApprovedOn.Value >= filter.To.Value);
+            }
+            if (filter.From.HasValue)
+            {
+                query = query.Where(r => r.DASApprovedOn.HasValue && r.DASApprovedOn.Value >= filter.From.Value);
+            }
+
+            return query.ToList();
+        }
+        public bool UpdateDASVerification(List<DASVerificationUpdateRequest> request)
+        {
+            try
+            {
+                _logger.LogInformation("UpdateDASVerification Method Start");
+                foreach (var item in request)
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        string _sp = "DD_SP_UpdateDASVerification";
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+
+                            cmd.Parameters.AddWithValue("@VerificationDoneby", item.VerificationDoneby);
+                            cmd.Parameters.AddWithValue("@VerificationDoneon", item.VerificationDoneon);
+                            cmd.Parameters.AddWithValue("@NotToBeVerified", item.NotToBeVerified);
+                            cmd.Parameters.AddWithValue("@VerfierRemark", item.VerfierRemark);
+                            cmd.Parameters.AddWithValue("@VerficationOutcome", item.VerficationOutcome);
+                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                        con.Close();
+                    }
+                }
+                _logger.LogInformation("UpdateDASVerification Method End");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("unable to return list reason: " + ex.Message);
+                return false;
+            }
+        }
+
+        private bool DisplayDataToCurrentUser(string json, Dictionary<string, string> data)
+        {
+            JObject settingsObject = JObject.Parse(json);
+
+            string role = settingsObject["Role"].ToString();
+            string employeeType1 = settingsObject["Acknowledgment"]["EmployeeType1"].ToString();
+            string employeeValue1 = settingsObject["Acknowledgment"]["EmployeeValue1"].ToString();
+            string employeeType2 = settingsObject["Acknowledgment"]["EmployeeType2"].ToString();
+            string employeeValue2 = settingsObject["Acknowledgment"]["EmployeeValue2"].ToString();
+            bool isRoleMatch = CheckMatch(employeeType1, employeeValue1, data);
+            bool isNameMatch = CheckMatch(employeeType2, employeeValue2, data);
+
+            if (isRoleMatch || isNameMatch) { 
+                return true;
+            }
+            return false;
+        }
+
+        private bool CheckMatch(string employeeType, string employeeValue, Dictionary<string, string> employeeData)
+        {
+            return employeeData.TryGetValue(employeeType, out string value) && value == employeeValue;
+        }
+        private Dictionary<string, string> LoadEmployeeData(string role,string EmpId)
+        {
+
+            return new Dictionary<string, string>
+        {
+            { "Role", role },
+            { "Name", EmpId },
+            { "Supervisor", role }
+        };
+        }
+        #region Models
+
+        public class DoctorRefusalRequest
+        {
+            public enDAS_DD_DoctorRefusal enRefusalType { get; set; }
+            public enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus { get; set; }
+            public int UserId { get; set; }
+            public string Role { get; set; }
+        }
+        public class DoctorRefusalUpdateRequest
+        {
+            public int DASId {  get; set; }
+            public bool isApproved { get; set; } = false;
+            public DateTime ApprovedOn { get; set; }
+            public int ApprovedBy { get; set; }
+        }
+        public class DoctorRefusalResponse
+        {
+            public int? DASID { get; set; } = null;
+            public string DASCreatedby { get; set; }
+            public DateTime DASApprovedOn { get; set; }
+            public string Honorarium { get; set; }
+            public string Doctor { get; set; }
+            public string Speciality { get; set; }
+            public string Brick { get; set; }
+            public string City { get; set; }
+            public string ResponsibleIndividualforProofofReceipt { get; set; }
+            public string CommentsofResponsibleIndividual { get; set; }
+            public string Acknowledgedby { get; set; }
+            public DateTime? Acknowledgedon { get; set; }
+        }
+        public class ClosingApprovedDASFilterModel
+        {
+            public enDAS_DD_ClosingDAS closingFilter { get; set; }
+            public string? Team { get; set; } = string.Empty;
+            public string? Territory { get; set; } = string.Empty;
+            public string? Customer { get; set; } = string.Empty;
+            public string? CustomerCode { get; set; } = string.Empty;
+            public string? HonorariumAmount { get; set; } = string.Empty;
+            public decimal? Amount { get; set; } = 0;
+            public DateTime? StartDate { get; set; } = null;
+            public DateTime? EndDate { get; set; } = null;
+
+        }
+        public class UpdateClosingApprovedDASRequest
+        {
+            public int dasId { get; set; }
+            public bool closeDas { get; set; } = false;
+            public string closingReason { get; set; }
+            public string closedBy { get; set; }
+            public DateTime closedOn { get; set; }
+        }
+        public class ClosingApprovedDASResponse
+        {
+            public int DASId { get; set; }
+            public DateTime? CreatedOn { get; set; }
+            public string? CreatedBy { get; set; }
+            public string CreatorsEmployeeStatus { get; set; }
+            public string CreatorsRole { get; set; }
+            public string Team { get; set; }
+            public string Doctor { get; set; }
+            public string City { get; set; }
+            public string Brick { get; set; }
+            public string ActivityItem { get; set; }
+            public decimal HonorariumAmount { get; set; }
+            public decimal ProductSales { get; set; }
+            public int Salestarget { get; set; }
+            public string Products { get; set; }
+            public string DASDuration { get; set; }
+            public string DurationPassed { get; set; }
+            public string? TrackingStartedFrom { get; set; }
+            public string? LastApprovedBy { get; set; }
+            public DateTime? LastApprovedOn { get; set; }
+            public string ReasonforClosing { get; set; }
+            public bool isClosed { get; set; } = false;
+            public string ClosedBy { get; set; }
+            public DateTime? ClosedOn { get; set; }
+            public string? Territory { get; set; }
+            public string? CustomerCode { get; set;}
+        }
+
+        public class DASVerificationFilterModel
+        {
+            public enDAS_DD_DASVerification verification { get; set; }
+            public string? Team { get; set; }
+            public DateTime? To { get; set; }
+            public DateTime? From { get; set; }
+        }
+
+        public class DASVerificationResponse
+        {
+            public string DASID { get; set; }
+            public bool? IsDasClosed { get; set; }
+            public DateTime? CreationDate { get; set; }
+            public string CreatedBy { get; set; }
+            public string Doctor { get; set; }
+            public string City { get; set; }
+            public string Brick { get; set; }
+            public string AcademicService { get; set; }
+            public decimal HonorariumRs { get; set; }
+            public string Team { get; set; }
+            public string SPO { get; set; }
+            public string DSM { get; set; }
+            public string SM { get; set; }
+            public string BUH { get; set; }
+            public string TeamHead { get; set; }
+            public string TeamDirector { get; set; }
+            public string ProofofReceipt { get; set; }
+            public string ProofofReceiptuploadedby { get; set; }
+            public DateTime? ProofofReceiptuploadedon { get; set; }
+            public string DigitalSignature { get; set; }
+            public string VerificationDoneby { get; set; }
+            public DateTime? VerificationDoneon { get; set; }
+            public string? VerficationOutcome { get; set; }
+            public string? VerfierRemark { get; set; }
+            public bool NotToBeVerified { get; set; } = false;
+            public DateTime? DASApprovedOn { get; set; }
+        }
+
+        public class DASVerificationUpdateRequest
+        {
+            public int DASId { get; set; }
+            public string VerficationOutcome { get; set; }
+            public string VerfierRemark { get; set; }
+            public bool NotToBeVerified { get; set; } = false;
+            public DateTime VerificationDoneon { get; set; }
+            public int VerificationDoneby { get; set; }
+        }
+        #endregion
+    }
+}
