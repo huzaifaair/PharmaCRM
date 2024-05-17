@@ -177,7 +177,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
-        public static DataTable GetDistributor(string companyid,string teamId, string TerritoryID, string DistributorID, string ConnectionString)
+        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -230,7 +230,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID,string Operation,int ApprovalLevel,string ConnectionString)
+        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -258,7 +258,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation,int ApprovalLevel,string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -312,7 +312,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmployee, string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -330,7 +330,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@UserID", UserID),
                     new SqlParameter("@LoginUserRole", LoginUserRole),
                     new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    
+
                     });
                 GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
                 if (GeneralDS.Tables.Count > 0)
@@ -443,8 +443,16 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
                 }
             }
             catch (Exception ex)
@@ -490,7 +498,18 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
+
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                    //oTransaction.Commit();
                     return true;
                 }
             }
@@ -527,7 +546,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
- 
+
 
         public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString)
         {
@@ -544,7 +563,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 while (TeamAndTerritoryDataReader.Read())
                 {
-                    TL.Add(new TerritoryList() {
+                    TL.Add(new TerritoryList()
+                    {
                         TerritoryID = TeamAndTerritoryDataReader["TerritoryID"].ToString(),
                         TerritoryName = TeamAndTerritoryDataReader["TerritoryName"].ToString()
                     });

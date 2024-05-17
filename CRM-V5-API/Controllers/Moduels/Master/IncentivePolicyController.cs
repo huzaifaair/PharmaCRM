@@ -132,10 +132,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
         [HttpGet("GetIncentivePolicyData/{companyId}/{FiscalYearCode}/{TeamID}")]
-        public IActionResult GetIncentivePolicyData(string companyId, string FiscalYearCode,string TeamID)
+        public IActionResult GetIncentivePolicyData(string companyId, string FiscalYearCode, string TeamID)
         {
             PharmaCRMCommonMethods PharmaCRMCommonMethods = new PharmaCRMCommonMethods(_configuration);
-            DataSet IncentivePolicyData = IncentivePolicyManagement.GetIncentivePolicyData(companyId, FiscalYearCode, TeamID,_configuration.GetConnectionString("ConnectionString").ToString());
+            DataSet IncentivePolicyData = IncentivePolicyManagement.GetIncentivePolicyData(companyId, FiscalYearCode, TeamID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentivePolicyManagement.EmployeeModel> EmployeeList = new List<IncentivePolicyManagement.EmployeeModel>();
             List<EmployeeModelSM> EmployeeListSM = new List<EmployeeModelSM>();
             List<IncetivePolicyHeaderModel> IncetivePolicyHeaderList = new List<IncetivePolicyHeaderModel>();
@@ -143,7 +143,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             List<EmployeeAchievementModelSM> EmployeeAchievementListSM = new List<EmployeeAchievementModelSM>();
 
-            if (IncentivePolicyData.Tables.Count >0) // Ensure there are at least two tables
+            if (IncentivePolicyData.Tables.Count > 0) // Ensure there are at least two tables
             {
                 DataTable IncetivePolicyHeader = IncentivePolicyData.Tables[0];
                 DataTable Employee = IncentivePolicyData.Tables[1];
@@ -187,6 +187,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployee.CCmax = Convert.ToDecimal(Employee.Rows[i]["CCmax"]);
                         ObjEmployee.CClessthan = Convert.ToDecimal(Employee.Rows[i]["CClessthan"]);
                         ObjEmployee.DID = Convert.ToInt32(Employee.Rows[i]["DID"]);
+                        ObjEmployee.Dedbg = Convert.ToInt32(Employee.Rows[i]["Dedbg"]);
                         ObjEmployee.TeamIDs = Convert.ToString(Employee.Rows[i]["TeamIDs"]);
                         EmployeeList.Add(ObjEmployee);
 
@@ -205,6 +206,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                             ObjEmployeeAchievement.AchievementTo = Convert.ToDecimal(EmployeeAchievement.Rows[i]["AchievementTo"]);
                             ObjEmployeeAchievement.Amount = Convert.ToDecimal(EmployeeAchievement.Rows[i]["Amount"]);
                             ObjEmployeeAchievement.MinAchievement = Convert.ToDecimal(EmployeeAchievement.Rows[i]["MinAchievement"]);
+                            ObjEmployeeAchievement.CCmy3 = Convert.ToInt32(EmployeeAchievement.Rows[i]["CCmy3"]);
+                            ObjEmployeeAchievement.CCmy3Value = Convert.ToString(EmployeeAchievement.Rows[i]["CCmy3Value"]);
                             ObjEmployeeAchievement.DID = Convert.ToInt32(EmployeeAchievement.Rows[i]["DID"]);
                             ObjEmployeeAchievement.MasterID = Convert.ToInt32(EmployeeAchievement.Rows[i]["MasterID"]);
                             ObjEmployeeAchievement.DelFlag = Convert.ToString(EmployeeAchievement.Rows[i]["DelFlag"]);
@@ -235,6 +238,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                             ObjEmployeeSM.CClessthan = Convert.ToDecimal(EmployeeSM.Rows[i]["CClessthan"]);
                             ObjEmployeeSM.DID = Convert.ToInt32(EmployeeSM.Rows[i]["DID"]);
                             ObjEmployeeSM.TeamIDs = Convert.ToString(EmployeeSM.Rows[i]["TeamIDs"]);
+                            ObjEmployeeSM.CCmy3 = Convert.ToInt32(EmployeeSM.Rows[i]["CCmy3"]);
                             EmployeeListSM.Add(ObjEmployeeSM);
 
                         }
@@ -252,6 +256,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                                 ObjEmployeeAchievementSM.AchievementTo = Convert.ToDecimal(EmployeeAchievementSM.Rows[i]["AchievementTo"]);
                                 ObjEmployeeAchievementSM.Amount = Convert.ToDecimal(EmployeeAchievementSM.Rows[i]["Amount"]);
                                 ObjEmployeeAchievementSM.MinAchievement = Convert.ToDecimal(EmployeeAchievementSM.Rows[i]["MinAchievement"]);
+
+                                ObjEmployeeAchievementSM.CCmy3 = Convert.ToInt32(EmployeeAchievementSM.Rows[i]["CCmy3"]);
+                                ObjEmployeeAchievementSM.CCmy3Value = Convert.ToString(EmployeeAchievementSM.Rows[i]["CCmy3Value"]);
                                 ObjEmployeeAchievementSM.DID = Convert.ToInt32(EmployeeAchievementSM.Rows[i]["DID"]);
                                 ObjEmployeeAchievementSM.MasterID = Convert.ToInt32(EmployeeAchievementSM.Rows[i]["MasterID"]);
                                 ObjEmployeeAchievementSM.DelFlag = Convert.ToString(EmployeeAchievementSM.Rows[i]["DelFlag"]);
@@ -265,7 +272,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     if (EmployeeList.Count > 0 && EmployeeAchievementList.Count >= 0)
                     {
 
-                        return Ok(new { IncetivePolicyHeaderList,EmployeeList, EmployeeAchievementList, EmployeeListSM, EmployeeAchievementListSM });
+                        return Ok(new { IncetivePolicyHeaderList, EmployeeList, EmployeeAchievementList, EmployeeListSM, EmployeeAchievementListSM });
                     }
                     else
                     {
@@ -274,7 +281,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 }
                 else
-                    return Ok(new { IncetivePolicyHeaderList,EmployeeList, EmployeeAchievementList, EmployeeListSM, EmployeeAchievementListSM });
+                    return Ok(new { IncetivePolicyHeaderList, EmployeeList, EmployeeAchievementList, EmployeeListSM, EmployeeAchievementListSM });
 
 
             }
@@ -348,7 +355,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
         [HttpPost("TeamLookup")]
-        public async Task<ActionResult<List<object>>> TeamLookup([FromBody] object value, string FiscalYearCode , int employeeType, string TeamID, string EmpId = "")
+        public async Task<ActionResult<List<object>>> TeamLookup([FromBody] object value, string FiscalYearCode, int employeeType, string TeamID, string EmpId = "")
         {
             try
             {
@@ -365,7 +372,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 {
 
                     LookupController obj = new LookupController(_configuration);
-                    list = obj.GetLookupQuery("1=1 order by TeamName", "PharmaCRM_fn_GetTeamLookupIncentivePolicy(" + LoginCompanyId + ",'" + FiscalYearCode + "'," + employeeType + ",'" + TeamID + "','" + EmpId + "')"
+                    list = obj.GetLookupQuery("1=1", "PharmaCRM_fn_GetTeamLookupIncentivePolicy(" + LoginCompanyId + ",'" + FiscalYearCode + "'," + employeeType + ",'" + TeamID + "','" + EmpId + "')"
                           , "TeamId", "RolesConfigured", "TeamName", "LastSavedon", "LastSavedBy"
                           , "Compcode"
                           );
@@ -381,7 +388,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentivePolicySM")]
-        public IActionResult SaveIncentivePolicySM([FromBody] SMEmployeeTypeData SMEmployeeTypeData, string FiscalYearCode,string AttachmentFileName,int ID, string TeamID)
+        public IActionResult SaveIncentivePolicySM([FromBody] SMEmployeeTypeData SMEmployeeTypeData, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -447,6 +454,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
             GeneraldataTable.Columns.Add("Amount", typeof(decimal));
             GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
+
             GeneraldataTable.Columns.Add("EntUser", typeof(string));
             GeneraldataTable.Columns.Add("EntUserEmpID", typeof(string));
             GeneraldataTable.Columns.Add("EntTerm", typeof(string));
@@ -469,6 +478,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["AchievementFrom"] = EmployeeAchievement.AchievementFrom;
                 row["AchievementTo"] = EmployeeAchievement.AchievementTo;
                 row["Amount"] = EmployeeAchievement.Amount;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
                 row["MinAchievement"] = EmployeeAchievement.MinAchievement;
                 row["DelFlag"] = EmployeeAchievement.DelFlag;
                 row["EntUser"] = EntUser;
@@ -479,7 +489,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 GeneraldataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySM(SMEmployeeTypeData.EmployeeListSM, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySM(SMEmployeeTypeData.EmployeeListSM, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID, TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -502,7 +512,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentivePolicyDSM")]
-        public IActionResult SaveIncentivePolicyDSM([FromBody] DSMEmployeeTypeData DSMEmployeeTypeData,string FiscalYearCode,string AttachmentFileName, int ID,string TeamID)
+        public IActionResult SaveIncentivePolicyDSM([FromBody] DSMEmployeeTypeData DSMEmployeeTypeData, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -568,6 +578,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
             GeneraldataTable.Columns.Add("Amount", typeof(decimal));
             GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
             GeneraldataTable.Columns.Add("EntUser", typeof(string));
             GeneraldataTable.Columns.Add("EntUserEmpID", typeof(string));
             GeneraldataTable.Columns.Add("EntTerm", typeof(string));
@@ -591,6 +602,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["AchievementTo"] = EmployeeAchievement.AchievementTo;
                 row["Amount"] = EmployeeAchievement.Amount;
                 row["MinAchievement"] = EmployeeAchievement.MinAchievement;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
                 row["DelFlag"] = EmployeeAchievement.DelFlag;
                 row["EntUser"] = EntUser;
                 row["EntTerm"] = EntTerm;
@@ -600,7 +612,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 GeneraldataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicyDSM(DSMEmployeeTypeData.EmployeeList, GeneraldataTable, dataTable.Rows[0], Compcode,FiscalYearCode,AttachmentFileName, ID,TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicyDSM(DSMEmployeeTypeData.EmployeeList, GeneraldataTable, dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, ID, TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -621,7 +633,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpPost("CopyIncentivePolicyData")]
-        public IActionResult CopyIncentivePolicyData(string FiscalYearCode, 
+        public IActionResult CopyIncentivePolicyData(string FiscalYearCode,
         string AttachmentFileName, string FromTeamID, string ToTeamID)
         {
 
@@ -671,7 +683,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-            bool Status = IncentivePolicyManagement.CopyIncentivePolicyData(dataTable.Rows[0], Compcode,FiscalYearCode, AttachmentFileName, FromTeamID, ToTeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.CopyIncentivePolicyData(dataTable.Rows[0], Compcode, FiscalYearCode, AttachmentFileName, FromTeamID, ToTeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -693,8 +705,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentivePolicySPO")]
-        public IActionResult SaveIncentivePolicySPO([FromBody] SPOEmployeeTypeData SPOEmployeeTypeData, 
-            string EmployeeTypeCode, string FiscalYearCode,string AttachmentFileName,int ID,string TeamID)
+        public IActionResult SaveIncentivePolicySPO([FromBody] SPOEmployeeTypeData SPOEmployeeTypeData,
+            string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID)
         {
 
             APIResponse response = new APIResponse();
@@ -760,6 +772,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             SPODiscountdataTable.Columns.Add("DelFlag", typeof(string));
             SPODiscountdataTable.Columns.Add("DiscountTo", typeof(decimal));
             SPODiscountdataTable.Columns.Add("PerPackvalueCode", typeof(int));
+            SPODiscountdataTable.Columns.Add("PriceCode", typeof(int));
             SPODiscountdataTable.Columns.Add("EntUser", typeof(string));
             SPODiscountdataTable.Columns.Add("EntUserEmpID", typeof(string));
             SPODiscountdataTable.Columns.Add("EntTerm", typeof(string));
@@ -783,6 +796,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["DiscountFrom"] = EmployeeTypeDiscount.DiscountFrom;
                 row["DiscountTo"] = EmployeeTypeDiscount.DiscountTo;
                 row["PerPackvalueCode"] = EmployeeTypeDiscount.PerPackvalueCode;
+                row["PriceCode"] = EmployeeTypeDiscount.PriceCode;
                 row["DelFlag"] = EmployeeTypeDiscount.DelFlag;
                 row["EntUser"] = EntUser;
                 row["EntTerm"] = EntTerm;
@@ -792,7 +806,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 SPODiscountdataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode,AttachmentFileName,ID, TeamID,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode, AttachmentFileName, ID, TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -829,6 +843,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             GeneraldataTable.Columns.Add("AchievementFrom", typeof(decimal));
             GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
             GeneraldataTable.Columns.Add("Amount", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
             GeneraldataTable.Columns.Add("DelFlag", typeof(string));
             GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
             foreach (var EmployeeAchievement in EmployeeAchievementListSM)
@@ -844,6 +859,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["AchievementFrom"] = EmployeeAchievement.AchievementFrom;
                 row["AchievementTo"] = EmployeeAchievement.AchievementTo;
                 row["Amount"] = EmployeeAchievement.Amount;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
                 row["DelFlag"] = EmployeeAchievement.DelFlag;
                 row["MinAchievement"] = EmployeeAchievement.MinAchievement;
                 GeneraldataTable.Rows.Add(row);
@@ -869,6 +885,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjEmployeeAchievementModelSM.MasterID = Convert.ToInt32(EmployeeAchievements.Rows[i]["MasterID"]);
                     ObjEmployeeAchievementModelSM.Amount = Convert.ToDecimal(EmployeeAchievements.Rows[i]["Amount"]);
                     ObjEmployeeAchievementModelSM.DelFlag = Convert.ToString(EmployeeAchievements.Rows[i]["DelFlag"]);
+                    ObjEmployeeAchievementModelSM.CCmy3 = Convert.ToInt32(EmployeeAchievements.Rows[i]["CCmy3"]);
+                    ObjEmployeeAchievementModelSM.CCmy3Value = Convert.ToString(EmployeeAchievements.Rows[i]["CCmy3Value"]);
                     ObjEmployeeAchievementModelSM.MinAchievement = Convert.ToDecimal(EmployeeAchievements.Rows[i]["MinAchievement"]);
                     EmployeeAchievementListSM.Add(ObjEmployeeAchievementModelSM);
 
@@ -898,6 +916,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
             GeneraldataTable.Columns.Add("FiscalYearToDate", typeof(string));
             GeneraldataTable.Columns.Add("AchievementFrom", typeof(decimal));
             GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
+
+
             GeneraldataTable.Columns.Add("Amount", typeof(decimal));
             GeneraldataTable.Columns.Add("DelFlag", typeof(string));
             GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
@@ -913,6 +934,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["MasterID"] = EmployeeAchievement.MasterID;
                 row["AchievementFrom"] = EmployeeAchievement.AchievementFrom;
                 row["AchievementTo"] = EmployeeAchievement.AchievementTo;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
                 row["Amount"] = EmployeeAchievement.Amount;
                 row["DelFlag"] = EmployeeAchievement.DelFlag;
                 row["MinAchievement"] = EmployeeAchievement.MinAchievement;
@@ -940,6 +962,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjEmployeeAchievementModel.Amount = Convert.ToDecimal(EmployeeAchievements.Rows[i]["Amount"]);
                     ObjEmployeeAchievementModel.DelFlag = Convert.ToString(EmployeeAchievements.Rows[i]["DelFlag"]);
                     ObjEmployeeAchievementModel.MinAchievement = Convert.ToDecimal(EmployeeAchievements.Rows[i]["MinAchievement"]);
+
+                    ObjEmployeeAchievementModel.CCmy3 = Convert.ToInt32(EmployeeAchievements.Rows[i]["CCmy3"]);
+                    ObjEmployeeAchievementModel.CCmy3Value = Convert.ToString(EmployeeAchievements.Rows[i]["CCmy3Value"]);
+
+
                     EmployeeAchievementList.Add(ObjEmployeeAchievementModel);
 
                 }
@@ -959,7 +986,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             string Message = "";
             APIResponse response = new APIResponse();
             DataTable SPODiscountdataTable = new DataTable();
-            
+
             // Add columns to DataTable
             SPODiscountdataTable.Columns.Add("Compcode", typeof(string));
             SPODiscountdataTable.Columns.Add("EmployeeRole", typeof(string));
@@ -973,6 +1000,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             SPODiscountdataTable.Columns.Add("DiscountTo", typeof(decimal));
             SPODiscountdataTable.Columns.Add("PerPackvalue", typeof(string));
             SPODiscountdataTable.Columns.Add("PerPackvalueCode", typeof(decimal));
+            SPODiscountdataTable.Columns.Add("PriceValue", typeof(string));
+            SPODiscountdataTable.Columns.Add("PriceCode", typeof(decimal));
             foreach (var EmployeeTypeDiscount in EmployeeTypeDiscountList)
             {
                 DataRow row = SPODiscountdataTable.NewRow();
@@ -987,10 +1016,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["DiscountFrom"] = EmployeeTypeDiscount.DiscountFrom;
                 row["DiscountTo"] = EmployeeTypeDiscount.DiscountTo;
                 row["PerPackvalueCode"] = EmployeeTypeDiscount.PerPackvalueCode;
+                row["PriceCode"] = EmployeeTypeDiscount.PriceCode;
                 SPODiscountdataTable.Rows.Add(row);
             }
 
-            DataTable EmployeeTypeDiscounts = IncentivePolicyManagement.GetEmployeeTypeDataSPOGrid(SPODiscountdataTable,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            DataTable EmployeeTypeDiscounts = IncentivePolicyManagement.GetEmployeeTypeDataSPOGrid(SPODiscountdataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             EmployeeTypeDiscountList = new List<EmployeeTypeDiscountModel>();
 
             if (EmployeeTypeDiscounts.Rows.Count >= 0)
@@ -1011,6 +1041,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     OBjEmployeeTypeDiscount.MasterID = Convert.ToInt32(EmployeeTypeDiscounts.Rows[i]["MasterID"]);
                     OBjEmployeeTypeDiscount.PerPackvalueCode = Convert.ToInt32(EmployeeTypeDiscounts.Rows[i]["PerPackvalueCode"]);
                     OBjEmployeeTypeDiscount.PerPackvalue = Convert.ToString(EmployeeTypeDiscounts.Rows[i]["PerPackvalue"]);
+
+                    OBjEmployeeTypeDiscount.PriceCode = Convert.ToInt32(EmployeeTypeDiscounts.Rows[i]["PriceCode"]);
+                    OBjEmployeeTypeDiscount.PriceValue = Convert.ToString(EmployeeTypeDiscounts.Rows[i]["PriceValue"]);
+
                     EmployeeTypeDiscountList.Add(OBjEmployeeTypeDiscount);
 
                 }
@@ -1021,10 +1055,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             return Ok(EmployeeTypeDiscountList);
         }
         [HttpGet("GetEmployeeTypeData/{companyId}/{EmployeeTypeCode}/{FiscalYearCode}/{TeamID}")]
-        public IActionResult GetEmployeeTypeData(string companyId, string EmployeeTypeCode,string FiscalYearCode,string TeamID)
+        public IActionResult GetEmployeeTypeData(string companyId, string EmployeeTypeCode, string FiscalYearCode, string TeamID)
         {
-            
-            DataSet EmployeeTypeData = IncentivePolicyManagement.GetEmployeeTypeData(companyId, EmployeeTypeCode, FiscalYearCode,TeamID,_configuration.GetConnectionString("ConnectionString").ToString());
+
+            DataSet EmployeeTypeData = IncentivePolicyManagement.GetEmployeeTypeData(companyId, EmployeeTypeCode, FiscalYearCode, TeamID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<EmployeeTypeModel> EmployeeTypeList = new List<EmployeeTypeModel>();
             List<EmployeeTypeDiscountModel> EmployeeTypeDiscountList = new List<EmployeeTypeDiscountModel>();
             if (EmployeeTypeData.Tables.Count >= 2)
@@ -1057,6 +1091,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployeeTypeModel.TCCad = Convert.ToDecimal(EmployeeType.Rows[i]["TCCad"]);
                         ObjEmployeeTypeModel.CDBeforeMonth = Convert.ToInt32(EmployeeType.Rows[i]["CDBeforeMonth"]);
                         ObjEmployeeTypeModel.ExceedMonth = Convert.ToInt32(EmployeeType.Rows[i]["ExceedMonth"]);
+                        ObjEmployeeTypeModel.CCRupees = Convert.ToDecimal(EmployeeType.Rows[i]["CCRupees"]);
+                        ObjEmployeeTypeModel.CCMaxPer = Convert.ToDecimal(EmployeeType.Rows[i]["CCMaxPer"]);
+                        ObjEmployeeTypeModel.NPPExceedsMonths = Convert.ToInt32(EmployeeType.Rows[i]["NPPExceedsMonths"]);
+                        ObjEmployeeTypeModel.NPPExceedsMonths = Convert.ToInt32(EmployeeType.Rows[i]["NPPExceedsMonths"]);
+                        ObjEmployeeTypeModel.ECmy = Convert.ToInt32(EmployeeType.Rows[i]["ECmy"]);
+                        ObjEmployeeTypeModel.CCmy1 = Convert.ToInt32(EmployeeType.Rows[i]["CCmy1"]);
+                        ObjEmployeeTypeModel.CCmy2 = Convert.ToInt32(EmployeeType.Rows[i]["CCmy2"]);
+                        ObjEmployeeTypeModel.Dedbg = Convert.ToInt32(EmployeeType.Rows[i]["Dedbg"]);
                         ObjEmployeeTypeModel.TeamIDs = Convert.ToString(EmployeeType.Rows[i]["TeamIDs"]);
                         EmployeeTypeList.Add(ObjEmployeeTypeModel);
 
@@ -1079,6 +1121,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjEmployeeTypeDiscountModel.DiscountTo = Convert.ToDecimal(EmployeeDiscountType.Rows[i]["DiscountTo"]);
                         ObjEmployeeTypeDiscountModel.PerPackvalueCode = Convert.ToInt16(EmployeeDiscountType.Rows[i]["PerPackvalueCode"]);
                         ObjEmployeeTypeDiscountModel.PerPackvalue = Convert.ToString(EmployeeDiscountType.Rows[i]["PerPackvalue"]);
+                        ObjEmployeeTypeDiscountModel.PriceCode = Convert.ToInt16(EmployeeDiscountType.Rows[i]["PriceCode"]);
+                        ObjEmployeeTypeDiscountModel.PriceValue = Convert.ToString(EmployeeDiscountType.Rows[i]["PriceValue"]);
                         EmployeeTypeDiscountList.Add(ObjEmployeeTypeDiscountModel);
 
                     }
