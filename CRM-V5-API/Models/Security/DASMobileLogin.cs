@@ -15,6 +15,7 @@
         public string Designation { get; set; }
         public string City { get; set; }
         public DateTime LastCLosingMonth { get; set; }
+        public string ErrorMessage { get; set; }
     }
 }
 

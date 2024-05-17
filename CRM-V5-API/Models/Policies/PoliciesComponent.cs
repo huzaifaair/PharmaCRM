@@ -19,19 +19,13 @@ namespace CRM_V5_API.Models.Policies
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
         private readonly string connectionString;
-        private readonly ILogger<PoliciesController> _logger;
 
-        public PoliciesComponent(IConfiguration configuration) {
-            connectionString = configuration.GetConnectionString("ConnectionString");
-            dataService = new DataServices(_configuration);
-            dataService.BeginProcess(connectionString);
-        }
-        public PoliciesComponent(IConfiguration configuration, ILogger<PoliciesController> logger)
+
+        public PoliciesComponent(IConfiguration configuration)
         {
             connectionString = configuration.GetConnectionString("ConnectionString");
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
-            _logger = logger;
 
         }
 
@@ -39,16 +33,13 @@ namespace CRM_V5_API.Models.Policies
         {
             try
             {
-                _logger.LogInformation("Das SuccessFull Method Start");
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<DasSuccessfullCriteria>(dasSuccessfullCriteria);
                 SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
-                _logger.LogInformation("Das Succfull End");
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -64,7 +55,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -80,7 +70,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }         
         }
@@ -96,7 +85,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }            
         }
@@ -111,7 +99,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -153,7 +140,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return null;
             }           
         }
@@ -183,7 +169,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -223,7 +208,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -246,15 +230,13 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return IsDeleted;
             }
         }
-        public string GetPoliciesbyId(int PolicyId)
+        public GetPolicy GetPoliciesbyId(int PolicyId)
         {
             string storedProcedureName = "DD_SP_GetPoliciesMasterOrDetail";
-            string Settings = string.Empty;
-
+            GetPolicy policy = new GetPolicy();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(storedProcedureName, con);
@@ -265,11 +247,14 @@ namespace CRM_V5_API.Models.Policies
 
                 while (reader.Read())
                 {
-                    Settings = reader["Settings"].ToString();
+
+                    policy.Settings = reader["Settings"].ToString();
+                    policy.editBy = reader["Name"].ToString();
+                    policy.editOn = Convert.ToDateTime(reader["DataEntryEditDateTime"]);
                 }
                 reader.Close();
             }
-            return Settings;
+            return policy;
         }
         public string GetEmployeebyCode(string EmpCode)
         {
@@ -378,7 +363,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -396,7 +380,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -416,7 +399,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -434,7 +416,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -453,7 +434,6 @@ namespace CRM_V5_API.Models.Policies
             }
             catch (Exception ex)
             {
-                _logger.LogInformation(ex.Message);
                 return false;
             }
         }
@@ -461,7 +441,12 @@ namespace CRM_V5_API.Models.Policies
 
 
     }
-
+    public class GetPolicy
+    {
+        public string Settings { get; set; }
+        public string EditBy { get; set; }
+        public DateTime EditOn { get; set; }
+    }
     public class DasSuccessfullCriteria
     {
         public decimal DeviationPercentage { get; set; }

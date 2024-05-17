@@ -16,6 +16,7 @@ CREATE TABLE DAS_DD_ProjProduct (
 	Value Decimal(18,2) NULL 
 );
 
+
 CREATE TABLE DAS_DD_ProjTeams (
      DAS_DD_ProjTeams INT PRIMARY KEY IDENTITY(1,1),   
 	 FK_TeamId INT foreign key references  SS_Team(TeamId),   
@@ -108,9 +109,15 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
     Id INT PRIMARY KEY IDENTITY(1, 1),
     UploadConsent NVARCHAR(MAX) NULL,
     Refusal NVARCHAR(MAX) NULL,
+	EmpId INT,
     Designation NVARCHAR(50) NULL,
     PersonName NVARCHAR(50) NULL,
-    DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId)
+    DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+	IsAckowledge bit NOT NULL,
+    IsTitleOfAccount bit NOT NULL,
+    AcknowledgedBy VARCHAR(50) NOT NULL,
+    AcknowledgedOn DATETIME NOT NULL,
+	TitleOfAccount NVARCHAR(50) NOT NULL
 );
 GO
 
@@ -360,22 +367,24 @@ CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
     @TeamId INT	
 AS
 	BEGIN
-			Select P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
+	
+	Select P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
 			cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
 			p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
 			SS_Product_Setup.Product, pr.Units, pr.Value, st.Name
 
 			FROM DAS_DD_Project AS P
 
-			Inner JOIN DAS_DD_ProjProduct Pr ON  P.ProjectId = pr.ProjectId
-			Inner JOIN DAS_DD_ProjTeams Prt ON  p.ProjectId = Prt.FK_DAS_DD_ProjectId
-			Inner JOIN DAS_DD_CompetitorProduct cp ON  cp.ProductId = pr.ProductId And cp.projectId  = pr.ProjectId
-			Inner JOIN tblTerritoryMasterNew tr ON p.TerritoryId = tr.TerritoryId	
-			Inner JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
-			Inner JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
-			Inner JOIN SS_Team  St ON t.FK_TeamId= st.TeamId
+			LEFT JOIN DAS_DD_ProjProduct Pr ON  P.ProjectId = pr.ProjectId
+			LEFT JOIN DAS_DD_ProjTeams Prt ON  p.ProjectId = Prt.FK_DAS_DD_ProjectId
+			LEFT JOIN DAS_DD_CompetitorProduct cp ON  cp.ProductId = pr.ProductId And cp.projectId  = pr.ProjectId
+			LEFT JOIN tblTerritoryMasterNew tr ON p.TerritoryId = tr.TerritoryId	
+			LEFT JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
+			LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+			LEFT JOIN SS_Team  St ON t.FK_TeamId= st.TeamId
 
-			WHERE P.ProjectStatusId =@projectStatusId AND Prt.FK_TeamId = @TeamId		
+			WHERE P.ProjectStatusId =1 
+			--AND Prt.FK_TeamId = 14		
 			And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId)
 			And SS_Product_Setup.ProductID = Pr.ProductId
 
@@ -547,14 +556,15 @@ GO
 
 -- added by : Muhammad Shoaib on 17 April 2024
 
-CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
-	@nsType int =0
+CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary	
+	@nsType int = 0
 AS 
 BEGIN
 
 	IF @nsType = 0
 	BEGIN
-		SELECT das.DASId,t.TeamId, t.Name as TeamName ,tr.TerritoryId,tr.TerritoryName,das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium ,trans.DataEntryDateTime, cf.Refusal , em.Name
+		
+		SELECT das.DASId,t.TeamId, t.Name as TeamName ,tr.TerritoryId,tr.TerritoryName,das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium ,trans.DataEntryDateTime, cf.Refusal , em.Name, trans.DataEntryDateTime as RefusalDate
 
 		FROM DAS_DD_DASProject das
 		INNER JOIN SS_Team t ON das.TeamId = t.TeamId
@@ -562,7 +572,6 @@ BEGIN
 		INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
 		INNER JOIN DAS_DD_InsertConsentPolicy cf  ON das.DASId = cf.DAS_ID AND das.ProjectStatusId = 3 AND cf.Refusal IS NOT NULL
 		INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
-
 	END
 
 	ELSE
@@ -584,7 +593,9 @@ BEGIN
 	END
 END
 
-GO
+
+
+
 GO
 
 CREATE PROCEDURE DD_SP_GetRateAndUnits
@@ -1329,7 +1340,8 @@ Create	Procedure [dbo].[DD_SP_GetPoliciesMasterOrDetail]
 @PolicyId int
 AS
 BEGIN
-	Select Settings From DAS_DD_PoliciesDetailTAB
+	Select pol.Settings, emp.Name, pol.DataEntryEditDateTime From DAS_DD_PoliciesDetailTAB pol
+	JOIN vEmployeeAll emp ON pol.DataEntryEditUserId = emp.EmpId
 	Where PolicyId = @PolicyId
 END
 GO
@@ -1449,6 +1461,24 @@ AS
 BEGIN   
     SELECT * FROM SS_Team;
 END;
+GO
+
+
+--added by Muhammad Shoaib On 13-May-2024
+
+CREATE PROCEDURE DD_SP_DelegateTask_For_Consent
+    @UploadConsent NVARCHAR(MAX) = NULL,
+    @Refusal NVARCHAR(MAX) = NULL,
+	@EmpId INT ,
+    @PersonName NVARCHAR(MAX),
+    @Designation NVARCHAR(MAX) ,
+	@DasId INT
+AS
+BEGIN
+    INSERT INTO DAS_DD_InsertConsentPolicy (UploadConsent, Refusal, EmpId, PersonName, Designation,DAS_ID)
+    VALUES (@UploadConsent, @Refusal, @EmpId , @PersonName, @Designation,@DasId);
+END
+
 GO
 
 --added by Safra on 14-May-24
@@ -1660,3 +1690,31 @@ BEGIN
     VALUES (@DASId, @VerificationDoneby, @VerificationDoneon, @VerficationOutcome, @VerfierRemark, @NotToBeVerified)
 END
 GO
+--added by : Muhammad Shoaib On 14 May 2024
+
+CREATE PROCEDURE DD_SP_GetDASProjectDetails
+	@empId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT 
+        das.DASId, t.TeamId,  t.Name AS TeamName, tr.TerritoryId, tr.TerritoryName,  das.SPO_Name,  das.CustomerName, 
+        das.CustomerCity, das.Honorarium, trans.DataEntryDateTime,das.Beneficiary,das.PaymentMode, das.TitleofAccount, cf.EmpId,cf.Designation, cf.PersonName 
+    FROM 
+        DAS_DD_DASProject das 
+    LEFT JOIN 
+        SS_Team t ON das.TeamId = t.TeamId 
+    LEFT JOIN 
+        tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId 
+    LEFT JOIN 
+        DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
+    LEFT JOIN 
+        DAS_DD_InsertConsentPolicy cf ON das.DASId = cf.DAS_ID 
+    WHERE 
+        das.ProjectStatusId = 3 OR cf.EmpId = @empId 
+    ORDER BY 
+        trans.DataEntryDateTime DESC;
+END
+
+
+
