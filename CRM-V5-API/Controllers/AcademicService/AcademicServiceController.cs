@@ -31,10 +31,7 @@ namespace CRM_V5_API.Controllers.AcademicService
             {
                 var response = new AcademicServiceComponent(_configuration).GetAcademicServiceDropdown();
                 if (response != null)
-                    return Ok(new
-                    {
-                        response = response,
-                    });
+                    return Ok(response);
                 else
                     return BadRequest();
             }

@@ -16,6 +16,7 @@ using CRM_V5_API.Service;
 using System.Configuration;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using CRM_V5_API.ExceptionHandler;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -154,7 +155,7 @@ app.UseMetricServer();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
-
+app.UseGlobalExceptionHandlerMiddleware();
 // Create histogram for measuring the duration of HTTP requests
 var httpRequestDuration = Metrics.CreateHistogram(
     "http_request_duration_seconds",

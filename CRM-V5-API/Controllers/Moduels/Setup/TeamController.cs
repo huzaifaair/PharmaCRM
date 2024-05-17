@@ -12,6 +12,7 @@ using CRM_V5_API.Models.Security;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.Product;
 using Microsoft.IdentityModel.Tokens;
+using CRM_V5_API.Controllers.DAS;
 
 namespace CRM_V5_API.Controllers.Modules.Setup
 {
@@ -22,10 +23,14 @@ namespace CRM_V5_API.Controllers.Modules.Setup
     public class TeamController : Controller
     {
         public readonly IConfiguration _configuration;
+        private readonly PrefixHelper _prefixHelper;
+        private readonly ILogger<PoliciesController> _logger;
 
-        public TeamController(IConfiguration configuration)
+        public TeamController(IConfiguration configuration, ILogger<PoliciesController> logger)
         {
             _configuration = configuration;
+            _prefixHelper = new PrefixHelper(configuration);
+            _logger = logger;
         }
         
         [HttpPost]
@@ -283,32 +288,34 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
-
-        #endregion webAPIs
-
-        #region MobileAPIs
-
         [HttpPost("CreateTeamBudget")]
-        [Service.AuthorizeAttribute]
         public IActionResult CreateTeamBudget([FromBody] TeamBudget teamBudget)
         {
             try
             {
                 TeamComponent tc = new TeamComponent(_configuration);
-                var data = tc.CreateTeamBudget(teamBudget);
-                if (data != null)
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    string successMessage = ConstantMessages.BUDGET_SUCCESS;
-                    return Ok(new
+                    var data = tc.CreateTeamBudget(teamBudget);
+                    if (data != null)
                     {
-                        data = data,
-                        successMessage = successMessage
-                    });
+                        string successMessage = ConstantMessages.BUDGET_SUCCESS;
+                        return Ok(new
+                        {
+                            data = data,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
                 }
+
             }
             catch (Exception)
             {
@@ -316,22 +323,29 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
-        [HttpGet("GetTeamBudget/{teamId}")]
-        [Service.AuthorizeAttribute]
+        [HttpGet("GetTeamBudget/{teamId}")]        
         public IActionResult GetTeamBudget(int teamId)
         {
             try
             {
                 TeamComponent tc = new TeamComponent(_configuration);
-                var data = tc.GetTeamBudget(teamId);
-                if (data != null)
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    return Ok(data);
+                    var data = tc.GetTeamBudget(teamId);
+                    if (data != null)
+                    {
+                        return Ok(data);
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
                 }
+
             }
             catch (Exception)
             {
@@ -339,7 +353,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
-        #endregion MobileAPIs
+        #endregion webAPIs
 
     }
 }

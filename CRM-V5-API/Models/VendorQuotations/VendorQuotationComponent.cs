@@ -10,6 +10,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Numerics;
 using System.Runtime.Intrinsics.Arm;
 
 namespace CRM_V5_API.Models.VendorQuotations
@@ -19,7 +20,7 @@ namespace CRM_V5_API.Models.VendorQuotations
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
         private readonly string connectionString;
-
+        DASComponent dc = new DASComponent(_configuration);
         public VendorQuotationComponent(IConfiguration configuration)
         {
             connectionString = configuration.GetConnectionString("ConnectionString");
@@ -42,8 +43,9 @@ namespace CRM_V5_API.Models.VendorQuotations
                 }
                 else if (enType == (int)enUnderApprovalProcess.quotation)
                 {
-                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject AS P LEFT JOIN DAS_DD_Project AS DP " +
-                                       "ON DP.ProjectId = P.ProjectId LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId AND P.ProjectStatusId IN(1,2,4,5,6,7); ";
+                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject AS P " +
+                                        "LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId " +
+                                        "LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7) AND V.DASId IS NULL;";
                 }
                 else if (enType == (int)enUnderApprovalProcess.finalApprovedBy)
                 {
@@ -66,7 +68,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                             quotationData.DASID = Convert.ToInt32(reader["DASId"]);
                             quotationData.DASCreatedBy = reader["CreatedBy"] == DBNull.Value ? "" : reader["CreatedBy"].ToString();
                             quotationData.DASCreatedOn = reader["CreatedOn"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(reader["CreatedOn"]);
-                            quotationData.HonorariumAmount = Convert.ToDecimal(reader["Honorarium"]);
+                            quotationData.HonorariumAmount = reader["Honorarium"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["Honorarium"]);
                             quotationData.Cheque = reader["TitleofAccount"] == DBNull.Value ? "" : reader["TitleofAccount"].ToString();
                             quotationData.PreferredVendor = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
                             quotationData.LowestPrice = reader["Amount"] == DBNull.Value ? 0: Convert.ToDecimal(reader["Amount"]);
@@ -81,35 +83,27 @@ namespace CRM_V5_API.Models.VendorQuotations
         }
         public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
-            DASComponent dc = new DASComponent(_configuration);
+           
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, DASId) " +
-                                 "VALUES (@Vendorname, @Amount, @FilePath, @IsRecommended, @DASId);";
-
-            string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "Images");
-            Directory.CreateDirectory(uploadsFolder);
-
+            
+            string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, LastSavedBy, LastSavedOn, DASId) " +
+                                 "VALUES (@Vendorname, @Amount, @FilePath, @IsRecommended, @LastSavedBy, @LastSavedOn, @DASId);";
+            
             List<VendorQuotation> insertedVendorQuotations = new List<VendorQuotation>();
-
             foreach (var item in vendorData)
             {
-                //string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(item.Attacthments.FileName);
-                //string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                //using (var fileStream = new FileStream(filePath, FileMode.Create))
-                //{
-                //    item.Attacthments.CopyTo(fileStream);
-                //}
-                var file = dc.SaveImage(item.Attacthments);
-
+                DeleteVendorQuotationByDasId(item.DasId);
+                var file = dc.SaveImageWeb(item.Attacthments);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
                     SqlCommand cmd = new SqlCommand(insertQuery, con);
                     cmd.Parameters.AddWithValue("@Vendorname", item.VenderName);
                     cmd.Parameters.AddWithValue("@Amount", item.QuotationRPs);
-                    cmd.Parameters.AddWithValue("@FilePath", item.Attacthments);
+                    cmd.Parameters.AddWithValue("@FilePath", file);
                     cmd.Parameters.AddWithValue("@IsRecommended", item.IsRecommended);
+                    cmd.Parameters.AddWithValue("@LastSavedBy", item.LastSavedBy);
+                    cmd.Parameters.AddWithValue("@LastSavedOn", item.LastSavedOn);
                     cmd.Parameters.AddWithValue("@DASId", item.DasId);
 
                     int rowsAffected = cmd.ExecuteNonQuery();
@@ -121,7 +115,6 @@ namespace CRM_V5_API.Models.VendorQuotations
             }
             return insertedVendorQuotations;
         }
-
 
 
         public VendorQuotation UpdateVendorQuotation(int Id, VendorQuotation vendorData)
@@ -143,80 +136,93 @@ namespace CRM_V5_API.Models.VendorQuotations
                 string updateQuery = "UPDATE DAS_DD_DASVendorQuotation " +
                                      "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath " +
                                      "WHERE Id = @Id";
+
+                var file = dc.SaveImage(vendorData.Attacthments);
+
                 SqlCommand updateCmd = new SqlCommand(updateQuery, con);
                 updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VenderName);
                 updateCmd.Parameters.AddWithValue("@Amount", vendorData.QuotationRPs);
                 updateCmd.Parameters.AddWithValue("@IsRecommended", vendorData.IsRecommended);
-                updateCmd.Parameters.AddWithValue("@NewFilePath", vendorData.Attacthments);
+                updateCmd.Parameters.AddWithValue("@NewFilePath", file);
+
                 updateCmd.Parameters.AddWithValue("@Id", Id);
                 updateCmd.ExecuteNonQuery();
-            }
-
-            //if (file != null && file.Length > 0)
-            //{
-            //    string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "uploads");
-            //    if (!Directory.Exists(uploadsFolder))
-            //    {
-            //        Directory.CreateDirectory(uploadsFolder);
-            //    }
-            //    string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(file.FileName);
-            //    string newFilePath = Path.Combine(uploadsFolder, uniqueFileName);
-            //    using (var fileStream = new FileStream(newFilePath, FileMode.Create))
-            //    {
-            //        file.CopyTo(fileStream);
-            //    }
-
-      
-            //    if (File.Exists(currentFilePath))
-            //    {
-            //        File.Delete(currentFilePath); 
-            //    }
-            //}           
-
+            }         
             return vendorData;
         }
 
         public int DeleteVendorQuotation(int? Id)
         {
-            int IsDeleted = 0;
+            int rowsAffected = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "delete from DAS_DD_DASVendorQuotation where Id = @Id";
+                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation where DASId  = @DASId";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 
                 con.Open();
-                cmd.Parameters.AddWithValue("@Id", Id);
+                cmd.Parameters.AddWithValue("@DASId", Id);
 
-                IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
+                rowsAffected = cmd.ExecuteNonQuery();
             }
-            return IsDeleted;
+            return rowsAffected;
         }
 
-        public VendorQuotation GetVendorQuotationByDasId(int? Id)
+        public int DeleteVendorQuotationByDasId(int? DasId)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            VendorQuotation vendor = new VendorQuotation();
+            int rowsAffected = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT * FROM DAS_DD_DASVendorQuotation where DASId =@DASId ";
+                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                con.Open();
+                cmd.Parameters.AddWithValue("@DasId", DasId);
+
+                rowsAffected = cmd.ExecuteNonQuery();
+            }
+            return rowsAffected;
+        }
+
+
+
+        public List<VendorQuotation> GetVendorQuotationsByDasId(int? dasId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<VendorQuotation> vendorQuotations = new List<VendorQuotation>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "SELECT * FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@DasId", dasId);
 
                 con.Open();
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@DASId", Id);
                 SqlDataReader reader = cmd.ExecuteReader();
-                if (reader.Read())
-                {
+
+                while (reader.Read())
+                {                    
+                    VendorQuotation vendor = new VendorQuotation();
                     vendor.Id = Convert.ToInt32(reader["Id"]);
                     vendor.VenderName = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
                     vendor.QuotationRPs = reader["Amount"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["Amount"]);
                     vendor.Attacthments = reader["FilePath"] == DBNull.Value ? "" : reader["FilePath"].ToString();
                     vendor.IsRecommended = reader["IsRecommended"] == DBNull.Value ? false : Convert.ToBoolean(reader["IsRecommended"]);
                     vendor.DasId = Convert.ToInt32(reader["DASId"]);
+
+                    vendorQuotations.Add(vendor);
+                }
+                foreach (var vendor in vendorQuotations)
+                {
+                    if (!string.IsNullOrEmpty(vendor.Attacthments))
+                    {
+                        vendor.Attacthments = DASComponent.ImageToBase64(vendor.Attacthments);
+                    }
                 }
 
+
             }
-            return vendor;
+            return vendorQuotations;
         }
+
 
         public VendorQuotation UpdateAccountTile(int? Id, string AccountTitle)
         {
@@ -253,6 +259,8 @@ namespace CRM_V5_API.Models.VendorQuotations
         public string Attacthments { get; set; }
         public bool IsRecommended { get; set; }
         public int DasId { get; set; }
+        public string LastSavedBy { get; set; }
+        public DateTime LastSavedOn { get; set; }
     }
 
     public class vendorQuotationUnderApproval

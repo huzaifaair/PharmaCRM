@@ -34,10 +34,11 @@ namespace CRM_V5_API.Controllers.Project
                 var data = _tokenService.GetUserData();
                 var UserRole = data.UserRole;
                 var createdBy = data.EmployeeId;
+                var TeamId = data.TeamId;
 
                 if (data != null && UserRole != null)
                 {
-                    var createProject = PC.CreateProject(projectList, UserRole, createdBy);
+                    var createProject = PC.CreateProject(projectList, UserRole, createdBy, TeamId);
                     if (createProject != null)
                     {
                         string successMessage = ConstantMessages.PROJECT_SUCCESS;
@@ -101,7 +102,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestAtMyEnd(int projectStatusId)
+        public IActionResult PendingRequestAtMyEnd()
         {
             try
             {
@@ -112,6 +113,8 @@ namespace CRM_V5_API.Controllers.Project
                 {
                     var role = data.UserRole;
                     int teamId = Convert.ToInt32(data.TeamId);
+                    var projectStatusId = PC.GetProjectStatusIdByRole(role);
+                    projectStatusId = (int)enApproverAuthority.sm;
 
                     var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
                     if (pendingProjects != null)

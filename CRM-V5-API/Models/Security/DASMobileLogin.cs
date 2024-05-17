@@ -9,12 +9,13 @@
         public string? Email { get; set; }
         public string? Mobile { get; set; }        
         public string Name { get; set; }
-        public string DepartmentId { get; set; }
+        public int DepartmentId { get; set; }
         public string DepartmentName { get; set; }
         public string DesignationId { get; set; }
         public string Designation { get; set; }
         public string City { get; set; }
         public DateTime LastCLosingMonth { get; set; }
+        public string ErrorMessage { get; set; }
     }
 }
 

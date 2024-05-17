@@ -6,7 +6,9 @@
         public static readonly string UNAUTHORIZED_ACCESS = "Unauthorized Access";
         public static readonly string NO_RECORD_FOUND = "No record found";
         public static readonly string GENERIC_ERROR = "An error has been occured. Please contact system administrator";
-        public static readonly string INVALID_USERNAME = "Invalid Username or Password";
+        public static readonly string INVALID_USERNAME = "Invalid Username";
+        public static readonly string INVALID_PASSWORD = "Invalid Password";
+        public static readonly string INVALID_USERNAMEORPASSWORD = "Invalid Username Or Password";
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
@@ -81,6 +83,12 @@
         
         public static readonly string CREATE_ANNUAL_BUDGET_SUCCESS = "Annual Budget Has Been Created.";
         public static readonly string CREATE_ANNUAL_BUDGET_FAILURE = "Failed to create the Annual Budget";
+        public static readonly string ANNUAL_BUDGET_UPDATE_SUCCESS = "Successfully updated data.";
+        public static readonly string ANNUAL_BUDGET_UPDATE_FAILURE = "Failed to update record.";
+        public static readonly string ANNUAL_BUDGET_REMOVE_SUCCESS = "Successfully removed the record.";
+        public static readonly string ANNUAL_BUDGET_REMOVE_FAILURE = "Failed to remove record.";
+        public static readonly string ANNUAL_BUDGET_GET_SUCCESS = "Successfully fetched data";
+        public static readonly string ANNUAL_BUDGET_GET_FAILURE = "Failed to fetch the Annual Budget";
 
         public static readonly string CREATE_DAS_SUCCECCFULL_SUCCESS = "DAS Successful Policy Has Been Created.";
         public static readonly string CREATE_DAS_SUCCECCFULL_FAILURE = "Failed to create the DAS Successful Policy.";
@@ -96,5 +104,22 @@
 
         public static readonly string CREATE_METRICS_SUCCESS = "Metrics Has Been Created.";
         public static readonly string CREATE_METRICS_FAILURE = "Failed to create the Metrics.";
+
+
+        public static readonly string EDIT_DAS_SUCCESS = "Das has been updated Successfully.";
+        public static readonly string EDIT_DAS_FAILURE = "Failed to Update the Das.";
+
+
+
+        public static readonly string APPROVED_DAS_SUCCESS = "Das has been updated Successfully.";
+        public static readonly string APPROVED_DAS_FAILURE = "Failed to Update the Das.";
+
+
+        public static readonly string UPDATE_APPROVED_DAS_SUCCESS = "Das has been Approved. ";
+        public static readonly string UPDATE_REJECT_DAS_SUCCESS = "Das has been Rejected. ";
+
+
+        public static readonly string CREATE_DAS_CONSENT_SUCCESS = "Das consent has been created successfully. ";
+        public static readonly string CREATE_DAS_CONSENT_FAILURE = "Failure to create the Das consent. ";
     }
 }
