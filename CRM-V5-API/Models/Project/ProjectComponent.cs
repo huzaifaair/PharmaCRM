@@ -13,6 +13,7 @@ using CRM_V5_API.Models.VendorQuotations;
 using System.Numerics;
 using System.Drawing;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Helper;
 
 
 
@@ -250,31 +251,31 @@ namespace CRM_V5_API.Models.Project
                             {
                                 project = new ProjectDetails
                                 {
-                                    ProjectId = projectId,
-                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? "" : reader.GetString(reader.GetOrdinal("TerritoryName")),
-                                    SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name")),
-                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? "" : reader.GetString(reader.GetOrdinal("CustomerName")),
-                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? "" : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
-                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? "" : reader.GetString(reader.GetOrdinal("CustomerCity")),
-                                    RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
-                                    TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? "" : reader.GetString(reader.GetOrdinal("Name")),
+                                    ProjectId = projectId,                                    
+                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                    SPO_Name = reader.TryGetValue<string>("SPO_Name"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    RequestCreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    TeamName = reader.TryGetValue<string>("Name"),
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
                                 projectDetails.Add(project);
                             }
 
-                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
+                            string productId = reader.TryGetValue<string>("ProductId");
                             ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
 
                             if (product == null)
                             {
                                 product = new ProjectList
                                 {
-                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId")),
-                                    ProductName = reader.IsDBNull(reader.GetOrdinal("Product")) ? "" : reader.GetString(reader.GetOrdinal("Product")),
-                                    NextSixMnthRate = reader.IsDBNull(reader.GetOrdinal("Value")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Value")),
-                                    NextMnthUnit = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units")),
+                                    ProductId = reader.TryGetValue<string>("ProductId"),
+                                    ProductName = reader.TryGetValue<string>("Product"),
+                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
+                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 project.ProductLists.Add(product);
@@ -282,8 +283,8 @@ namespace CRM_V5_API.Models.Project
 
                             product.CompetitorProducts.Add(new CompititorList
                             {
-                                Name = reader.IsDBNull(reader.GetOrdinal("CP_NAME")) ? "" : reader.GetString(reader.GetOrdinal("CP_NAME")),
-                                Units = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units"))
+                                Name = reader.TryGetValue<string>("CP_NAME"),
+                                Units = reader.TryGetValue<decimal>("Units")
                             });
 
                             foreach (var existingProject in projectDetails)
@@ -474,30 +475,31 @@ namespace CRM_V5_API.Models.Project
                                 project = new ProjectDetails
                                 {
                                     ProjectId = projectId,
-                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? "" : reader.GetString(reader.GetOrdinal("TerritoryName")),
-                                    SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? "" : reader.GetString(reader.GetOrdinal("SPO_Name")),
-                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? "" : reader.GetString(reader.GetOrdinal("CustomerName")),
-                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? "" : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
-                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? "" : reader.GetString(reader.GetOrdinal("CustomerCity")),
-                                    RequestCreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
-                                    TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? "" : reader.GetString(reader.GetOrdinal("Name")),
+                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                    SPO_Name = reader.TryGetValue<string>("SPO_Name"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    RequestCreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    TeamName = reader.TryGetValue<string>("Name"),
+                                    
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
                                 projectDetails.Add(project);
                             }
 
-                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId"));
+                            string productId = reader.TryGetValue<string>("ProductId");
                             ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
 
                             if (product == null)
                             {
                                 product = new ProjectList
                                 {
-                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? "" : reader.GetString(reader.GetOrdinal("ProductId")),
-                                    ProductName = reader.IsDBNull(reader.GetOrdinal("Product")) ? "" : reader.GetString(reader.GetOrdinal("Product")),
-                                    NextSixMnthRate = reader.IsDBNull(reader.GetOrdinal("Value")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Value")),
-                                    NextMnthUnit = reader.IsDBNull(reader.GetOrdinal("Units")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Units")),
+                                    ProductId = reader.TryGetValue<string>("ProductId"),
+                                    ProductName = reader.TryGetValue<string>("Product"),
+                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
+                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 project.ProductLists.Add(product);
@@ -505,8 +507,8 @@ namespace CRM_V5_API.Models.Project
 
                             product.CompetitorProducts.Add(new CompititorList
                             {
-                                Name = reader.IsDBNull(reader.GetOrdinal("CMP_NAME")) ? "" : reader.GetString(reader.GetOrdinal("CMP_NAME")),
-                                Units = reader.IsDBNull(reader.GetOrdinal("CMP_UNITS")) ? 0 : reader.GetDecimal(reader.GetOrdinal("CMP_UNITS"))
+                                Name = reader.TryGetValue<string>("CMP_NAME"),
+                                Units = reader.TryGetValue<decimal>("CMP_UNITS")
                             });
 
                             foreach (var existingProject in projectDetails)
@@ -754,7 +756,7 @@ namespace CRM_V5_API.Models.Project
 
                 while (reader.Read())
                 {
-                    Role = reader["Designation"].ToString();
+                    Role = reader.TryGetValue<string>("Designation");
                 }
                 reader.Close();
 

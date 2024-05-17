@@ -25,17 +25,17 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
-        public static DataTable SaveTeamDistrictDSMs(DataTable RegionSMs, string Operation,int Approvallevel, string Connectionstring, out string Message)
+        public static DataTable SaveTeamDistrictDSMs(DataTable RegionSMs, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
-           // SqlTransaction oTransaction = null;
+            // SqlTransaction oTransaction = null;
 
             DataSet dsRegionSMs = new DataSet("ds");
             dsRegionSMs.Tables.Add(RegionSMs);
             dsRegionSMs.Tables[0].TableName = "tblDistrictDSMDetailNew";
             string DetailXML = dsRegionSMs.GetXml();
-           
+
             try
             {
                 using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
@@ -44,7 +44,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSMs_Insert";
-                   // oTransaction = objStoredProc.BeginTransaction();
+                    // oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
                         new SqlParameter[]
@@ -86,17 +86,17 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
-        public static DataTable SaveTeamDistrictTerritories(DataTable DistrictTerritories,string Operation,int Approvallevel, string Connectionstring, out string Message)
+        public static DataTable SaveTeamDistrictTerritories(DataTable DistrictTerritories, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
-           // int recordsAffected = 0;
-           // SqlTransaction oTransaction = null;
+            // int recordsAffected = 0;
+            // SqlTransaction oTransaction = null;
 
             DataSet dsDistrictTerritories = new DataSet("ds");
             dsDistrictTerritories.Tables.Add(DistrictTerritories);
             dsDistrictTerritories.Tables[0].TableName = "tblDistrictTerritoriesDetailNew";
             string DetailXML = dsDistrictTerritories.GetXml();
-            
+
             try
             {
                 using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
@@ -105,7 +105,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritories_Insert";
-                   // oTransaction = objStoredProc.BeginTransaction();
+                    // oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
                         new SqlParameter[]
@@ -144,7 +144,7 @@ namespace CRM_V5_API.Models.Modules.Master
             catch (Exception ex)
             {
 
-              //  oTransaction.Rollback();
+                //  oTransaction.Rollback();
                 return new DataTable();
             }
         }
@@ -173,8 +173,8 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        
-        public static DataTable GetTerritories(string companyid, string teamId, string DistrictID,string TerritoryID, string ConnectionString)
+
+        public static DataTable GetTerritories(string companyid, string teamId, string DistrictID, string TerritoryID, string ConnectionString)
         {
             using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -252,7 +252,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID,string Operation,int ApprovalLevel,string ConnectionString)
+        public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -281,7 +281,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataSet GetTeamDistrictTerritories(string companyid, string teamId,string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmpID,string ConnectionString)
+        public static DataSet GetTeamDistrictTerritories(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -337,7 +337,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static bool UpdateApprovalStatusDistrictDSM(DataTable DistrictTerritory,string Text, string Connectionstring, out string Message)
+        public static bool UpdateApprovalStatusDistrictDSM(DataTable DistrictTerritory, string Text, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
@@ -372,17 +372,17 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    if (Message== "Successful")
-                    { 
-                            oTransaction.Commit();
-                            return true;
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
                     }
                     else
-                    { 
+                    {
                         oTransaction.Rollback();
                         return false;
                     }
-                    
+
                 }
             }
             catch (Exception ex)
@@ -393,7 +393,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static bool UpdateApprovalStatusDistrictTerritory(DataTable DistrictTerritory,string Text, string Connectionstring, out string Message)
+        public static bool UpdateApprovalStatusDistrictTerritory(DataTable DistrictTerritory, string Text, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
@@ -428,7 +428,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    if (Message == "Successful")
+                    if (Message.Contains("Successful"))
                     {
                         oTransaction.Commit();
                         return true;
@@ -475,7 +475,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        
+
         public class SPOEmployeeModel
         {
             public string? EmpCode { get; set; }
@@ -492,7 +492,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
         }
-        
+
 
         public class DistrictTerritoriesModel
         {
@@ -549,7 +549,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public class DistrictTerritoriesDSMModel 
+        public class DistrictTerritoriesDSMModel
         {
             public string? Compcode { get; set; }
             public string? Teamid { get; set; }
@@ -576,7 +576,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Operation { get; set; }
             public string? UserRole { get; set; }
             public string? AllStatus { get; set; }
-            
+
             public string? AllDSMID { get; set; }
             public string? AllDSM { get; set; }
             public string? Allallocatedwef { get; set; }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using CRM_V5_API.Helper;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
@@ -65,11 +66,11 @@ namespace CRM_V5_API.Models.AcademicService
                         while (reader.Read())
                         {
                             GET_DAS_DD_ACADEMICSERVICE academicService = new GET_DAS_DD_ACADEMICSERVICE();
-                            academicService.Id =  (int)reader["Id"]!;
-                            academicService.Code = reader["Code"].ToString()!;
-                            academicService.Description = reader["Description"].ToString()!;
-                            academicService.ApprovedBy = reader["Name"].ToString()!;
-                            academicService.ApprovedOn = (DateTime)reader["ApprovedOn"]!;
+                            academicService.Id = reader.TryGetValue<int>("Id");
+                            academicService.Code = reader.TryGetValue<string>("Code");
+                            academicService.Description = reader.TryGetValue<string>("Description");
+                            academicService.ApprovedBy = reader.TryGetValue<string>("Name");
+                            academicService.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
                             academicServiceList.Add(academicService);
                         }
                     }
@@ -97,7 +98,7 @@ namespace CRM_V5_API.Models.AcademicService
                         while (reader.Read())
                         {
                             SelectListItem academicService = new SelectListItem();                            
-                            academicService.Text = reader["Description"].ToString()!;
+                            academicService.Text = reader.TryGetValue<string>("Description");
                             academicServiceList.Add(academicService);
                         }
                     }
@@ -125,10 +126,10 @@ namespace CRM_V5_API.Models.AcademicService
 
                     while (reader.Read())
                     {
-                        academicService.Code = reader["Code"].ToString()!;
-                        academicService.Description  = reader["Description"].ToString()!;
-                        academicService.ApprovedBy = reader["ApprovedBy"].ToString()!;
-                        academicService.ApprovedOn = Convert.ToDateTime(reader["ApprovedOn"])!;
+                        academicService.Code = reader.TryGetValue<string>("Code");
+                        academicService.Description  = reader.TryGetValue<string>("Description");
+                        academicService.ApprovedBy = reader.TryGetValue<string>("ApprovedBy");
+                        academicService.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
                     }
                 }
             }

@@ -15,6 +15,7 @@ using static CRM_V5_API.Controllers.Security.SecurityController;
 using System.IdentityModel.Tokens.Jwt;
 using CRM_V5_API.Models.Product;
 using Org.BouncyCastle.Ocsp;
+using CRM_V5_API.Helper;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -1327,8 +1328,7 @@ namespace CRM_V5_API.Models.Security
 
             string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            DASMobileLogin securityUserData = new DASMobileLogin();
-            username = username.ToLower();
+            DASMobileLogin securityUserData = new DASMobileLogin();            
             password = SoftronicCrypto.Encrypt(password, password, username.ToLower());
 
             using (SqlConnection con = new SqlConnection(SecurityconnectionString))
@@ -1345,11 +1345,11 @@ namespace CRM_V5_API.Models.Security
 
                 if (GetUserReader.Read())
                 {
-                    securityUserData.UserId = GetUserReader["UserID"].ToString();
-                    securityUserData.UserName = GetUserReader["Username"].ToString();
-                    securityUserData.Password = GetUserReader["Password"].ToString();
-                    securityUserData.EmployeeId = Convert.ToInt32(GetUserReader["EmpId"]);
-                    securityUserData.Name = GetUserReader["FullName"].ToString();
+                    securityUserData.UserId = GetUserReader.TryGetValue<string>("UserID");
+                    securityUserData.UserName = GetUserReader.TryGetValue<string>("Username");
+                    securityUserData.Password = GetUserReader.TryGetValue<string>("Password");
+                    securityUserData.EmployeeId = GetUserReader.TryGetValue<int>("EmpId");
+                    securityUserData.Name = GetUserReader.TryGetValue<string>("FullName");
 
                 }
                 GetUserReader.Close();
@@ -1369,13 +1369,13 @@ namespace CRM_V5_API.Models.Security
 
                         if (GetEmployeeReader.Read())
                         {
-                            securityUserData.Name = GetEmployeeReader["Name"].ToString();
-                            securityUserData.Email = GetEmployeeReader["Email"].ToString();
-                            securityUserData.Mobile = GetEmployeeReader["Mobile"].ToString();
-                            securityUserData.Designation = GetEmployeeReader["Designation"].ToString();
-                            securityUserData.City = GetEmployeeReader["city"].ToString();
-                            securityUserData.DepartmentId = Convert.ToInt32(GetEmployeeReader["TeamId"]);
-                            securityUserData.DepartmentName = GetEmployeeReader["Name"].ToString();
+                            securityUserData.Name = GetUserReader.TryGetValue<string>("Name");
+                            securityUserData.Email = GetUserReader.TryGetValue<string>("Email");
+                            securityUserData.Mobile = GetUserReader.TryGetValue<string>("Mobile");
+                            securityUserData.Designation = GetUserReader.TryGetValue<string>("Designation");
+                            securityUserData.City = GetUserReader.TryGetValue<string>("city");
+                            securityUserData.DepartmentId = GetUserReader.TryGetValue<int>("TeamId");
+                            securityUserData.DepartmentName = GetUserReader.TryGetValue<string>("Name");                                                       
                         }
                         GetEmployeeReader.Close();
 
@@ -1384,7 +1384,7 @@ namespace CRM_V5_API.Models.Security
                         SqlDataReader closingMonthReader = cmd2.ExecuteReader();
                         if (closingMonthReader.Read())
                         {
-                            securityUserData.LastCLosingMonth = Convert.ToDateTime(closingMonthReader["FinalizationDate"]);
+                            securityUserData.LastCLosingMonth = closingMonthReader.TryGetValue<DateTime>("FinalizationDate");
                         }
                         closingMonthReader.Close();
                     }
@@ -1401,15 +1401,12 @@ namespace CRM_V5_API.Models.Security
                 }
                 else if (string.IsNullOrEmpty(securityUserData.UserName))
                 {
-
                     securityUserData.ErrorMessage = ConstantMessages.INVALID_USERNAME;
                 }
                 else if (!string.IsNullOrEmpty(securityUserData.Password) && !securityUserData.Password.Equals(password))
                 {
-
                     securityUserData.ErrorMessage = ConstantMessages.INVALID_PASSWORD;
                 }
-
             }
 
             return securityUserData;

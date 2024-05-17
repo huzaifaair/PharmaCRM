@@ -30,12 +30,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpGet("GetTeamTerritoriesBricksParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
-        public IActionResult GetTeamTerritoriesBricksParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmployee)
+        public IActionResult GetTeamTerritoriesBricksParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
         {
             DataTable Territories = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TeamTerritoriesModel> TeamTerritoriesList = new List<TeamTerritoriesModel>();
             if (Territories.Rows.Count > 0)
-            {  
+            {
                 for (int i = 0; i < Territories.Rows.Count; i++)
                 {
                     TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
@@ -82,7 +82,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
         [HttpGet("GetTeamTerritoriesSPOsParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
-        public IActionResult GetTeamTerritoriesSPOsParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole,string SelectedEmployee)
+        public IActionResult GetTeamTerritoriesSPOsParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
         {
             DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOsParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TeamTerritoriesSPOsModel> TeamTerritoriesSPOsList = new List<TeamTerritoriesSPOsModel>();
@@ -234,10 +234,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpGet("GetTeamTerritoriesBricks/{companyId}/{teamId}/{TerritoryID}/{Operation}/{ApprovalLevel}")]
-        public IActionResult GetTeamTerritoriesBricks(string companyId, string teamId, string TerritoryID,string Operation, int ApprovalLevel)
+        public IActionResult GetTeamTerritoriesBricks(string companyId, string teamId, string TerritoryID, string Operation, int ApprovalLevel)
         {
-            
-            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricks(companyId, teamId, TerritoryID, Operation, ApprovalLevel,_configuration.GetConnectionString("ConnectionString").ToString());
+
+            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricks(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritoryBricksModel> TeamTerritoriesBricksList = new List<TerritoryBricksModel>();
             if (TerritoriesBricks.Rows.Count > 0)
             {
@@ -316,7 +316,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
         [HttpGet("GetTeamTerritoriesSPOs/{companyId}/{teamId}/{TerritoryID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID, int ApprovalLevel,string Operation)
+        public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID, int ApprovalLevel, string Operation)
         {
             DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOs(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritorySPOModel> TeamTerritoriesSPOsList = new List<TerritorySPOModel>();
@@ -469,8 +469,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             APIResponse response = new APIResponse();
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
             string Message = "";
-            
-            
+
+
             if (TerritoryBricks == null || TerritoryBricks.Count == 0)
             {
                 return BadRequest("No data received.");
@@ -546,7 +546,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 ////////////////////////
             }
 
-            DataTable TeamDistrictTerritory = TerritoryManagementComponent.SaveTerritoryBricks(dataTable, Operation,Approvallevel,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            DataTable TeamDistrictTerritory = TerritoryManagementComponent.SaveTerritoryBricks(dataTable, Operation, Approvallevel, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             List<TerritoryBricksModel> TeamTerritoryBrickList = new List<TerritoryBricksModel>();
             if (TeamDistrictTerritory.Rows.Count >= 0)
             {
@@ -589,7 +589,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.ApprovedDisapprovedOnSM = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedDisapprovedOnSM"]);
                     ObjTeamTerritoryBrick.SMComments = Convert.ToString(TeamDistrictTerritory.Rows[i]["SMComments"]);
                     ObjTeamTerritoryBrick.SMName = Convert.ToString(TeamDistrictTerritory.Rows[i]["SMName"]);
-                    ObjTeamTerritoryBrick.ApprovedBySMTerm= Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMTerm"]);
+                    ObjTeamTerritoryBrick.ApprovedBySMTerm = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMTerm"]);
                     ObjTeamTerritoryBrick.ApprovedBySMTermIP = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMTermIP"]);
                     ObjTeamTerritoryBrick.ApprovedBySMUser = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMUser"]);
                     ObjTeamTerritoryBrick.ApprovedBySMUserCode = Convert.ToString(TeamDistrictTerritory.Rows[i]["ApprovedBySMUserCode"]);
@@ -931,7 +931,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
             UserRole = Utilities.GetUserRole(Prefix);
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-            
+
             if (TeamRegionTerritoryBrickList == null || TeamRegionTerritoryBrickList.Count == 0)
             {
                 return BadRequest("No data received.");
@@ -941,7 +941,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "" && item.Brick != "" && item.ApprovedBySM == 0 && item.ApprovedByBUH == 0).ToList();
             }
-            else if (Text == "APPROVE" && UserRole=="SM")
+            else if (Text == "APPROVE" && UserRole == "SM")
             {
                 filteredList = TeamRegionTerritoryBrickList.Where(item => item.Status == "P" && item.Brick != "" && (item.ApprovedBySM == 2 || item.ApprovedBySM == 3 || item.ApprovedBySM == 4)).ToList();
             }
@@ -955,7 +955,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 response.IsValid = false;
                 return Ok("Failed");
             }
-            
+
             // Create a DataTable
             DataTable dataTable = new DataTable();
 
@@ -1035,7 +1035,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             {
                 response.IsValid = true;
-                response.Message = "SuccessFul";
+                response.Message = Message;
                 return Ok(response);
             }
             else
@@ -1083,9 +1083,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}")]
-        public IActionResult GetDistributors(string companyId,string teamId,string TerritoryID,string DistributorID)
+        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID)
         {
-            
+
             DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorModel> DistributorList = new List<DistributorModel>();
             if (Distributors.Rows.Count > 0)
@@ -1119,7 +1119,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpGet("GetDistributorBricks/{companyId}/{TeamId}/{TerritoryID}/{DistributorID}/{BrickID}")]
-        public IActionResult GetDistributorBricks(string companyId, string TeamId,string TerritoryID,string DistributorID,string BrickID)
+        public IActionResult GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID)
         {
 
             DataTable DistributorBricks = TerritoryManagementComponent.GetDistributorBricks(companyId, TeamId, TerritoryID, DistributorID, BrickID, _configuration.GetConnectionString("ConnectionString").ToString());
