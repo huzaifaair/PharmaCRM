@@ -64,27 +64,32 @@ namespace CRM_V5_API.Models.MedicalStore
 
         public List<CustomerDetail> GetCustomerDetailsForApp()
         {
-            List<CustomerDetail> customerDetailsList = new List<CustomerDetail>();
-
-            CustomerDetail customer1 = new CustomerDetail
+            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
+            string GetDoctorDetails = "SELECT top(20) d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
+                                          "FROM Doctors d INNER JOIN DoctorSpeciality ds ON d.DoctorId = ds.DoctorId " +
+                                          "INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId " +
+                                          "INNER JOIN tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID;";
+            using (SqlConnection con = new SqlConnection(connectionString))
             {
-                CustomerName = "Dr. Shariq",
-                CustomerCode = "123456798",
-                Speciality = "Orthopedic",
-                City = "Karachi"
-            };
-            customerDetailsList.Add(customer1);
+                SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
 
-            CustomerDetail customer2 = new CustomerDetail
-            {
-                CustomerName = "Dr. John",
-                CustomerCode = "987654321",
-                Speciality = "Cardiology",
-                City = "Lahore"
-            };
-            customerDetailsList.Add(customer2);
+                con.Open();
+                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
+                while (SPODetailsReader.Read())
+                {
 
-            return customerDetailsList;
+                    CustomerDetail doctorData = new CustomerDetail
+                    {
+                        CustomerCode = SPODetailsReader.TryGetValue<string>("DoctorCode"),                        
+                        CustomerName = SPODetailsReader.TryGetValue<string>("FirstName"),
+                        City = SPODetailsReader.TryGetValue<string>("City"),                       
+                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialiityName")
+                    };
+                    doctorDetailsList.Add(doctorData);
+                }
+            }          
+            return doctorDetailsList;
         }
 
         public List<CustomerDetailForWeb> GetDoctorDetailForDasApp()
