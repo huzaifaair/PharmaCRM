@@ -17,50 +17,45 @@ namespace CRM_V5_API.Controllers.Project
     {
         public readonly IConfiguration _configuration;
         private readonly ITokenService _tokenService;
+        private readonly PrefixHelper _prefixHelper;
 
         public ProjectController(IConfiguration configuration, ITokenService tokenService)
         {
             _configuration = configuration;
             _tokenService = tokenService;
+            _prefixHelper = new PrefixHelper(configuration);
         }
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
         public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
         {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                var UserRole = data.UserRole;
-                var createdBy = data.EmployeeId;
-                var TeamId = data.TeamId;
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+            var UserRole = data.UserRole;
+            var createdBy = data.EmployeeId;
+            var TeamId = data.TeamId;
 
-                if (data != null && UserRole != null)
+            if (data != null && UserRole != null)
+            {
+                var createProject = PC.CreateProject(projectList, UserRole, createdBy, TeamId);
+                if (createProject != null)
                 {
-                    var createProject = PC.CreateProject(projectList, UserRole, createdBy, TeamId);
-                    if (createProject != null)
+                    string successMessage = ConstantMessages.PROJECT_SUCCESS;
+                    return Ok(new
                     {
-                        string successMessage = ConstantMessages.PROJECT_SUCCESS;
-                        return Ok(new
-                        {
-                            createProject = createProject,
-                            successMessage = successMessage
-                        });
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
-                    }
+                        createProject = createProject,
+                        successMessage = successMessage
+                    });
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
             }
         }
 
@@ -68,35 +63,28 @@ namespace CRM_V5_API.Controllers.Project
         [Service.AuthorizeAttribute]
         public IActionResult EditProject(int projectId, [FromBody] EDIT_DAS_DD_Project projectData)
         {
-            try
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+            if (data != null && projectData != null)
             {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                if (data != null && projectData != null)
+                var UpdatedProject = PC.EditProject(projectId, projectData);
+                if (UpdatedProject != null)
                 {
-                    var UpdatedProject = PC.EditProject(projectId, projectData);
-                    if (UpdatedProject != null)
+                    string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
+                    return Ok(new
                     {
-                        string successMessage = ConstantMessages.UPDATE_PROJECT_SUCCESS;
-                        return Ok(new
-                        {
-                            updatedProject = UpdatedProject,
-                            successMessage = successMessage
-                        });
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_PROJECT_FAILED);
-                    }
+                        updatedProject = UpdatedProject,
+                        successMessage = successMessage
+                    });
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_PROJECT_FAILED);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
             }
         }
 
@@ -104,40 +92,32 @@ namespace CRM_V5_API.Controllers.Project
         [Service.AuthorizeAttribute]
         public IActionResult PendingRequestAtMyEnd()
         {
-            try
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+
+            if (data != null)
             {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var data = _tokenService.GetUserData();
+                var role = data.UserRole;
+                int teamId = Convert.ToInt32(data.TeamId);
+                var projectStatusId = PC.GetProjectStatusIdByRole(role);
+                projectStatusId = (int)enApproverAuthority.sm;
 
-                if (data != null)
+                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
+                if (pendingProjects != null)
                 {
-                    var role = data.UserRole;
-                    int teamId = Convert.ToInt32(data.TeamId);
-                    var projectStatusId = PC.GetProjectStatusIdByRole(role);
-                    projectStatusId = (int)enApproverAuthority.sm;
-
-                    var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
-                    if (pendingProjects != null)
+                    return Ok(new
                     {
-                        return Ok(new
-                        {
-                            pendingProjects = pendingProjects
-                        });
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
-                    }
+                        pendingProjects = pendingProjects
+                    });
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
                 }
-
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -145,37 +125,30 @@ namespace CRM_V5_API.Controllers.Project
         [Service.Authorize]
         public IActionResult GetProjects(int status)
         {
-            try
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+            if (data != null)
             {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                if (data != null)
+                var teamId = data.TeamId;
+                var roleUser = data.UserRole;
+
+                var GetProjects = PC.GetProjectList(teamId, roleUser, status);
+
+                if (GetProjects != null)
                 {
-                    var teamId = data.TeamId;
-                    var roleUser = data.UserRole;
-
-                    var GetProjects = PC.GetProjectList(teamId, roleUser, status);
-
-                    if (GetProjects != null)
+                    return Ok(new
                     {
-                        return Ok(new
-                        {
-                            rejectProjectList = GetProjects
-                        });
-                    }
-                    else
-                    {
-                        return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
-                    }
+                        rejectProjectList = GetProjects
+                    });
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -184,35 +157,28 @@ namespace CRM_V5_API.Controllers.Project
         [Service.Authorize]
         public IActionResult ApprovedRejectProject(int projectId, bool IsApproved)
         {
-            try
-            {
-                ProjectComponent PC = new ProjectComponent(_configuration);
-                var data = _tokenService.GetUserData();
-                int projectStatus = 0;
-                string message = string.Empty;
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+            int projectStatus = 0;
+            string message = string.Empty;
 
-                if (IsApproved)
-                {
-                    projectStatus = PC.ApprovedStatusByRole(data.UserRole);
-                    message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
-                }
-                else
-                {
-                    projectStatus = PC.RejectStatusByRole(data.UserRole);
-                    message = ConstantMessages.UPDATE_REJECT_SUCCESS;
-                }
-                var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);                
-                
-                if(approvedReject)
-                    return Ok(message);
-                else
-                    return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
-
-            }
-            catch (Exception)
+            if (IsApproved)
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
             }
+            else
+            {
+                projectStatus = PC.RejectStatusByRole(data.UserRole);
+                message = ConstantMessages.UPDATE_REJECT_SUCCESS;
+            }
+            var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);
+
+            if (approvedReject)
+                return Ok(message);
+            else
+                return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
+
         }
 
 
@@ -222,14 +188,8 @@ namespace CRM_V5_API.Controllers.Project
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
-                LoginComponent connectivity = new LoginComponent(_configuration);
 
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-                if (!string.IsNullOrEmpty(prefix))
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
                     var createdBy = DasData.CreatedBy;
                     var UserRole = PC.GetRoleByEmpId(createdBy);

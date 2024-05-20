@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.Reflection.Emit;
 using System.Text.RegularExpressions;
+using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using Org.BouncyCastle.Ocsp;
@@ -51,8 +52,8 @@ namespace CRM_V5_API.Models.Product
                         while (GetUserReader.Read())
                         {
                             ProductList productData = new ProductList();
-                            productData.ProductId = GetUserReader["ProductID"].ToString();
-                            productData.ProductName = GetUserReader["Product"].ToString();
+                            productData.ProductId = GetUserReader.TryGetValue<string>("ProductID");
+                            productData.ProductName = GetUserReader.TryGetValue<string>("Product");
                             productList.Add(productData);
                         }
                         GetUserReader.Close();
@@ -88,12 +89,12 @@ namespace CRM_V5_API.Models.Product
                         {
                             int val = 0;
                             Product productData = new Product();
-                            productData.Units = Convert.ToDecimal(reader["Units"]);
-                            productData.Rate = Convert.ToDecimal(reader["Rate"]);
-                            productData.Months = reader.IsDBNull(reader.GetOrdinal("Month")) ? 0 : reader.GetInt32(reader.GetOrdinal("Month"));
-                            productData.Year = reader.IsDBNull(reader.GetOrdinal("Year")) ? 0 : reader.GetInt32(reader.GetOrdinal("Year"));                            
-                            productData.ProductId = reader["ProductID"].ToString();
-                            productData.ProductName = reader["Product"].ToString();
+                            productData.Units = reader.TryGetValue<decimal>("Units");
+                            productData.Rate = reader.TryGetValue<decimal>("Rate");
+                            productData.Months = reader.TryGetValue<int>("Month");
+                            productData.Year = reader.TryGetValue<int>("Year");                            
+                            productData.ProductId = reader.TryGetValue<string>("ProductID");
+                            productData.ProductName = reader.TryGetValue<string>("Product");
 
                             productList.Add(productData);
                         }
@@ -141,11 +142,11 @@ namespace CRM_V5_API.Models.Product
                 while (reader.Read())
                 {
                     FellowApprover fellowApprover = new FellowApprover();
-                    fellowApprover.EmpId = Convert.ToInt32(reader["EmpId"]);
-                    fellowApprover.EmpIdName = reader["Name"].ToString();
-                    fellowApprover.DsgId = Convert.ToInt32(reader["DsgId"]);
-                    fellowApprover.Designation = reader["Designation"].ToString();
-                    fellowApprover.Team = reader["Team"].ToString();
+                    fellowApprover.EmpId = reader.TryGetValue<int>("EmpId");
+                    fellowApprover.EmpIdName = reader.TryGetValue<string>("Name");
+                    fellowApprover.DsgId = reader.TryGetValue<int>("DsgId");
+                    fellowApprover.Designation = reader.TryGetValue<string>("Designation");
+                    fellowApprover.Team = reader.TryGetValue<string>("Team");
                     fellowApprover.TeamID = teamId;
 
                     fellowApprovers.Add(fellowApprover);
@@ -174,8 +175,8 @@ namespace CRM_V5_API.Models.Product
                 while (reader.Read())
                 {
                     Team team = new Team();
-                    team.TeamId = reader["TeamId"].ToString();
-                    team.TeamName = reader["Name"].ToString();
+                    team.TeamId = reader.TryGetValue<string>("TeamId");
+                    team.TeamName = reader.TryGetValue<string>("Name");
                     teams.Add(team);
                 }
                 reader.Close();
@@ -198,7 +199,7 @@ namespace CRM_V5_API.Models.Product
 
                 while (reader.Read())
                 {
-                    DsgId = reader["DsgId"].ToString();
+                    DsgId = reader.TryGetValue<string>("DsgId");
                 }
                 reader.Close();
             }
@@ -226,46 +227,46 @@ namespace CRM_V5_API.Models.Product
 
                     if (GetUserReader.Read())
                     {
-                        productData.ProductId = GetUserReader["ProductID"].ToString();
-                        productData.ProductName = GetUserReader["Product"].ToString();
+                        productData.ProductId = GetUserReader.TryGetValue<string>("ProductID");
+                        productData.ProductName = GetUserReader.TryGetValue<string>("Product");
 
                         switch (month)
                         {
                             case (int)enMonths.Jan:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["JanTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JanTP");
                                 break;
                             case (int)enMonths.February:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["FebTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("FebTP");
                                 break;
                             case (int)enMonths.March:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["MarTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MarTP");
                                 break;
                             case (int)enMonths.April:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["AprTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AprTP");
                                 break;
                             case (int)enMonths.May:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["MayTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MayTP");
                                 break;
                             case (int)enMonths.June:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["JunTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JunTP");
                                 break;
                             case (int)enMonths.July:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["JulTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JulTP");
                                 break;
                             case (int)enMonths.August:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["AugTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AugTP");
                                 break;
                             case (int)enMonths.September:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["SepTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("SepTP");
                                 break;
                             case (int)enMonths.October:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["OctTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("OctTP");
                                 break;
                             case (int)enMonths.November:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["NovTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("NovTP");
                                 break;
                             case (int)enMonths.December:
-                                productData.ProductPrice = Convert.ToDecimal(GetUserReader["DecTP"]);
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("DecTP");
                                 break;
                             default:                                
                                 break;

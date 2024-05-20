@@ -14,10 +14,13 @@ namespace CRM_V5_API.Controllers.Product
     {
 
         public readonly IConfiguration _configuration;
+        private readonly PrefixHelper _prefixHelper;
+
 
         public ProductController(IConfiguration configuration)
         {
             _configuration = configuration;
+            _prefixHelper = new PrefixHelper(configuration);
         }
 
         #region MobileAPIs
@@ -27,9 +30,76 @@ namespace CRM_V5_API.Controllers.Product
         [Service.AuthorizeAttribute]
         public IActionResult GetProduct()
         {
-            try
+            ProductComponent pc = new ProductComponent(_configuration);
+            var productData = pc.GetAllProducts();
+            if (productData != null)
             {
-                ProductComponent pc = new ProductComponent(_configuration);
+                return Ok(productData);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+            }
+        }
+
+        [HttpGet("GetUnitsAndRate")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetUnitsAndRate(string productId)
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var UnitsAndRate = pc.GetUnitsAndRate(productId);
+            if (UnitsAndRate != null)
+            {
+                return Ok(UnitsAndRate);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+            }
+        }
+
+
+        [HttpGet("GetTeams")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetTeam()
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var TeamData = pc.GetAllTeams();
+            if (TeamData != null)
+            {
+                return Ok(TeamData);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+            }
+        }      
+
+        [HttpGet("GetFelloApprover/{designationCode}/{teamId}")]
+        [Service.AuthorizeAttribute]
+        public IActionResult GetFelloApprover(int designationCode, int teamId)
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            var fellowApprovers = pc.GetFellowApprovers(designationCode, teamId);
+            if (fellowApprovers != null)
+            {
+                return Ok(fellowApprovers);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+            }
+        }
+
+        #endregion MobileAPIs
+
+        #region WEBAPI
+        [HttpGet("GetProductForWeb")]
+        public IActionResult GetProductForWeb()
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
                 var productData = pc.GetAllProducts();
                 if (productData != null)
                 {
@@ -40,187 +110,54 @@ namespace CRM_V5_API.Controllers.Product
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
             }
-        }
-
-        [HttpGet("GetUnitsAndRate")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetUnitsAndRate(string productId)
-        {
-            try
-            {
-                ProductComponent pc = new ProductComponent(_configuration);
-                var UnitsAndRate = pc.GetUnitsAndRate(productId);
-                if (UnitsAndRate != null)
-                {
-                    return Ok(UnitsAndRate);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
-                }
-            }
-            catch (Exception)
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
-        }
-
-
-        [HttpGet("GetTeams")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetTeam()
-        {
-            try
-            {
-                ProductComponent pc = new ProductComponent(_configuration);
-                var TeamData = pc.GetAllTeams();
-                if (TeamData != null)
-                {
-                    return Ok(TeamData);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
-                }
-            }
-            catch (Exception)
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
-        }      
-
-        [HttpGet("GetFelloApprover/{designationCode}/{teamId}")]
-        [Service.AuthorizeAttribute]
-        public IActionResult GetFelloApprover(int designationCode, int teamId)
-        {
-            try
-            {
-                ProductComponent pc = new ProductComponent(_configuration);
-                var fellowApprovers = pc.GetFellowApprovers(designationCode, teamId);
-                if (fellowApprovers != null)
-                {
-                    return Ok(fellowApprovers);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
-                }
-            }
-            catch (Exception)
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
-        }
-
-        #endregion MobileAPIs
-
-        #region WEBAPI
-        [HttpGet("GetProductForWeb")]
-        public IActionResult GetProductForWeb()
-        {
-            try
-            {
-                ProductComponent pc = new ProductComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-                if (!string.IsNullOrEmpty(prefix))
-                {
-                    var productData = pc.GetAllProducts();
-                    if (productData != null)
-                    {
-                        return Ok(productData);
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
-                    }
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
-                }
-
-            }
-            catch (Exception)
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
-
         }
 
 
         [HttpGet("GetUnitsAndRateForWeb")]
         public IActionResult GetUnitsAndRateForWeb(string productId)
         {
-            try
+            ProductComponent pc = new ProductComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                ProductComponent pc = new ProductComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-                if (!string.IsNullOrEmpty(prefix))
+                var UnitsandRate = pc.GetUnitsAndRate(productId);
+                if (UnitsandRate != null)
                 {
-                    var UnitsandRate = pc.GetUnitsAndRate(productId);
-                    if (UnitsandRate != null)
-                    {
-                        return Ok(UnitsandRate);
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
-                    }
+                    return Ok(UnitsandRate);
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
             }
         }
 
         [HttpGet("GetProductPrice")]
         public IActionResult GetProductPrice(string productId)
         {
-            try
+            ProductComponent pc = new ProductComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                ProductComponent pc = new ProductComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-                if (!string.IsNullOrEmpty(prefix))
+                var productPrice = pc.GetProductPrice(productId);
+                if (productPrice != null)
                 {
-                    var productPrice = pc.GetProductPrice(productId);
-                    if (productPrice != null)
-                    {
-                        return Ok(productPrice);
-                    }
-                    else
-                    {
-                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
-                    }
+                    return Ok(productPrice);
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                 }
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
             }
         }
 
