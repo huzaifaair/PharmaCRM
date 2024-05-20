@@ -4,6 +4,7 @@ namespace CRM_V5_API.Helper
 {
     public class FileHelper
     {
+
         public static string ConvertFileToBase64(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
@@ -27,6 +28,7 @@ namespace CRM_V5_API.Helper
             }
         }
 
+
         public static string ImageToBase64(string imagePath)
         {
             if (File.Exists(imagePath))
@@ -45,6 +47,21 @@ namespace CRM_V5_API.Helper
                 return "";
             }
 
+        }
+
+        public static string ImageToBase64ForApp(string imagePath)
+        {
+            if (File.Exists(imagePath))
+            {
+                byte[] imageBytes = File.ReadAllBytes(imagePath);
+                string base64String = Convert.ToBase64String(imageBytes);
+
+                return base64String;
+            }
+            else
+            {
+                return "";
+            }
         }
 
         public static string SaveImage(string base64ImageData)
@@ -75,6 +92,7 @@ namespace CRM_V5_API.Helper
             File.WriteAllBytes(filePath, imageData);
             return filePath;
         }
+
         static string GetImageFormat(string image)
         {
             Regex regex = new Regex(@"^data:image/([a-z]+);base64,");
@@ -88,6 +106,7 @@ namespace CRM_V5_API.Helper
                 return null;
             }
         }
+
 
     }
 }

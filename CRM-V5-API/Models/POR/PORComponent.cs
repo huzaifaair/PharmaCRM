@@ -233,7 +233,7 @@ namespace CRM_V5_API.Models.POR
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
-            string query = string.Empty;
+            string query = string.Empty;            
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -268,14 +268,12 @@ namespace CRM_V5_API.Models.POR
                             if (type == (int)enPORType.UploadPOR)
                             {
                                 pendingData.Image = reader.TryGetValue<string>("Proof");
-                                pendingData.Image = FileHelper.ImageToBase64(pendingData.Image);
+                                pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
                             }
                             else if (type == (int)enPORType.RefusedPOR)
                             {                                
                                 pendingData.Refusal = reader.TryGetValue<string>("Proof");
                             }
-
-
 
                             pendingSinglePORs.Add(pendingData);
                         }

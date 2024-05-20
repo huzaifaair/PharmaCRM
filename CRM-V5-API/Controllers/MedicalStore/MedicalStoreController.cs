@@ -40,9 +40,9 @@ namespace CRM_V5_API.Controllers.MedicalStore
             _logger.LogInformation("In GetMedicalStore For App ");
             MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
 
-            var MedicalStoreData = ms.GetMedicalStoreList();
-            if (MedicalStoreData != null)
-                return Ok(MedicalStoreData);
+            var medicalStoreList = ms.GetMedicalStoreList();
+            if (medicalStoreList != null)
+                return Ok(medicalStoreList);
             else
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
         }

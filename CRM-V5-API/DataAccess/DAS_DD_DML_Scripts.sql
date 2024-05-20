@@ -1690,8 +1690,6 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_GetProofOfReceiptData
-
-ALTER PROCEDURE DD_SP_GetProofOfReceiptData
 @ProofType INT 
 AS
 BEGIN
