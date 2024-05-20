@@ -55,9 +55,9 @@ namespace CRM_V5_API.Controllers.ConsentForm
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             ProjectComponent projectComponent = new ProjectComponent(_configuration);
             string message = string.Empty;
-            var _user = _tokenService.GetUserData();
-            var EmpId = _user.EmployeeId;
-            var EmpRole = _user.UserRole;
+            var user = _tokenService.GetUserData();
+            var EmpId = user.EmployeeId;
+            var EmpRole = user.UserRole;
             var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
 
             var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType, EmpId, EmpRole, projectStatus);

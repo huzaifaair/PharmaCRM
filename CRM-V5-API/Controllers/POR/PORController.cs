@@ -82,12 +82,11 @@ namespace CRM_V5_API.Controllers.POR
             if (request != null)
             {
                 var user = _tokenService.GetUserData();
-
-                var EmpId = user.EmployeeId;
-                var EmpRole = user.UserRole;
-                var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
-
-                var porData = porComponent.InsertMultiplePOR(request, type, EmpId, EmpRole, projectStatus);
+                var employeeId = user.EmployeeId;
+                var employeeRole = user.UserRole;
+                var projectStatus = projectComponent.GetProjectStatusIdByRole(employeeRole);
+                
+                var porData = porComponent.InsertMultiplePOR(request, type, employeeId, employeeRole, projectStatus);
                 return Ok(new
                 {
                     das = porData,
@@ -107,7 +106,8 @@ namespace CRM_V5_API.Controllers.POR
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration);
-            var uploadData = porComponent.GetProofOfReceiptData(type);            
+            var uploadData = porComponent.GetProofOfReceiptData(type);
+            _logger.LogInformation("Success" + uploadData.ToList());
             return Ok(uploadData);                   
         }
 

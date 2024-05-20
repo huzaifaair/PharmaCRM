@@ -1369,13 +1369,13 @@ namespace CRM_V5_API.Models.Security
 
                         if (GetEmployeeReader.Read())
                         {
-                            securityUserData.Name = GetUserReader.TryGetValue<string>("Name");
-                            securityUserData.Email = GetUserReader.TryGetValue<string>("Email");
-                            securityUserData.Mobile = GetUserReader.TryGetValue<string>("Mobile");
-                            securityUserData.Designation = GetUserReader.TryGetValue<string>("Designation");
-                            securityUserData.City = GetUserReader.TryGetValue<string>("city");
-                            securityUserData.DepartmentId = GetUserReader.TryGetValue<int>("TeamId");
-                            securityUserData.DepartmentName = GetUserReader.TryGetValue<string>("Name");                                                       
+                            securityUserData.Name = GetEmployeeReader.TryGetValue<string>("Name");
+                            securityUserData.Email = GetEmployeeReader.TryGetValue<string>("Email");
+                            securityUserData.Mobile = GetEmployeeReader.TryGetValue<string>("Mobile");
+                            securityUserData.Designation = GetEmployeeReader.TryGetValue<string>("Designation");
+                            securityUserData.City = GetEmployeeReader.TryGetValue<string>("city");
+                            securityUserData.DepartmentId = GetEmployeeReader.TryGetValue<int>("TeamId");
+                            securityUserData.DepartmentName = GetEmployeeReader.TryGetValue<string>("Name");                                                       
                         }
                         GetEmployeeReader.Close();
 
