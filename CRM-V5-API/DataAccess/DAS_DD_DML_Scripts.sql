@@ -1554,10 +1554,9 @@ GO
 CREATE PROCEDURE DD_SP_GetDoctorsProofOfReceiptRefusal
 AS
 BEGIN
-Select P.DASId,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
+Select P.DASId,(select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
 P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
 C.Refusal , C.AcknowledgedBy , C.AcknowledgedOn
-
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
@@ -1616,13 +1615,17 @@ CREATE PROCEDURE DD_SP_GetClosingDAS
 AS
 BEGIN
 Select P.DASId,  P.CreatedBy,P.CreatedOn, E.Active, DP.UserRole, DP.TeamName,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
- P.Honorarium, (SELECT SUM(PP.Value) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) as Salestarget, P.DsDuration,
+ P.Honorarium, (SELECT SUM(COALESCE(PP.Value, 0)) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) as Salestarget, P.DsDuration,
  (SELECT DATEDIFF(MONTH, DP.TrackingRequest, GETDATE())) AS DurationPassed,DP.TrackingRequest,
  (SELECT Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP(1) EmpId FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC )) as ApprovedBy,
  (Select TOP(1) DataEntryDateTime From DAS_DD_TransactionLogTAB Where code = P.DASId and Status = 3 Order by DataEntryDateTime DESC ) as ApprovedOn
  , P.ClosedBy, P.ClosedOn, P.ClosingReason, P.IsDASClosed, 
  (Select TerritoryName from tblTerritoryMasterNew Where TerritoryId = P.TerritoryId) as Territory,
- DP.CustomerCode
+ DP.CustomerCode,  (SELECT STRING_AGG(SP.Product, ', ') 
+     FROM DAS_DD_ProjProduct AS PP 
+     JOIN SS_Product_Setup AS SP ON PP.ProductId = SP.ProductId 
+     WHERE PP.ProjectId = P.ProjectId) AS ProductNames
+
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 LEFT JOIN  DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
@@ -1665,25 +1668,38 @@ CREATE PROCEDURE DD_SP_DASVerificationListing
 	@LastRole NVARCHAR(50)
 AS
 BEGIN
-Select P.DASId,P.IsDASClosed,  P.CreatedBy,P.CreatedOn,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
+
+WITH LatestPOR AS (
+    SELECT 
+        DAS_ID,
+        EmpId,
+        UploadConsent,
+        UploadedOn,
+        ROW_NUMBER() OVER (PARTITION BY DAS_ID ORDER BY UploadedOn DESC) AS RowNum
+    FROM DAS_DD_InsertProofOfReceipt
+)
+Select P.DASId,P.IsDASClosed as IsDasClosed,  P.CreatedBy,P.CreatedOn,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
  P.Honorarium, DP.TeamName, 
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SPO' AND Code = P.DASId)) as SPO,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'DSM' AND Code = P.DASId)) as DSM,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SM' AND Code = P.DASId)) as SM,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'BUH' AND Code = P.DASId)) as BUH,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamHead' AND Code = P.DASId)) as TeamHead,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamDirector' AND Code = P.DASId)) as TeamDirector,
- POR.UploadConsent,  (Select Name From vEmployeeAll Where EmpId = POR.EmpId ) as uploadedBy,
- POR.UploadedOn, POR.UploadConsent as digitalSignature, DV.VerificationDoneon, DV.VerificationDoneby, DV.VerficationOutcome, DV.VerfierRemark, DV.NotToBeVerified,
-  (SELECT DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole = @LastRole AND Status = 3)as DasApprovedDate
+ (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) as SPO,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) as DSM,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SM' AND Code = P.DASId AND FormId = 2)) as SM,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'BUH' AND Code = P.DASId AND FormId = 2)) as BUH,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamHead' AND Code = P.DASId AND FormId = 2)) as TeamHead,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamDirector' AND Code = P.DASId AND FormId = 2)) as TeamDirector,
+LatestPOR.UploadConsent,  (SELECT Name FROM vEmployeeAll WHERE EmpId = LatestPOR.EmpId ) AS uploadedBy, LatestPOR.UploadedOn, 
+    LatestPOR.UploadConsent AS digitalSignature,
+ DV.VerificationDoneon, (Select Name From vEmployeeAll Where EmpId = DV.VerificationDoneby) as VerificationDoneby, DV.VerficationOutcome, DV.VerfierRemark, DV.NotToBeVerified,
+  (SELECT DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole = @LastRole AND Status = 3 AND FormId = 2)as DasApprovedDate,
+  (Select Count(UploadConsent) From DAS_DD_InsertConsentPolicy Where DAS_ID = P.DASId AND Refusal IS NULL) as UploadConsentCount
+
 FROM DAS_DD_DASProject AS P 
-JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-JOIN  DAS_DD_InsertProofOfReceipt AS POR ON POR.DAS_ID = P.DASId
+LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+LEFT JOIN LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
 LEFT JOIN  DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
-JOIN  DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
-JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
-JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
-JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
+LEFT JOIN  DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
+LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
+LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 WHERE 
     P.DASId IN ( SELECT Code as DASID FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3);
 
@@ -1695,8 +1711,8 @@ CREATE PROCEDURE DD_SP_UpdateDASVerification
     @DASId INT,
     @VerificationDoneby NVARCHAR(255),
     @VerificationDoneon DATETIME,
-    @VerficationOutcome NVARCHAR(255),
-    @VerfierRemark NVARCHAR(MAX),
+    @VerficationOutcome NVARCHAR(255) = NULL, 
+    @VerfierRemark NVARCHAR(MAX) = NULL,     
     @NotToBeVerified BIT
 AS
 BEGIN

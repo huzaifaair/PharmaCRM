@@ -38,7 +38,9 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
             {
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
                 {
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request);
+                    var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId(3);
+                    var PORPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId(5);
+                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request,consentPolicy.Settings,PORPolicy.Settings);
                     var response = new
                     {
                         Result = result,
@@ -180,10 +182,12 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
                 {
                     var policies = new PoliciesComponent(_configuration).GetPoliciesbyId(9);
+                    var verificationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId(10);
                     var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies.Settings);
                     var response = new
                     {
                         Result = result,
+                        Policy = verificationPolicy.Settings,
                         Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
                     };
                     return Ok(response);

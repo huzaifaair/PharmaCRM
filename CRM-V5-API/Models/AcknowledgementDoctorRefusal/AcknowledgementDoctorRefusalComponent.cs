@@ -1,8 +1,10 @@
 ﻿using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
 using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Helper;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.VendorQuotations;
 using Newtonsoft.Json.Linq;
 using SoftronicServices;
 using System.Data;
@@ -27,7 +29,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             _logger = logger;
         }
 
-        public List<DoctorRefusalResponse> GetDoctorRefusal(DoctorRefusalRequest request)
+        public List<DoctorRefusalResponse> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy)
         {
             try
             {
@@ -36,11 +38,11 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
                 if (request.enRefusalType == enDAS_DD_DoctorRefusal.ProofOfReceipt)
                 {
-                    DoctorRefusalList = GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role);
+                    DoctorRefusalList = GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy);
                 }
                 else if (request.enRefusalType == enDAS_DD_DoctorRefusal.DoctorConsent)
                 {
-                    DoctorRefusalList = GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role);
+                    DoctorRefusalList = GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy);
                 }
                 _logger.LogInformation("get DoctorRefusal Method End");
                 return DoctorRefusalList;
@@ -51,27 +53,30 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private List<DoctorRefusalResponse> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role)
+        private List<DoctorRefusalResponse> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
         {
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
             var _sp = string.Empty;
             var userId = UserId;
             var employeeData = LoadEmployeeData(role,userId.ToString());
-            //if (DisplayDataToCurrentUser(null, employeeData))
-            //{
-                using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
                 {
-                    if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
+                    if (DisplayDataToCurrentUser(policy, employeeData))
                     {
                         _sp = "DD_SP_GetDoctorsConsentRefusal";
                         userId = 0;
                     }
-                    else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
-                    {
-                        _sp = "DD_SP_GetApprovedDoctorsConsentRefusal";
-                        userId = UserId;
-                    }
-
+                }
+                else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
+                {
+                    _sp = "DD_SP_GetApprovedDoctorsConsentRefusal";
+                    userId = UserId;
+                }
+                if (_sp != string.Empty)
+                {
                     using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
                         con.Open();
@@ -104,11 +109,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         }
                     }
                 }
-
-            //}
+            }
                 return DoctorRefusalList;
         }
-        private List<DoctorRefusalResponse> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role)
+        private List<DoctorRefusalResponse> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
         {
 
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
@@ -119,15 +123,19 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             {
                 if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
                 {
-                    _sp = "DD_SP_GetDoctorsProofOfReceiptRefusal";
-                    userId = 0;
+                    if (DisplayDataToCurrentUser(policy, employeeData))
+                    {
+                        _sp = "DD_SP_GetDoctorsProofOfReceiptRefusal";
+                        userId = 0;
+                    }
                 }
                 else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
                 {
                     _sp = "DD_SP_GetApprovedDoctorsProofOfRecepitRefusal";
                     userId = UserId;
                 }
-
+                if (_sp != string.Empty) { 
+               
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
                     con.Open();
@@ -160,7 +168,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     }
                 }
             }
-
+            }
             return DoctorRefusalList;
 
         }
@@ -268,6 +276,8 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
                                 response.HonorariumAmount = (decimal)reader["Honorarium"];
                                 response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                                response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                                response.Products = reader["ProductNames"].ToString()!;
                                 response.DASDuration = reader["DsDuration"].ToString()!;
                                 response.DurationPassed = reader["DurationPassed"].ToString()!;
                                 response.TrackingStartedFrom = reader["TrackingRequest"] != DBNull.Value ? reader["TrackingRequest"].ToString()! : string.Empty;
@@ -367,13 +377,9 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     query = query.Where(r => r.HonorariumAmount <= filter.Amount.Value);
                 }
             }
-            if (filter.StartDate.HasValue)
+            if (filter.StartDate.HasValue && filter.EndDate.HasValue)
             {
-                query = query.Where(r => r.CreatedOn.HasValue && r.CreatedOn.Value >= filter.StartDate.Value);
-            }
-            if (filter.EndDate.HasValue)
-            {
-                query = query.Where(r => r.CreatedOn.HasValue && r.CreatedOn.Value <= filter.EndDate.Value);
+                query = query.Where(r => r.CreatedOn.HasValue && (r.CreatedOn.Value >= filter.StartDate.Value && r.CreatedOn.Value <= filter.EndDate.Value));
             }
 
             return query.ToList();
@@ -386,7 +392,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             {
                 _logger.LogInformation("get Closing DAS Method Start");
                 List<DASVerificationResponse> DASList = new List<DASVerificationResponse>();
-                string lastRoleToApprove = "SM"; //GetLastTrueRole(policies);
+                string lastRoleToApprove = GetLastTrueRole(policies);
 
                 var _sp = "DD_SP_DASVerificationListing";
                 using (SqlConnection con = new SqlConnection(connectionString))
@@ -429,24 +435,32 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.VerfierRemark = reader["VerfierRemark"].ToString();
                                 response.NotToBeVerified = reader["NotToBeVerified"] != DBNull.Value ? (bool)reader["NotToBeVerified"] : false;
                                 response.DASApprovedOn = reader["DasApprovedDate"] != DBNull.Value ? (DateTime?)reader["DasApprovedDate"] : null;
+                                response.UploadConsentCount = (int)reader["UploadConsentCount"];
 
                                 DASList.Add(response);
                             }
                         }
                     }
                 }
+                foreach (var verificationItems in DASList)
+                {
+                    if (!string.IsNullOrEmpty(verificationItems.DigitalSignature))
+                    {
+                        verificationItems.DigitalSignature = FileHelper.ImageToBase64(verificationItems.DigitalSignature);
+                    }
+                }
 
                 if (request.verification == enDAS_DD_DASVerification.Verified)
                 {
-                    DASList = DASList.Where(x => !string.IsNullOrEmpty( x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
+                    DASList = DASList.Where(x => !x.NotToBeVerified && !string.IsNullOrEmpty(x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
                 }
                 else if (request.verification == enDAS_DD_DASVerification.Unverified)
                 {
-                    DASList = DASList.Where(x => string.IsNullOrEmpty(x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
+                    DASList = DASList.Where(x => !x.NotToBeVerified && string.IsNullOrEmpty(x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
                 }
                 else if (request.verification == enDAS_DD_DASVerification.VerificationNotRequired)
                 {
-                    DASList = DASList.Where(x => x.NotToBeVerified && !x.IsDasClosed.Value).ToList();
+                    DASList = DASList.Where(x => x.NotToBeVerified && string.IsNullOrEmpty(x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
                 }
 
                 DASList = filteredResponse(DASList, request);
@@ -483,15 +497,11 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             {
                 query = query.Where(r => r.Team == filter.Team);
             }
-            if (filter.To.HasValue)
+            if (filter.To.HasValue && filter.From.HasValue)
             {
-                query = query.Where(r => r.DASApprovedOn.HasValue && r.DASApprovedOn.Value >= filter.To.Value);
+                query = query.Where(r => r.DASApprovedOn.HasValue && (r.DASApprovedOn.Value >= filter.From.Value && r.DASApprovedOn.Value <= filter.To.Value));
             }
-            if (filter.From.HasValue)
-            {
-                query = query.Where(r => r.DASApprovedOn.HasValue && r.DASApprovedOn.Value >= filter.From.Value);
-            }
-
+            
             return query.ToList();
         }
         public bool UpdateDASVerification(List<DASVerificationUpdateRequest> request)
@@ -535,7 +545,6 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         {
             JObject settingsObject = JObject.Parse(json);
 
-            string role = settingsObject["Role"].ToString();
             string employeeType1 = settingsObject["Acknowledgment"]["EmployeeType1"].ToString();
             string employeeValue1 = settingsObject["Acknowledgment"]["EmployeeValue1"].ToString();
             string employeeType2 = settingsObject["Acknowledgment"]["EmployeeType2"].ToString();
@@ -629,7 +638,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public string ActivityItem { get; set; }
             public decimal HonorariumAmount { get; set; }
             public decimal ProductSales { get; set; }
-            public int Salestarget { get; set; }
+            public decimal Salestarget { get; set; }
             public string Products { get; set; }
             public string DASDuration { get; set; }
             public string DurationPassed { get; set; }
@@ -680,6 +689,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public string? VerfierRemark { get; set; }
             public bool NotToBeVerified { get; set; } = false;
             public DateTime? DASApprovedOn { get; set; }
+            public int UploadConsentCount { get; set; } = 0;
         }
 
         public class DASVerificationUpdateRequest
