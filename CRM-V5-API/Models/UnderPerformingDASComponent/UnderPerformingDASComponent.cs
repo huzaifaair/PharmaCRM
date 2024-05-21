@@ -25,7 +25,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB where PolicyId = 7";
+                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 7";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -133,21 +133,24 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             return underperformind_data;
         }
 
-        public InsertComment InsertComment(InsertComment request, string role, int empId)
+        public InsertComment InsertComment(InsertComment request,int empId, string userRole)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
-                string insertQuery = "DD_SP_InsertComment";
-                SqlCommand cmd = new SqlCommand(insertQuery, con);
-                cmd.CommandType = CommandType.StoredProcedure;
+                string insertQuery = "DD_SP_InsertUnderperformingComment";
+                using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
 
-                cmd.Parameters.AddWithValue("@Comment", request.Comment);
-                cmd.Parameters.AddWithValue("@Role", role);
-                cmd.Parameters.AddWithValue("@EmpId", empId);
+                    cmd.Parameters.AddWithValue("@Comment", request.Comment);
+                    cmd.Parameters.AddWithValue("@AddedBy", empId);
+                    cmd.Parameters.AddWithValue("@UserRole", userRole);
+                    cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
 
-                cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
+                }
             }
             return request;
         }
@@ -208,10 +211,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
 
     public class InsertComment
     {
+        public int ProjectId { get; set; }
         public string Comment { get; set; }
+        public DateTime AddedOn { get; set; }
         public string AddedBy { get; set; }
         public string UserRole { get; set; }
-        public DateTime AddedOn { get; set; }
     }
     public class UpdateComment
     {

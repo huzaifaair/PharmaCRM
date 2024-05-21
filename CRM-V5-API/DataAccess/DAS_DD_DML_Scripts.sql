@@ -242,8 +242,21 @@ CREAtE TABLE DAS_DD_InsertProofOfReceipt
   UploadedOn Datetime NULL
 )
 
-
 GO
+
+
+-- added by:  Muhammad Shoaib on 21 May 24 ---
+CREATE TABLE DAS_DD_InsertUnderperformingComment
+(
+	Id INT PRIMARY KEY IDENTITY(1, 1),
+	Comment NVARCHAR(MAX) NULL,
+	AddedOn DATETIME NULL,
+	AddedBy VARCHAR(50) NULL,
+	ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId)
+)
+GO
+
+
 
 
 --Stored Procedures QUERY 
@@ -1528,7 +1541,7 @@ GO
 
 --added by : Muhammad Shoaib On 15 May 2024
 
-ALTER Procedure DD_SP_InsertProofofReceipt
+CREATE Procedure DD_SP_InsertProofofReceipt	
 @StatusId INT,
 @DasId INT, 
 @EmpId INT, 
@@ -1544,6 +1557,13 @@ BEGIN
 			 SET @constId = SCOPE_IDENTITY();
 
 			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			
+			
+			IF(@ntype = 1)
+				EXEC DD_SP_GETPENDINGPOR 
+			ELSE
+				EXEC DD_SP_GETPENDINGMULTIPOR
+
 			COMMIT TRANSACTION
 		END TRY
 	BEGIN CATCH
@@ -1561,7 +1581,8 @@ Create Procedure DD_SP_InsertRefusalPOR
 @DasId INT, 
 @EmpId INT, 
 @EmpRole VARCHAR(50),
-@refusal NVARCHAR(MAX)
+@refusal NVARCHAR(MAX),
+@ntype INT
 AS
 BEGIN
 	BEGIN TRANSACTION
@@ -1572,7 +1593,13 @@ BEGIN
 			 SET @porId = SCOPE_IDENTITY();
 
 			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@porId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
-		
+			
+			IF(@ntype = 1)
+				EXEC DD_SP_GETPENDINGPOR 
+			ELSE
+				EXEC DD_SP_GETPENDINGMULTIPOR
+
+
 			COMMIT TRANSACTION
 		END TRY
 	BEGIN CATCH
@@ -1583,14 +1610,13 @@ END
 GO
 
 
-
 Create Procedure DD_SP_InsertDelegateTaskPOR
 @StatusId INT,
 @DasId INT, 
 @EmpId INT, 
 @EmpRole VARCHAR(50),
-@PersonName VARCHAR(50)
-
+@PersonName VARCHAR(50),
+@ntype INT
 AS
 BEGIN
 	BEGIN TRANSACTION
@@ -1601,6 +1627,13 @@ BEGIN
 			SET @PorId = SCOPE_IDENTITY();
 
 			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@PorId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+
+			IF(@ntype = 1)
+				EXEC DD_SP_GETPENDINGPOR 
+			ELSE
+				EXEC DD_SP_GETPENDINGMULTIPOR
+
+
 			COMMIT TRANSACTION
 		END TRY
 	BEGIN CATCH
@@ -1609,6 +1642,7 @@ BEGIN
 	END CATCH
 END
 GO
+
 
 
 Create Procedure DD_SP_InsertConsentUpload
@@ -1746,12 +1780,7 @@ BEGIN
 END
 GO
 
-
-
-
 --added by : Muhammad Shoaib On 20 May 2024
-
-
 CREATE PROCEDURE DD_SP_GETSINGLEUNDERPERFORMING
 AS
 BEGIN
@@ -1797,6 +1826,114 @@ BEGIN
 		);
 END
 GO
+
+--added by : Muhammad Shoaib On 21 May 2024
+Create Procedure DD_SP_InsertUnderperformingComment
+@Comment VARCHAR(50), 
+@AddedBy VARCHAR(50), 
+@UserRole VARCHAR(50),
+@ProjectId INT
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY			
+			
+			INSERT INTO DAS_DD_InsertUnderperformingComment(Comment, AddedOn, AddedBy, ProjectId, UserRole) VALUES (@Comment, GETDATE() , @AddedBy,@ProjectId, @UserRole)
+			
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+CREATE Procedure DD_SP_InsertProofofReceipt
+@StatusId INT,
+@DasId INT, 
+@EmpId INT, 
+@EmpRole VARCHAR(50),
+@Upload NVARCHAR(MAX),
+@ntype INT
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DECLARE @constId INT
+			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID, UploadedOn) VALUES(@Upload, @DasId, GETDATE())
+
+			 SET @constId = SCOPE_IDENTITY();
+
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			
+			IF(@ntype = 1)
+				EXEC DD_SP_GETPENDINGPOR 
+			ELSE
+				EXEC DD_SP_GETPENDINGMULTIPOR
+
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+
+CREATE PROCEDURE DD_SP_GETPENDINGPOR
+AS
+BEGIN
+
+	SELECT 
+		das.DASId, das.TeamId, tm.Name as TeamName, das.TerritoryId, ter.TerritoryName ,das.SPO_Name, das.CustomerName,das.CustomerCity,das.Honorarium, trans.DataEntryDateTime,
+		das.NoofMonths,p.ProjectId,br.Brick 
+	FROM 
+		DAS_DD_DASProject das
+		INNER JOIN  DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
+		INNER JOIN  SS_TEAM tm ON das.TeamId = tm.TeamId
+		INNER JOIN  tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
+		INNER JOIN  DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+		INNER JOIN  DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+		INNER JOIN  SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+		INNER JOIN  SS_Brick br ON ret.BrickID = br.BrickID 
+	WHERE das.ProjectStatusId = 3  AND das.NoofMonths = 1 AND Not Exists (Select DAS_ID from DAS_DD_InsertProofOfReceipt Where DAS_ID = Das.DASId)
+END 
+GO
+
+
+
+CREATE PROCEDURE DD_SP_GETPENDINGMULTIPOR
+AS
+BEGIN
+    
+	SELECT 
+        das.DASId, das.TeamId, 
+        tm.Name as TeamName, 
+        das.TerritoryId, ter.TerritoryName,        das.SPO_Name, 
+        das.CustomerName,         das.CustomerCity,         br.Brick,         das.Honorarium, 
+        trans.DataEntryDateTime,         das.NoofMonths,         p.ProjectId
+    FROM 
+        DAS_DD_DASProject das
+    INNER JOIN   DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
+    INNER JOIN   SS_TEAM tm ON das.TeamId = tm.TeamId
+    INNER JOIN   tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
+    INNER JOIN   DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+    INNER JOIN   DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+    INNER JOIN   SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+    INNER JOIN   SS_Brick br ON ret.BrickID = br.BrickID 
+    WHERE 
+        das.ProjectStatusId = 3 
+        AND das.NoofMonths > 1 		
+		AND das.NoofMonths > ( SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId AND UploadConsent IS NOT NULL)
+
+
+END
+GO
+
 
 
 

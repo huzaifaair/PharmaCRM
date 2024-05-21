@@ -72,7 +72,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var isCheck = under.IsDasAccessible(role.ToUpper());
             if (isCheck)
             {
-                var insertRequest = under.InsertComment(request, role, user.EmployeeId);
+                var insertRequest = under.InsertComment(request, user.EmployeeId, role);
                 return Ok(insertRequest);
             }
             else
