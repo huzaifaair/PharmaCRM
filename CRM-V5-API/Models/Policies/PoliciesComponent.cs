@@ -248,9 +248,9 @@ namespace CRM_V5_API.Models.Policies
                 while (reader.Read())
                 {
 
-                    policy.Settings = reader["Settings"].ToString();
-                    policy.editBy = reader["Name"].ToString();
-                    policy.editOn = Convert.ToDateTime(reader["DataEntryEditDateTime"]);
+                    //policy.Settings = reader["Settings"].ToString();
+                    //policy.editBy = reader["Name"].ToString();
+                    //policy.editOn = Convert.ToDateTime(reader["DataEntryEditDateTime"]);
                 }
                 reader.Close();
             }

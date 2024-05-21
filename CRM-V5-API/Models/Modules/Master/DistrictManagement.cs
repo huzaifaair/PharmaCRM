@@ -24,6 +24,69 @@ namespace CRM_V5_API.Models.Modules.Master
             // Use Regex.IsMatch to check if the input matches the pattern
             return Regex.IsMatch(input, pattern);
         }
+        public static DataTable SaveTeamDistrictDSMsReplica(DataTable RegionSMs, string Operation, int Approvallevel, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            // SqlTransaction oTransaction = null;
+
+            DataSet dsRegionSMs = new DataSet("ds");
+            dsRegionSMs.Tables.Add(RegionSMs);
+            dsRegionSMs.Tables[0].TableName = "tblDistrictDSMDetailNew";
+            string DetailXML = dsRegionSMs.GetXml();
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSMs_InsertReplica";
+                    // oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Approvallevel", Approvallevel),
+                            new SqlParameter("@Operation", Operation)
+                         }
+                    );
+
+                    if (1 == 1)
+                    {
+                        // If rows were affected, retrieve data (if needed)
+                        DataSet savedData = new DataSet();
+                        objStoredProc.Execute(savedData, "SavedData");
+
+                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                    }
+                    else
+                    {
+                        // Handle the case where no rows were affected
+                        return new DataTable();
+                    }
+
+
+                    //SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    //paramDepartment.Direction = ParameterDirection.Output;
+                    //recordsAffected = objStoredProc.Execute();
+                    //Message = paramDepartment.Value.ToString().Trim();
+                    //oTransaction.Commit();
+                    //return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                //oTransaction.Rollback();
+                return new DataTable();
+            }
+        }
+
+
 
         public static DataTable SaveTeamDistrictDSMs(DataTable RegionSMs, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
@@ -86,12 +149,65 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
+        public static DataTable SaveTeamDistrictTerritoriesReplica(DataTable DistrictTerritories, string Operation, int Approvallevel, string Connectionstring, out string Message)
+        {
+            Message = "";
+
+            DataSet dsDistrictTerritories = new DataSet("ds");
+            dsDistrictTerritories.Tables.Add(DistrictTerritories);
+            dsDistrictTerritories.Tables[0].TableName = "tblDistrictTerritoriesDetailNew";
+            string DetailXML = dsDistrictTerritories.GetXml();
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritories_InsertReplica";
+                    // oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Approvallevel", Approvallevel),
+                            new SqlParameter("@Operation", Operation),
+                            new SqlParameter("@DetailXML", DetailXML)
+                         }
+                    );
+
+                    if (1 == 1)
+                    {
+                        // If rows were affected, retrieve data (if needed)
+                        DataSet savedData = new DataSet();
+                        objStoredProc.Execute(savedData, "SavedData");
+
+                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                    }
+                    else
+                    {
+                        // Handle the case where no rows were affected
+                        return new DataTable();
+                    }
+
+
+
+
+                }
+            }
+            catch (Exception ex)
+            {
+                return new DataTable();
+            }
+        }
+
+
         public static DataTable SaveTeamDistrictTerritories(DataTable DistrictTerritories, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
-            // int recordsAffected = 0;
-            // SqlTransaction oTransaction = null;
-
+            
             DataSet dsDistrictTerritories = new DataSet("ds");
             dsDistrictTerritories.Tables.Add(DistrictTerritories);
             dsDistrictTerritories.Tables[0].TableName = "tblDistrictTerritoriesDetailNew";
@@ -133,18 +249,11 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-                    //SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    //paramDepartment.Direction = ParameterDirection.Output;
-                    //recordsAffected = objStoredProc.Execute();
-                    //Message = paramDepartment.Value.ToString().Trim();
-                    //oTransaction.Commit();
-                    //return true;
+                    
                 }
             }
             catch (Exception ex)
             {
-
-                //  oTransaction.Rollback();
                 return new DataTable();
             }
         }
@@ -225,6 +334,35 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetTeamDistrictTerritoriesReplica(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDSD = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictTerritoryReplica";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@DistrictID", DistrictID),
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    });
+                GeneralStoredProc.Execute(GeneralDSD, "TeamRegionDistricts");
+                if (GeneralDSD.Tables.Count > 0)
+                {
+                    return GeneralDSD.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
         public static DataTable GetTeamDistrictTerritories(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -252,6 +390,34 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetTeamDistrictDSMReplica(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GetTeamDistrictDSM = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictDSMReplica";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@DistrictID", DistrictID),
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    });
+                GeneralStoredProc.Execute(GetTeamDistrictDSM, "GetTeamDistrictDSM");
+                if (GetTeamDistrictDSM.Tables.Count > 0)
+                {
+                    return GetTeamDistrictDSM.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        
         public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -279,6 +445,36 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataSet GetTeamDistrictTerritoriesReplica(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmpID, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GetTeamDistrictTerritories = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictTerritoriesReplica";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
+                    });
+                GeneralStoredProc.Execute(GetTeamDistrictTerritories, "GetTeamDistrictTerritories");
+                if (GetTeamDistrictTerritories.Tables.Count > 0)
+                {
+                    return GetTeamDistrictTerritories;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
 
 
         public static DataSet GetTeamDistrictTerritories(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmpID, string ConnectionString)
@@ -310,6 +506,35 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetTeamDistrictRequestCreation(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DSGeneral = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictRequestCreation";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@LoginUserid", LoginUserid),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(DSGeneral, "GetTeamDistrictSM");
+                if (DSGeneral.Tables.Count > 0)
+                {
+                    return DSGeneral.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        
         public static DataTable GetTeamDistrictSM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -336,6 +561,63 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static bool UpdateApprovalStatusDistrictDSMReplica(DataTable DistrictTerritory, string Text, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            DataSet dsDistrictTerritory = new DataSet("ds");
+            dsDistrictTerritory.Tables.Add(DistrictTerritory);
+            dsDistrictTerritory.Tables[0].TableName = "tblDistrictDSMmasterNew";
+            string DetailXML = dsDistrictTerritory.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSM_UpdateReplica";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Text", Text),
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+
+
 
         public static bool UpdateApprovalStatusDistrictDSM(DataTable DistrictTerritory, string Text, string Connectionstring, out string Message)
         {
@@ -392,6 +674,61 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
+        public static bool UpdateApprovalStatusDistrictTerritoryReplica(DataTable DistrictTerritory, string Text, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            DataSet dsDistrictTerritory = new DataSet("ds");
+            dsDistrictTerritory.Tables.Add(DistrictTerritory);
+            dsDistrictTerritory.Tables[0].TableName = "tblDistrictTerritoriesmasterNew";
+            string DetailXML = dsDistrictTerritory.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritory_UpdateReplica";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Text", Text),
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+        
 
         public static bool UpdateApprovalStatusDistrictTerritory(DataTable DistrictTerritory, string Text, string Connectionstring, out string Message)
         {
@@ -543,6 +880,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? AllDID { get; set; }
             public int? ApprovedByBUH { get; set; }
+            public int Empid { get; set; }
 
 
 
@@ -608,6 +946,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? AllDID { get; set; }
             public int? ApprovedByBUH { get; set; }
+            public int Empid { get; set; }
         }
 
 
@@ -650,6 +989,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? Active { get; set; }
             public string? Status { get; set; }
+            public int Empid { get; set; }
 
         }
 
@@ -691,6 +1031,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? Active { get; set; }
             public string? Status { get; set; }
+
+            public int Empid { get; set; }
 
 
 
