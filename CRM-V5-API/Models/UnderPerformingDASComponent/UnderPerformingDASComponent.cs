@@ -88,6 +88,10 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                             data.City = reader.TryGetValue<string>("CustomerCity");
                             data.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             data.AcademicService = reader.TryGetValue<string>("AcademicSpeciality");
+                            data.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
+                            data.TotalSalesTarget = getTotalSalesTarget(data.ProjectID);
+                            data.DurationPassed = getDurationPassed(data.CreatedOn);
+                            data.SalesAchieved = 0.0M;
 
                             underperformind_data.Add(data);
                         }
@@ -124,6 +128,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                             data.City = reader.TryGetValue<string>("CustomerCity");
                             data.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             data.AcademicService = reader.TryGetValue<string>("AcademicSpeciality");
+                            data.TeamShare = string.Empty;
+                            data.TotalSalesTarget = getTotalSalesTarget(data.ProjectID);
+                            data.DurationPassed = getDurationPassed(data.CreatedOn);
+                            data.SalesAchieved = 0.0M;
+
 
                             underperformind_data.Add(data);
                         }
@@ -155,30 +164,97 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             return request;
         }
 
-        public UpdateComment UpdateComment(int Id, string comment)
+        public UpdateComment UpdateComment(int Id, string comment, string role , int empId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             UpdateComment request = new UpdateComment();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
-                string insertQuery = "DD_SP_InsertComment";
+                string insertQuery = "DD_SP_UpdateUnderperformingComment";
                 SqlCommand cmd = new SqlCommand(insertQuery, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.AddWithValue("@Comment", comment);
+                cmd.Parameters.AddWithValue("@AddedBy", role);
+                cmd.Parameters.AddWithValue("@UserRole", empId);
                 cmd.Parameters.AddWithValue("@Id", Id);
                 
                 cmd.ExecuteNonQuery();
+                request.Id = Id;
+                request.Comment = comment;
             }
             return request;
         }
 
+        public int DeleteComment(int? Id)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            int IsDeleted = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DELETE FROM DAS_DD_InsertUnderperformingComment WHERE Id = @Id";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                con.Open();
+                cmd.Parameters.AddWithValue("@Id", Id);
 
+                IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            return IsDeleted;
+        }
 
+        public decimal getTotalSalesTarget(int projectId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string query = "select SUM(Value) from  DAS_DD_ProjProduct where ProjectId = @ProjectId";
+            decimal totalSalesTarget = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, con);
 
+                con.Open();
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    totalSalesTarget = reader.TryGetValue<decimal>("Value");
+                }
+            }            
+            return totalSalesTarget;
+        }
 
+        public string getDurationPassed(DateTime createdDate)
+        {
+            DateTime currentDate = DateTime.Now;
+            TimeSpan duration = currentDate - createdDate;
+            int totalDaysInYear = 365;
+            decimal durationPercentage = (decimal)duration.TotalDays / totalDaysInYear * 100;
+            
+            string formattedPercentage = $"{durationPercentage:F0} %"; 
 
+            return formattedPercentage;
+        }
+
+        public InsertCommentReply InsertCommentReply(InsertCommentReply request, int empId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string insertQuery = "DD_SP_InsertReplyComment";
+                using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Comment", request.Comment);
+                    cmd.Parameters.AddWithValue("@AddedBy", empId);
+                    cmd.Parameters.AddWithValue("@Id", request.Id);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return request;
+        }
 
 
     }
@@ -204,9 +280,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public string City { get; set; }
         public decimal Honorarium { get; set; }
         public string AcademicService { get; set; }
+        public DateTime CreatedOn { get; set; }
         public decimal TotalSalesTarget { get; set; }
-        public decimal DurationPassed { get; set; }
+        public string DurationPassed { get; set; }
         public decimal SalesAchieved { get; set; }
+        public string TeamShare { get; set; }
     }
 
     public class InsertComment
@@ -222,4 +300,14 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public int Id { get; set; }
         public string Comment { get; set; }
     }
+
+    public class InsertCommentReply
+    {
+        public int Id { get; set; }
+        public string Comment { get; set; }
+        public DateTime AddedOn { get; set; }
+        public string AddedBy { get; set; }
+        public string UserRole { get; set; }
+    }
+
 }

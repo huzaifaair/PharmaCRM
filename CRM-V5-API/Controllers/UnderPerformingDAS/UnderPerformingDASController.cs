@@ -8,7 +8,7 @@ using Org.BouncyCastle.Bcpg.OpenPgp;
 
 namespace CRM_V5_API.Controllers.UnderPerformingDAS
 {
-    [Route("api/[controller]")]
+    [Produces("application/json")]
     [Route("api/UDAS")]
     public class UnderPerformingDASController : ControllerBase
     {
@@ -73,7 +73,11 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             if (isCheck)
             {
                 var insertRequest = under.InsertComment(request, user.EmployeeId, role);
-                return Ok(insertRequest);
+                return Ok(new
+                {
+                    insertRequest = insertRequest,
+                    successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
+                });
             }
             else
             {
@@ -91,8 +95,58 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var isCheck = under.IsDasAccessible(role.ToUpper());
             if (isCheck)
             {
-                var insertRequest = under.UpdateComment(Id, comment);
-                return Ok(insertRequest);
+                var insertRequest = under.UpdateComment(Id, comment, role, user.EmployeeId);
+                return Ok(new
+                {
+                    insertRequest = insertRequest,
+                    successMessage = ConstantMessages.UPDATE_UNDER_PERFORMING_SUCCESS
+                });
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
+            }
+        }
+
+        [HttpDelete("DeleteComment")]
+        [Service.Authorize]
+        public IActionResult DeleteComment(int Id)
+        {
+            UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
+            var isCheck = under.IsDasAccessible(role.ToUpper());
+            if (isCheck)
+            {
+                var insertRequest = under.DeleteComment(Id);
+                return Ok(new
+                {
+                    insertRequest = insertRequest,
+                    successMessage = ConstantMessages.DELETE_UNDER_PERFORMING_SUCCESS
+                });
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
+            }
+        }
+
+        [HttpPost("InsertReply")]
+        [Service.Authorize]
+        public IActionResult InsertReply([FromBody] InsertCommentReply request)
+        {
+            UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
+            var isCheck = under.IsDasAccessible(role.ToUpper());
+            if (isCheck)
+            {
+                var insertRequest = under.InsertCommentReply(request, user.EmployeeId);
+                return Ok(new
+                {
+                    insertRequest = insertRequest,
+                    successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
+                });
             }
             else
             {

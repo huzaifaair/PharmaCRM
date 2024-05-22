@@ -126,5 +126,9 @@
 
         public static readonly string CREATE_POR_SUCCESS = "Das Proof of receipt has been created successfully.";
 
+        public static readonly string CREATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been created successfully.";
+        public static readonly string UPDATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been updated successfully.";
+        public static readonly string DELETE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been deleted successfully.";
+
     }
 }

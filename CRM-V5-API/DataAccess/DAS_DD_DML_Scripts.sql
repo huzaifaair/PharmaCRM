@@ -257,6 +257,17 @@ CREATE TABLE DAS_DD_InsertUnderperformingComment
 GO
 
 
+CREATE TABLE DAS_DD_InsertReplyComment
+(	
+	Id INT PRIMARY KEY IDENTITY(1, 1),
+	Comment NVARCHAR(MAX) NULL,
+	AddedOn DATETIME NULL,
+	AddedBy VARCHAR(50) NULL,
+	CommentID INT FOREIGN KEY REFERENCES DAS_DD_InsertUnderperformingComment(Id)
+)
+
+GO
+
 
 
 --Stored Procedures QUERY 
@@ -1784,9 +1795,10 @@ GO
 CREATE PROCEDURE DD_SP_GETSINGLEUNDERPERFORMING
 AS
 BEGIN
+	
 	SELECT 
 		pr.ProjectId, pr.TeamId,t.Name as TeamName, pr.TerritoryId,ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName,	pr.CustomerSpeciality, pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, 
-		das.Honorarium, das.AcademicSpeciality
+		das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn
 
 		FROM DAS_DD_Project pr
 		INNER JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
@@ -1935,5 +1947,46 @@ END
 GO
 
 
+Create Procedure DD_SP_UpdateUnderperformingComment
+@Comment VARCHAR(50), 
+@AddedBy VARCHAR(50), 
+@UserRole VARCHAR(50),
+@Id INT
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY			
+			
+			UPDATE DAS_DD_InsertUnderperformingComment
+			SET Comment = @Comment , AddedOn = GETDATE(),AddedBy = @AddedBy , UserRole = @UserRole 
+			WHERE Id  = @Id
+
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
 
 
+Create Procedure DD_SP_InsertReplyComment
+@Comment VARCHAR(50), 
+@AddedBy VARCHAR(50), 
+@Id INT
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY			
+			
+			INSERT INTO DAS_DD_InsertReplyComment(Comment, AddedOn, AddedBy, Id) VALUES (@Comment, GETDATE() , @AddedBy, @Id)
+			
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
