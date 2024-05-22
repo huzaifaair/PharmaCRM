@@ -123,6 +123,11 @@
         public static readonly string CREATE_DAS_CONSENT_SUCCESS = "Das consent has been created successfully. ";
         public static readonly string CREATE_DAS_CONSENT_FAILURE = "Failure to create the Das consent. ";
 
+        public static readonly string UPDATE_SUCCESS = "Record Updated Succesfully";
+        public static readonly string UPDATE_FAILURE = "Unable to update Record!";
+        public static readonly string NO_RECORD = "No Record Available!";
+        public static readonly string FOUND_RECORD = "Record Fetched Successully";
+
 
         public static readonly string CREATE_POR_SUCCESS = "Das Proof of receipt has been created successfully.";
 
