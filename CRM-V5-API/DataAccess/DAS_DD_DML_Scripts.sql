@@ -77,7 +77,11 @@ CREATE TABLE DAS_DD_DASProject (
     CreatedBy VARCHAR(50),
 	PendingCount INT,
     ApprovedCount INT,
-	TeamId INT
+	TeamId INT,
+	IsDASClosed BIT DEFAULT 0,
+    ClosingReason NVARCHAR(MAX) NULL,
+    ClosedOn DATETIME NULL,
+    ClosedBy INT NULL
 	
 );
 
@@ -1600,16 +1604,6 @@ UPDATE DAS_DD_InsertProofOfReceipt
     WHERE DAS_ID = @DASId;
 END
 GO
-
-
-ALTER TABLE DAS_DD_DASProject
-ADD 
-IsDASClosed BIT DEFAULT 0,
-    ClosingReason NVARCHAR(MAX) NULL,
-    ClosedOn DATETIME NULL,
-    ClosedBy INT NULL;
-Go
-
 
 CREATE PROCEDURE DD_SP_GetClosingDAS 
 AS
