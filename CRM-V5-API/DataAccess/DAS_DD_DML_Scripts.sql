@@ -1515,7 +1515,7 @@ LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 
 LEFT JOIN DAS_DD_InsertConsentPolicy C ON P.DASId = C.DAS_ID
-WHERE C.Refusal IS NOT NULL AND C.Refusal <> ''
+WHERE C.Refusal IS NOT NULL AND C.Refusal <> '' AND C.AcknowledgedBy IS NULL
 
     END
 GO
@@ -1567,6 +1567,7 @@ LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
 LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+WHERE C.Refusal IS NOT NULL AND C.Refusal <> '' AND C.AcknowledgedBy IS NULL
 END
 GO
 
