@@ -178,4 +178,10 @@
         RefusedPOR = 2
     }
 
+    public enum enGreaterLessType
+    {
+        GreaterThan = 1,
+        LessThan = 2
+    }
+
 }

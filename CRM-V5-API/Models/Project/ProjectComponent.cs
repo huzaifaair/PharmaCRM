@@ -14,6 +14,8 @@ using System.Numerics;
 using System.Drawing;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Helper;
+using Pipelines.Sockets.Unofficial.Arenas;
+using CRM_V5_API.Models.ConsentForm;
 
 
 
@@ -42,7 +44,8 @@ namespace CRM_V5_API.Models.Project
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                project.ProjectStatus = (int)enProjectStatus.PendingAtDSM;
+                project.ProjectStatus = GetProjectStatusIdByRole(userRole);
+
                 project.CreatedBy = CreatedBy;
                 project.UserRole = userRole;
                 project.TeamId = TeamId;
@@ -103,6 +106,8 @@ namespace CRM_V5_API.Models.Project
                         }
                     }
                 }
+                var territoryName = getTerritoryName(project.TerritoryId);
+                project.TerritoryName = territoryName;
             }
             return project;
         }
@@ -121,6 +126,30 @@ namespace CRM_V5_API.Models.Project
                     }
                 }
             }
+        }
+
+        public string getTerritoryName(string territoryId)
+        {
+            string territoryName = string.Empty;
+            string connectionString = _configuration.GetConnectionString("connectionString");
+
+            string query = "SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = @TerritoryId";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                cmd.Parameters.AddWithValue("@TerritoryId", territoryId);
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        territoryName = reader.TryGetValue<string>("TerritoryName");
+                    }
+                }
+            }
+
+            return territoryName;
         }
 
         private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
@@ -544,15 +573,15 @@ namespace CRM_V5_API.Models.Project
             if (role == enApproverAuthority.spo.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
             else if (role == enApproverAuthority.dsm.ToString())
-                return (int)enProjectStatus.PendingAtDSM;
-            else if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.PendingAtSM;
-            else if (role == enApproverAuthority.pm.ToString())
+            else if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
-            else if (role == enApproverAuthority.buh.ToString())
+            else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (role == enApproverAuthority.th.ToString())
+            else if (role == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtTH;
+            else if (role == enApproverAuthority.th.ToString())
+                return (int)enProjectStatus.PendingAtTD;
             else if (role == enApproverAuthority.td.ToString())
                 return (int)enProjectStatus.PendingAtTD;
             else
@@ -804,6 +833,7 @@ namespace CRM_V5_API.Models.Project
     {
         public int ProjectId { get; set; }
         public string TerritoryId { get; set; }
+        public string TerritoryName { get; set; }
         public string SPO_Name { get; set; }
         public CustomerDetail CustomerDetail { get; set; }
         public DateTime LastClosingMonth { get; set; }
@@ -850,6 +880,7 @@ namespace CRM_V5_API.Models.Project
     public class ProjProd
     {
         public string ProductId { get; set; }
+        public decimal SalesLastSixMonthsValue { get; set; } = 0;
         public int ExpectedSalesUnits { get; set; }
         public decimal ExpectedSalesValue { get; set; }
         public List<CompetitorListForEdit> ProductUnitList { get; set; }
