@@ -369,10 +369,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
             if (filter.Amount.HasValue)
             {
-                if (filter.HonorariumAmount == "Greater Than") { 
+                if (filter.HonorariumAmount == ((int)HonorariumAmount.Greater_than).ToString()) { 
                     query = query.Where(r => r.HonorariumAmount >= filter.Amount.Value);
                 }
-                else if (filter.HonorariumAmount == "Less Than")
+                else if (filter.HonorariumAmount == ((int)HonorariumAmount.Less_than).ToString())
                 {
                     query = query.Where(r => r.HonorariumAmount <= filter.Amount.Value);
                 }

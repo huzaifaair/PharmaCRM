@@ -229,6 +229,35 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
+        [HttpPost("GetDASTeamDetails")]
+        public IActionResult GetDASTeamDetails([FromBody] DASTeamDetailsRequest request)
+        {
+                ProjectComponent PC = new ProjectComponent(_configuration);
 
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+                {
+
+                    var TeamDetails = PC.getTeamDetails(request);
+                    if (TeamDetails != null)
+                    {
+                        string successMessage = ConstantMessages.ANNUAL_BUDGET_GET_SUCCESS;
+                        return Ok(new
+                        {
+                            data = TeamDetails,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            
+            
+        }
     }
 }
