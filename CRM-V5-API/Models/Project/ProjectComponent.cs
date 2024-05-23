@@ -16,6 +16,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Helper;
 using Pipelines.Sockets.Unofficial.Arenas;
 using CRM_V5_API.Models.ConsentForm;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 
 
@@ -189,6 +190,7 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@ProductId", product.ProductId);
                     cmd.Parameters.AddWithValue("@Units", product.ExpectedSalesUnits);
                     cmd.Parameters.AddWithValue("@Value", product.ExpectedSalesValue);
+                    cmd.Parameters.AddWithValue("@SalesLastSixMonthsValue", product.SalesLastSixMonthsValue);
 
                     SqlParameter productIdParam = new SqlParameter("@ProductIdOutput", SqlDbType.Int);
                     productIdParam.Direction = ParameterDirection.Output;
@@ -827,6 +829,55 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
+        public List<TeamDetailsResponse> getTeamDetails(DASTeamDetailsRequest request) {
+
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<TeamDetailsResponse> monthlySalesList = new List<TeamDetailsResponse>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string _sp = "DD_SP_GetDASTeamDetails";
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@TeamId", request.TeamId);
+                    cmd.Parameters.AddWithValue("@Year", request.Year);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            TeamDetailsResponse monthlySales = new TeamDetailsResponse();
+                            monthlySales.Dasid = (int)reader["DASId"] ;
+                            monthlySales.TeamId = reader["TeamId"] != DBNull.Value ? (int?)reader["TeamId"] : null;
+                            monthlySales.Honorarium = (decimal)reader["Honorarium"];
+                            monthlySales.TotalSalesTarget = reader["TotalSalesTarget"] != DBNull.Value ? (decimal?)reader["TotalSalesTarget"] : null;
+                            monthlySales.SalesAchieved = reader["SalesAchieved"] != DBNull.Value ? (decimal?)reader["SalesAchieved"] : null;
+                            monthlySales.SalesAchievedPercentage = reader["SalesAchievedPercentage"] != DBNull.Value ? (int?)reader["SalesAchievedPercentage"] : null;
+                            monthlySales.DASDuration = reader["DsDuration"].ToString();
+                            monthlySales.DASDurationPassed = reader["DurationPercentage"].ToString();
+                            monthlySales.Approvedon = reader["Approvedon"] != DBNull.Value ? ParseDateTime(reader["Approvedon"].ToString()) : null;
+
+                            monthlySalesList.Add(monthlySales);
+                        }
+                    }
+                }
+            }
+
+            return monthlySalesList;
+        }
+        private static DateTime? ParseDateTime(string dateTimeString)
+        {
+            if (DateTime.TryParse(dateTimeString, out DateTime parsedDate))
+            {
+                return parsedDate;
+            }
+            else
+            {
+                Console.WriteLine($"Failed to parse date: {dateTimeString}");
+                return null;
+            }
+        }
     }
 
     public class DAS_DD_Project
@@ -1076,6 +1127,24 @@ namespace CRM_V5_API.Models.Project
         public string CustomerCode { get; set; } = "123456798";
         public string Speciality { get; set; } = "Orthopedic";
         public string City { get; set; } = "Karachi";
+    }
+
+    public class DASTeamDetailsRequest {
+        public int? TeamId { get; set; } = null;
+        public int? Year { get; set; } = null;
+    }
+
+    public class TeamDetailsResponse {
+
+        public int? TeamId { get; set; }
+        public int? Dasid { get; set; }
+        public decimal? Honorarium { get; set; }
+        public DateTime? Approvedon { get; set; }
+        public decimal? TotalSalesTarget { get; set; }
+        public decimal? SalesAchieved { get; set; }
+        public int? SalesAchievedPercentage { get; set; }
+        public string? DASDuration { get; set; }
+        public string DASDurationPassed { get; set; }
     }
 
 }

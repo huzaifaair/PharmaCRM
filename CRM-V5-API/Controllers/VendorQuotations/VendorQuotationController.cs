@@ -128,13 +128,13 @@ namespace CRM_V5_API.Controllers.VendorQuotations
             }
         }
 
-        [HttpPut("UpdateAccountTitleByDasId")]
-        public IActionResult UpdateAccountTitleByDasId(int Id,string AccountTitle)
+        [HttpPost("UpdateAccountTitleByDasId")]
+        public IActionResult UpdateAccountTitleByDasId([FromBody] UpdateChequeRequestModel request )
         {
             VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var venderData = VQC.UpdateAccountTile(Id, AccountTitle);
+                var venderData = VQC.UpdateAccountTile(request.Id, request.AccountTitle);
                 if (venderData != null)
                 {
                     return Ok(ConstantMessages.UPDATE_ACCOUNT_SUCCESS);

@@ -303,7 +303,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     ClosingDASList = ClosingDASList.Where(x => x.isClosed).ToList();
                 }
                
-                ClosingDASList = filteredResponse(ClosingDASList, request);
+                ClosingDASList = FilteredResponseList(ClosingDASList, request);
                 _logger.LogInformation("get Closing DAS Method End");
                 return ClosingDASList;
             }
@@ -348,7 +348,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
         }
 
-        private List<ClosingApprovedDASResponse> filteredResponse(List<ClosingApprovedDASResponse> responses, ClosingApprovedDASFilterModel filter) {
+        private List<ClosingApprovedDASResponse> FilteredResponseList(List<ClosingApprovedDASResponse> responses, ClosingApprovedDASFilterModel filter) {
             var query = responses.AsQueryable();
 
             if (!string.IsNullOrEmpty(filter.Team))
@@ -369,10 +369,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
             if (filter.Amount.HasValue)
             {
-                if (filter.HonorariumAmount == "Greater Than") { 
+                if (filter.HonorariumAmount == ((int)HonorariumAmount.Greater_than).ToString()) { 
                     query = query.Where(r => r.HonorariumAmount >= filter.Amount.Value);
                 }
-                else if (filter.HonorariumAmount == "Less Than")
+                else if (filter.HonorariumAmount == ((int)HonorariumAmount.Less_than).ToString())
                 {
                     query = query.Where(r => r.HonorariumAmount <= filter.Amount.Value);
                 }
@@ -463,7 +463,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     DASList = DASList.Where(x => x.NotToBeVerified && string.IsNullOrEmpty(x.VerficationOutcome) && !x.IsDasClosed.Value).ToList();
                 }
 
-                DASList = filteredResponse(DASList, request);
+                DASList = FilteredResponse(DASList, request);
                 _logger.LogInformation("get Closing DAS Method End");
                 return DASList;
             }
@@ -490,7 +490,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
             return lastTrueRole;
         }
-        private List<DASVerificationResponse> filteredResponse(List<DASVerificationResponse> responses, DASVerificationFilterModel filter) {
+        private List<DASVerificationResponse> FilteredResponse(List<DASVerificationResponse> responses, DASVerificationFilterModel filter) {
             var query = responses.AsQueryable();
 
             if (!string.IsNullOrEmpty(filter.Team))
