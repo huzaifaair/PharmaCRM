@@ -178,4 +178,8 @@
         RefusedPOR = 2
     }
 
+    public enum HonorariumAmount {
+        Greater_than = 1,
+        Less_than =2
+    }
 }

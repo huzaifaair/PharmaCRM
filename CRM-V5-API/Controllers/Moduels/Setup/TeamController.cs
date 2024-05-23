@@ -13,6 +13,7 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.Product;
 using Microsoft.IdentityModel.Tokens;
 using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 
 namespace CRM_V5_API.Controllers.Modules.Setup
 {
@@ -146,6 +147,26 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             catch (Exception)
             {
                 return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+        }
+
+        [HttpGet("GetAllTeamTerritoryForWeb/{TeamId}")]
+        public IActionResult GetAllTeamTerritoryForWeb(string TeamId)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new TeamComponent(_configuration).GetTerritoryByTeam(TeamId);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
             }
         }
 
