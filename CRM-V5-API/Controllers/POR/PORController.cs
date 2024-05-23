@@ -44,7 +44,7 @@ namespace CRM_V5_API.Controllers.POR
 
         [HttpPost("InsertSinglePOR")]
         [Service.Authorize]
-        public IActionResult InsertSinglePOR([FromBody] DAS_SINGLE_POR_INSERT request, int type)
+        public IActionResult InsertSinglePOR([FromBody] DAS_SINGLE_POR_INSERT request, int type, int nType)
         {
             _logger.LogInformation("In InsertSinglePOR");
             PORComponent porComponent = new PORComponent(_configuration);
@@ -58,7 +58,7 @@ namespace CRM_V5_API.Controllers.POR
                 var EmpRole = user.UserRole;
                 var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
 
-                var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus);
+                var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus, nType);
                 return Ok(new
                 {
                     das = porData,
@@ -69,36 +69,7 @@ namespace CRM_V5_API.Controllers.POR
             {
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
-        }
-
-        [HttpPost("InsertMultiplePOR")]
-        [Service.Authorize]
-        public IActionResult InsertMultiplePOR([FromBody] DAS_MULTIPLE_POR_INSERT request, int type)
-        {
-            _logger.LogInformation("In InsertSinglePOR");
-            PORComponent porComponent = new PORComponent(_configuration);
-            ProjectComponent projectComponent = new ProjectComponent(_configuration);
-
-            if (request != null)
-            {
-                var user = _tokenService.GetUserData();
-                var employeeId = user.EmployeeId;
-                var employeeRole = user.UserRole;
-                var projectStatus = projectComponent.GetProjectStatusIdByRole(employeeRole);
-                
-                var porData = porComponent.InsertMultiplePOR(request, type, employeeId, employeeRole, projectStatus);
-                return Ok(new
-                {
-                    das = porData,
-                    successMessage = ConstantMessages.CREATE_POR_SUCCESS
-                });
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
-        }
-
+        }     
 
         [HttpGet("uploadedRefusedPOR")]
         [Service.Authorize]

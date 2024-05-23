@@ -498,7 +498,7 @@ namespace CRM_V5_API.Models.Project
                             {
                                 product = new ProjectList
                                 {
-                                    ProductId = reader.TryGetValue<string>("ProductId"),
+                                    ProductId = reader.TryGetValue<string>("ProductID"),
                                     ProductName = reader.TryGetValue<string>("Product"),
                                     NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
                                     NextMnthUnit = reader.TryGetValue<decimal>("Units"),

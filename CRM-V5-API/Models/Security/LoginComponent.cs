@@ -1397,7 +1397,7 @@ namespace CRM_V5_API.Models.Security
                 }
                 else if(string.IsNullOrEmpty(securityUserData.UserName) && string.IsNullOrEmpty(securityUserData.Password))
                 {
-                    securityUserData.ErrorMessage = ConstantMessages.INVALID_USERNAMEORPASSWORD;
+                    securityUserData.ErrorMessage = ConstantMessages.INVALID_USERNAME;
                 }
                 else if (string.IsNullOrEmpty(securityUserData.UserName))
                 {

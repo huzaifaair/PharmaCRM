@@ -13,6 +13,7 @@
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
         public static readonly string CLIENTIP_FETCH_DETAIL_FAILED = "Unable to fetch the Client IP";
+        public static readonly string RESTRICTED_MSG = "Unauthorized Access. Please contact Admin Department";
 
 
         public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
@@ -129,6 +130,10 @@
 
 
         public static readonly string CREATE_POR_SUCCESS = "Das Proof of receipt has been created successfully.";
+
+        public static readonly string CREATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been created successfully.";
+        public static readonly string UPDATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been updated successfully.";
+        public static readonly string DELETE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been deleted successfully.";
 
     }
 }

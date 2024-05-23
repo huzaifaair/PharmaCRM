@@ -33,25 +33,11 @@ namespace CRM_V5_API.Models.POR
                 con.Open();
                 if (type == (int)enpendingPORTypes.SinglePORType)
                 {
-                    query = "SELECT das.DASId, das.TeamId, tm.name as TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium, trans.DataEntryDateTime, das.NoofMonths, p.ProjectId, br.Brick FROM DAS_DD_DASProject das " +
-                               "INNER JOIN SS_TEAM tm ON das.TeamId = tm.TeamId " +
-                               "INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId " +
-                               "INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code " +
-                               "INNER JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId " +
-                               "INNER JOIN DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId " +
-                               "INNER JOIN SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID " +
-                               "INNER JOIN SS_Brick br ON ret.BrickID = br.BrickID WHERE das.ProjectStatusId = 3 AND das.NoofMonths = 1 ORDER BY das.DASId DESC";
+                    query = "DD_SP_GETPENDINGPOR";
                 }
                 else if (type == (int)enpendingPORTypes.MultiplePORType)
                 {
-                    query = "SELECT das.DASId, das.TeamId, tm.name as TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium, trans.DataEntryDateTime, das.NoofMonths, p.ProjectId, br.Brick FROM DAS_DD_DASProject das " +
-                               "INNER JOIN SS_TEAM tm ON das.TeamId = tm.TeamId " +
-                               "INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId " +
-                               "INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code " +
-                               "INNER JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId " +
-                               "INNER JOIN DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId " +
-                               "INNER JOIN SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID " +
-                               "INNER JOIN SS_Brick br ON ret.BrickID = br.BrickID WHERE das.ProjectStatusId = 3 AND das.NoofMonths > 1 ORDER BY das.DASId DESC";
+                    query = "DD_SP_GETPENDINGMULTIPOR";
                 }
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -107,7 +93,7 @@ namespace CRM_V5_API.Models.POR
         }
 
 
-        public DAS_SINGLE_POR_INSERT InsertSinglePOR(DAS_SINGLE_POR_INSERT request, int type, int empId, string empRole, int status)
+        public DAS_SINGLE_POR_INSERT InsertSinglePOR(DAS_SINGLE_POR_INSERT request, int type, int empId, string empRole, int status, int ntype)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = string.Empty;
@@ -127,6 +113,7 @@ namespace CRM_V5_API.Models.POR
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("@ntype", ntype);
 
                     cmd.ExecuteNonQuery();
                 }
@@ -141,20 +128,21 @@ namespace CRM_V5_API.Models.POR
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("@ntype", ntype);
                     cmd.ExecuteNonQuery();
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
                 {
                     if (request.delegateTaks.Count > 0)
                     {
-                        SaveDelegateTaskPOR(request.delegateTaks, request.Das_ID, status);
+                        SaveDelegateTaskPOR(request.delegateTaks, request.Das_ID, status, ntype);
                     }
                 }
             }
             return request;
         }
 
-        public void SaveDelegateTaskPOR(List<ConsentDelegateTask> delegateTasks, int dasId, int status)
+        public void SaveDelegateTaskPOR(List<ConsentDelegateTask> delegateTasks, int dasId, int status, int ntype)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             foreach (ConsentDelegateTask task in delegateTasks)
@@ -171,64 +159,14 @@ namespace CRM_V5_API.Models.POR
                         cmd.Parameters.AddWithValue("@EmpRole", task.Designation);
                         cmd.Parameters.AddWithValue("@PersonName", task.Name);
                         cmd.Parameters.AddWithValue("@DasId", dasId);
+                        cmd.Parameters.AddWithValue("@ntype", ntype);
 
                         cmd.ExecuteNonQuery();
                     }
                 }
             }
         }
-
-        public DAS_MULTIPLE_POR_INSERT InsertMultiplePOR(DAS_MULTIPLE_POR_INSERT request, int type, int empId, string empRole, int status)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string insertQuery = string.Empty;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                if (type == (int)enConsentForm.uploadConsent)
-                {
-                    con.Open();
-                    insertQuery = "DD_SP_InsertProofofReceipt";
-                    SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    if (request.UploadProofs.Count() > 0)
-                    {
-                        foreach (var item in request.UploadProofs)
-                        {
-                            var file = FileHelper.SaveImage(item);
-                            cmd.Parameters.AddWithValue("@Upload", file);
-                            cmd.Parameters.AddWithValue("@DasId", request.Das_ID);
-                            cmd.Parameters.AddWithValue("@StatusId", status);
-                            cmd.Parameters.AddWithValue("@EmpId", empId);
-                            cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                            cmd.ExecuteNonQuery();
-                        }
-                    }
-                }
-                else if (type == (int)enConsentForm.RefusualComments)
-                {
-                    con.Open();
-                    insertQuery = "DD_SP_InsertRefusalPOR";
-                    SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@refusal", request.Refusal);
-                    cmd.Parameters.AddWithValue("@DasId", request.Das_ID);
-                    cmd.Parameters.AddWithValue("@StatusId", status);
-                    cmd.Parameters.AddWithValue("@EmpId", empId);
-                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
-                }
-                else if (type == (int)enConsentForm.DelegateThisTask)
-                {
-                    if (request.delegateTaks.Count > 0)
-                    {
-                        SaveDelegateTaskPOR(request.delegateTaks, request.Das_ID, status);
-                    }
-                }
-            }
-            return request;
-        }
-      
+        
         public List<UploadedPORData> GetProofOfReceiptData(int type)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
