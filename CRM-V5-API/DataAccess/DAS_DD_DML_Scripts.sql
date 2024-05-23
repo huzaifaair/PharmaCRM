@@ -13,7 +13,8 @@ CREATE TABLE DAS_DD_ProjProduct (
 	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
 	ProductId VARCHAR(10) ,
 	Units Decimal(18,2) NULL ,
-	Value Decimal(18,2) NULL 
+	Value Decimal(18,2) NULL ,
+	SalesLastSixMonthsValue Decimal(18,2) NULL
 );
 
 
@@ -1410,13 +1411,14 @@ CREATE PROCEDURE DD_SP_InsertProjProduct
     @ProductId VARCHAR(100),
     @Units DECIMAL(18, 2), 
     @Value DECIMAL(18, 2),
+    @SalesLastSixMonthsValue DECIMAL(18, 2) NULL,
     @ProductIdOutput INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value)
-    VALUES (@ProjectId, @ProductId, @Units, @Value);
+    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value,SalesLastSixMonthsValue)
+    VALUES (@ProjectId, @ProductId, @Units, @Value,@SalesLastSixMonthsValue);
 
     SET @ProductIdOutput = SCOPE_IDENTITY(); 
 END
@@ -1539,7 +1541,7 @@ LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 
 LEFT JOIN DAS_DD_InsertConsentPolicy C ON P.DASId = C.DAS_ID
-WHERE C.Refusal IS NOT NULL AND C.Refusal <> ''
+WHERE C.Refusal IS NOT NULL AND C.Refusal <> '' AND C.AcknowledgedBy IS NULL
 
     END
 GO
@@ -1591,6 +1593,7 @@ LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
 LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+WHERE C.Refusal IS NOT NULL AND C.Refusal <> '' AND C.AcknowledgedBy IS NULL
 END
 GO
 
@@ -2110,10 +2113,66 @@ BEGIN
 		PRINT 'Error occurred: ' + ERROR_MESSAGE();
 		ROLLBACK TRANSACTION
 	END CATCH
+--added by : Safra On 22 May 2024
+CREATE PROCEDURE DD_SP_GetDASTeamDetails
+    @TeamId INT = NULL,
+    @Year INT = NULL
+AS
+BEGIN
+    SELECT 
+        das.DASId, 
+        das.TeamId, 
+        das.Honorarium, 
+        (SELECT SUM(SalesLastSixMonthsValue) FROM DAS_DD_ProjProduct WHERE ProjectId = PP.ProjectId) AS TotalSalesTarget,
+        (SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = PP.ProjectId) AS SalesAchieved,
+        CASE 
+            WHEN (SELECT SUM(SalesLastSixMonthsValue) FROM DAS_DD_ProjProduct WHERE ProjectId = PP.ProjectId) > 0 
+            THEN ROUND(
+                (
+                    (SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = PP.ProjectId) * 100.0 /
+                    (SELECT SUM(SalesLastSixMonthsValue) FROM DAS_DD_ProjProduct WHERE ProjectId = PP.ProjectId)
+                ), 0
+            )
+            ELSE NULL 
+        END AS SalesAchievedPercentage,
+        das.DsDuration,
+        CASE 
+            WHEN ISNUMERIC(SUBSTRING(das.DsDuration, 1, 2)) = 1 THEN 
+                CAST(SUBSTRING(das.DsDuration, 1, 2) AS INT)
+            ELSE 
+                NULL 
+        END AS Month,
+        DATEDIFF(month, P.RequestCreatedOn, GETDATE()) AS MonthsPassed,
+        CASE 
+            WHEN ISNUMERIC(SUBSTRING(das.DsDuration, 1, 2)) = 1 THEN 
+                ROUND((CAST(SUBSTRING(das.DsDuration, 1, 2) AS INT) * 100.0 / 12), 0)
+            ELSE 
+                NULL 
+        END AS DurationPercentage,
+		P.TrackingRequest as Approvedon
+    FROM 
+        DAS_DD_Project P 
+    INNER JOIN 
+        DAS_DD_DASProject das ON das.ProjectId = P.ProjectId 
+    INNER JOIN 
+        DAS_DD_ProjProduct PP ON das.ProjectId = PP.ProjectId 
+    WHERE 
+        (@TeamId IS NULL OR das.TeamId = @TeamId)
+        AND (@Year IS NULL OR YEAR(P.RequestCreatedOn) = @Year)
+    ORDER BY 
+        das.DASId ASC;
 END
 GO
 
+CREATE PROCEDURE DD_SP_GetTerritoriesByTeamIds
+    @TeamIds VARCHAR(MAX)
+AS
+BEGIN
+    DECLARE @TeamIdTable TABLE (TeamId INT);
 
+    INSERT INTO @TeamIdTable (TeamId)
+    SELECT CAST(Value AS INT)
+    FROM dbo.SplitString(@TeamIds, ',');
 
 CREATE PROCEDURE DD_SP_GETPENDINGPOR
 AS
@@ -2209,3 +2268,7 @@ BEGIN
 	END CATCH
 END
 GO
+    SELECT TerritoryId, TerritoryName
+    FROM tblTerritoryMasterNew
+    WHERE TeamId IN (SELECT TeamId FROM @TeamIdTable);
+END;

@@ -258,6 +258,40 @@ namespace CRM_V5_API.Models.Modules.Setup
             return teamList;
         }
 
+        public List<Territory> GetTerritoryByTeam(string TeamIds) {
+            List<Territory> teamList = new List<Territory>();
+
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string query = "DD_SP_GetTerritoriesByTeamIds";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    
+                    cmd.Parameters.AddWithValue("@TeamIds", TeamIds);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Territory team = new Territory
+                            {
+                                TerritoryId = reader.TryGetValue<string>("TerritoryId"),
+                                TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                            };
+                            teamList.Add(team);
+                        }
+                    }
+                }
+            }
+
+            return teamList;
+        }
+
 
         public GetSPOByTerritoryId GetSPOByTerritoryId(string TerritoryId)
         {

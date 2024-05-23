@@ -94,8 +94,8 @@
         public static readonly string CREATE_DAS_SUCCECCFULL_SUCCESS = "DAS Successful Policy Has Been Created.";
         public static readonly string CREATE_DAS_SUCCECCFULL_FAILURE = "Failed to create the DAS Successful Policy.";
 
-        public static readonly string CREATE_REJECT_DAS_SUCCESS = "Annual Budget Has Been Created.";
-        public static readonly string CREATE_REJECT_DAS_FAILURE = "Failed to create the Annual Budget";
+        public static readonly string CREATE_REJECT_DAS_SUCCESS = "Reject DAS Visibility Policy Has Been Upated.";
+        public static readonly string CREATE_REJECT_DAS_FAILURE = "Failed to update the Reject DAS Visibility Policy";
 
         public static readonly string CREATE_ESCALATION_POLICY_SUCCESS = "Escalation Policy Has Been Created.";
         public static readonly string CREATE_ESCALATION_POLICY_FAILURE = "Failed to create the Escalation Policy.";
