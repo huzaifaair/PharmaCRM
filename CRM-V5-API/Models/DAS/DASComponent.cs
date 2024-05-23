@@ -18,6 +18,7 @@ using System.Drawing.Imaging;
 using static System.Net.Mime.MediaTypeNames;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Models.VendorQuotations;
+using CRM_V5_API.Models.Policies;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -44,6 +45,19 @@ namespace CRM_V5_API.Models.DAS
                 con.Open();
                 SqlCommand cmd = new SqlCommand(storedProcedureName, con);
                 cmd.CommandType = CommandType.StoredProcedure;
+
+                var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
+
+                if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+                {
+                    var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);
+                }
+                else
+                {
+                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
+                }
 
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
@@ -91,9 +105,9 @@ namespace CRM_V5_API.Models.DAS
 
                 cmd.Parameters.AddWithValue("@CreatedBy", role);
 
-                cmd.Parameters.AddWithValue("@ProjectStatusId", (int)enProjectStatus.PendingAtDSM);
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
 
                 SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
                 dasIdParam.Direction = ParameterDirection.Output;
@@ -906,6 +920,7 @@ namespace CRM_V5_API.Models.DAS
         public DateTime CreatedOn { get; set; }
         public int DasId { get; set; }
         public int TeamId { get; set; }
+        public int DasStatusId { get; set; }
     }
 
     public class GET_DAS_DD_DAS

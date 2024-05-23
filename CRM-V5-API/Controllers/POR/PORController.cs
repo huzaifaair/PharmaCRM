@@ -28,16 +28,11 @@ namespace CRM_V5_API.Controllers.POR
         public async Task<IActionResult> pendingPORInstallments(int type)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
-            PORComponent porComponent = new PORComponent(_configuration,_tokenService);
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
             var isCheck = await porComponent.IsPORAccessible(role.ToUpper(), type);
-            if (isCheck.Count > 0)
-            {
-                return Ok(isCheck);                
-            }
-            else
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
+            return Ok(isCheck);
         }
 
 
@@ -46,13 +41,12 @@ namespace CRM_V5_API.Controllers.POR
         public async Task<IActionResult> InsertSinglePOR([FromBody] DAS_SINGLE_POR_INSERT request, int type, int nType)
         {
             _logger.LogInformation("In InsertSinglePOR");
-            PORComponent porComponent = new PORComponent(_configuration,_tokenService);
-            ProjectComponent projectComponent = new ProjectComponent(_configuration);
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
             var user = _tokenService.GetUserData();
-            
+
             var EmpId = user.EmployeeId;
             var EmpRole = user.UserRole;
-            var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+            var projectStatus = ProjectComponent.GetProjectStatusIdByRole(EmpRole);
 
             var isCheck = porComponent.IsPORAccessForInsert(user.UserRole.ToUpper());
             if (isCheck)
@@ -75,7 +69,7 @@ namespace CRM_V5_API.Controllers.POR
             else
                 return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
 
-        }     
+        }
 
         [HttpGet("uploadedRefusedPOR")]
         [Service.Authorize]
@@ -87,12 +81,7 @@ namespace CRM_V5_API.Controllers.POR
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
             var isCheck = await porComponent.IsPORAccessibleForUpload(role.ToUpper(), type);
-            if (isCheck.Count > 0)
-            {
-                return Ok(isCheck);
-            }
-            else
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);             
+            return Ok(isCheck);
         }
 
     }

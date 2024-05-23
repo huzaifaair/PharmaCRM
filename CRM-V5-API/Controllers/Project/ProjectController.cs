@@ -99,7 +99,7 @@ namespace CRM_V5_API.Controllers.Project
             {
                 var role = data.UserRole;
                 int teamId = Convert.ToInt32(data.TeamId);
-                var projectStatusId = PC.GetProjectStatusIdByRole(role);
+                var projectStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
                 projectStatusId = (int)enApproverAuthority.sm;
 
                 var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
@@ -164,12 +164,12 @@ namespace CRM_V5_API.Controllers.Project
 
             if (IsApproved)
             {
-                projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                projectStatus = ProjectComponent.ApprovedStatusByRole(data.UserRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
             }
             else
             {
-                projectStatus = PC.RejectStatusByRole(data.UserRole);
+                projectStatus = ProjectComponent.RejectStatusByRole(data.UserRole);
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
             var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);

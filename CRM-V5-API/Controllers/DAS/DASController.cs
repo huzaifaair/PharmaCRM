@@ -81,12 +81,12 @@ public class DASController : ControllerBase
 
         if (IsApproved)
         {
-            projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);
+            projectStatus = ProjectComponent.ApprovedStatusByRole(user.UserRole);
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
         }
         else
         {
-            projectStatus = projectComponent.RejectStatusByRole(user.UserRole);
+            projectStatus = ProjectComponent.RejectStatusByRole(user.UserRole);
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
         var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);

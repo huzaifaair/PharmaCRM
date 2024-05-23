@@ -63,12 +63,11 @@ namespace CRM_V5_API.Controllers.ConsentForm
         public IActionResult InsertConsentForm([FromBody] CRM_V5_API.Models.ConsentForm.ConsentForm consentForm, int consentFormType)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            ProjectComponent projectComponent = new ProjectComponent(_configuration);
             string message = string.Empty;
             var user = _tokenService.GetUserData();
             var EmpId = user.EmployeeId;
             var EmpRole = user.UserRole;
-            var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+            var projectStatus = ProjectComponent.GetProjectStatusIdByRole(EmpRole);
 
             var isCheck = cfc.IsConsentAccessible(user.UserRole.ToUpper());
             if (isCheck)
