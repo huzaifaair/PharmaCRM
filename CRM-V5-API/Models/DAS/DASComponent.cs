@@ -18,6 +18,7 @@ using System.Drawing.Imaging;
 using static System.Net.Mime.MediaTypeNames;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Models.VendorQuotations;
+using CRM_V5_API.Models.Policies;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -44,6 +45,19 @@ namespace CRM_V5_API.Models.DAS
                 con.Open();
                 SqlCommand cmd = new SqlCommand(storedProcedureName, con);
                 cmd.CommandType = CommandType.StoredProcedure;
+
+                var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
+
+                if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+                {
+                    var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus);
+                }
+                else
+                {
+                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
+                }
 
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
@@ -91,9 +105,9 @@ namespace CRM_V5_API.Models.DAS
 
                 cmd.Parameters.AddWithValue("@CreatedBy", role);
 
-                cmd.Parameters.AddWithValue("@ProjectStatusId", (int)enProjectStatus.PendingAtDSM);
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
 
                 SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
                 dasIdParam.Direction = ParameterDirection.Output;
@@ -135,19 +149,19 @@ namespace CRM_V5_API.Models.DAS
                     das.TerritoryId = reader.TryGetValue<int>("TerritoryId");
                     das.TeamId = reader.TryGetValue<int>("TeamId");
                     das.TeamName = reader.TryGetValue<string>("Name");
-                    das.SPO_Name = reader.TryGetValue<string>("SPO_Name");                  
-                                    
+                    das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
+
                     das.CustomerDetail = new CustomerDetail
                     {
                         CustomerName = reader.TryGetValue<string>("CustomerName"),
                         CustomerCode = reader.TryGetValue<string>("CustomerCode"),
                         Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                        City = reader.TryGetValue<string>("CustomerCity"),                  
+                        City = reader.TryGetValue<string>("CustomerCity"),
                     };
-                    das.Honorarium = reader.TryGetValue<decimal>("Honorarium");                    
+                    das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                     das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
                     das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-                    das.PaymentMode = reader.TryGetValue<int>("PaymentMode");                  
+                    das.PaymentMode = reader.TryGetValue<int>("PaymentMode");
                     das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                 }
                 reader.Close();
@@ -200,7 +214,7 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
-                           
+
                             das.DasId = reader.TryGetValue<int>("DASId");
                             das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
                             das.TeamId = reader.TryGetValue<string>("Name");
@@ -208,10 +222,10 @@ namespace CRM_V5_API.Models.DAS
                             das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
                             das.CustomerDetail = new CustomerDetail
                             {
-                                
+
                                 CustomerName = reader.TryGetValue<string>("CustomerName"),
                                 Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                City = reader.TryGetValue<string>("CustomerCity"),                                
+                                City = reader.TryGetValue<string>("CustomerCity"),
                             };
                             das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
                             das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
@@ -283,7 +297,7 @@ namespace CRM_V5_API.Models.DAS
                             //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
                             das.TeamId = reader.TryGetValue<string>("TeamName");
                             das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
-                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");                            
+                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
                             das.CustomerDetail = new CustomerDetail
                             {
                                 CustomerName = reader.TryGetValue<string>("CustomerName"),
@@ -313,7 +327,7 @@ namespace CRM_V5_API.Models.DAS
                             das.Vendorname = reader.TryGetValue<string>("Vendorname");
                             das.Amount = reader.TryGetValue<decimal>("Amount");
 
-                            das.IsRecommended = reader.TryGetValue<bool>("IsRecommended");                            
+                            das.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
                             dasList.Add(das);
                         }
                     }
@@ -365,7 +379,7 @@ namespace CRM_V5_API.Models.DAS
                             das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
                             das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
                             int paymentModeValue = reader.TryGetValue<int>("PaymentMode");
-                            
+
                             switch (paymentModeValue)
                             {
                                 case 0:
@@ -633,7 +647,7 @@ namespace CRM_V5_API.Models.DAS
 
 
                             das.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            das.TeamId = reader.TryGetValue<string>("TeamId");                            
+                            das.TeamId = reader.TryGetValue<string>("TeamId");
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
                             das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
@@ -645,7 +659,7 @@ namespace CRM_V5_API.Models.DAS
                             {
                                 product = new Products
                                 {
-                                    ProductId = reader.TryGetValue<string>("ProductId") ,
+                                    ProductId = reader.TryGetValue<string>("ProductId"),
                                     Product = reader.TryGetValue<string>("Product"),
                                 };
                                 das.products.Add(product);
@@ -713,9 +727,9 @@ namespace CRM_V5_API.Models.DAS
                         while (reader.Read())
                         {
                             ProductSales productData = new ProductSales();
-                            productData.Units = reader.TryGetValue<decimal>("Units") ;
+                            productData.Units = reader.TryGetValue<decimal>("Units");
                             productData.Rate = reader.TryGetValue<decimal>("Rate");
-                            productData.Months = reader.TryGetValue<int>("Month") ;
+                            productData.Months = reader.TryGetValue<int>("Month");
                             productData.Year = reader.TryGetValue<int>("Year");
                             productData.ProductId = ProductId;
                             productList.Add(productData);
@@ -838,7 +852,52 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
+        public List<Get_ProjectIds> GetProjectIds(int empId)
+        {
+            List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "SELECT pr.ProjectId FROM DAS_DD_Project pr LEFT JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId WHERE das.ProjectId IS NULL AND pr.ProjectStatusId = 3 AND pr.CreatedBy = @CreatedBy";
 
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.Parameters.AddWithValue("@CreatedBy", empId);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    Get_ProjectIds projectId = new Get_ProjectIds();
+                    projectId.ProjectId = reader.TryGetValue<int>("ProjectId");
+                    projectIds.Add(projectId);
+                }
+                reader.Close();
+            }
+            return projectIds;
+        }
+
+        public Get_ProjectIds GetDurationByProjectId(int projectId)
+        {
+            Get_ProjectIds getDuration = new Get_ProjectIds();
+            int duration = 0;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "SELECT ProjectDuration FROM DAS_DD_Project WHERE ProjectId = @ProjectId";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    getDuration.ProjectId = projectId;
+                    getDuration.Duration = reader.TryGetValue<int>("ProjectDuration");
+                }
+                reader.Close();
+            }
+            return getDuration;
+        }
     }
 
     public class DAS_DD_DAS
@@ -861,12 +920,13 @@ namespace CRM_V5_API.Models.DAS
         public DateTime CreatedOn { get; set; }
         public int DasId { get; set; }
         public int TeamId { get; set; }
+        public int DasStatusId { get; set; }
     }
 
     public class GET_DAS_DD_DAS
     {
         public string TerritoryId { get; set; } = string.Empty;
-        public string TeamId { get; set; } 
+        public string TeamId { get; set; }
         public string TeamName { get; set; } = string.Empty;
         public string SPO_Name { get; set; } = string.Empty;
         public CustomerDetail CustomerDetail { get; set; }
@@ -901,7 +961,7 @@ namespace CRM_V5_API.Models.DAS
         public string Beneficiary { get; set; } = string.Empty;
         public int PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
-        public int DasId { get; set; }        
+        public int DasId { get; set; }
     }
 
 
@@ -1055,6 +1115,11 @@ namespace CRM_V5_API.Models.DAS
         public string TitleofAccount { get; set; } = string.Empty;
         public List<Quotation> Quotations { get; set; }
 
+    }
+    public class Get_ProjectIds
+    {
+        public int ProjectId { get; set; }
+        public int Duration { get; set; }
     }
 
 

@@ -23,7 +23,7 @@ namespace CRM_V5_API.Models.VendorQuotations
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
-        private readonly string connectionString;        
+        private readonly string connectionString;
 
         public VendorQuotationComponent(IConfiguration configuration)
         {
@@ -88,10 +88,10 @@ namespace CRM_V5_API.Models.VendorQuotations
         public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            
+
             string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, LastSavedBy, LastSavedOn, DASId) " +
                                  "VALUES (@Vendorname, @Amount, @FilePath, @IsRecommended, @LastSavedBy, @LastSavedOn, @DASId);";
-            
+
             List<VendorQuotation> insertedVendorQuotations = new List<VendorQuotation>();
             foreach (var item in vendorData)
             {
@@ -121,7 +121,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
 
         public VendorQuotation UpdateVendorQuotation(int Id, VendorQuotation vendorData)
-        {           
+        {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string currentFilePath;
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -137,7 +137,8 @@ namespace CRM_V5_API.Models.VendorQuotations
             {
                 con.Open();
                 string updateQuery = "UPDATE DAS_DD_DASVendorQuotation " +
-                                     "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath " +
+                                     "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath, LastSavedBy = @LastSavedBy, LastSavedOn = @LastSavedOn " +
+
                                      "WHERE Id = @Id";
 
                 var file = FileHelper.SaveImage(vendorData.Attacthments);
@@ -147,10 +148,12 @@ namespace CRM_V5_API.Models.VendorQuotations
                 updateCmd.Parameters.AddWithValue("@Amount", vendorData.QuotationRPs);
                 updateCmd.Parameters.AddWithValue("@IsRecommended", vendorData.IsRecommended);
                 updateCmd.Parameters.AddWithValue("@NewFilePath", file);
+                updateCmd.Parameters.AddWithValue("@LastSavedBy", vendorData.LastSavedBy);
+                updateCmd.Parameters.AddWithValue("@LastSavedOn", DateTime.Now);
 
                 updateCmd.Parameters.AddWithValue("@Id", Id);
                 updateCmd.ExecuteNonQuery();
-            }         
+            }
             return vendorData;
         }
 
@@ -161,7 +164,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             {
                 string _sp = "DELETE FROM DAS_DD_DASVendorQuotation where DASId  = @DASId";
                 SqlCommand cmd = new SqlCommand(_sp, con);
-                
+
                 con.Open();
                 cmd.Parameters.AddWithValue("@DASId", Id);
 
@@ -189,7 +192,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
         public List<VendorQuotation> GetVendorQuotationsByDasId(int? dasId)
         {
-            
+
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<VendorQuotation> vendorQuotations = new List<VendorQuotation>();
 
@@ -207,9 +210,9 @@ namespace CRM_V5_API.Models.VendorQuotations
                     VendorQuotation vendor = new VendorQuotation();
                     vendor.Id = reader.TryGetValue<int>("Id");
                     vendor.VenderName = reader.TryGetValue<string>("Vendorname");
-                    vendor.QuotationRPs = reader.TryGetValue<decimal>("Amount") ;
-                    vendor.Attacthments = reader.TryGetValue<string>("FilePath") ;
-                    vendor.IsRecommended = reader.TryGetValue<bool>("IsRecommended") ;
+                    vendor.QuotationRPs = reader.TryGetValue<decimal>("Amount");
+                    vendor.Attacthments = reader.TryGetValue<string>("FilePath");
+                    vendor.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
                     vendor.DasId = reader.TryGetValue<int>("DASId");
 
                     vendorQuotations.Add(vendor);
@@ -219,9 +222,9 @@ namespace CRM_V5_API.Models.VendorQuotations
                 {
                     if (!string.IsNullOrEmpty(vendor.Attacthments))
                     {
-                        vendor.Attacthments = FileHelper.ImageToBase64(vendor.Attacthments);
+                        vendor.Attacthments = FileHelper.ImageToBase64ForApp(vendor.Attacthments);
                     }
-                } 
+                }
             }
             return vendorQuotations;
         }
@@ -253,7 +256,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             }
         }
     }
-  
+
     public class VendorQuotation
     {
         public int Id { get; set; }
@@ -283,6 +286,9 @@ namespace CRM_V5_API.Models.VendorQuotations
         public string ChequeNameLastEditBy { get; set; }
         public DateTime ChequeNameLastEditedOn { get; set; }
     }
-
+    public class UpdateChequeRequestModel{
+        public int Id { get; set; }
+        public string AccountTitle { get; set; }
+    }
 
 }

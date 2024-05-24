@@ -99,7 +99,7 @@ namespace CRM_V5_API.Controllers.Project
             {
                 var role = data.UserRole;
                 int teamId = Convert.ToInt32(data.TeamId);
-                var projectStatusId = PC.GetProjectStatusIdByRole(role);
+                var projectStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
                 projectStatusId = (int)enApproverAuthority.sm;
 
                 var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
@@ -164,12 +164,12 @@ namespace CRM_V5_API.Controllers.Project
 
             if (IsApproved)
             {
-                projectStatus = PC.ApprovedStatusByRole(data.UserRole);
+                projectStatus = ProjectComponent.ApprovedStatusByRole(data.UserRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
             }
             else
             {
-                projectStatus = PC.RejectStatusByRole(data.UserRole);
+                projectStatus = ProjectComponent.RejectStatusByRole(data.UserRole);
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
             var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);
@@ -229,6 +229,35 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
+        [HttpPost("GetDASTeamDetails")]
+        public IActionResult GetDASTeamDetails([FromBody] DASTeamDetailsRequest request)
+        {
+                ProjectComponent PC = new ProjectComponent(_configuration);
 
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+                {
+
+                    var TeamDetails = PC.getTeamDetails(request);
+                    if (TeamDetails != null)
+                    {
+                        string successMessage = ConstantMessages.ANNUAL_BUDGET_GET_SUCCESS;
+                        return Ok(new
+                        {
+                            data = TeamDetails,
+                            successMessage = successMessage
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+                    }
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+                }
+            
+            
+        }
     }
 }
