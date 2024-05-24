@@ -769,7 +769,7 @@ namespace CRM_V5_API.Models.Project
             return project;
         }
 
-        public void EntryLogs(int DasId, int EmpId, int StatusId, string EmpRole)
+        public static void EntryLogs(int DasId, int EmpId, int StatusId, string EmpRole)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             string query = "DD_SP_CreateDASForWeb_EntryLogs";

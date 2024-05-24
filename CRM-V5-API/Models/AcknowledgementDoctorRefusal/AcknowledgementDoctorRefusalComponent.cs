@@ -473,7 +473,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private string GetLastTrueRole(string json)
+        public static string GetLastTrueRole(string json)
         {
             JObject settingsObject = JObject.Parse(json);
             JArray rolesArray = (JArray)settingsObject["Role"];

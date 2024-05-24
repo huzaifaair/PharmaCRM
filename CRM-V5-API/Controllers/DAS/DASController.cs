@@ -280,7 +280,7 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-    [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
+    [HttpPost("DasUserWiseApprovedOrRejectForWeb")]
     public IActionResult DasUserWiseApprovedOrRejectForWeb([FromBody] DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
     {
         DASComponent dasComp = new DASComponent(_configuration);

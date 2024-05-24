@@ -19,6 +19,7 @@ using static System.Net.Mime.MediaTypeNames;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Models.VendorQuotations;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -558,39 +559,77 @@ namespace CRM_V5_API.Models.DAS
 
             return dasList;
         }
+        public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
+        {
+            int loggedInRoleIndex = roles.FindIndex(role => role.Role.Equals(loggedInRole, StringComparison.OrdinalIgnoreCase));
+
+            if (loggedInRoleIndex != -1)
+            {
+                for (int i = loggedInRoleIndex + 1; i < roles.Count; i++)
+                {
+                    if (roles[i].RoleVal)
+                    {
+                        return roles[i].Role;
+                    }
+                }
+            }
+
+            return null; // Return null or a default value if no next true role is found
+        }
+
 
         public List<GET_DAS_DD_FilterDAS> DasApprovedOrReject(List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
         {
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                int ProjectStatusId;
+                int ProjectStatusId = 0;
                 string _sp = "ApprovedOrReject_DAS_SP_ForWEB";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
+
                 foreach (var item in approvedOrRejectForWeb)
                 {
                     cmd.Parameters.AddWithValue("@DasId", item.DasId);
                     cmd.Parameters.AddWithValue("@EmpId", item.EmpId);
+
+                    var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                    var lastRole = AcknowledgementDoctorRefusalComponent.GetLastTrueRole(policies.Settings);
+                    var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
                     if (item.IsApproved)
                     {
-                        ProjectStatusId = ApproveDASStatusByRole(item.CreaterRole);
+                        if (lastRole == item.CreaterRole)
+                        {                            
+                            ProjectStatusId = (int)enProjectStatus.Approved;
+                        }
+                        else
+                        {
+                            var nextTrueRole = GetNextTrueRoleAfterLoggedInRole(IsMatch, item.CreaterRole);
+                            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+                            {
+                                var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                                ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
+                            }                                                      
+                        }
                     }
                     else
                     {
                         ProjectStatusId = RejectDASStatusByRole(item.CreaterRole);
                     }
+                   
                     cmd.Parameters.AddWithValue("@ProjectStatus", ProjectStatusId);
                     cmd.Parameters.AddWithValue("@EmpRole", item.CreaterRole);
                     con.Open();
                     int id = Convert.ToInt32(cmd.ExecuteScalar());
+                    ProjectComponent.EntryLogs(item.DasId,item.EmpId, ProjectStatusId,item.CreaterRole);
                 }
                 dasList = GetFilterationDAS(approvedOrRejectForWeb[0].enDASFilter, approvedOrRejectForWeb[0].CreaterRole);
 
             }
             return dasList;
         }
+
         public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
         {
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
@@ -602,6 +641,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
+
                 if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
                 {
                     var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
