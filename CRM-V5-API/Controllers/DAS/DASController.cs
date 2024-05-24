@@ -15,12 +15,14 @@ public class DASController : ControllerBase
     public readonly IConfiguration _configuration;
     public readonly ITokenService _tokenService;
     private readonly ILogger<PoliciesController> _logger;
+    private readonly PrefixHelper _prefixHelper;
 
     public DASController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
         _logger = logger;
+        _prefixHelper = new PrefixHelper(configuration);
     }
 
     [HttpPost("CreateDAS")]
@@ -59,7 +61,7 @@ public class DASController : ControllerBase
             _logger.LogInformation("In Edit DAS");
             var component = new DASComponent(_configuration);
             var editDasdata = component.EditDas(DasId, editRequest);
-            if(editDasdata != null)
+            if (editDasdata != null)
             {
                 return Ok(new
                 {
@@ -72,7 +74,7 @@ public class DASController : ControllerBase
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.EDIT_DAS_FAILURE);
             }
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             _logger.LogError(ex.Message);
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
@@ -96,7 +98,7 @@ public class DASController : ControllerBase
 
             if (IsApproved)
             {
-                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);                
+                projectStatus = projectComponent.ApprovedStatusByRole(user.UserRole);
                 message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
             }
             else
@@ -294,24 +296,12 @@ public class DASController : ControllerBase
     [HttpGet("GetAllDAS")]
     public IActionResult GetAllDAS(int dasId)
     {
-        try
+        DASComponent dasComp = new DASComponent(_configuration);
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            DASComponent dasComp = new DASComponent(_configuration);
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
-            {
-                return Ok();
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
+            return Ok();
         }
-        catch (Exception)
+        else
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
@@ -322,25 +312,13 @@ public class DASController : ControllerBase
     [HttpGet("GetDasForWeb")]
     public IActionResult GetDasForWeb(int enDASFilter, string CreaterRole = "sm")
     {
-        try
+        DASComponent dasComp = new DASComponent(_configuration);
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            DASComponent dasComp = new DASComponent(_configuration);
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
-            {
-                var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole);
-                return Ok(FilterDas);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
+            var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole);
+            return Ok(FilterDas);
         }
-        catch (Exception)
+        else
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
@@ -348,25 +326,14 @@ public class DASController : ControllerBase
     [HttpPost("DasApprovedOrRejectForWeb")]
     public IActionResult DasApprovedOrRejectForWeb([FromBody] List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
     {
-        try
-        {
-            DASComponent dasComp = new DASComponent(_configuration);
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
 
-            if (!string.IsNullOrEmpty(prefix))
-            {
-                var FilterDas = new DASComponent(_configuration).DasApprovedOrReject(approvedOrRejectForWeb);
-                return Ok(FilterDas);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
+        DASComponent dasComp = new DASComponent(_configuration);
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var FilterDas = new DASComponent(_configuration).DasApprovedOrReject(approvedOrRejectForWeb);
+            return Ok(FilterDas);
         }
-        catch (Exception)
+        else
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
@@ -374,25 +341,13 @@ public class DASController : ControllerBase
     [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
     public IActionResult DasUserWiseApprovedOrRejectForWeb([FromBody] DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
     {
-        try
+        DASComponent dasComp = new DASComponent(_configuration);
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            DASComponent dasComp = new DASComponent(_configuration);
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string prefix = string.Empty;
-            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-
-            if (!string.IsNullOrEmpty(prefix))
-            {
-                var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject);
-                return Ok(FilterDas);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
+            var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject);
+            return Ok(FilterDas);
         }
-        catch (Exception)
+        else
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }

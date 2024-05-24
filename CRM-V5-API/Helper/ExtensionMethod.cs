@@ -4,38 +4,31 @@ namespace CRM_V5_API.Helper
 {
     public static class ExtensionsMethod
     {
-        public static T IsDBNullOrEmpty<T>(this SqlDataReader s , string ObjN = "")
+      
+        public static T TryGetValue<T>(this SqlDataReader reader, string columnName)
         {
-            int ordinal = s.GetOrdinal(ObjN);
-            if (s.IsDBNull(ordinal))
+            try
+            {
+                int ordinal = reader.GetOrdinal(columnName);
+
+                if (reader.IsDBNull(ordinal))
+                {
+                    return default(T);
+                }
+
+                object value = reader.GetValue(ordinal);
+                if (value is T)
+                {
+                    return (T)value;
+                }
+                Type targetType = typeof(T);
+                return (T)Convert.ChangeType(value, targetType);
+            }
+            catch (Exception ex)
             {
                 return default(T);
             }
-            else
-            {
-                
-                if (typeof(T) == typeof(string))
-                {
-                    return (T)(object)s.GetString(ordinal);
-                }
-                else if (typeof(T) == typeof(int))
-                {
-                    return (T)(object)s.GetInt32(ordinal);
-                }
-                else if (typeof(T) == typeof(decimal))
-                {
-                    return (T)(object)s.GetDecimal(ordinal);
-                }
-                else if (typeof(T) == typeof(DateTime))
-                {
-                    return (T)(object)s.GetDateTime(ordinal);
-                }
-                else if (typeof(T) == typeof(bool))
-                {
-                    return (T)(object)s.GetBoolean(ordinal);
-                }
-                return default(T);
-            }
-        }
-    }
+        }    
+
+}
 }

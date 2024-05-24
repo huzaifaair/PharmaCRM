@@ -7,6 +7,8 @@ using Org.BouncyCastle.Asn1.Pkcs;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using System.Web.Http.Results;
+using CRM_V5_API.Models.Product;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -16,35 +18,32 @@ namespace CRM_V5_API.Controllers.ConsentForm
     {
         public readonly IConfiguration _configuration;
         public readonly ITokenService _tokenService;
+        private readonly ILogger<ConsentFormController> _logger;
+        private readonly PrefixHelper _prefixHelper;
 
-        public ConsentFormController(IConfiguration configuration, ITokenService tokenService)
+        public ConsentFormController(IConfiguration configuration, ITokenService tokenService, ILogger<ConsentFormController> logger)
         {
             _configuration = configuration;
             _tokenService = tokenService;
+            _logger = logger;
+            _prefixHelper = new PrefixHelper(_configuration);
         }
         #region MobileAPIs
         [HttpGet("PendingConsentForm")]
         [Service.Authorize]
         public IActionResult PendingConsentForm()
         {
-            try
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+            var user = _tokenService.GetUserData();
+            int empId = user.EmployeeId;
+            var consentData = cfc.GetConsentForm(empId);
+            if (consentData != null)
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var user = _tokenService.GetUserData();
-                int empId = user.EmployeeId;
-                var consentData = cfc.GetConsentForm(empId);
-                if (consentData != null)
-                {
-                    return Ok(consentData);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                }
+                return Ok(consentData);
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -53,27 +52,26 @@ namespace CRM_V5_API.Controllers.ConsentForm
         [Service.Authorize]
         public IActionResult InsertConsentForm([FromBody] CRM_V5_API.Models.ConsentForm.ConsentForm consentForm, int consentFormType)
         {
-            try
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+            ProjectComponent projectComponent = new ProjectComponent(_configuration);
+            string message = string.Empty;
+            var user = _tokenService.GetUserData();
+            var EmpId = user.EmployeeId;
+            var EmpRole = user.UserRole;
+            var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+
+            var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType, EmpId, EmpRole, projectStatus);
+            if (ConsentData != null)
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                string message = string.Empty;
-                var consentData = cfc.InsertConsentForm(consentForm, consentFormType);
-                if (consentData != null)
+                return Ok(new
                 {
-                    return Ok(new
-                    {
-                        das = consentData,
-                        successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
-                    });
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-                }
+                    das = ConsentData,
+                    successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
+                });
             }
-            catch (Exception)
+            else
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
 
@@ -81,25 +79,19 @@ namespace CRM_V5_API.Controllers.ConsentForm
         [Service.Authorize]
         public IActionResult GetConsentFormPolicy(int type)
         {
-            try
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+            if (type == (int)enConsent.refused)
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                if (type == (int)enConsent.refused)
-                {
-                    var RecConsentData = cfc.GetRefusedConsentPolicy(type);
-                    return Ok(RecConsentData);
-                }
-                else if (type == (int)enConsent.recieved)
-                {
-                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
-                    return Ok(RecConsentData);
-                }
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                var RecConsentData = cfc.GetRefusedConsentPolicy(type);
+                return Ok(RecConsentData);
             }
-            catch (Exception)
+            else if (type == (int)enConsent.recieved)
             {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+                var RecConsentData = cfc.GetReceivedConsentPolicy(type);
+                return Ok(RecConsentData);
             }
+            return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+
         }
 
         [HttpGet("GetRoleForApp")]
@@ -116,26 +108,13 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
         [HttpGet("GetRoleWiseEmpName")]
         [Service.Authorize]
-        public IActionResult GetRoleWiseEmpName()
+        public IActionResult GetRoleWiseEmpName(string role)
         {
-            try
-            {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var user = _tokenService.GetUserData();
-                var role = user.UserRole;
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+            var fellowData = cfc.GetFelloData(role);
+            return Ok(fellowData);
 
-                var fellowData = cfc.GetFelloData(role);
-                return Ok(fellowData);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
-            }
         }
-
-
-
-
 
         #endregion
 
@@ -147,11 +126,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (!string.IsNullOrEmpty(prefix))
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
                     var roles = cfc.GetAllRoles();
                     if (roles != null)
@@ -181,11 +156,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (!string.IsNullOrEmpty(prefix))
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
                     var ConsentType = cfc.GetConsentType();
                     if (ConsentType != null)
@@ -214,11 +185,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string prefix = string.Empty;
-                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
-                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
-                if (!string.IsNullOrEmpty(prefix))
+                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
                     var employeeData = cfc.GetData(consent, (int)ntype);
                     if (employeeData != null)

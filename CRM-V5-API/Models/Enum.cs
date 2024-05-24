@@ -142,10 +142,16 @@
         ProjectCreationPolicy = 12
     }
     
-    public enum enDesignationIds
+    public enum enpendingPORTypes
     {
-        spo = 2270,
-        dsm = 2236,
-        sm = 2203
+        SinglePORType = 1,
+        MultiplePORType = 2
     }
+
+    public enum enPORType
+    {
+        UploadPOR = 1,
+        RefusedPOR = 2
+    }
+
 }

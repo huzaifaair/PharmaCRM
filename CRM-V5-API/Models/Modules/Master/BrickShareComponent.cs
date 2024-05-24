@@ -506,7 +506,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    if (Message == "Successful")
+                    if (Message.Contains("Successful"))
                     {
                         oTransaction.Commit();
                         return true;

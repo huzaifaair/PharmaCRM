@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using CRM_V5_API.Models.Project;
 using System.Drawing;
+using CRM_V5_API.Helper;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -29,7 +30,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    string getMedicalStoresQuery = @"SELECT top(5) R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
+                    string getMedicalStoresQuery = @"SELECT top(20) R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
 
                     SqlCommand cmd = new SqlCommand(getMedicalStoresQuery, con);
                     con.Open();
@@ -86,51 +87,6 @@ namespace CRM_V5_API.Models.MedicalStore
             return customerDetailsList;
         }
 
-
-        public List<CustomerDetailForWeb> GetCustomerDetailForWeb()
-        {
-            List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
-
-            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string SP_GetSPODetails = "SELECT top(7) d.*, ds.SpecialityId,  s.SpecialiityName, a.Latitude,  a.Longitude, d.Address1, d.Address2 FROM  Doctors d INNER JOIN  DoctorSpeciality ds ON d.DoctorId = ds.DoctorId INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId INNER JOIN  tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID; ";
-                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
-
-                con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
-
-                while (SPODetailsReader.Read())
-                {
-                    CustomerDetailForWeb spoData = new CustomerDetailForWeb
-                    {
-                        DoctorId = SPODetailsReader["DoctorId"].ToString(),
-                        DoctorCode = Convert.ToInt32(SPODetailsReader["DoctorCode"]),
-                        Name = SPODetailsReader["FirstName"].ToString(),
-                        City = SPODetailsReader["City"].ToString(),
-                        Latitude = Convert.ToDecimal(SPODetailsReader["Latitude"]),
-                        Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
-                        SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
-                        Speciality = SPODetailsReader["SpecialiityName"].ToString(),
-                        Addresses = new List<Address>
-                {
-                    new Address
-                    {
-                        Address1 = SPODetailsReader["Address1"] == DBNull.Value ? null : SPODetailsReader["Address1"].ToString(),
-                        Address2 = SPODetailsReader["Address2"] == DBNull.Value ? null : SPODetailsReader["Address2"].ToString()
-                    }
-                }
-                    };
-                    spoDataList.Add(spoData);
-                }
-
-                SPODetailsReader.Close();
-            }
-
-            return spoDataList;
-        }
-
         public List<CustomerDetailForWeb> GetDoctorDetailForDasApp()
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
@@ -138,7 +94,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string GetDoctorDetails = "SELECT top(10) d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
+                string GetDoctorDetails = "SELECT top(20) d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
                                           "FROM Doctors d INNER JOIN DoctorSpeciality ds ON d.DoctorId = ds.DoctorId " +
                                           "INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId " +
                                           "INNER JOIN tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID;";
@@ -152,20 +108,20 @@ namespace CRM_V5_API.Models.MedicalStore
                 {
                     CustomerDetailForWeb spoData = new CustomerDetailForWeb
                     {
-                        DoctorCode = Convert.ToInt32(SPODetailsReader["DoctorCode"]),
-                        DoctorId = SPODetailsReader["DoctorId"].ToString(),
-                        Name = SPODetailsReader["FirstName"].ToString(),
-                        City = SPODetailsReader["City"].ToString(),
-                        Latitude = Convert.ToDecimal(SPODetailsReader["Latitude"]),
-                        Longitude = Convert.ToDecimal(SPODetailsReader["Longitude"]),
-                        SpecialityId = Convert.ToInt32(SPODetailsReader["SpecialityId"]),
-                        Speciality = SPODetailsReader["SpecialiityName"].ToString(),
+                        DoctorCode = SPODetailsReader.TryGetValue<int>("DoctorCode"),
+                        DoctorId = SPODetailsReader.TryGetValue<string>("DoctorId"),
+                        Name = SPODetailsReader.TryGetValue<string>("FirstName"),
+                        City = SPODetailsReader.TryGetValue<string>("City"),
+                        Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
+                        Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
+                        SpecialityId = SPODetailsReader.TryGetValue<int>("SpecialityId"),
+                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialiityName"),
                         Addresses = new List<Address>
                         {
                             new Address
                             {
-                                Address1 = SPODetailsReader["Address1"] == DBNull.Value ? null : SPODetailsReader["Address1"].ToString(),
-                                Address2 = SPODetailsReader["Address2"] == DBNull.Value ? null : SPODetailsReader["Address2"].ToString()
+                                Address1 = SPODetailsReader.TryGetValue<string>("Address1"),
+                                Address2 = SPODetailsReader.TryGetValue<string>("Address2")
                             }
                         }
                     };

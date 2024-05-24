@@ -1,4 +1,8 @@
-﻿using CRM_V5_API.Models.DAS;
+﻿using CRM_V5_API.Controllers.ConsentForm;
+using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Controllers.VendorQuotations;
+using CRM_V5_API.Helper;
+using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Org.BouncyCastle.Bcpg.Sig;
@@ -19,8 +23,8 @@ namespace CRM_V5_API.Models.VendorQuotations
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
-        private readonly string connectionString;
-        DASComponent dc = new DASComponent(_configuration);
+        private readonly string connectionString;        
+
         public VendorQuotationComponent(IConfiguration configuration)
         {
             connectionString = configuration.GetConnectionString("ConnectionString");
@@ -65,13 +69,13 @@ namespace CRM_V5_API.Models.VendorQuotations
                         while (reader.Read())
                         {
                             vendorQuotationUnderApproval quotationData = new vendorQuotationUnderApproval();
-                            quotationData.DASID = Convert.ToInt32(reader["DASId"]);
-                            quotationData.DASCreatedBy = reader["CreatedBy"] == DBNull.Value ? "" : reader["CreatedBy"].ToString();
-                            quotationData.DASCreatedOn = reader["CreatedOn"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(reader["CreatedOn"]);
-                            quotationData.HonorariumAmount = reader["Honorarium"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["Honorarium"]);
-                            quotationData.Cheque = reader["TitleofAccount"] == DBNull.Value ? "" : reader["TitleofAccount"].ToString();
-                            quotationData.PreferredVendor = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
-                            quotationData.LowestPrice = reader["Amount"] == DBNull.Value ? 0: Convert.ToDecimal(reader["Amount"]);
+                            quotationData.DASID = reader.TryGetValue<int>("DASId");
+                            quotationData.DASCreatedBy = reader.TryGetValue<string>("CreatedBy");
+                            quotationData.DASCreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
+                            quotationData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                            quotationData.Cheque = reader.TryGetValue<string>("TitleofAccount");
+                            quotationData.PreferredVendor = reader.TryGetValue<string>("Vendorname");
+                            quotationData.LowestPrice = reader.TryGetValue<decimal>("Amount");
 
                             vendorQuotation.Add(quotationData);
                         }
@@ -83,7 +87,6 @@ namespace CRM_V5_API.Models.VendorQuotations
         }
         public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
-           
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             
             string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, LastSavedBy, LastSavedOn, DASId) " +
@@ -93,7 +96,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             foreach (var item in vendorData)
             {
                 DeleteVendorQuotationByDasId(item.DasId);
-                var file = dc.SaveImageWeb(item.Attacthments);
+                var file = FileHelper.SaveImageWeb(item.Attacthments);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -118,7 +121,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
 
         public VendorQuotation UpdateVendorQuotation(int Id, VendorQuotation vendorData)
-        {
+        {           
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string currentFilePath;
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -137,7 +140,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                                      "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath " +
                                      "WHERE Id = @Id";
 
-                var file = dc.SaveImage(vendorData.Attacthments);
+                var file = FileHelper.SaveImage(vendorData.Attacthments);
 
                 SqlCommand updateCmd = new SqlCommand(updateQuery, con);
                 updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VenderName);
@@ -186,6 +189,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
         public List<VendorQuotation> GetVendorQuotationsByDasId(int? dasId)
         {
+            
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<VendorQuotation> vendorQuotations = new List<VendorQuotation>();
 
@@ -199,26 +203,25 @@ namespace CRM_V5_API.Models.VendorQuotations
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
-                {                    
+                {
                     VendorQuotation vendor = new VendorQuotation();
-                    vendor.Id = Convert.ToInt32(reader["Id"]);
-                    vendor.VenderName = reader["Vendorname"] == DBNull.Value ? "" : reader["Vendorname"].ToString();
-                    vendor.QuotationRPs = reader["Amount"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["Amount"]);
-                    vendor.Attacthments = reader["FilePath"] == DBNull.Value ? "" : reader["FilePath"].ToString();
-                    vendor.IsRecommended = reader["IsRecommended"] == DBNull.Value ? false : Convert.ToBoolean(reader["IsRecommended"]);
-                    vendor.DasId = Convert.ToInt32(reader["DASId"]);
+                    vendor.Id = reader.TryGetValue<int>("Id");
+                    vendor.VenderName = reader.TryGetValue<string>("Vendorname");
+                    vendor.QuotationRPs = reader.TryGetValue<decimal>("Amount") ;
+                    vendor.Attacthments = reader.TryGetValue<string>("FilePath") ;
+                    vendor.IsRecommended = reader.TryGetValue<bool>("IsRecommended") ;
+                    vendor.DasId = reader.TryGetValue<int>("DASId");
 
                     vendorQuotations.Add(vendor);
                 }
+
                 foreach (var vendor in vendorQuotations)
                 {
                     if (!string.IsNullOrEmpty(vendor.Attacthments))
                     {
-                        vendor.Attacthments = DASComponent.ImageToBase64(vendor.Attacthments);
+                        vendor.Attacthments = FileHelper.ImageToBase64(vendor.Attacthments);
                     }
-                }
-
-
+                } 
             }
             return vendorQuotations;
         }
