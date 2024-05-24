@@ -25,10 +25,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 7";
+                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
+                    command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
                         if (reader.Read())
