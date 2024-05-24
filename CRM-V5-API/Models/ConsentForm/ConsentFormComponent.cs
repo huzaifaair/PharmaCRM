@@ -3,6 +3,7 @@ using CRM_V5_API.Helper;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.Models.UnderPerformingDASComponent;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.VisualBasic;
 using Org.BouncyCastle.Ocsp;
@@ -12,6 +13,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Net;
 using System.Security.Cryptography;
+using System.Text.Json;
 using static CRM_V5_API.Models.Project.ProjectComponent;
 
 namespace CRM_V5_API.Models.ConsentForm
@@ -43,7 +45,6 @@ namespace CRM_V5_API.Models.ConsentForm
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
-                    cmd.Parameters.AddWithValue("@empId", empId);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -53,7 +54,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             pendingConsentData.DasId = reader.TryGetValue<int>("DASId");
                             pendingConsentData.TeamId = reader.TryGetValue<int>("TeamId");
                             pendingConsentData.Team = reader.TryGetValue<string>("TeamName");
-                            pendingConsentData.TerritoryId = reader.TryGetValue<int>("TerritoryId");
+                            pendingConsentData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             pendingConsentData.Territory = reader.TryGetValue<string>("TerritoryName");
                             pendingConsentData.SPO = reader.TryGetValue<string>("SPO_Name");
                             pendingConsentData.CustomerName = reader.TryGetValue<string>("CustomerName");
@@ -469,6 +470,47 @@ namespace CRM_V5_API.Models.ConsentForm
             return roles;
         }
 
+        public bool IsConsentAccessible(string role)
+        {
+
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            string roleJson = reader.TryGetValue<string>("Settings");
+
+                            if (IsRoleMatch(roleJson, role))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        private static bool IsRoleMatch(string roleJson, string role)
+        {
+            try
+            {
+                var roleData = JsonSerializer.Deserialize<RoleData>(roleJson);
+                return roleData.Role == role;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
     }
     public class Role
     {
@@ -512,7 +554,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string Team { get; set; }
-        public int TerritoryId { get; set; }
+        public string TerritoryId { get; set; }
         public string Territory { get; set; }
         public string SPO { get; set; }
         public string CustomerName { get; set; }

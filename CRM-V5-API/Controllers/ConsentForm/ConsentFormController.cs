@@ -9,6 +9,9 @@ using CRM_V5_API.Models.Security;
 using System.Web.Http.Results;
 using CRM_V5_API.Models.Product;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using StackExchange.Redis;
+using System.Data;
+using CRM_V5_API.Models.Policies;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -36,15 +39,22 @@ namespace CRM_V5_API.Controllers.ConsentForm
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
             int empId = user.EmployeeId;
-            var consentData = cfc.GetConsentForm(empId);
-            if (consentData != null)
+            var role = user.UserRole;
+            var isCheck = cfc.IsConsentAccessible(role.ToUpper());
+            if (isCheck)
             {
-                return Ok(consentData);
+                var consentData = cfc.GetConsentForm(empId);
+                if (consentData != null)
+                {
+                    return Ok(consentData);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
             }
             else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
         }
 
 
@@ -53,26 +63,31 @@ namespace CRM_V5_API.Controllers.ConsentForm
         public IActionResult InsertConsentForm([FromBody] CRM_V5_API.Models.ConsentForm.ConsentForm consentForm, int consentFormType)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            ProjectComponent projectComponent = new ProjectComponent(_configuration);
             string message = string.Empty;
             var user = _tokenService.GetUserData();
             var EmpId = user.EmployeeId;
             var EmpRole = user.UserRole;
-            var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
+            var projectStatus = ProjectComponent.GetProjectStatusIdByRole(EmpRole);
 
-            var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType, EmpId, EmpRole, projectStatus);
-            if (ConsentData != null)
+            var isCheck = cfc.IsConsentAccessible(user.UserRole.ToUpper());
+            if (isCheck)
             {
-                return Ok(new
+                var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType, EmpId, EmpRole, projectStatus);
+                if (ConsentData != null)
                 {
-                    das = ConsentData,
-                    successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
-                });
+                    return Ok(new
+                    {
+                        das = ConsentData,
+                        successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS
+                    });
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
             }
             else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
         }
 
         [HttpGet("GetConsentFormPolicy")]
@@ -80,18 +95,24 @@ namespace CRM_V5_API.Controllers.ConsentForm
         public IActionResult GetConsentFormPolicy(int type)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            if (type == (int)enConsent.refused)
+            var user = _tokenService.GetUserData();
+            var isCheck = cfc.IsConsentAccessible(user.UserRole.ToUpper());
+            if (isCheck)
             {
-                var RecConsentData = cfc.GetRefusedConsentPolicy(type);
-                return Ok(RecConsentData);
+                if (type == (int)enConsent.refused)
+                {
+                    var RecConsentData = cfc.GetRefusedConsentPolicy(type);
+                    return Ok(RecConsentData);
+                }
+                else if (type == (int)enConsent.recieved)
+                {
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
+                    return Ok(RecConsentData);
+                }
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
-            else if (type == (int)enConsent.recieved)
-            {
-                var RecConsentData = cfc.GetReceivedConsentPolicy(type);
-                return Ok(RecConsentData);
-            }
-            return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-
+            else
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
         }
 
         [HttpGet("GetRoleForApp")]
@@ -101,8 +122,14 @@ namespace CRM_V5_API.Controllers.ConsentForm
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
-            var roles = cfc.GetAllRolesForApp(role);
-            return Ok(roles);
+            var isCheck = cfc.IsConsentAccessible(role.ToUpper());
+            if (isCheck)
+            {
+                var roles = cfc.GetAllRolesForApp(role);
+                return Ok(roles);
+            }
+            else
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
         }
 
 
@@ -111,11 +138,31 @@ namespace CRM_V5_API.Controllers.ConsentForm
         public IActionResult GetRoleWiseEmpName(string role)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
-            var fellowData = cfc.GetFelloData(role);
-            return Ok(fellowData);
-
+            var isCheck = cfc.IsConsentAccessible(role.ToUpper());
+            if (isCheck)
+            {
+                var fellowData = cfc.GetFelloData(role);
+                return Ok(fellowData);
+            }
+            else
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
         }
 
+
+        [HttpGet("GetPolicybyId")]
+        [Service.Authorize]
+        public IActionResult GetPolicybyId(int PolicyId)
+        {
+            var result = new PoliciesComponent(_configuration).GetPoliciesbyId(PolicyId);
+            if (result != null)
+            {
+                return Ok(result);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+            }
+        }
         #endregion
 
 

@@ -141,6 +141,30 @@
         AnnualBudgets = 11 ,
         ProjectCreationPolicy = 12
     }
+
+    public enum enDAS_DD_DoctorRefusal
+    {
+        ProofOfReceipt = 1,
+        DoctorConsent = 2,
+    }
+    public enum enDAS_DD_ClosingDAS
+    {
+        RunningDAS = 1,
+        DASClosedAfterApproval = 2,
+    }
+
+    public enum enDAS_DD_DASVerification
+    {
+        Unverified = 1,
+        Verified = 2,
+        VerificationNotRequired = 3
+    }
+
+    public enum enDAS_DD_DoctorRefusalStatus {
+
+        Approved = 1,
+        PendingAtMyEnd = 2,
+    }
     
     public enum enpendingPORTypes
     {
@@ -154,4 +178,14 @@
         RefusedPOR = 2
     }
 
+    public enum enGreaterLessType
+    {
+        GreaterThan = 1,
+        LessThan = 2
+    }
+
+    public enum HonorariumAmount {
+        Greater_than = 1,
+        Less_than =2
+    }
 }

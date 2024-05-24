@@ -13,6 +13,7 @@
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
         public static readonly string CLIENTIP_FETCH_DETAIL_FAILED = "Unable to fetch the Client IP";
+        public static readonly string RESTRICTED_MSG = "Unauthorized Access. Please contact Admin Department";
 
 
         public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
@@ -20,9 +21,7 @@
         public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
         public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
         public static readonly string BUDGET_SUCCESS = "Budget Record Has Been Inserted Successfully ";
-        public static readonly string CREATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Created";
-        public static readonly string UPDATE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Upated";
-        public static readonly string DELETE_ACADEMICSERVICE_SUCCESS = "Academic Service Has Been Deleted";
+        public static readonly string CREATE_ACADEMICSERVICE_SUCCESS = "Record Has Been Upated";     
         public static readonly string CREATE_ACADEMICSERVICE_FAILED = "Failed To Created Academic Service";
         public static readonly string UPDATE_ACADEMICSERVICE_FAILED = "Failed To Upated Academic Service";
         public static readonly string DELETE_ACADEMICSERVICE_FAILED = "Failed To Deleted Academic Service";
@@ -93,8 +92,8 @@
         public static readonly string CREATE_DAS_SUCCECCFULL_SUCCESS = "DAS Successful Policy Has Been Created.";
         public static readonly string CREATE_DAS_SUCCECCFULL_FAILURE = "Failed to create the DAS Successful Policy.";
 
-        public static readonly string CREATE_REJECT_DAS_SUCCESS = "Annual Budget Has Been Created.";
-        public static readonly string CREATE_REJECT_DAS_FAILURE = "Failed to create the Annual Budget";
+        public static readonly string CREATE_REJECT_DAS_SUCCESS = "Reject DAS Visibility Policy Has Been Upated.";
+        public static readonly string CREATE_REJECT_DAS_FAILURE = "Failed to update the Reject DAS Visibility Policy";
 
         public static readonly string CREATE_ESCALATION_POLICY_SUCCESS = "Escalation Policy Has Been Created.";
         public static readonly string CREATE_ESCALATION_POLICY_FAILURE = "Failed to create the Escalation Policy.";
@@ -122,8 +121,17 @@
         public static readonly string CREATE_DAS_CONSENT_SUCCESS = "Das consent has been created successfully. ";
         public static readonly string CREATE_DAS_CONSENT_FAILURE = "Failure to create the Das consent. ";
 
+        public static readonly string UPDATE_SUCCESS = "Record Updated Succesfully";
+        public static readonly string UPDATE_FAILURE = "Unable to update Record!";
+        public static readonly string NO_RECORD = "No Record Available!";
+        public static readonly string FOUND_RECORD = "Record Fetched Successully";
+
 
         public static readonly string CREATE_POR_SUCCESS = "Das Proof of receipt has been created successfully.";
+
+        public static readonly string CREATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been created successfully.";
+        public static readonly string UPDATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been updated successfully.";
+        public static readonly string DELETE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been deleted successfully.";
 
     }
 }

@@ -25,90 +25,63 @@ namespace CRM_V5_API.Controllers.POR
 
         [HttpGet("pendingPORInstallments")]
         [Service.Authorize]
-        public IActionResult pendingPORInstallments(int type)
+        public async Task<IActionResult> pendingPORInstallments(int type)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
-            PORComponent porComponent = new PORComponent(_configuration);
-            var pendingPORData = porComponent.GetPendingPORs(type);
-            if (pendingPORData != null)
-            {
-                _logger.LogInformation("successfully fetch the record of pendingPORData");
-                return Ok(pendingPORData);
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
+            var isCheck = await porComponent.IsPORAccessible(role.ToUpper(), type);
+            return Ok(isCheck);
         }
 
 
         [HttpPost("InsertSinglePOR")]
         [Service.Authorize]
-        public IActionResult InsertSinglePOR([FromBody] DAS_SINGLE_POR_INSERT request, int type)
+        public async Task<IActionResult> InsertSinglePOR([FromBody] DAS_SINGLE_POR_INSERT request, int type, int nType)
         {
             _logger.LogInformation("In InsertSinglePOR");
-            PORComponent porComponent = new PORComponent(_configuration);
-            ProjectComponent projectComponent = new ProjectComponent(_configuration);
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
+            var user = _tokenService.GetUserData();
 
-            if (request != null)
+            var EmpId = user.EmployeeId;
+            var EmpRole = user.UserRole;
+            var projectStatus = ProjectComponent.GetProjectStatusIdByRole(EmpRole);
+
+            var isCheck = porComponent.IsPORAccessForInsert(user.UserRole.ToUpper());
+            if (isCheck)
             {
-                var user = _tokenService.GetUserData();
-
-                var EmpId = user.EmployeeId;
-                var EmpRole = user.UserRole;
-                var projectStatus = projectComponent.GetProjectStatusIdByRole(EmpRole);
-
-                var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus);
-                return Ok(new
+                if (request != null)
                 {
-                    das = porData,
-                    successMessage = ConstantMessages.CREATE_POR_SUCCESS
-                });
+
+                    var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus, nType);
+                    return Ok(new
+                    {
+                        das = porData,
+                        successMessage = ConstantMessages.CREATE_POR_SUCCESS
+                    });
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
             }
             else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
+
         }
-
-        [HttpPost("InsertMultiplePOR")]
-        [Service.Authorize]
-        public IActionResult InsertMultiplePOR([FromBody] DAS_MULTIPLE_POR_INSERT request, int type)
-        {
-            _logger.LogInformation("In InsertSinglePOR");
-            PORComponent porComponent = new PORComponent(_configuration);
-            ProjectComponent projectComponent = new ProjectComponent(_configuration);
-
-            if (request != null)
-            {
-                var user = _tokenService.GetUserData();
-                var employeeId = user.EmployeeId;
-                var employeeRole = user.UserRole;
-                var projectStatus = projectComponent.GetProjectStatusIdByRole(employeeRole);
-                
-                var porData = porComponent.InsertMultiplePOR(request, type, employeeId, employeeRole, projectStatus);
-                return Ok(new
-                {
-                    das = porData,
-                    successMessage = ConstantMessages.CREATE_POR_SUCCESS
-                });
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
-        }
-
 
         [HttpGet("uploadedRefusedPOR")]
         [Service.Authorize]
-        public IActionResult uploadedRefusedPOR(int type)
+        public async Task<IActionResult> uploadedRefusedPOR(int type)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
-            PORComponent porComponent = new PORComponent(_configuration);
-            var uploadData = porComponent.GetProofOfReceiptData(type);
-            _logger.LogInformation("Success" + uploadData.ToList());
-            return Ok(uploadData);                   
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
+
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
+            var isCheck = await porComponent.IsPORAccessibleForUpload(role.ToUpper(), type);
+            return Ok(isCheck);
         }
 
     }

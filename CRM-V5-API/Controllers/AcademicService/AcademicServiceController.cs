@@ -110,7 +110,7 @@ namespace CRM_V5_API.Controllers.AcademicService
                     return Ok(new
                     {
                         response = response,
-                        successMessage = ConstantMessages.UPDATE_ACADEMICSERVICE_SUCCESS
+                        successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
                     });
                 else
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_ACADEMICSERVICE_FAILED);
@@ -131,7 +131,7 @@ namespace CRM_V5_API.Controllers.AcademicService
                     return Ok(new
                     {
                         response = response,
-                        successMessage = ConstantMessages.DELETE_ACADEMICSERVICE_SUCCESS
+                        successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
                     });
                 else
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.DELETE_ACADEMICSERVICE_FAILED);
