@@ -1278,52 +1278,52 @@ GO
 
 
 Create Procedure [dbo].[Get_UserWiseDAS_SP_ForWEB]
-@EmpId int,
-@ProjectStatusIds varchar(50),
-@FromDate dateTime,
-@ToDate dateTime
+@EmpId int
 AS 
 BEGIN
-	DECLARE @Xml AS XML = CAST(('<X>' + REPLACE(@ProjectStatusIds, ',', '</X><X>') + '</X>') AS XML);
-	Select 
-		DAS_DD_DASProject.DASId ,
-		DAS_DD_Project.ProjectId , 
-		DAS_DD_DASProject.ProjectStatusId as ApprovalStatus, 
-		DAS_DD_DASProject.CreatedOn ,
-		vEmployeeAll.Name as CreatedBy ,
-		tblTerritoryMasterNew.TerritoryName as Territory,
-		tblTerritoryMasterNew.TerritoryId as TerritoryId,
-		vEmployeeAll.Active as CreaterEmployeeStatus,
-		DAS_DD_Project.UserRole as CreatedRole	,
-		SS_Team.Name as Team, 
-		DAS_DD_Project.TeamId as TeamId, 
-		DAS_DD_ProjProduct.ProductId ,
-		DAS_DD_DASProject.CustomerName as Doctor , 
-		DAS_DD_DASProject.CustomerCode as DoctorId, 
-		DAS_DD_DASProject.CustomerCity as City , 
-		DAS_DD_DASProject.AcademicSpeciality  AS AcademicService, 
-		DAS_DD_DASProject.Honorarium , 
-		DAS_DD_DASProject.NoofMonths  AS NoOfInstallement, 
-		DAS_DD_DASProject.MonthlyInstallments,
-		DAS_DD_Project.ProjectDuration AS DASDuration,
-		SS_Product_Setup.Product AS Product,
-		Lastemp.Name AS LastApprovedBy,
-		trans.DataEntryDateTime AS LastApprovedOn,
-		ROW_NUMBER() OVER (PARTITION BY DAS_DD_DASProject.DasId ORDER BY DAS_DD_DASProject.CreatedOn DESC) AS rn
+	SELECT 
+	ddp.DasId, 
+	ddp.ProjectId, 
+	ddp.CreatedOn,
+	ddp.ProjectStatusId AS ApprovalStatus,
+	pp.ProductId,
+	prj.UserRole AS CreatedRole,
+	vEmployeeAll.Name as CreatedBy,
+	tmn.TerritoryName AS Territory,
+	prj.TeamName AS Team,
+	vEmployeeAll.Active as CreaterEmployeeStatus,
+	prj.CustomerName AS Doctor,
+	prj.CustomerCity AS City,
+	ddp.AcademicSpeciality AS AcademicService,
+	ddp.Honorarium,
+	ddp.NoofMonths AS NoOfInstallement,
+	ddp.MonthlyInstallments,
+	prj.ProjectDuration AS DASDuration,
+	prod.Product AS Product,
+	lastEmp.Name as LastApprovedBy ,
+	trans.DataEntryDateTime as LastApprovedOn,
+	ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
+FROM 
+	DAS_DD_DASProject ddp
+INNER JOIN 
+	DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+INNER JOIN 
+	tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+INNER JOIN 
+	DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+INNER JOIN 
+	vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
+INNER JOIN 
+	SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+INNER JOIN 
+	DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+INNER JOIN 
+	vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+WHERE prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
 
-	from DAS_DD_DASProject
-	INNER JOIN DAS_DD_Project  ON DAS_DD_Project.ProjectId = DAS_DD_DASProject.ProjectId
-	INNER JOIN tblTerritoryMasterNew  ON tblTerritoryMasterNew.TerritoryId = DAS_DD_DASProject.TerritoryId
-	INNER JOIN SS_Team  ON SS_Team.TeamId = DAS_DD_Project.TeamId
-	INNER JOIN vEmployeeAll  ON vEmployeeAll.EmpId = DAS_DD_Project.CreatedBy
-	INNER JOIN DAS_DD_ProjProduct  ON DAS_DD_ProjProduct.ProjectId =DAS_DD_Project.ProjectId
-	INNER JOIN SS_Product_Setup  ON SS_Product_Setup.ProductId = DAS_DD_ProjProduct.ProductID
-	INNER JOIN DAS_DD_TransactionLogTAB trans  ON trans.Code = DAS_DD_DASProject.DASId
-	INNER JOIN vEmployeeAll Lastemp  ON Lastemp.EmpId = trans.EmpId
-	Where DAS_DD_DASProject.ProjectStatusId in (SELECT N.value('.', 'INT') AS Value FROM @Xml.nodes('X') AS T(N) WHERE ISNUMERIC(N.value('.', 'VARCHAR(MAX)')) = 1) 
-	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup)
-	AND trans.EmpId = @EmpId And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
-	And trans.DataEntryDateTime between @FromDate + ' 12:00 Am' And @ToDate + + ' 11:59 Pm' 
+AND trans.EmpId = @EmpId AND trans.FormId = 2 AND ddp.ProjectStatusId IN (3,8,9,10,11,12,13)
+
+
 END
 GO
 
@@ -1714,14 +1714,14 @@ WITH LatestPOR AS (
         ROW_NUMBER() OVER (PARTITION BY DAS_ID ORDER BY UploadedOn DESC) AS RowNum
     FROM DAS_DD_InsertProofOfReceipt
 )
-Select P.DASId,P.IsDASClosed as IsDasClosed,  P.CreatedBy,P.CreatedOn,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
+Select P.DASId,P.IsDASClosed as IsDasClosed, (Select Name From vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,DP.RequestCreatedOn as CreatedOn,,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
  P.Honorarium, DP.TeamName, 
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) as SPO,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) as DSM,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SM' AND Code = P.DASId AND FormId = 2)) as SM,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'BUH' AND Code = P.DASId AND FormId = 2)) as BUH,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamHead' AND Code = P.DASId AND FormId = 2)) as TeamHead,
- (Select Name From vEmployeeAll Where EmpId = (SELECT EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamDirector' AND Code = P.DASId AND FormId = 2)) as TeamDirector,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) as SPO,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) as DSM,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SM' AND Code = P.DASId AND FormId = 2)) as SM,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'BUH' AND Code = P.DASId AND FormId = 2)) as BUH,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamHead' AND Code = P.DASId AND FormId = 2)) as TeamHead,
+ (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamDirector' AND Code = P.DASId AND FormId = 2)) as TeamDirector,
 LatestPOR.UploadConsent,  (SELECT Name FROM vEmployeeAll WHERE EmpId = LatestPOR.EmpId ) AS uploadedBy, LatestPOR.UploadedOn, 
     LatestPOR.UploadConsent AS digitalSignature,
  DV.VerificationDoneon, (Select Name From vEmployeeAll Where EmpId = DV.VerificationDoneby) as VerificationDoneby, DV.VerficationOutcome, DV.VerfierRemark, DV.NotToBeVerified,
@@ -1737,7 +1737,7 @@ LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
 LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 WHERE 
-    P.DASId IN ( SELECT Code as DASID FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3);
+    P.DASId IN ( SELECT Code as DASID FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3  AND FormId = 2);
 
 END
 GO

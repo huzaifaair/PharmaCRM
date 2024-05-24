@@ -642,25 +642,22 @@ namespace CRM_V5_API.Models.DAS
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
 
-                if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
-                {
-                    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    ProjectStatusIds = AccProjectStatusId.ToString() + "," + RejProjectStatusId.ToString();
-                }
-                else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
-                {
-                    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    ProjectStatusIds = AccProjectStatusId.ToString();
-                }
-                else
-                {
-                    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    ProjectStatusIds = RejProjectStatusId.ToString();
-                }
-                cmd.Parameters.AddWithValue("@ProjectStatusIds", ProjectStatusIds);
-                cmd.Parameters.AddWithValue("@FromDate", dD_DAS_Filters_ApprovedOrReject.FromDate);
-                cmd.Parameters.AddWithValue("@ToDate", dD_DAS_Filters_ApprovedOrReject.ToDate);
+                //if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
+                //{
+                //    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
+                //    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
+                //    ProjectStatusIds = AccProjectStatusId.ToString() + "," + RejProjectStatusId.ToString();
+                //}
+                //else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
+                //{
+                //    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
+                //    ProjectStatusIds = AccProjectStatusId.ToString();
+                //}
+                //else
+                //{
+                //    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
+                //    ProjectStatusIds = RejProjectStatusId.ToString();
+                //}
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -724,11 +721,11 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
-            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("All"))
+            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
-                dasList = dasList.Where(i => i.TeamId == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
+                dasList = dasList.Where(i => i.Team == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
             }
-            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("All"))
+            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("A"))
             {
                 dasList = dasList.Where(i => i.TerritoryId == dD_DAS_Filters_ApprovedOrReject.TerritoryId).ToList();
             }
@@ -746,6 +743,19 @@ namespace CRM_V5_API.Models.DAS
                 {
                     dasList = dasList.Where(i => i.Honorarium < Convert.ToDecimal(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs)).ToList();
                 }
+            }
+
+            if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
+            {
+                dasList = dasList;
+            }
+            else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
+            {
+                dasList = dasList.Where(x => x.ApprovalStatus  == enProjectStatus.Approved).ToList();
+            }
+            else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Rejected")
+            {
+                dasList = dasList.Where(x => x.ApprovalStatus == enProjectStatus.RejectBySM || x.ApprovalStatus == enProjectStatus.RejectByBUH || x.ApprovalStatus == enProjectStatus.RejectByDSM || x.ApprovalStatus == enProjectStatus.RejectByTH || x.ApprovalStatus == enProjectStatus.RejectByPM || x.ApprovalStatus == enProjectStatus.RejectByTD).ToList();
             }
             return dasList;
         }
