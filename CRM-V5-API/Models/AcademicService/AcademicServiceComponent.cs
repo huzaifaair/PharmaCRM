@@ -117,8 +117,8 @@ namespace CRM_V5_API.Models.AcademicService
                 con.Open();
                 cmd.Parameters.AddWithValue("@Description", request.Description);
                 cmd.Parameters.AddWithValue("@Id", request.Id);
-                cmd.Parameters.AddWithValue("@ApprovedBy", request.ApprovedBy);
-                cmd.Parameters.AddWithValue("@ApprovedOn", request.ApprovedOn);
+                cmd.Parameters.AddWithValue("@ApprovedBy", request.UserId);
+                cmd.Parameters.AddWithValue("@ApprovedOn", DateTime.Now);
 
                 cmd.ExecuteNonQuery();
                 using (SqlDataReader reader = cmd.ExecuteReader())

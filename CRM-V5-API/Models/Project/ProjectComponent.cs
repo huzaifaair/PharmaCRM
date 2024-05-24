@@ -700,7 +700,6 @@ namespace CRM_V5_API.Models.Project
                     project.ProjectStatusId = GetProjectStatusIdByRole(UserRole);
                 }
 
-
                 project.CreatedBy = CreatedBy;
                 project.UserRole = UserRole;
 
@@ -746,7 +745,6 @@ namespace CRM_V5_API.Models.Project
                     }
                 }
 
-
                 if (project.Products.Count() > 0)
                 {
                     foreach (var product in project.Products)
@@ -754,7 +752,6 @@ namespace CRM_V5_API.Models.Project
                         SaveProjectProducts(con, project.ProjectId, project.Products);
                     }
                 }
-
 
                 if (project.SharedTeams.Count() > 0)
                 {
@@ -767,10 +764,38 @@ namespace CRM_V5_API.Models.Project
                         }
                     }
                 }
-
+                EntryLogs(DASID,project.CreatedBy, project.ProjectStatusId, project.UserRole);
             }
             return project;
         }
+
+        public void EntryLogs(int DasId, int EmpId, int StatusId, string EmpRole)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string query = "DD_SP_CreateDASForWeb_EntryLogs";
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@DasId", DasId);
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                cmd.Parameters.AddWithValue("@StatusId", StatusId);
+                cmd.Parameters.AddWithValue("@EmpRole", EmpRole);
+
+                try
+                {
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine("Error occurred: " + ex.Message);
+                }
+            }
+        }
+
+
         public int SaveAcademicAndBeneficiaries(SqlConnection con, int projectId, int statusId, AcademicService academicServices, Benificiary beneficiaries, DASCreationForWeb project)
         {
             int dasId = 0;

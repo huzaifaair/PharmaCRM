@@ -257,7 +257,7 @@ namespace CRM_V5_API.Models.DAS
                         }
                         foreach (var item in dasList)
                         {
-                            var quotation = vendorQuotation.GetVendorQuotationsByDasId(item.DasId);
+                            var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
                             if (quotation.Count > 0)
                             {
                                 item.Quotations = quotation.Select(x => new Quotation
@@ -492,7 +492,11 @@ namespace CRM_V5_API.Models.DAS
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
+                int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
+
                 cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
+                cmd.Parameters.AddWithValue("@statusId", statusId);
+
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {

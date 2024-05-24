@@ -1087,7 +1087,8 @@ GO
 
 --added by : Muhammad Areeb on 24 April 2024
 Create Procedure [dbo].[Get_DAS_SP_ForWEB]
-@enDasFilter int = 0
+@enDasFilter int = 0,
+@statusId int
 AS
 	BEGIN
 		IF @enDasFilter = 1
@@ -1131,6 +1132,8 @@ AS
 			INNER JOIN 
 				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
 			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
+			AND ddp.ProjectStatusId = @statusId
+
 		END
 		ELSE IF @enDasFilter = 2
 		BEGIN
@@ -1240,6 +1243,9 @@ AS
 		END	
 	END
 GO
+
+
+
 Create Procedure [dbo].[ApprovedOrReject_DAS_SP_ForWEB]
 @ProjectStatus int,
 @DasId int, 
@@ -2597,8 +2603,26 @@ BEGIN
             das.ProjectStatusId = 3 and das.Honorarium > 250000;
     END
 END
-GO	 
-    SELECT TerritoryId, TerritoryName
-    FROM tblTerritoryMasterNew
-    WHERE TeamId IN (SELECT TeamId FROM @TeamIdTable);
-END;
+GO
+--Added by : Muhammad Shoaib on 24 May 2024
+
+CREATE Procedure DD_SP_CreateDASForWeb_EntryLogs	
+@DasId INT,
+@EmpId INT, 
+@StatusId INT,
+@EmpRole VARCHAR(50)
+
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY			
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId , GETDATE() , @EmpRole, @StatusId , 2)
+			
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
