@@ -160,7 +160,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             }
             else
             {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
         #endregion

@@ -137,7 +137,8 @@ namespace CRM_V5_API.Models.VendorQuotations
             {
                 con.Open();
                 string updateQuery = "UPDATE DAS_DD_DASVendorQuotation " +
-                                     "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath " +
+                                     "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath, LastSavedBy = @LastSavedBy, LastSavedOn = @LastSavedOn " +
+
                                      "WHERE Id = @Id";
 
                 var file = FileHelper.SaveImage(vendorData.Attacthments);
@@ -147,6 +148,8 @@ namespace CRM_V5_API.Models.VendorQuotations
                 updateCmd.Parameters.AddWithValue("@Amount", vendorData.QuotationRPs);
                 updateCmd.Parameters.AddWithValue("@IsRecommended", vendorData.IsRecommended);
                 updateCmd.Parameters.AddWithValue("@NewFilePath", file);
+                updateCmd.Parameters.AddWithValue("@LastSavedBy", vendorData.LastSavedBy);
+                updateCmd.Parameters.AddWithValue("@LastSavedOn", DateTime.Now);
 
                 updateCmd.Parameters.AddWithValue("@Id", Id);
                 updateCmd.ExecuteNonQuery();
@@ -219,7 +222,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 {
                     if (!string.IsNullOrEmpty(vendor.Attacthments))
                     {
-                        vendor.Attacthments = FileHelper.ImageToBase64(vendor.Attacthments);
+                        vendor.Attacthments = FileHelper.ImageToBase64ForApp(vendor.Attacthments);
                     }
                 }
             }

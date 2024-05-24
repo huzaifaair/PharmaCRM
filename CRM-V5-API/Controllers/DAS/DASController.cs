@@ -116,6 +116,7 @@ public class DASController : ControllerBase
     [Service.Authorize]
     public IActionResult GetPendingDAS()
     {
+        _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
 

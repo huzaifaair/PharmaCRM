@@ -52,7 +52,7 @@ namespace CRM_V5_API.Models.DAS
                 if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
                 {
                     var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
-                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);
+                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus);
                 }
                 else
                 {
