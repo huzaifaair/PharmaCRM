@@ -1608,6 +1608,9 @@ public class Constants
     //Setups
     public const string RegionManagementSetup = "regionmanagementregionsandsmallocation";
     public const string DistrictManagementSetup = "districtmanagementterritorydsmallocation";
+
+    public const string DistrictManagementSetupReplica = "districtmanagementterritorydsmallocationreplica";
+
     public const string IncentivePolicy = "IncentivePolicy";
     
     public const string IncentivePolicyManagementSetups = "IncentivePolicyManagementSetups";

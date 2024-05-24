@@ -209,7 +209,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return Ok(new { TeamRegionDistrictTerritoriesList, TeamDistrictDSMList });
             }
         }
-        [CheckSecurityRights(Constants.DistrictManagementSetup, Rights.View)]
+        [CheckSecurityRights(Constants.DistrictManagementSetupReplica, Rights.View)]
         [HttpGet("GetTeamDistrictRequestCreation/{companyId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}")]
         public IActionResult GetTeamDistrictRequestCreation(string companyId, int LoginEmpid, string LoginUserid, string LoginUserRole)
 
