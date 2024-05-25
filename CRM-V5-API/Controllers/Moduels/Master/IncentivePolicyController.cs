@@ -806,7 +806,58 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EntUserEmpID"] = EntUserEmpID;
                 SPODiscountdataTable.Rows.Add(row);
             }
-            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode, AttachmentFileName, ID, TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+
+
+            DataTable GeneraldataTable = new DataTable();
+
+            // Add columns to DataTable
+            GeneraldataTable.Columns.Add("Compcode", typeof(string));
+            GeneraldataTable.Columns.Add("EmployeeRole", typeof(string));
+            GeneraldataTable.Columns.Add("FiscalYearCode", typeof(string));
+            GeneraldataTable.Columns.Add("FiscalYearFromDate", typeof(string));
+            GeneraldataTable.Columns.Add("DID", typeof(int));
+            GeneraldataTable.Columns.Add("MasterID", typeof(int));
+            GeneraldataTable.Columns.Add("FiscalYearToDate", typeof(string));
+            GeneraldataTable.Columns.Add("AchievementFrom", typeof(decimal));
+            GeneraldataTable.Columns.Add("DelFlag", typeof(string));
+            GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
+            GeneraldataTable.Columns.Add("Amount", typeof(decimal));
+            GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
+            GeneraldataTable.Columns.Add("EntUser", typeof(string));
+            GeneraldataTable.Columns.Add("EntUserEmpID", typeof(string));
+            GeneraldataTable.Columns.Add("EntTerm", typeof(string));
+            GeneraldataTable.Columns.Add("EntTermIP", typeof(string));
+            GeneraldataTable.Columns.Add("EntUserCode", typeof(string));
+            GeneraldataTable.Columns.Add("EntUserEmpName", typeof(string));
+
+            // Add rows to the DataTable
+
+            foreach (var EmployeeAchievement in SPOEmployeeTypeData.EmployeeAchievementListSPO)
+            {
+                DataRow row = GeneraldataTable.NewRow();
+                row["Compcode"] = EmployeeAchievement.Compcode;
+                row["EmployeeRole"] = EmployeeAchievement.EmployeeRole;
+                row["FiscalYearCode"] = EmployeeAchievement.FiscalYearCode;
+                row["FiscalYearFromDate"] = EmployeeAchievement.FiscalYearFromDate;
+                row["FiscalYearToDate"] = EmployeeAchievement.FiscalYearToDate;
+                row["DID"] = EmployeeAchievement.DID;
+                row["MasterID"] = EmployeeAchievement.MasterID;
+                row["AchievementFrom"] = EmployeeAchievement.AchievementFrom;
+                row["AchievementTo"] = EmployeeAchievement.AchievementTo;
+                row["Amount"] = EmployeeAchievement.Amount;
+                row["MinAchievement"] = EmployeeAchievement.MinAchievement;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
+                row["DelFlag"] = EmployeeAchievement.DelFlag;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["EntUserEmpName"] = EntUserEmpName;
+                row["EntUserEmpID"] = EntUserEmpID;
+                GeneraldataTable.Rows.Add(row);
+            }
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicySPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable,GeneraldataTable,dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode, AttachmentFileName, ID, TeamID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
             if (Status)
             {
 
@@ -825,6 +876,81 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+        [HttpPost("GetEmployeeDataSPOGrid")]
+        public IActionResult GetEmployeeDataSPOGrid([FromBody] List<EmployeeAchievementModelSPO> EmployeeAchievementListSPO)
+        {
+            string Message = "";
+            APIResponse response = new APIResponse();
+            DataTable GeneraldataTable = new DataTable();
+
+            // Add columns to DataTable
+            GeneraldataTable.Columns.Add("Compcode", typeof(string));
+            GeneraldataTable.Columns.Add("EmployeeRole", typeof(string));
+            GeneraldataTable.Columns.Add("FiscalYearCode", typeof(string));
+            GeneraldataTable.Columns.Add("FiscalYearFromDate", typeof(string));
+            GeneraldataTable.Columns.Add("DID", typeof(int));
+            GeneraldataTable.Columns.Add("MasterID", typeof(int));
+            GeneraldataTable.Columns.Add("FiscalYearToDate", typeof(string));
+            GeneraldataTable.Columns.Add("AchievementFrom", typeof(decimal));
+            GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
+            GeneraldataTable.Columns.Add("Amount", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
+            GeneraldataTable.Columns.Add("DelFlag", typeof(string));
+            GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
+            foreach (var EmployeeAchievement in EmployeeAchievementListSPO)
+            {
+                DataRow row = GeneraldataTable.NewRow();
+                row["Compcode"] = EmployeeAchievement.Compcode;
+                row["EmployeeRole"] = EmployeeAchievement.EmployeeRole;
+                row["FiscalYearCode"] = EmployeeAchievement.FiscalYearCode;
+                row["FiscalYearFromDate"] = EmployeeAchievement.FiscalYearFromDate;
+                row["FiscalYearToDate"] = EmployeeAchievement.FiscalYearToDate;
+                row["DID"] = EmployeeAchievement.DID;
+                row["MasterID"] = EmployeeAchievement.MasterID;
+                row["AchievementFrom"] = EmployeeAchievement.AchievementFrom;
+                row["AchievementTo"] = EmployeeAchievement.AchievementTo;
+                row["Amount"] = EmployeeAchievement.Amount;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
+                row["DelFlag"] = EmployeeAchievement.DelFlag;
+                row["MinAchievement"] = EmployeeAchievement.MinAchievement;
+                GeneraldataTable.Rows.Add(row);
+            }
+
+            DataTable EmployeeAchievements = IncentivePolicyManagement.GetEmployeeDataDSMGrid(GeneraldataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            EmployeeAchievementListSPO = new List<EmployeeAchievementModelSPO>();
+
+            if (EmployeeAchievements.Rows.Count >= 0)
+            {
+
+                for (int i = 0; i < EmployeeAchievements.Rows.Count; i++)
+                {
+                    EmployeeAchievementModelSPO ObjEmployeeAchievementModelSPO = new EmployeeAchievementModelSPO();
+                    ObjEmployeeAchievementModelSPO.Compcode = Convert.ToString(EmployeeAchievements.Rows[i]["Compcode"]);
+                    ObjEmployeeAchievementModelSPO.EmployeeRole = Convert.ToString(EmployeeAchievements.Rows[i]["EmployeeRole"]);
+                    ObjEmployeeAchievementModelSPO.FiscalYearCode = Convert.ToString(EmployeeAchievements.Rows[i]["FiscalYearCode"]);
+                    ObjEmployeeAchievementModelSPO.FiscalYearFromDate = Convert.ToString(EmployeeAchievements.Rows[i]["FiscalYearFromDate"]);
+                    ObjEmployeeAchievementModelSPO.FiscalYearToDate = Convert.ToString(EmployeeAchievements.Rows[i]["FiscalYearToDate"]);
+                    ObjEmployeeAchievementModelSPO.AchievementFrom = Convert.ToDecimal(EmployeeAchievements.Rows[i]["AchievementFrom"]);
+                    ObjEmployeeAchievementModelSPO.AchievementTo = Convert.ToDecimal(EmployeeAchievements.Rows[i]["AchievementTo"]);
+                    ObjEmployeeAchievementModelSPO.DID = Convert.ToInt32(EmployeeAchievements.Rows[i]["DID"]);
+                    ObjEmployeeAchievementModelSPO.MasterID = Convert.ToInt32(EmployeeAchievements.Rows[i]["MasterID"]);
+                    ObjEmployeeAchievementModelSPO.Amount = Convert.ToDecimal(EmployeeAchievements.Rows[i]["Amount"]);
+                    ObjEmployeeAchievementModelSPO.DelFlag = Convert.ToString(EmployeeAchievements.Rows[i]["DelFlag"]);
+                    ObjEmployeeAchievementModelSPO.CCmy3 = Convert.ToInt32(EmployeeAchievements.Rows[i]["CCmy3"]);
+                    ObjEmployeeAchievementModelSPO.CCmy3Value = Convert.ToString(EmployeeAchievements.Rows[i]["CCmy3Value"]);
+                    ObjEmployeeAchievementModelSPO.MinAchievement = Convert.ToDecimal(EmployeeAchievements.Rows[i]["MinAchievement"]);
+                    EmployeeAchievementListSPO.Add(ObjEmployeeAchievementModelSPO);
+
+                }
+                response.IsValid = true;
+                response.Message = "Successfull";
+                return Ok(new SaveSPOEmployeeAchievementListDataResponse { Response = response, EmployeeAchievementListSPO = EmployeeAchievementListSPO });
+            }
+            return Ok(EmployeeAchievementListSPO);
+        }
+
+
+
         [HttpPost("GetEmployeeDataSMGrid")]
         public IActionResult GetEmployeeDataSMGrid([FromBody] List<EmployeeAchievementModelSM> EmployeeAchievementListSM)
         {
@@ -1061,10 +1187,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
             DataSet EmployeeTypeData = IncentivePolicyManagement.GetEmployeeTypeData(companyId, EmployeeTypeCode, FiscalYearCode, TeamID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<EmployeeTypeModel> EmployeeTypeList = new List<EmployeeTypeModel>();
             List<EmployeeTypeDiscountModel> EmployeeTypeDiscountList = new List<EmployeeTypeDiscountModel>();
-            if (EmployeeTypeData.Tables.Count >= 2)
+            
+            List<EmployeeAchievementModelSPO> EmployeeAchievementListSPO = new List<EmployeeAchievementModelSPO>();
+
+            if (EmployeeTypeData.Tables.Count >= 3)
             {
                 DataTable EmployeeType = EmployeeTypeData.Tables[0];
                 DataTable EmployeeDiscountType = EmployeeTypeData.Tables[1];
+                DataTable EmployeeAchievementListSPOData = EmployeeTypeData.Tables[2];
                 if (EmployeeType.Rows.Count > 0)
                 {
                     for (int i = 0; i < EmployeeType.Rows.Count; i++)
@@ -1127,14 +1257,37 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                     }
                 }
-                if (EmployeeTypeList.Count > 0 && EmployeeTypeDiscountList.Count > 0)
+                if (EmployeeAchievementListSPOData.Rows.Count > 0)
+                {
+                    for (int i = 0; i < EmployeeAchievementListSPOData.Rows.Count; i++)
+                    {
+                        EmployeeAchievementModelSPO ObjEmployeeAchievementModelSPO = new EmployeeAchievementModelSPO();
+                        ObjEmployeeAchievementModelSPO.Compcode = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["Compcode"]);
+                        ObjEmployeeAchievementModelSPO.EmployeeRole = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["EmployeeRole"]);
+                        ObjEmployeeAchievementModelSPO.FiscalYearCode = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["FiscalYearCode"]);
+                        ObjEmployeeAchievementModelSPO.FiscalYearFromDate = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["FiscalYearFromDate"]);
+                        ObjEmployeeAchievementModelSPO.FiscalYearToDate = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["FiscalYearToDate"]);
+                        ObjEmployeeAchievementModelSPO.AchievementFrom = Convert.ToDecimal(EmployeeAchievementListSPOData.Rows[i]["AchievementFrom"]);
+                        ObjEmployeeAchievementModelSPO.AchievementTo = Convert.ToDecimal(EmployeeAchievementListSPOData.Rows[i]["AchievementTo"]);
+                        ObjEmployeeAchievementModelSPO.DID = Convert.ToInt32(EmployeeAchievementListSPOData.Rows[i]["DID"]);
+                        ObjEmployeeAchievementModelSPO.MasterID = Convert.ToInt32(EmployeeAchievementListSPOData.Rows[i]["MasterID"]);
+                        ObjEmployeeAchievementModelSPO.Amount = Convert.ToDecimal(EmployeeAchievementListSPOData.Rows[i]["Amount"]);
+                        ObjEmployeeAchievementModelSPO.DelFlag = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["DelFlag"]);
+                        ObjEmployeeAchievementModelSPO.MinAchievement = Convert.ToDecimal(EmployeeAchievementListSPOData.Rows[i]["MinAchievement"]);
+                        ObjEmployeeAchievementModelSPO.CCmy3 = Convert.ToInt32(EmployeeAchievementListSPOData.Rows[i]["CCmy3"]);
+                        ObjEmployeeAchievementModelSPO.CCmy3Value = Convert.ToString(EmployeeAchievementListSPOData.Rows[i]["CCmy3Value"]);
+                        EmployeeAchievementListSPO.Add(ObjEmployeeAchievementModelSPO);
+
+                    }
+                }
+                if (EmployeeTypeList.Count > 0 && EmployeeTypeDiscountList.Count > 0 && EmployeeAchievementListSPO.Count > 0)
                 {
 
-                    return Ok(new { EmployeeTypeList, EmployeeTypeDiscountList });
+                    return Ok(new { EmployeeTypeList, EmployeeTypeDiscountList, EmployeeAchievementListSPO });
                 }
                 else
                 {
-                    return Ok(new { EmployeeTypeList, EmployeeTypeDiscountList });
+                    return Ok(new { EmployeeTypeList, EmployeeTypeDiscountList, EmployeeAchievementListSPO });
                 }
             }
             else
