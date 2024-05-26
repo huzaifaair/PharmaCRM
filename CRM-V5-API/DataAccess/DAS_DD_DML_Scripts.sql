@@ -1652,7 +1652,7 @@ AS
 BEGIN
 Select P.DASId,  P.CreatedBy,P.CreatedOn, E.Active, DP.UserRole, DP.TeamName,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
  P.Honorarium, (SELECT SUM(COALESCE(PP.Value, 0)) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) as Salestarget, P.DsDuration,
- (SELECT DATEDIFF(MONTH, DP.TrackingRequest, GETDATE())) AS DurationPassed,DP.TrackingRequest,
+ (SELECT DATEDIFF(MONTH, DP.RequestCreatedOn, GETDATE())) AS DurationPassed,DP.TrackingRequest,
  (SELECT Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP(1) EmpId FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC )) as ApprovedBy,
  (Select TOP(1) DataEntryDateTime From DAS_DD_TransactionLogTAB Where code = P.DASId and Status = 3 Order by DataEntryDateTime DESC ) as ApprovedOn
  , P.ClosedBy, P.ClosedOn, P.ClosingReason, P.IsDASClosed, 
@@ -1714,7 +1714,7 @@ WITH LatestPOR AS (
         ROW_NUMBER() OVER (PARTITION BY DAS_ID ORDER BY UploadedOn DESC) AS RowNum
     FROM DAS_DD_InsertProofOfReceipt
 )
-Select P.DASId,P.IsDASClosed as IsDasClosed, (Select Name From vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,DP.RequestCreatedOn as CreatedOn,,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
+Select P.DASId,P.IsDASClosed as IsDasClosed, (Select Name From vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,DP.RequestCreatedOn as CreatedOn,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
  P.Honorarium, DP.TeamName, 
  (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) as SPO,
  (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) as DSM,
@@ -2160,6 +2160,9 @@ BEGIN
 		PRINT 'Error occurred: ' + ERROR_MESSAGE();
 		ROLLBACK TRANSACTION
 	END CATCH
+END 
+GO;
+
 --added by : Safra On 22 May 2024
 CREATE PROCEDURE DD_SP_GetDASTeamDetails
     @TeamId INT = NULL,
@@ -2220,6 +2223,11 @@ BEGIN
     INSERT INTO @TeamIdTable (TeamId)
     SELECT CAST(Value AS INT)
     FROM dbo.SplitString(@TeamIds, ',');
+	    SELECT TerritoryId, TerritoryName
+    FROM tblTerritoryMasterNew
+    WHERE TeamId IN (SELECT TeamId FROM @TeamIdTable);
+END
+GO
 
 CREATE PROCEDURE DD_SP_GETPENDINGPOR
 AS
@@ -2626,3 +2634,100 @@ BEGIN
 	END CATCH
 END
 GO
+
+
+
+--added by : Safra On 24 May 2024
+CREATE PROCEDURE DD_SP_GetProductDataForLastSixMonths
+   @DASID INT
+AS
+BEGIN
+    DECLARE @GivenDate DATE;
+    DECLARE @ProjectID INT;
+    DECLARE @ProductIDs NVARCHAR(MAX) = '';
+
+    -- Get CreatedOn date and ProjectId from DAS_DD_DASProject table
+    SELECT TOP 1 @GivenDate = dp.CreatedOn,
+                 @ProjectID = dp.ProjectId
+    FROM DAS_DD_DASProject dp
+    WHERE dp.DASID = @DASID
+    ORDER BY dp.CreatedOn DESC;
+
+    -- Get ProductId from DAS_DD_ProjProduct table
+    SELECT @ProductIDs = @ProductIDs + ProductId + ','
+    FROM DAS_DD_ProjProduct dpp
+    WHERE dpp.ProjectId = @ProjectID;
+
+    -- Remove the trailing comma
+    SET @ProductIDs = LEFT(@ProductIDs, LEN(@ProductIDs) - 1);
+
+    -- Calculate the first date of the month six months ago
+    DECLARE @StartDate DATE = DATEADD(MONTH, -6, DATEFROMPARTS(YEAR(@GivenDate), MONTH(@GivenDate), 1));
+    -- Calculate the last date of the previous month
+    DECLARE @EndDate DATE = EOMONTH(DATEADD(MONTH, -1, @GivenDate));
+
+    -- Split the comma-separated list using a recursive CTE
+    ;WITH SplitProductIDs AS (
+        SELECT 
+            LEFT(@ProductIDs, CHARINDEX(',', @ProductIDs + ',') - 1) AS ProductID,
+            STUFF(@ProductIDs, 1, CHARINDEX(',', @ProductIDs + ','), '') AS RemainingProductIDs
+        WHERE
+            @ProductIDs IS NOT NULL AND @ProductIDs <> ''
+        UNION ALL
+        SELECT 
+            LEFT(RemainingProductIDs, CHARINDEX(',', RemainingProductIDs + ',') - 1),
+            STUFF(RemainingProductIDs, 1, CHARINDEX(',', RemainingProductIDs + ','), '')
+        FROM 
+            SplitProductIDs
+        WHERE 
+            RemainingProductIDs <> ''
+    )
+    SELECT 
+        [ProductID],
+        [FiscalYearFromDate],
+        [FiscalYearToDate],
+        [JanTP],
+        [FebTP],
+        [MarTP],
+        [AprTP],
+        [MayTP],
+        [JunTP],
+        [JulTP],
+        [AugTP],
+        [SepTP],
+        [OctTP],
+        [NovTP],
+        [DecTP]
+    FROM 
+        [PharmaCRM].[dbo].[SS_Product_Setup]
+    WHERE 
+        FiscalYearFromDate <= @EndDate 
+        AND FiscalYearToDate >= @StartDate
+        AND ProductID IN (SELECT ProductID FROM SplitProductIDs);
+END;
+GO
+
+CREATE PROCEDURE DD_SP_GetLastSixMonthsForDAS
+    @DAS_Id INT
+AS
+BEGIN
+    DECLARE @GivenDate DATE;
+
+    -- Get the CreatedOn date for the specified DAS Id
+    SELECT @GivenDate = CreatedOn
+    FROM DAS_DD_DASProject
+    WHERE DASId = @DAS_Id;
+
+    WITH LastSixMonthsCTE AS (
+      SELECT DATEADD(MONTH, -1, @GivenDate) AS MonthStart, @GivenDate AS MonthEnd
+      UNION ALL
+      SELECT DATEADD(MONTH, -1, MonthStart), MonthStart
+      FROM LastSixMonthsCTE
+      WHERE DATEDIFF(MONTH, MonthStart, @GivenDate) < 6
+    )
+    SELECT 
+        FORMAT(MonthStart, 'MMMM') AS MonthName,
+        YEAR(MonthStart) AS Year
+    FROM LastSixMonthsCTE
+    ORDER BY MonthStart DESC;
+END;
