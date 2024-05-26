@@ -2667,21 +2667,21 @@ BEGIN
     DECLARE @EndDate DATE = EOMONTH(DATEADD(MONTH, -1, @GivenDate));
 
     -- Split the comma-separated list using a recursive CTE
-    ;WITH SplitProductIDs AS (
-        SELECT 
-            LEFT(@ProductIDs, CHARINDEX(',', @ProductIDs + ',') - 1) AS ProductID,
-            STUFF(@ProductIDs, 1, CHARINDEX(',', @ProductIDs + ','), '') AS RemainingProductIDs
-        WHERE
-            @ProductIDs IS NOT NULL AND @ProductIDs <> ''
-        UNION ALL
-        SELECT 
-            LEFT(RemainingProductIDs, CHARINDEX(',', RemainingProductIDs + ',') - 1),
-            STUFF(RemainingProductIDs, 1, CHARINDEX(',', RemainingProductIDs + ','), '')
-        FROM 
-            SplitProductIDs
-        WHERE 
-            RemainingProductIDs <> ''
-    )
+     ;WITH SplitProductIDs AS (
+    SELECT 
+        CAST(NULLIF(LEFT(@ProductIDs, CHARINDEX(',', @ProductIDs + ',') - 1), '') AS NVARCHAR) AS ProductID,
+        STUFF(@ProductIDs, 1, CHARINDEX(',', @ProductIDs + ','), '') AS RemainingProductIDs
+    WHERE
+        @ProductIDs IS NOT NULL AND @ProductIDs <> ''
+    UNION ALL
+    SELECT 
+        CAST(NULLIF(LEFT(RemainingProductIDs, CHARINDEX(',', RemainingProductIDs + ',') - 1), '') AS NVARCHAR),
+        STUFF(RemainingProductIDs, 1, CHARINDEX(',', RemainingProductIDs + ','), '')
+    FROM 
+        SplitProductIDs
+    WHERE 
+        RemainingProductIDs <> ''
+	)
     SELECT 
         [ProductID],
         [FiscalYearFromDate],
