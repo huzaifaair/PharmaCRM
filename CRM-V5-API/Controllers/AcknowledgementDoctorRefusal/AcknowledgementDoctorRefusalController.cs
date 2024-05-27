@@ -186,6 +186,25 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
         }
 
+        [HttpGet("GetProductsLastSixMonths")]
+        public IActionResult GetProductsLastSixMonths(int DasID)
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetListOfLastSixMonthsProducts(DasID);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+        }
+
         #endregion
     }
 }
