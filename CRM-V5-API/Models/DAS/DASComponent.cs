@@ -36,7 +36,7 @@ namespace CRM_V5_API.Models.DAS
             dataService.BeginProcess(connectionString);
         }
 
-        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role)
+        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role, int empId)
         {
             string storedProcedureName = "DD_SP_InsertDASProject";
             int dasId = 0;
@@ -123,6 +123,8 @@ namespace CRM_V5_API.Models.DAS
 
                 if (request.Quotations.Count > 0)
                     SaveQuotations(request.Quotations, dasId);
+
+                ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                 request.DasId = dasId;
                 return request;
             }

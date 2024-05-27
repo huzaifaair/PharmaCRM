@@ -124,6 +124,8 @@ namespace CRM_V5_API.Models.Project
                 }
                 var territoryName = getTerritoryName(project.TerritoryId);
                 project.TerritoryName = territoryName;
+
+                EntryLogs(projectId, CreatedBy, project.ProjectStatus, userRole);
             }
             return project;
         }

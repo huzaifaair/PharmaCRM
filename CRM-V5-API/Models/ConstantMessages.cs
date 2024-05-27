@@ -133,5 +133,8 @@
         public static readonly string UPDATE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been updated successfully.";
         public static readonly string DELETE_UNDER_PERFORMING_SUCCESS = "Underperforming DAS has been deleted successfully.";
 
+        public static readonly string UPDATE_SUCCESS = "Record Updated Successfully";
+        public static readonly string FOUND_RECORD = "Record Fetched Successfully";
+
     }
 }

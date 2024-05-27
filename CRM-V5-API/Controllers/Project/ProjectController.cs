@@ -165,11 +165,13 @@ namespace CRM_V5_API.Controllers.Project
             if (IsApproved)
             {
                 projectStatus = ProjectComponent.ApprovedStatusByRole(data.UserRole);
+                ProjectComponent.EntryLogs(projectId, data.EmployeeId, projectStatus,data.UserRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
             }
             else
             {
                 projectStatus = ProjectComponent.RejectStatusByRole(data.UserRole);
+                ProjectComponent.EntryLogs(projectId, data.EmployeeId, projectStatus,data.UserRole);
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
             var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);
@@ -177,8 +179,7 @@ namespace CRM_V5_API.Controllers.Project
             if (approvedReject)
                 return Ok(message);
             else
-                return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
-
+                return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);        
         }
 
 
