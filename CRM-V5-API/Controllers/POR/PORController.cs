@@ -1,5 +1,6 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
 using CRM_V5_API.Models;
+using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.POR;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Service;
@@ -25,14 +26,15 @@ namespace CRM_V5_API.Controllers.POR
 
         [HttpGet("pendingPORInstallments")]
         [Service.Authorize]
-        public async Task<IActionResult> pendingPORInstallments(int type)
+        public IActionResult pendingPORInstallments(int type)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration, _tokenService);
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
-            var isCheck = await porComponent.IsPORAccessible(role.ToUpper(), type);
-            return Ok(isCheck);
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type);
+            return Ok(pendingPORData);
         }
 
 
@@ -48,8 +50,9 @@ namespace CRM_V5_API.Controllers.POR
             var EmpRole = user.UserRole;
             var projectStatus = ProjectComponent.GetProjectStatusIdByRole(EmpRole);
 
-            var isCheck = porComponent.IsPORAccessForInsert(user.UserRole.ToUpper());
-            if (isCheck)
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+            var isValidRole = porComponent.IsRoleMatch(policies.Settings, user.UserRole.ToUpper());
+            if (isValidRole)
             {
                 if (request != null)
                 {
@@ -73,15 +76,17 @@ namespace CRM_V5_API.Controllers.POR
 
         [HttpGet("uploadedRefusedPOR")]
         [Service.Authorize]
-        public async Task<IActionResult> uploadedRefusedPOR(int type)
+        public IActionResult uploadedRefusedPOR(int type)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration, _tokenService);
 
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
-            var isCheck = await porComponent.IsPORAccessibleForUpload(role.ToUpper(), type);
-            return Ok(isCheck);
+
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+            var uploodRefusedPORData = porComponent.UploodRefusedPOR(policies.Settings, role.ToUpper(), type);
+            return Ok(uploodRefusedPORData);
         }
 
     }

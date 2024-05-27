@@ -65,7 +65,7 @@ namespace CRM_V5_API.Models.Project
                 project.CreatedBy = CreatedBy;
                 project.UserRole = userRole;
                 project.TeamId = TeamId;
-
+                
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
                 cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
@@ -270,7 +270,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId, int teamId)
+        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
             ProductComponent pc = new ProductComponent(_configuration);
@@ -283,9 +283,7 @@ namespace CRM_V5_API.Models.Project
                 using (SqlCommand cmd = new SqlCommand("DD_SP_GetPendingProjectsAtMyEnd", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    //cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    //cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
-
+                    cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -1213,6 +1211,7 @@ namespace CRM_V5_API.Models.Project
     }
     public class CustomerDetail
     {
+        public string CustomerId { get; set; }
         public string CustomerName { get; set; } = "Dr. Shariq";
         public string CustomerCode { get; set; } = "123456798";
         public string Speciality { get; set; } = "Orthopedic";

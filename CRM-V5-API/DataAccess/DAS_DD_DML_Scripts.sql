@@ -410,13 +410,11 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd   
-	@projectStatusId INT,
-    @TeamId INT	
+CREATE PROCEDURE [dbo].[DD_SP_GetPendingProjectsAtMyEnd]
+	@projectStatusId INT 
 AS
 	BEGIN
-	
-	Select P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
+			Select P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
 			cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
 			p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
 			SS_Product_Setup.Product, pr.Units, pr.Value, st.Name
@@ -431,13 +429,15 @@ AS
 			LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
 			LEFT JOIN SS_Team  St ON t.FK_TeamId= st.TeamId
 
-			WHERE P.ProjectStatusId =1 
-			--AND Prt.FK_TeamId = 14		
+			WHERE P.ProjectStatusId = @projectStatusId	
 			And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId)
 			And SS_Product_Setup.ProductID = Pr.ProductId
 
 	END;
 GO
+
+
+
 
 
 
@@ -604,6 +604,8 @@ GO
 
 -- added by : Muhammad Shoaib on 17 April 2024
 
+
+
 CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
 	@nsType int = 0
 AS 
@@ -629,19 +631,14 @@ BEGIN
 		,trans.DataEntryDateTime , em.Name,IsRefused
 
 		FROM DAS_DD_DASProject das
-		INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.IsRefused = 0)
+		INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.UploadConsent IS NOT NULL)
 		INNER JOIN SS_Team t ON das.TeamId = t.TeamId
 		INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
 		INNER JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
 		INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
 
-		WHERE das.ProjectStatusId =3
-
 	END
 END
-GO
-
-
 
 GO
 
@@ -948,22 +945,31 @@ GO
 
     
 CREATE PROCEDURE DD_SP_GetApprovedProjects_For_DSM
-@TeamId int
 As
 BEGIN
-	select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
-	,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
-
-	FROM DAS_DD_Project P
-	JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-	JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
-	JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-	JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-	JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-	LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-
-	WHERE p.ProjectStatusId = 3  AND t.FK_TeamId = @TeamId AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
-	AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+	SELECT DISTINCT
+    P.ProjectId, P.TerritoryId, tr.TerritoryName,
+    P.SPO_Name, P.CustomerName,P.CustomerSpeciality, P.CustomerCity, P.RequestCreatedOn, P.CreatedBy,
+	prs.ProductID, prs.Product, prod.ProjectId AS ProdProjectId, prod.Units, prod.Value,
+    cmp.ProductId AS CmpProductId, cmp.ProductName AS CMP_NAME,cmp.Units AS CMP_UNITS, tm.Name AS TeamName, P.ProjectStatusId
+FROM 
+    DAS_DD_Project P
+INNER JOIN 
+    tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+INNER JOIN 
+    DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
+INNER JOIN 
+    SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+INNER JOIN 
+    DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+INNER JOIN 
+    SS_Team tm ON t.FK_TeamId = tm.TeamId
+INNER JOIN 
+    DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+WHERE 
+    P.ProjectStatusId IN (1, 3, 4, 5, 6, 7, 8) 
+    AND (P.UserRole = 'dsm' OR P.UserRole = 'spo')
+    AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
 
 END
 GO
@@ -2417,201 +2423,6 @@ BEGIN
 END
 GO
 
-
-CREATE PROCEDURE DD_SP_GetProofOfReceiptDataGreaterThan
-@ProofType INT 
-AS
-BEGIN
-    -- Add debugging message
-    PRINT 'ProofType: ' + CAST(@ProofType AS VARCHAR(10));
-
-    IF @ProofType = 1
-    BEGIN
-        PRINT 'Executing ProofType 1 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        INNER JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 0
-        INNER JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
-        WHERE 
-            das.ProjectStatusId = 3 and das.Honorarium > 250000;
-    END
-    ELSE
-    BEGIN
-        PRINT 'Executing ProofType 2 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        INNER JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
-        INNER JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
-        WHERE 
-            das.ProjectStatusId = 3 and das.Honorarium > 250000;
-    END
-END
-GO	 
-
-
-
-
-
-CREATE PROCEDURE DD_SP_GetProofOfReceiptDataGreaterThan
-@ProofType INT ,
-@Amount Decimal
-AS
-BEGIN
-    -- Add debugging message
-    PRINT 'ProofType: ' + CAST(@ProofType AS VARCHAR(10));
-
-    IF @ProofType = 1
-    BEGIN
-        PRINT 'Executing ProofType 1 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        INNER JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 0
-        INNER JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
-        WHERE 
-            das.ProjectStatusId = 3 and das.Honorarium > @Amount;
-    END
-    ELSE
-    BEGIN
-        PRINT 'Executing ProofType 2 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        INNER JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
-        INNER JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
-        WHERE 
-            das.ProjectStatusId = 3 and das.Honorarium > @Amount;
-    END
-END
-GO	
-
-
-
-
-CREATE PROCEDURE DD_SP_GetProofOfReceiptDataLessThan
-@ProofType INT ,
-@Amount Decimal
-AS
-BEGIN
-    -- Add debugging message
-    PRINT 'ProofType: ' + CAST(@ProofType AS VARCHAR(10));
-
-    IF @ProofType = 1
-    BEGIN
-        PRINT 'Executing ProofType 1 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        INNER JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 0
-        INNER JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
-        WHERE 
-            das.ProjectStatusId = 3 and das.Honorarium > 250000;
-    END
-    ELSE
-    BEGIN
-        PRINT 'Executing ProofType 2 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        INNER JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
-        INNER JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code
-        WHERE 
-            das.ProjectStatusId = 3 and das.Honorarium > 250000;
-    END
-END
-GO
 --Added by : Muhammad Shoaib on 24 May 2024
 
 CREATE Procedure DD_SP_CreateDASForWeb_EntryLogs	
@@ -2731,3 +2542,76 @@ BEGIN
     FROM LastSixMonthsCTE
     ORDER BY MonthStart DESC;
 END;
+GO
+
+
+
+CREATE PROCEDURE [dbo].[DD_SP_GetProofOfReceiptData]
+@ProofType INT 
+AS
+BEGIN
+    -- Add debugging message
+    PRINT 'ProofType: ' + CAST(@ProofType AS VARCHAR(10));
+
+    IF @ProofType = 1
+    BEGIN
+        PRINT 'Executing ProofType 1 Query';
+        SELECT 
+            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
+        FROM 
+            DAS_DD_DASProject das
+        INNER JOIN 
+            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
+        INNER JOIN 
+            SS_TEAM tm ON das.TeamId = tm.TeamId 
+        INNER JOIN 
+            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+        INNER JOIN 
+            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+        INNER JOIN 
+            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+        INNER JOIN 
+            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+        INNER JOIN 
+            SS_Brick br ON ret.BrickID = br.BrickID 
+        INNER JOIN 
+            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
+        WHERE 
+            das.ProjectStatusId = 3;
+    END
+    ELSE
+    BEGIN
+        PRINT 'Executing ProofType 2 Query';
+        SELECT 
+            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium,
+			trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
+        FROM 
+            DAS_DD_DASProject das
+        INNER JOIN 
+            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
+        INNER JOIN 
+            SS_TEAM tm ON das.TeamId = tm.TeamId 
+        INNER JOIN 
+            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+        INNER JOIN 
+            DAS_DD_Project p ON das.ProjectId = p.ProjectId
+        INNER JOIN 
+            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+        INNER JOIN 
+            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+        INNER JOIN 
+            SS_Brick br ON ret.BrickID = br.BrickID 
+        INNER JOIN 
+            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
+        WHERE
+            das.ProjectStatusId = 3 
+
+    END
+END
+GO
+
+
+
+
+
+

@@ -97,12 +97,9 @@ namespace CRM_V5_API.Controllers.Project
 
             if (data != null)
             {
-                var role = data.UserRole;
-                int teamId = Convert.ToInt32(data.TeamId);
-                var projectStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
-                projectStatusId = (int)enApproverAuthority.sm;
-
-                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId, teamId);
+                var role = data.UserRole;                
+                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);                
+                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId);
                 if (pendingProjects != null)
                 {
                     return Ok(new
