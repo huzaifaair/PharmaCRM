@@ -428,6 +428,31 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
+        public void SaveQuotationForWeb(List<VendorQuotationForWeb> quotations, int id)
+        {
+            foreach (VendorQuotationForWeb quotation in quotations)
+            {
+                var file = FileHelper.SaveImageWeb(quotation.File);
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
+                        cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
+                        cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
+                        cmd.Parameters.AddWithValue("@FilePath", file);
+                        cmd.Parameters.AddWithValue("@DASId", id);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                    con.Close();
+                }
+            }
+        }
+
 
         public int ApproveDASStatusByRole(string role)
         {
@@ -512,7 +537,7 @@ namespace CRM_V5_API.Models.DAS
                             das.ProjectId = reader.TryGetValue<int>("ProjectId");
                             das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
+                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
                             das.TerritoryName = reader.TryGetValue<string>("Territory");
@@ -520,8 +545,10 @@ namespace CRM_V5_API.Models.DAS
                             das.Doctor = reader.TryGetValue<string>("Doctor");
                             das.City = reader.TryGetValue<string>("City");
                             das.AcademicService = reader.TryGetValue<string>("AcademicService");
+                            das.SalesExpected = reader.TryGetValue<decimal>("SalesLastSixMonthsValue");
                             das.NoOfInstallement = reader.TryGetValue<int>("NoOfInstallement");
                             das.MonthlyInstallments = reader.TryGetValue<decimal>("MonthlyInstallments");
+                            das.TeamShare = reader.TryGetValue<decimal>("TeamShare");
                             das.DASDuration = reader.TryGetValue<int>("DASDuration");
                             das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
@@ -1049,7 +1076,7 @@ namespace CRM_V5_API.Models.DAS
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
-        public string TeamShare { get; set; } = string.Empty;
+        public decimal TeamShare { get; set; } = 0.0M;
         public string CreaterEmployeeStatus { get; set; }
         public enProjectStatus ApprovalStatus { get; set; }
         public string CreatedRole { get; set; } = string.Empty;
@@ -1067,8 +1094,9 @@ namespace CRM_V5_API.Models.DAS
         public decimal? AvgSales6Months { get; set; }
         public decimal? AvgSalesperMonthMonths { get; set; }
         public decimal? SalesTargetPerMonth { get; set; } = 0;
+        public decimal? SalesExpected { get; set; } = 0;
         public string LastApprovedBy { get; set; }
-        public DateTime LastApprovedOn { get; set; }
+        public DateTime LastApprovedOn { get; set; }        
     }
 
     public class GET_DAS_DD_UserWise

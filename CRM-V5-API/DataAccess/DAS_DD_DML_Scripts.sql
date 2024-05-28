@@ -1092,19 +1092,21 @@ AS
 GO
 
 --added by : Muhammad Areeb on 24 April 2024
-Create Procedure [dbo].[Get_DAS_SP_ForWEB]
+
+
+Create Procedure Get_DAS_SP_ForWEB
 @enDasFilter int = 0,
 @statusId int
 AS
 	BEGIN
 		IF @enDasFilter = 1
 		BEGIN
-			SELECT 
+			SELECT
 				ddp.DasId, 
-				ddp.ProjectId, 
-				ddp.CreatedOn,
+				ddp.ProjectId,
+				prj.RequestCreatedOn AS CreatedOn,
 				ddp.ProjectStatusId AS ApprovalStatus,
-				pp.ProductId,
+				pp.ProductId, pp.SalesLastSixMonthsValue,
 				prj.UserRole AS CreatedRole,
 				vEmployeeAll.Name as CreatedBy,
 				tmn.TerritoryName AS Territory,
@@ -1116,39 +1118,33 @@ AS
 				ddp.Honorarium,
 				ddp.NoofMonths AS NoOfInstallement,
 				ddp.MonthlyInstallments,
-				prj.ProjectDuration AS DASDuration,
+				ddp.DsDuration AS DASDuration,
 				prod.Product AS Product,
+				med.SalesShare AS TeamShare,
 				lastEmp.Name as LastApprovedBy ,
-				trans.DataEntryDateTime as LastApprovedOn,
+				trans.DataEntryDateTime as LastApprovedOn,				
 				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
-			FROM 
-				DAS_DD_DASProject ddp
-			INNER JOIN 
-				DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
-			INNER JOIN 
-				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
-			INNER JOIN 
-				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
-			INNER JOIN 
-				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
-			INNER JOIN 
-				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
-			INNER JOIN 
-				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
-			INNER JOIN 
-				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			FROM 				DAS_DD_DASProject ddp
+			INNER JOIN 				DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
+			INNER JOIN 				tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
+			INNER JOIN 				DAS_DD_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
+			INNER JOIN 				vEmployeeAll  ON vEmployeeAll.EmpId = prj.CreatedBy
+			INNER JOIN 				SS_Product_Setup prod ON pp.ProductId = prod.ProductID
+			INNER JOIN 				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
+			INNER JOIN 				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			INNER JOIN				DAS_DD_ProjMedical  med On prj.ProjectId = med.ProjectId 
+			
 			Where prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) And trans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = trans.Code)
 			AND ddp.ProjectStatusId = @statusId
-
 		END
 		ELSE IF @enDasFilter = 2
 		BEGIN
 			SELECT 
 				ddp.DasId, 
-				ddp.ProjectId, 
-				ddp.CreatedOn,
+				ddp.ProjectId,
+				prj.RequestCreatedOn AS CreatedOn,
 				ddp.ProjectStatusId AS ApprovalStatus,
-				pp.ProductId,
+				pp.ProductId, pp.SalesLastSixMonthsValue,
 				prj.UserRole AS CreatedRole,
 				vEmployeeAll.Name as CreatedBy,
 				tmn.TerritoryName AS Territory,
@@ -1160,8 +1156,9 @@ AS
 				ddp.Honorarium,
 				ddp.NoofMonths AS NoOfInstallement,
 				ddp.MonthlyInstallments,
-				prj.ProjectDuration AS DASDuration,
+				ddp.DsDuration AS DASDuration,
 				prod.Product AS Product,
+				med.SalesShare AS TeamShare,
 				lastEmp.Name as LastApprovedBy ,
 				trans.DataEntryDateTime as LastApprovedOn,
 				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
@@ -1181,6 +1178,8 @@ AS
 				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
 			INNER JOIN 
 				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			INNER JOIN		
+				DAS_DD_ProjMedical  med On prj.ProjectId = med.ProjectId 
 			WHERE 
 				ddp.ProjectId IN (
 					SELECT 
@@ -1198,10 +1197,10 @@ AS
 		BEGIN
 			SELECT 
 				ddp.DasId, 
-				ddp.ProjectId, 
-				ddp.CreatedOn,
+				ddp.ProjectId,
+				prj.RequestCreatedOn AS CreatedOn,
 				ddp.ProjectStatusId AS ApprovalStatus,
-				pp.ProductId,
+				pp.ProductId, pp.SalesLastSixMonthsValue,
 				prj.UserRole AS CreatedRole,
 				vEmployeeAll.Name as CreatedBy,
 				tmn.TerritoryName AS Territory,
@@ -1213,8 +1212,9 @@ AS
 				ddp.Honorarium,
 				ddp.NoofMonths AS NoOfInstallement,
 				ddp.MonthlyInstallments,
-				prj.ProjectDuration AS DASDuration,
+				ddp.DsDuration AS DASDuration,
 				prod.Product AS Product,
+				med.SalesShare AS TeamShare,
 				lastEmp.Name as LastApprovedBy ,
 				trans.DataEntryDateTime as LastApprovedOn,
 				ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
@@ -1234,6 +1234,7 @@ AS
 				DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
 			INNER JOIN 
 				vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
+			INNER JOIN				DAS_DD_ProjMedical  med On prj.ProjectId = med.ProjectId 
 			WHERE 
 				ddp.ProjectId IN (
 					SELECT 
@@ -1332,7 +1333,6 @@ AND trans.EmpId = @EmpId AND trans.FormId = 2 AND ddp.ProjectStatusId IN (3,8,9,
 
 END
 GO
-
 
 
 CREATE PROCEDURE DD_SP_InsertDASProject
@@ -2070,47 +2070,64 @@ GO
 CREATE PROCEDURE DD_SP_GETSINGLEUNDERPERFORMING
 AS
 BEGIN
+		SELECT DISTINCT
+		pr.ProjectId,    pr.TeamId,    t.Name AS TeamName,    pr.TerritoryId,    ter.TerritoryName,    pr.SPO_Name,    pr.CustomerCode,    pr.CustomerName,
+		pr.CustomerSpeciality,    pr.CustomerCity,    pro.ProductId,    pro.Units,    pro.Value,    das.Honorarium,    das.AcademicSpeciality,    pr.RequestCreatedOn ,
+		cm.Comment, emp.Name, cm.AddedOn
 	
-	SELECT 
-		pr.ProjectId, pr.TeamId,t.Name as TeamName, pr.TerritoryId,ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName,	pr.CustomerSpeciality, pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, 
-		das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn
-
-		FROM DAS_DD_Project pr
-		INNER JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
-		INNER JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
-		INNER JOIN SS_TEAM t ON pr.TeamId = t.TeamId
-		INNER JOIN tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
-		WHERE pr.ProjectId IN (
+	FROM    DAS_DD_Project pr
+		INNER JOIN     DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
+		INNER JOIN     DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
+		INNER JOIN     SS_TEAM t ON pr.TeamId = t.TeamId
+		INNER JOIN     tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
+		LEFT JOIN	   DAS_DD_InsertUnderperformingComment cm ON pr.ProjectId = cm.ProjectId
+		LEFT JOIN		vEmployeeAll emp ON cm.AddedBy = emp.EmpId
+	WHERE
+		pr.ProjectId IN (
 			SELECT pr.ProjectId
 			FROM DAS_DD_Project pr
 			INNER JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId 
 			WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
 			GROUP BY pr.ProjectId
-			HAVING COUNT(team.Fk_TeamId) = 1
+			HAVING COUNT(team.Fk_TeamId)  = 1
 		);
 END
 GO
 
-CREATE PROCEDURE DD_SP_GETMULTIUNDERPERFORMING
-AS
-BEGIN
-	SELECT 
-		pr.ProjectId, pr.TeamId,t.Name as TeamName, pr.TerritoryId,ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName,	pr.CustomerSpeciality, pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, 
-		das.Honorarium, das.AcademicSpeciality
 
-		FROM DAS_DD_Project pr
-		INNER JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
-		INNER JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
-		INNER JOIN SS_TEAM t ON pr.TeamId = t.TeamId
-		INNER JOIN tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
-		WHERE pr.ProjectId IN (
-			SELECT pr.ProjectId
-			FROM DAS_DD_Project pr
-			INNER JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId 
-			WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-			GROUP BY pr.ProjectId
-			HAVING COUNT(team.Fk_TeamId) > 1
-		);
+ALTER PROCEDURE DD_SP_GETMULTIUNDERPERFORMING
+AS
+BEGIN	
+		WITH ProjectDetails AS (
+			SELECT 
+				p.ProjectId,       p.TeamId,         t.Name as TeamName,         p.TerritoryId,         ter.TerritoryName,         p.SPO_Name,         p.CustomerCode, 
+				p.CustomerName, p.CustomerSpeciality,         p.CustomerCity,         pro.ProductId,         pro.Units, pro.Value, cm.Comment, emp.Name, cm.AddedOn ,
+				das.Honorarium,  das.AcademicSpeciality,       ROW_NUMBER() OVER (PARTITION BY p.ProjectId ORDER BY p.ProjectId) AS rn
+			FROM 
+				DAS_DD_Project p
+			LEFT JOIN         DAS_DD_ProjProduct pro ON p.ProjectId = pro.ProjectId
+			LEFT JOIN         DAS_DD_DASProject das ON p.ProjectId = das.ProjectId
+			LEFT JOIN         SS_TEAM t ON p.TeamId = t.TeamId
+			LEFT JOIN         tblTerritoryMasterNew ter ON p.TerritoryId = ter.TerritoryId
+			LEFT JOIN	   DAS_DD_InsertUnderperformingComment cm ON pro.ProjectId = cm.ProjectId
+			LEFT JOIN		vEmployeeAll emp ON cm.AddedBy = emp.EmpId
+			WHERE 
+				p.ProjectId IN (
+					SELECT pt.FK_DAS_DD_ProjectId
+					FROM  DAS_DD_ProjTeams pt
+					INNER JOIN                 DAS_DD_Project p ON p.ProjectId = pt.FK_DAS_DD_ProjectId
+					WHERE                 p.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+					GROUP BY                 pt.FK_DAS_DD_ProjectId
+					HAVING                 COUNT(pt.Fk_TeamId) > 1
+				)
+		)
+		SELECT 
+			ProjectId, TeamId,     TeamName,     TerritoryId,     TerritoryName,     SPO_Name,     CustomerCode,     CustomerName, 
+			CustomerSpeciality,     CustomerCity,     ProductId,     Units,     Value,     Honorarium,     AcademicSpeciality , Comment, Name, AddedOn 
+		FROM     ProjectDetails
+		WHERE     rn = 1
+		ORDER BY     ProjectId;
+
 END
 GO
 
