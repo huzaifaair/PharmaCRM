@@ -32,14 +32,14 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
 
 
         [HttpPost("GetDoctorRefusalListing")]
-        public IActionResult GetDoctorRefusalListing([FromBody]DoctorRefusalRequest request)
+        public async Task<IActionResult> GetDoctorRefusalListing([FromBody]DoctorRefusalRequest request)
         {
            
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
                 {
                     var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
                     var PORPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request,consentPolicy.Settings,PORPolicy.Settings);
+                    var result = await new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request,consentPolicy.Settings,PORPolicy.Settings);
                     var response = new
                     {
                         Result = result,
@@ -49,7 +49,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
         }
 
@@ -69,7 +69,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -90,7 +90,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -114,7 +114,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
           
         }
@@ -135,7 +135,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -162,7 +162,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -182,7 +182,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
         }
 
@@ -201,7 +201,26 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
             }
             else
             {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+        }
+
+        [HttpGet("getPORagainstDAS")]
+        public IActionResult getPORagainstDAS(int DasID)
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetListOfPORagainstDAS(DasID);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD_FOUND
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
             }
         }
 
