@@ -1550,9 +1550,9 @@ GO
 CREATE PROCEDURE DD_SP_GetDoctorsConsentRefusal
 AS
     BEGIN
-Select P.DASId, (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
-P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
-C.Refusal , C.AcknowledgedBy , C.AcknowledgedOn
+		Select P.DASId, (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
+		P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
+		C.Refusal ,(select Name from vEmployeeAll Where EmpId = C.AcknowledgedBy) as AcknowledgedBy , C.AcknowledgedOn
 
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
@@ -1571,9 +1571,9 @@ CREATE PROCEDURE DD_SP_GetApprovedDoctorsConsentRefusal
 	@userId INT
 AS
 BEGIN
-	Select P.DASId, (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
+		Select P.DASId,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
 		P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
-		C.Refusal , C.AcknowledgedBy , C.AcknowledgedOn
+		C.Refusal , (select Name from vEmployeeAll Where EmpId =  C.AcknowledgedBy) as AcknowledgedBy, C.AcknowledgedOn
 
 		FROM DAS_DD_DASProject AS P 
 		LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
@@ -1607,12 +1607,15 @@ AS
 BEGIN
 Select P.DASId,(select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
 P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
-C.Refusal , C.AcknowledgedBy , C.AcknowledgedOn
+C.Refusal ,(select Name from vEmployeeAll Where EmpId = C.AcknowledgedBy) as AcknowledgedBy , C.AcknowledgedOn
+
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+
 LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
 LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
+
 LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
 WHERE C.Refusal IS NOT NULL AND C.Refusal <> '' AND C.AcknowledgedBy IS NULL
 END
@@ -1625,7 +1628,7 @@ AS
 BEGIN
 Select P.DASId,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
 P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
-C.Refusal , C.AcknowledgedBy , C.AcknowledgedOn
+C.Refusal , (select Name from vEmployeeAll Where EmpId = C.AcknowledgedBy) as AcknowledgedBy , C.AcknowledgedOn
 
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
@@ -1711,7 +1714,8 @@ CREATE PROCEDURE DD_SP_DASVerificationListing
 AS
 BEGIN
 
-WITH LatestPOR AS (
+
+;WITH LatestPOR AS (
     SELECT 
         DAS_ID,
         EmpId,
@@ -1720,30 +1724,59 @@ WITH LatestPOR AS (
         ROW_NUMBER() OVER (PARTITION BY DAS_ID ORDER BY UploadedOn DESC) AS RowNum
     FROM DAS_DD_InsertProofOfReceipt
 )
-Select P.DASId,P.IsDASClosed as IsDasClosed, (Select Name From vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,DP.RequestCreatedOn as CreatedOn,DP.CustomerName,DP.CustomerCity, B.Brick , P.AcademicSpeciality,
- P.Honorarium, DP.TeamName, 
- (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) as SPO,
- (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) as DSM,
- (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'SM' AND Code = P.DASId AND FormId = 2)) as SM,
- (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'BUH' AND Code = P.DASId AND FormId = 2)) as BUH,
- (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamHead' AND Code = P.DASId AND FormId = 2)) as TeamHead,
- (Select Name From vEmployeeAll Where EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB Where EmpRole = 'TeamDirector' AND Code = P.DASId AND FormId = 2)) as TeamDirector,
-LatestPOR.UploadConsent,  (SELECT Name FROM vEmployeeAll WHERE EmpId = LatestPOR.EmpId ) AS uploadedBy, LatestPOR.UploadedOn, 
-    LatestPOR.UploadConsent AS digitalSignature,
- DV.VerificationDoneon, (Select Name From vEmployeeAll Where EmpId = DV.VerificationDoneby) as VerificationDoneby, DV.VerficationOutcome, DV.VerfierRemark, DV.NotToBeVerified,
-  (SELECT DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole = @LastRole AND Status = 3 AND FormId = 2)as DasApprovedDate,
-  (Select Count(UploadConsent) From DAS_DD_InsertConsentPolicy Where DAS_ID = P.DASId AND Refusal IS NULL) as UploadConsentCount
-
-FROM DAS_DD_DASProject AS P 
-LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-LEFT JOIN LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
-LEFT JOIN  DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
-LEFT JOIN  DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
-LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
-LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
-LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
+SELECT 
+    P.DASId,
+    P.IsDASClosed AS IsDasClosed,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy,
+    DP.RequestCreatedOn AS CreatedOn,
+    DP.CustomerName,
+    DP.CustomerCity, 
+    B.Brick, 
+    P.AcademicSpeciality,
+    P.Honorarium, 
+    DP.TeamName,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) AS SPO,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) AS DSM,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'SM' AND Code = P.DASId AND FormId = 2)) AS SM,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'BUH' AND Code = P.DASId AND FormId = 2)) AS BUH,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'TeamHead' AND Code = P.DASId AND FormId = 2)) AS TeamHead,
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'TeamDirector' AND Code = P.DASId AND FormId = 2)) AS TeamDirector,
+    (CONVERT(VARCHAR(10),(select count(*) UploadConset from DAS_DD_InsertProofOfReceipt where DAS_ID = P.DASId)) +' /'+  CONVERT(VARCHAR(10), p.NoofMonths ))as UploadConsent,
+	(SELECT Name FROM vEmployeeAll WHERE EmpId = LatestPOR.EmpId ) AS uploadedBy,
+    LatestPOR.UploadedOn, 
+	( 
+    CONVERT(VARCHAR(10), (select count(*) 
+                          from DAS_DD_InsertProofOfReceipt 
+                          where DAS_ID = P.DASId 
+                           AND UploadConsent IS NOT NULL)) 
+    + ' /' 
+    + CONVERT(VARCHAR(10), p.NoofMonths) 
+	) as digitalSignature,
+    DV.VerificationDoneon, 
+    (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = DV.VerificationDoneby) AS VerificationDoneby, 
+    DV.VerficationOutcome, 
+    DV.VerfierRemark, 
+    DV.NotToBeVerified,
+    (SELECT TOP 1 DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole ='DSM' AND Status = 3 AND FormId = 2) AS DasApprovedDate,
+    (SELECT COUNT(UploadConsent) FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = P.DASId AND Refusal IS NULL) AS UploadConsentCount
+FROM 
+    DAS_DD_DASProject AS P 
+LEFT JOIN 
+    DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+LEFT JOIN 
+    LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
+LEFT JOIN 
+    DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
+LEFT JOIN 
+    DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
+LEFT JOIN 
+    DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
+LEFT JOIN 
+    SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+LEFT JOIN 
+    SS_Brick AS B ON B.BrickID = R.BrickID
 WHERE 
-    P.DASId IN ( SELECT Code as DASID FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3  AND FormId = 2);
+    P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'DSM' AND Status = 3 AND FormId = 2);
 
 END
 GO
@@ -2640,10 +2673,22 @@ BEGIN
 
     END
 END
+GO;
+
+
+
+
+
+
+
+CREATE PROCEDURE DD_SP_GetPORByDASID
+	@DASID INT
+AS
+BEGIN
+	Select P.DASId,  C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,C.Refusal, C.UploadConsent
+
+FROM DAS_DD_DASProject AS P 
+LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+Where C.DAS_ID = @DASID
+END
 GO
-
-
-
-
-
-
