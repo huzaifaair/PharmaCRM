@@ -49,7 +49,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
         }
 
@@ -69,7 +69,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -90,7 +90,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -114,7 +114,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
           
         }
@@ -135,7 +135,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -162,7 +162,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
            
         }
@@ -182,7 +182,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
                 }
         }
 
@@ -201,7 +201,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
             }
             else
             {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
             }
         }
 
@@ -220,7 +220,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
             }
             else
             {
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
             }
         }
 
