@@ -32,7 +32,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             _logger = logger;
         }
 
-        public List<DoctorRefusalResponse> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy)
+        public async Task<List<DoctorRefusalResponse>> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy)
         {
             try
             {
@@ -41,11 +41,11 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
                 if (request.enRefusalType == enDAS_DD_DoctorRefusal.ProofOfReceipt)
                 {
-                    DoctorRefusalList = GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy);
+                    DoctorRefusalList = await GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy);
                 }
                 else if (request.enRefusalType == enDAS_DD_DoctorRefusal.DoctorConsent)
                 {
-                    DoctorRefusalList = GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy);
+                    DoctorRefusalList = await GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy);
                 }
                 _logger.LogInformation("get DoctorRefusal Method End");
                 return DoctorRefusalList;
@@ -56,7 +56,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private List<DoctorRefusalResponse> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
         {
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
             var _sp = string.Empty;
@@ -90,7 +90,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         }
                         cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
                             while (reader.Read())
                             {
@@ -115,7 +115,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
                 return DoctorRefusalList;
         }
-        private List<DoctorRefusalResponse> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
         {
 
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
@@ -149,7 +149,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     }
                     cmd.ExecuteNonQuery();
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         while (reader.Read())
                         {
@@ -390,7 +390,6 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
             return query.ToList();
         }
-
 
         public List<DASVerificationResponse> GetDASVerificationListing(DASVerificationFilterModel request, string policies)
         {
@@ -655,9 +654,48 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
 
             return result;
-
-
         }
+
+        public List<DasPORResponse> GetListOfPORagainstDAS(int DasId)
+        {
+            _logger.LogInformation("GetListOfLastSixMonthsProducts Method Start");
+
+            List<DasPORResponse> model = new List<DasPORResponse>();
+            var _sp = "DD_SP_GetPORByDASID";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    con.Open();
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@DASID", DasId);
+                    cmd.ExecuteNonQuery();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            DasPORResponse response = new DasPORResponse();
+                            response.DASID = (int?)reader["DasId"];
+                            response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
+                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                            response.DigitalSignature = reader["DigitalSignature"].ToString()!;
+                           model.Add(response);
+                        }
+                    }
+                }
+            }
+            foreach (var PORItems in model)
+            {
+                if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                {
+                    PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                }
+            }
+            return model;
+        }
+
 
         #region Models
 
@@ -839,6 +877,20 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     _ => 0 // Default value if month name doesn't match
                 };
             }
+        }
+
+        public class DasPORResponse
+        {
+            public int? DASID { get; set; } = null;
+            public string DASCreatedby { get; set; }
+            public string Honorarium { get; set; }
+            public string Doctor { get; set; }
+            public string Speciality { get; set; }
+            public string Brick { get; set; }
+            public string City { get; set; }
+            public string ResponsibleIndividualforProofofReceipt { get; set; }
+            public string CommentsofResponsibleIndividual { get; set; }
+            public string? DigitalSignature { get; set; } = null;
         }
         #endregion
     }

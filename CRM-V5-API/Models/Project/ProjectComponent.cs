@@ -733,8 +733,8 @@ namespace CRM_V5_API.Models.Project
 
                 int DASID = SaveAcademicAndBeneficiaries(con, projectId, project.ProjectStatusId, project.AcademicServices, project.Benificiaries, project);
 
-                if (project.VendorQuotations.Count() > 0)
-                    dc.SaveQuotationForWeb(project.VendorQuotations, DASID);
+                if (project.vendorQuotations.Count() > 0)
+                    dc.SaveQuotationForWeb(project.vendorQuotations, DASID);
 
 
                 if (project.MedicalStores.Count() > 0)
@@ -1159,7 +1159,7 @@ namespace CRM_V5_API.Models.Project
         public decimal? BudgetApprovedDAS { get; set; }
         public decimal? BudgetPendingDAS { get; set; }
         public CustomerDetailForCreateDASWeb CustomerDetail { get; set; }
-        public List<VendorQuotationForWeb> VendorQuotations { get; set; }
+        public List<VendorQuotationForWeb> vendorQuotations { get; set; }
         public AcademicService AcademicServices { get; set; }
         public Benificiary Benificiaries { get; set; }
         public List<ProjectMedicalStore> MedicalStores { get; set; }
