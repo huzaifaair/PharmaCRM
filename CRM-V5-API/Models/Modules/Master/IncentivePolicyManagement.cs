@@ -219,12 +219,19 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList, DataTable SPODiscountdataTable, DataRow AuditTrail, string Compcode, string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList, DataTable SPODiscountdataTable, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsSPODiscount = new DataSet("ds");
             dsSPODiscount.Tables.Add(SPODiscountdataTable);
             dsSPODiscount.Tables[0].TableName = "tblIncentivePolicyEmployeeTypeDiscountDetailNew";
             string DiscountXML = dsSPODiscount.GetXml();
+
+            DataSet dsGeneral = new DataSet("ds");
+            dsGeneral.Tables.Add(GeneraldataTable);
+            dsGeneral.Tables[0].TableName = "tblIncentivePolicyAchievementDetailNew";
+            string AchievementXML = dsGeneral.GetXml();
+
+
 
             Message = "";
             int recordsAffected = 0;
@@ -282,6 +289,7 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
                             new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
                             new SqlParameter("@DiscountXML", DiscountXML),
+                            new SqlParameter("@AchievementXML", AchievementXML),
                             new SqlParameter("@AttachmentFileName", AttachmentFileName),
                             new SqlParameter("@Message", SqlDbType.NVarChar,1000)
                          }
@@ -1098,6 +1106,31 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
         }
+        public class EmployeeAchievementModelSPO
+        {
+            public string? Compcode { get; set; }
+            public string? EmployeeRole { get; set; }
+            public string? FiscalYearCode { get; set; }
+            public string? FiscalYearFromDate { get; set; }
+            public string? FiscalYearToDate { get; set; }
+            public int DID { get; set; }
+            public int MasterID { get; set; }
+            public decimal AchievementFrom { get; set; }
+            public decimal AchievementTo { get; set; }
+            public decimal Amount { get; set; }
+            public decimal MinAchievement { get; set; }
+            public string? DelFlag { get; set; }
+            public int CCmy3 { get; set; }
+
+            public string? CCmy3Value { get; set; }
+
+
+
+
+        }
+
+
+
         public class EmployeeAchievementModelSM
         {
             public string? Compcode { get; set; }
@@ -1159,6 +1192,7 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             public List<EmployeeTypeModel> EmployeeTypeList { get; set; }
             public List<EmployeeTypeDiscountModel> EmployeeTypeDiscountList { get; set; }
+            public List<EmployeeAchievementModelSPO> EmployeeAchievementListSPO { get; set; }
         }
         public class SaveSPOEmployeeTypeDiscountDataResponse
         {
@@ -1174,6 +1208,11 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             public APIResponse Response { get; set; }
             public List<EmployeeAchievementModelSM> EmployeeAchievementListSM { get; set; }
+        }
+        public class SaveSPOEmployeeAchievementListDataResponse
+        {
+            public APIResponse Response { get; set; }
+            public List<EmployeeAchievementModelSPO> EmployeeAchievementListSPO { get; set; }
         }
 
     }

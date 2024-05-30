@@ -19,6 +19,7 @@ using static System.Net.Mime.MediaTypeNames;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Models.VendorQuotations;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -35,7 +36,7 @@ namespace CRM_V5_API.Models.DAS
             dataService.BeginProcess(connectionString);
         }
 
-        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role)
+        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role, int empId)
         {
             string storedProcedureName = "DD_SP_InsertDASProject";
             int dasId = 0;
@@ -122,6 +123,8 @@ namespace CRM_V5_API.Models.DAS
 
                 if (request.Quotations.Count > 0)
                     SaveQuotations(request.Quotations, dasId);
+
+                ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                 request.DasId = dasId;
                 return request;
             }
@@ -257,7 +260,7 @@ namespace CRM_V5_API.Models.DAS
                         }
                         foreach (var item in dasList)
                         {
-                            var quotation = vendorQuotation.GetVendorQuotationsByDasId(item.DasId);
+                            var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
                             if (quotation.Count > 0)
                             {
                                 item.Quotations = quotation.Select(x => new Quotation
@@ -425,6 +428,31 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
+        public void SaveQuotationForWeb(List<VendorQuotationForWeb> quotations, int id)
+        {
+            foreach (VendorQuotationForWeb quotation in quotations)
+            {
+                var file = FileHelper.SaveImageWeb(quotation.File);
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
+                        cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
+                        cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
+                        cmd.Parameters.AddWithValue("@FilePath", file);
+                        cmd.Parameters.AddWithValue("@DASId", id);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                    con.Close();
+                }
+            }
+        }
+
 
         public int ApproveDASStatusByRole(string role)
         {
@@ -492,7 +520,11 @@ namespace CRM_V5_API.Models.DAS
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
+                int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
+
                 cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
+                cmd.Parameters.AddWithValue("@statusId", statusId);
+
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -505,7 +537,7 @@ namespace CRM_V5_API.Models.DAS
                             das.ProjectId = reader.TryGetValue<int>("ProjectId");
                             das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                             das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
+                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
                             das.TerritoryName = reader.TryGetValue<string>("Territory");
@@ -513,8 +545,10 @@ namespace CRM_V5_API.Models.DAS
                             das.Doctor = reader.TryGetValue<string>("Doctor");
                             das.City = reader.TryGetValue<string>("City");
                             das.AcademicService = reader.TryGetValue<string>("AcademicService");
+                            das.SalesExpected = reader.TryGetValue<decimal>("SalesLastSixMonthsValue");
                             das.NoOfInstallement = reader.TryGetValue<int>("NoOfInstallement");
                             das.MonthlyInstallments = reader.TryGetValue<decimal>("MonthlyInstallments");
+                            das.TeamShare = reader.TryGetValue<decimal>("TeamShare");
                             das.DASDuration = reader.TryGetValue<int>("DASDuration");
                             das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
@@ -554,39 +588,77 @@ namespace CRM_V5_API.Models.DAS
 
             return dasList;
         }
+        public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
+        {
+            int loggedInRoleIndex = roles.FindIndex(role => role.Role.Equals(loggedInRole, StringComparison.OrdinalIgnoreCase));
+
+            if (loggedInRoleIndex != -1)
+            {
+                for (int i = loggedInRoleIndex + 1; i < roles.Count; i++)
+                {
+                    if (roles[i].RoleVal)
+                    {
+                        return roles[i].Role;
+                    }
+                }
+            }
+
+            return null; // Return null or a default value if no next true role is found
+        }
+
 
         public List<GET_DAS_DD_FilterDAS> DasApprovedOrReject(List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
         {
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                int ProjectStatusId;
+                int ProjectStatusId = 0;
                 string _sp = "ApprovedOrReject_DAS_SP_ForWEB";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
+
                 foreach (var item in approvedOrRejectForWeb)
                 {
                     cmd.Parameters.AddWithValue("@DasId", item.DasId);
                     cmd.Parameters.AddWithValue("@EmpId", item.EmpId);
+
+                    var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                    var lastRole = AcknowledgementDoctorRefusalComponent.GetLastTrueRole(policies.Settings);
+                    var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
                     if (item.IsApproved)
                     {
-                        ProjectStatusId = ApproveDASStatusByRole(item.CreaterRole);
+                        if (lastRole == item.CreaterRole)
+                        {                            
+                            ProjectStatusId = (int)enProjectStatus.Approved;
+                        }
+                        else
+                        {
+                            var nextTrueRole = GetNextTrueRoleAfterLoggedInRole(IsMatch, item.CreaterRole);
+                            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+                            {
+                                var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                                ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
+                            }                                                      
+                        }
                     }
                     else
                     {
                         ProjectStatusId = RejectDASStatusByRole(item.CreaterRole);
                     }
+                   
                     cmd.Parameters.AddWithValue("@ProjectStatus", ProjectStatusId);
                     cmd.Parameters.AddWithValue("@EmpRole", item.CreaterRole);
                     con.Open();
                     int id = Convert.ToInt32(cmd.ExecuteScalar());
+                    ProjectComponent.EntryLogs(item.DasId,item.EmpId, ProjectStatusId,item.CreaterRole);
                 }
                 dasList = GetFilterationDAS(approvedOrRejectForWeb[0].enDASFilter, approvedOrRejectForWeb[0].CreaterRole);
 
             }
             return dasList;
         }
+
         public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
         {
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
@@ -598,25 +670,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
-                if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
-                {
-                    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    ProjectStatusIds = AccProjectStatusId.ToString() + "," + RejProjectStatusId.ToString();
-                }
-                else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
-                {
-                    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    ProjectStatusIds = AccProjectStatusId.ToString();
-                }
-                else
-                {
-                    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                    ProjectStatusIds = RejProjectStatusId.ToString();
-                }
-                cmd.Parameters.AddWithValue("@ProjectStatusIds", ProjectStatusIds);
-                cmd.Parameters.AddWithValue("@FromDate", dD_DAS_Filters_ApprovedOrReject.FromDate);
-                cmd.Parameters.AddWithValue("@ToDate", dD_DAS_Filters_ApprovedOrReject.ToDate);
+                
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -680,11 +734,11 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
-            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("All"))
+            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
-                dasList = dasList.Where(i => i.TeamId == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
+                dasList = dasList.Where(i => i.Team == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
             }
-            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("All"))
+            if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("A"))
             {
                 dasList = dasList.Where(i => i.TerritoryId == dD_DAS_Filters_ApprovedOrReject.TerritoryId).ToList();
             }
@@ -702,6 +756,19 @@ namespace CRM_V5_API.Models.DAS
                 {
                     dasList = dasList.Where(i => i.Honorarium < Convert.ToDecimal(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs)).ToList();
                 }
+            }
+
+            if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
+            {
+                dasList = dasList;
+            }
+            else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
+            {
+                dasList = dasList.Where(x => x.ApprovalStatus  == enProjectStatus.Approved).ToList();
+            }
+            else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Rejected")
+            {
+                dasList = dasList.Where(x => x.ApprovalStatus == enProjectStatus.RejectBySM || x.ApprovalStatus == enProjectStatus.RejectByBUH || x.ApprovalStatus == enProjectStatus.RejectByDSM || x.ApprovalStatus == enProjectStatus.RejectByTH || x.ApprovalStatus == enProjectStatus.RejectByPM || x.ApprovalStatus == enProjectStatus.RejectByTD).ToList();
             }
             return dasList;
         }
@@ -857,7 +924,7 @@ namespace CRM_V5_API.Models.DAS
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT pr.ProjectId FROM DAS_DD_Project pr LEFT JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId WHERE das.ProjectId IS NULL AND pr.ProjectStatusId = 3 AND pr.CreatedBy = @CreatedBy";
+                string _sp = "SELECT p.projectId FROM DAS_DD_Project p WHERE p.ProjectStatusId = 3 AND p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId);";
 
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
@@ -993,7 +1060,7 @@ namespace CRM_V5_API.Models.DAS
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
-        public string TeamShare { get; set; } = string.Empty;
+        public decimal TeamShare { get; set; } = 0.0M;
         public string CreaterEmployeeStatus { get; set; }
         public enProjectStatus ApprovalStatus { get; set; }
         public string CreatedRole { get; set; } = string.Empty;
@@ -1011,8 +1078,9 @@ namespace CRM_V5_API.Models.DAS
         public decimal? AvgSales6Months { get; set; }
         public decimal? AvgSalesperMonthMonths { get; set; }
         public decimal? SalesTargetPerMonth { get; set; } = 0;
+        public decimal? SalesExpected { get; set; } = 0;
         public string LastApprovedBy { get; set; }
-        public DateTime LastApprovedOn { get; set; }
+        public DateTime LastApprovedOn { get; set; }        
     }
 
     public class GET_DAS_DD_UserWise

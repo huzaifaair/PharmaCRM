@@ -1,10 +1,14 @@
 ﻿using CRM_V5_API.Helper;
+using CRM_V5_API.Models.Product;
+using CRM_V5_API.Models.Project;
 using Microsoft.Extensions.Azure;
 using Org.BouncyCastle.Bcpg.OpenPgp;
+using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
 using System.Text.Json;
+using System.Xml.Linq;
 
 namespace CRM_V5_API.Models.UnderPerformingDASComponent
 {
@@ -76,35 +80,72 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                     {
                         while (reader.Read())
                         {
-                            UNDERPERFORMING_DAS_SINGLE data = new UNDERPERFORMING_DAS_SINGLE();
-                            data.ProjectID = reader.TryGetValue<int>("ProjectId");
-                            data.TeamId = reader.TryGetValue<int>("TeamId");
-                            data.TeamName = reader.TryGetValue<string>("TeamName");
-                            data.TerritoryId = reader.TryGetValue<int>("TerritoryId");
-                            data.TerritoryName = reader.TryGetValue<string>("TerritoryName");
-                            data.CurrentSPO = reader.TryGetValue<string>("SPO_Name");
-                            data.CustomerCode = reader.TryGetValue<string>("CustomerCode");
-                            data.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            data.Speciality = reader.TryGetValue<string>("CustomerSpeciality");
-                            data.City = reader.TryGetValue<string>("CustomerCity");
-                            data.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                            data.AcademicService = reader.TryGetValue<string>("AcademicSpeciality");
-                            data.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
-                            data.TotalSalesTarget = getTotalSalesTarget(data.ProjectID);
-                            data.DurationPassed = getDurationPassed(data.CreatedOn);
-                            data.SalesAchieved = 0.0M;
+                            int projectId = reader.TryGetValue<int>("ProjectId");
+                            var data = underperformind_data.FirstOrDefault(p => p.ProjectID == projectId);
+                            if (data == null)
+                            {
+                                data = new UNDERPERFORMING_DAS_SINGLE
+                                {
+                                    ProjectID = projectId,
+                                    TeamId = reader.TryGetValue<int>("TeamId"),
+                                    TeamName = reader.TryGetValue<string>("TeamName"),
+                                    TerritoryId = reader.TryGetValue<int>("TerritoryId"),
+                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                    CurrentSPO = reader.TryGetValue<string>("SPO_Name"),
+                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
+                                    AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
+                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    TotalSalesTarget = getTotalSalesTarget(projectId),
+                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
+                                    SalesAchieved = 0.0M,
+                                    Comments = new List<CommentList>()
+                                };
+                                underperformind_data.Add(data);
+                            }
 
-                            underperformind_data.Add(data);
+                            int commentId = reader.TryGetValue<int>("Id");
+                            var comment = data.Comments.FirstOrDefault (c => c.Id == commentId);
+                            if (comment == null)
+                            {
+                                comment = new CommentList
+                                {
+                                    Id = commentId,
+                                    Comment = reader.TryGetValue<string>("Comment"),
+                                    AddedBy = reader.TryGetValue<string>("Name"),
+                                    AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
+                                    Replies = new List<ReplyList>()
+                                };
+                                data.Comments.Add(comment);
+                            }
+
+                            int replyCommentId = reader.TryGetValue<int>("ReplyId");
+                            if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
+                            {
+                                var reply = new ReplyList
+                                {
+                                    Id = replyCommentId,
+                                    Comment = reader.TryGetValue<string>("ReplyComment"),
+                                    AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
+                                    AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn")
+                                };
+                                comment.Replies.Add(reply);
+                            }
                         }
                     }
                 }
             }
             return underperformind_data;
         }
+
         public List<UNDERPERFORMING_DAS_SINGLE> GetMultipleUnderperformingDAS()
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "DD_SP_GETMULTIUNDERPERFORMING";
@@ -116,34 +157,71 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                     {
                         while (reader.Read())
                         {
-                            UNDERPERFORMING_DAS_SINGLE data = new UNDERPERFORMING_DAS_SINGLE();
-                            data.ProjectID = reader.TryGetValue<int>("ProjectId");
-                            data.TeamId = reader.TryGetValue<int>("TeamId");
-                            data.TeamName = reader.TryGetValue<string>("TeamName");
-                            data.TerritoryId = reader.TryGetValue<int>("TerritoryId");
-                            data.TerritoryName = reader.TryGetValue<string>("TerritoryName");
-                            data.CurrentSPO = reader.TryGetValue<string>("SPO_Name");
-                            data.CustomerCode = reader.TryGetValue<string>("CustomerCode");
-                            data.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            data.Speciality = reader.TryGetValue<string>("CustomerSpeciality");
-                            data.City = reader.TryGetValue<string>("CustomerCity");
-                            data.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                            data.AcademicService = reader.TryGetValue<string>("AcademicSpeciality");
-                            data.TeamShare = string.Empty;
-                            data.TotalSalesTarget = getTotalSalesTarget(data.ProjectID);
-                            data.DurationPassed = getDurationPassed(data.CreatedOn);
-                            data.SalesAchieved = 0.0M;
+                            int projectId = reader.TryGetValue<int>("ProjectId");
+                            var singleTeamdata = underperformind_data.FirstOrDefault(p => p.ProjectID == projectId);
 
+                            if (singleTeamdata == null)
+                            {
+                                singleTeamdata = new UNDERPERFORMING_DAS_SINGLE
+                                {
+                                    ProjectID = projectId,
+                                    TeamId = reader.TryGetValue<int>("TeamId"),
+                                    TeamName = reader.TryGetValue<string>("TeamName"),
+                                    TerritoryId = reader.TryGetValue<int>("TerritoryId"),
+                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                    CurrentSPO = reader.TryGetValue<string>("SPO_Name"),
+                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
+                                    AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
+                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    TeamShare = string.Empty,
+                                    TotalSalesTarget = getTotalSalesTarget(projectId),
+                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
+                                    SalesAchieved = 0.0M,
+                                    Comments = new List<CommentList>()
+                                };
+                                underperformind_data.Add(singleTeamdata);
+                            }
 
-                            underperformind_data.Add(data);
+                            int commentId = reader.TryGetValue<int>("Id");
+                            var comment = singleTeamdata.Comments.FirstOrDefault(c => c.Id == commentId);
+                            if (comment == null)
+                            {
+                                comment = new CommentList
+                                {
+                                    Id = commentId,
+                                    Comment = reader.TryGetValue<string>("Comment"),
+                                    AddedBy = reader.TryGetValue<string>("Name"),
+                                    AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
+                                    Replies = new List<ReplyList>()
+                                };
+                                singleTeamdata.Comments.Add(comment);
+                            }
+
+                            int replyCommentId = reader.TryGetValue<int>("ReplyCommentId");
+                            if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
+                            {
+                                var reply = new ReplyList
+                                {
+                                    Id = replyCommentId,
+                                    Comment = reader.TryGetValue<string>("ReplyComment"),
+                                    AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
+                                    AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn")
+                                };
+                                comment.Replies.Add(reply);
+                            }
                         }
                     }
                 }
             }
+
             return underperformind_data;
         }
 
-        public InsertComment InsertComment(InsertComment request,int empId, string userRole)
+        public InsertComment InsertComment(InsertComment request, int empId, string userRole)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -165,7 +243,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             return request;
         }
 
-        public UpdateComment UpdateComment(int Id, string comment, string role , int empId)
+        public UpdateComment UpdateComment(int Id, string comment, string role, int empId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             UpdateComment request = new UpdateComment();
@@ -180,7 +258,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                 cmd.Parameters.AddWithValue("@AddedBy", role);
                 cmd.Parameters.AddWithValue("@UserRole", empId);
                 cmd.Parameters.AddWithValue("@Id", Id);
-                
+
                 cmd.ExecuteNonQuery();
                 request.Id = Id;
                 request.Comment = comment;
@@ -220,7 +298,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                 {
                     totalSalesTarget = reader.TryGetValue<decimal>("Value");
                 }
-            }            
+            }
             return totalSalesTarget;
         }
 
@@ -230,8 +308,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             TimeSpan duration = currentDate - createdDate;
             int totalDaysInYear = 365;
             decimal durationPercentage = (decimal)duration.TotalDays / totalDaysInYear * 100;
-            
-            string formattedPercentage = $"{durationPercentage:F0} %"; 
+
+            string formattedPercentage = $"{durationPercentage:F0} %";
 
             return formattedPercentage;
         }
@@ -286,6 +364,24 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public string DurationPassed { get; set; }
         public decimal SalesAchieved { get; set; }
         public string TeamShare { get; set; }
+        public List<CommentList> Comments { get; set; } = new List<CommentList>();
+    }
+
+    public class CommentList
+    {
+        public int Id { get; set; }
+        public string Comment { get; set; }
+        public string AddedBy { get; set; }
+        public DateTime AddedOn { get; set; }
+        public List<ReplyList> Replies { get; set; } = new List<ReplyList>();
+
+    }
+    public class ReplyList
+    {
+        public int Id { get; set; }
+        public string Comment { get; set; }
+        public string AddedBy { get; set; }
+        public DateTime AddedOn { get; set; }
     }
 
     public class InsertComment

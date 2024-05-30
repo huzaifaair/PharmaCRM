@@ -9,8 +9,11 @@ using Newtonsoft.Json.Linq;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Drawing;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 {
@@ -29,7 +32,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             _logger = logger;
         }
 
-        public List<DoctorRefusalResponse> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy)
+        public async Task<List<DoctorRefusalResponse>> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy)
         {
             try
             {
@@ -38,11 +41,11 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
                 if (request.enRefusalType == enDAS_DD_DoctorRefusal.ProofOfReceipt)
                 {
-                    DoctorRefusalList = GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy);
+                    DoctorRefusalList = await GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy);
                 }
                 else if (request.enRefusalType == enDAS_DD_DoctorRefusal.DoctorConsent)
                 {
-                    DoctorRefusalList = GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy);
+                    DoctorRefusalList = await GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy);
                 }
                 _logger.LogInformation("get DoctorRefusal Method End");
                 return DoctorRefusalList;
@@ -53,7 +56,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private List<DoctorRefusalResponse> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
         {
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
             var _sp = string.Empty;
@@ -87,7 +90,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         }
                         cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
                             while (reader.Read())
                             {
@@ -112,7 +115,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
                 return DoctorRefusalList;
         }
-        private List<DoctorRefusalResponse> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
         {
 
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
@@ -146,7 +149,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     }
                     cmd.ExecuteNonQuery();
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         while (reader.Read())
                         {
@@ -350,7 +353,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
         private List<ClosingApprovedDASResponse> FilteredResponseList(List<ClosingApprovedDASResponse> responses, ClosingApprovedDASFilterModel filter) {
             var query = responses.AsQueryable();
-
+            if (filter.DasId > 0)
+            {
+                query = query.Where(r => r.DASId == filter.DasId);
+            }
             if (!string.IsNullOrEmpty(filter.Team))
             {
                 query = query.Where(r => r.Team == filter.Team);
@@ -384,7 +390,6 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
             return query.ToList();
         }
-
 
         public List<DASVerificationResponse> GetDASVerificationListing(DASVerificationFilterModel request, string policies)
         {
@@ -473,7 +478,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private string GetLastTrueRole(string json)
+        public static string GetLastTrueRole(string json)
         {
             JObject settingsObject = JObject.Parse(json);
             JArray rolesArray = (JArray)settingsObject["Role"];
@@ -572,6 +577,126 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             { "Supervisor", role }
         };
         }
+
+        public List<LastSixMonthsProduct> GetListOfLastSixMonthsProducts(int DasId) {
+            _logger.LogInformation("GetListOfLastSixMonthsProducts Method Start");
+
+            List<LastSixMonthsProduct> lastSixMonthsProduct = new List<LastSixMonthsProduct>();
+            List<ProductData> products = new List<ProductData>();
+            var lastmonths = GetMonthValues(DasId);
+            var _sp = "DD_SP_GetProductDataForLastSixMonths";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    con.Open();
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@DASID", DasId);
+                    cmd.ExecuteNonQuery();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            ProductData model = new ProductData();
+                            model.ProductID = reader["ProductID"].ToString();
+                            model.FiscalYearFromDate = (DateTime)reader["FiscalYearFromDate"];
+                            model.FiscalYearToDate = (DateTime)reader["FiscalYearToDate"];
+                            model.JanTP = (decimal)reader["JanTP"];
+                            model.FebTP = (decimal)reader["FebTP"];
+                            model.MarTP = (decimal)reader["MarTP"];
+                            model.AprTP = (decimal)reader["AprTP"];
+                            model.MayTP = (decimal)reader["MayTP"];
+                            model.JunTP = (decimal)reader["JunTP"];
+                            model.JulTP = (decimal)reader["JulTP"];
+                            model.AugTP = (decimal)reader["AugTP"];
+                            model.SepTP = (decimal)reader["SepTP"];
+                            model.OctTP = (decimal)reader["OctTP"];
+                            model.NovTP = (decimal)reader["NovTP"];
+                            model.DecTP = (decimal)reader["DecTP"];
+                            products.Add(model);
+                        }
+                    }
+                }
+            }
+
+            foreach (var monthData in lastmonths)
+            {
+                decimal sum = products.Sum(p => p.GetSumForMonth(monthData.MonthName));
+                LastSixMonthsProduct model = new LastSixMonthsProduct();
+                model.Months = sum;
+                lastSixMonthsProduct.Add(model);
+            }
+            return lastSixMonthsProduct;
+        }
+
+        private List<LastSixMonthsData> GetMonthValues(int DAS_Id) {
+
+            List<LastSixMonthsData> result = new List<LastSixMonthsData>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand command = new SqlCommand("DD_SP_GetLastSixMonthsForDAS", connection);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@DAS_Id", DAS_Id);
+
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    LastSixMonthsData data = new LastSixMonthsData();
+                    data.MonthName = reader["MonthName"].ToString();
+                    data.Year = reader["Year"] != DBNull.Value ? (int)reader["Year"] : 0;
+                    result.Add(data);
+                }
+                reader.Close();
+            }
+
+            return result;
+        }
+
+        public List<DasPORResponse> GetListOfPORagainstDAS(int DasId)
+        {
+            _logger.LogInformation("GetListOfLastSixMonthsProducts Method Start");
+
+            List<DasPORResponse> model = new List<DasPORResponse>();
+            var _sp = "DD_SP_GetPORByDASID";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                {
+                    con.Open();
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@DASID", DasId);
+                    cmd.ExecuteNonQuery();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            DasPORResponse response = new DasPORResponse();
+                            response.DASID = (int?)reader["DasId"];
+                            response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
+                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                            response.DigitalSignature = reader["DigitalSignature"].ToString()!;
+                           model.Add(response);
+                        }
+                    }
+                }
+            }
+            foreach (var PORItems in model)
+            {
+                if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                {
+                    PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                }
+            }
+            return model;
+        }
+
+
         #region Models
 
         public class DoctorRefusalRequest
@@ -606,6 +731,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         public class ClosingApprovedDASFilterModel
         {
             public enDAS_DD_ClosingDAS closingFilter { get; set; }
+            public int? DasId { get; set; } = 0;
             public string? Team { get; set; } = string.Empty;
             public string? Territory { get; set; } = string.Empty;
             public string? Customer { get; set; } = string.Empty;
@@ -700,6 +826,71 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public bool NotToBeVerified { get; set; } = false;
             public DateTime VerificationDoneon { get; set; }
             public int VerificationDoneby { get; set; }
+        }
+
+        public class LastSixMonthsProduct
+        {
+            public decimal Months { get; set; }
+
+        }
+        public class LastSixMonthsData
+        {
+            public string MonthName { get; set; }
+            public int Year { get; set; }
+        }
+
+        public class ProductData
+        {
+            public string ProductID { get; set; }
+            public DateTime FiscalYearFromDate { get; set; }
+            public DateTime FiscalYearToDate { get; set; }
+            public decimal JanTP { get; set; }
+            public decimal FebTP { get; set; }
+            public decimal MarTP { get; set; }
+            public decimal AprTP { get; set; }
+            public decimal MayTP { get; set; }
+            public decimal JunTP { get; set; }
+            public decimal JulTP { get; set; }
+            public decimal AugTP { get; set; }
+            public decimal SepTP { get; set; }
+            public decimal OctTP { get; set; }
+            public decimal NovTP { get; set; }
+            public decimal DecTP { get; set; }
+
+            public decimal GetSumForMonth(string month)
+            {
+                // Use switch case to get the sum for the corresponding month
+                return month.ToLower() switch
+                {
+                    "january" => JanTP,
+                    "february" => FebTP,
+                    "march" => MarTP,
+                    "april" => AprTP,
+                    "may" => MayTP,
+                    "june" => JunTP,
+                    "july" => JulTP,
+                    "august" => AugTP,
+                    "september" => SepTP,
+                    "october" => OctTP,
+                    "november" => NovTP,
+                    "december" => DecTP,
+                    _ => 0 // Default value if month name doesn't match
+                };
+            }
+        }
+
+        public class DasPORResponse
+        {
+            public int? DASID { get; set; } = null;
+            public string DASCreatedby { get; set; }
+            public string Honorarium { get; set; }
+            public string Doctor { get; set; }
+            public string Speciality { get; set; }
+            public string Brick { get; set; }
+            public string City { get; set; }
+            public string ResponsibleIndividualforProofofReceipt { get; set; }
+            public string CommentsofResponsibleIndividual { get; set; }
+            public string? DigitalSignature { get; set; } = null;
         }
         #endregion
     }

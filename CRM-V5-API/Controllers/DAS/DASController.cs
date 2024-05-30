@@ -32,9 +32,10 @@ public class DASController : ControllerBase
         var data = _tokenService.GetUserData();
         var role = data.UserRole;
         var teamId = data.TeamId;
+        var empId = data.EmployeeId;
         request.TeamId = teamId;
 
-        var createProject = new DASComponent(_configuration).CreateDAS(request, role);
+        var createProject = new DASComponent(_configuration).CreateDAS(request, role, empId);
         if (createProject != null)
             return Ok(new
             {
@@ -280,7 +281,7 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
-    [HttpGet("DasUserWiseApprovedOrRejectForWeb")]
+    [HttpPost("DasUserWiseApprovedOrRejectForWeb")]
     public IActionResult DasUserWiseApprovedOrRejectForWeb([FromBody] DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
     {
         DASComponent dasComp = new DASComponent(_configuration);
