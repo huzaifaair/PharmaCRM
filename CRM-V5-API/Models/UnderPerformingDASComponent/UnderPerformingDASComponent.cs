@@ -69,7 +69,6 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
-
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "DD_SP_GETSINGLEUNDERPERFORMING";
@@ -82,11 +81,10 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                         while (reader.Read())
                         {
                             int projectId = reader.TryGetValue<int>("ProjectId");
-                            var singleTeamdata = underperformind_data.FirstOrDefault(p => p.ProjectID == projectId);
-
-                            if (singleTeamdata == null)
+                            var data = underperformind_data.FirstOrDefault(p => p.ProjectID == projectId);
+                            if (data == null)
                             {
-                                UNDERPERFORMING_DAS_SINGLE data = new UNDERPERFORMING_DAS_SINGLE
+                                data = new UNDERPERFORMING_DAS_SINGLE
                                 {
                                     ProjectID = projectId,
                                     TeamId = reader.TryGetValue<int>("TeamId"),
@@ -107,36 +105,39 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Comments = new List<CommentList>()
                                 };
                                 underperformind_data.Add(data);
-                                singleTeamdata = data;
                             }
-                            CommentList comment = new CommentList
+
+                            int commentId = reader.TryGetValue<int>("Id");
+                            var comment = data.Comments.FirstOrDefault (c => c.Id == commentId);
+                            if (comment == null)
                             {
-                                Id = reader.TryGetValue<int>("Id"),
-                                Comment = reader.TryGetValue<string>("Comment"),
-                                AddedBy = reader.TryGetValue<string>("Name"),
-                                AddedOn = reader.TryGetValue<DateTime>("AddedOn")
-                            };
-                            
+                                comment = new CommentList
+                                {
+                                    Id = commentId,
+                                    Comment = reader.TryGetValue<string>("Comment"),
+                                    AddedBy = reader.TryGetValue<string>("Name"),
+                                    AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
+                                    Replies = new List<ReplyList>()
+                                };
+                                data.Comments.Add(comment);
+                            }
+
                             int replyCommentId = reader.TryGetValue<int>("ReplyId");
-                            if (replyCommentId > 0)
+                            if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
                             {
                                 var reply = new ReplyList
                                 {
-                                    Id = reader.TryGetValue<int>("ReplyId"),
+                                    Id = replyCommentId,
                                     Comment = reader.TryGetValue<string>("ReplyComment"),
                                     AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
                                     AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn")
                                 };
                                 comment.Replies.Add(reply);
                             }
-
-                            singleTeamdata.Comments.Add(comment);
-
                         }
                     }
                 }
             }
-
             return underperformind_data;
         }
 
@@ -161,7 +162,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
 
                             if (singleTeamdata == null)
                             {
-                                UNDERPERFORMING_DAS_SINGLE data = new UNDERPERFORMING_DAS_SINGLE
+                                singleTeamdata = new UNDERPERFORMING_DAS_SINGLE
                                 {
                                     ProjectID = projectId,
                                     TeamId = reader.TryGetValue<int>("TeamId"),
@@ -182,25 +183,30 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     SalesAchieved = 0.0M,
                                     Comments = new List<CommentList>()
                                 };
-                                underperformind_data.Add(data);
-                                singleTeamdata = data;
+                                underperformind_data.Add(singleTeamdata);
                             }
-                            CommentList comment = new CommentList
-                            {
-                                Id = reader.TryGetValue<int>("Id"),
-                                Comment = reader.TryGetValue<string>("Comment"),
-                                AddedBy = reader.TryGetValue<string>("Name"),
-                                AddedOn = reader.TryGetValue<DateTime>("AddedOn")
-                            };
 
-                            singleTeamdata.Comments.Add(comment);
-                            
+                            int commentId = reader.TryGetValue<int>("Id");
+                            var comment = singleTeamdata.Comments.FirstOrDefault(c => c.Id == commentId);
+                            if (comment == null)
+                            {
+                                comment = new CommentList
+                                {
+                                    Id = commentId,
+                                    Comment = reader.TryGetValue<string>("Comment"),
+                                    AddedBy = reader.TryGetValue<string>("Name"),
+                                    AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
+                                    Replies = new List<ReplyList>()
+                                };
+                                singleTeamdata.Comments.Add(comment);
+                            }
+
                             int replyCommentId = reader.TryGetValue<int>("ReplyCommentId");
-                            if (replyCommentId > 0)
+                            if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
                             {
                                 var reply = new ReplyList
                                 {
-                                    Id = reader.TryGetValue<int>("ReplyCommentId"),
+                                    Id = replyCommentId,
                                     Comment = reader.TryGetValue<string>("ReplyComment"),
                                     AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
                                     AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn")
