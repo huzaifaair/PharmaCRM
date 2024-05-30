@@ -171,12 +171,12 @@ namespace CRM_V5_API.Models.POR
                 }
             }
         }
-        
+
         public List<UploadedPORData> GetProofOfReceiptData(int type)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
-            string query = string.Empty;            
+            string query = string.Empty;
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -213,7 +213,7 @@ namespace CRM_V5_API.Models.POR
                                 pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
                             }
                             else if (type == (int)enPORType.RefusedPOR)
-                            {                                
+                            {
                                 pendingData.Refusal = reader.TryGetValue<string>("Proof");
                             }
 
@@ -224,149 +224,13 @@ namespace CRM_V5_API.Models.POR
             }
             return pendingSinglePORs;
         }
-        public async Task<List<pendingPORData>> GetPORGreaterAmount(decimal policyAmount, int type, int ntype)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
-            string query = string.Empty;            
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                con.Open();
-                if (type == (int)enpendingPORTypes.SinglePORType)
-                {
-                   query = "DD_SP_GetSinglePORGreaterLessThan";
 
-                }
-                else if (type == (int)enpendingPORTypes.MultiplePORType)
-                {
-                    query = "DD_SP_GetMultiplePORGreaterLessThan";
-                }
-
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@Amount", policyAmount);
-                    cmd.Parameters.AddWithValue("@ntype", ntype);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            pendingPORData pendingData = new pendingPORData();
-
-                            pendingData.DasId = reader.TryGetValue<int>("DASId");
-                            pendingData.TeamId = reader.TryGetValue<int>("TeamId");
-                            pendingData.TeamName = reader.TryGetValue<string>("TeamName");
-                            pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
-                            pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            pendingData.City = reader.TryGetValue<string>("CustomerCity");
-                            pendingData.Brick = reader.TryGetValue<string>("Brick");
-                            pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-
-                            pendingData.ProofRequiredSince = DateTime.MinValue;
-                            pendingData.noOfMonths = reader.TryGetValue<int>("NoofMonths");
-                            pendingData.Count = uploadedProofCount(pendingData.DasId);
-
-                            pendingSinglePORs.Add(pendingData);
-                        }
-                    }
-                }
-            }
-            return pendingSinglePORs;
-        }
-        public async Task<List<UploadedPORData>> GetPORGreaterAmountForUpload(decimal policyAmount, int type, int ntype)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
-            string query = string.Empty;
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                con.Open();
-                if (ntype == (int)enGreaterLessType.GreaterThan)
-                {
-                    query = "DD_SP_GetProofOfReceiptDataGreaterThan";
-                }
-                else if (type == (int)enGreaterLessType.LessThan)
-                {
-                    query = "DD_SP_GetProofOfReceiptDataLessThan";
-                }
-
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@ProofType", type);//type = 1 for fetch upload and type = 2 fetch upload refused comment
-                    cmd.Parameters.AddWithValue("@Amount", policyAmount);                     
-
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            UploadedPORData pendingData = new UploadedPORData();
-
-                            pendingData.DasId = reader.TryGetValue<int>("DASId");
-                            pendingData.TeamId = reader.TryGetValue<int>("TeamId");
-                            pendingData.TeamName = reader.TryGetValue<string>("TeamName");
-                            pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
-                            pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            pendingData.City = reader.TryGetValue<string>("CustomerCity");
-                            pendingData.Brick = reader.TryGetValue<string>("Brick");
-                            pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-                            pendingData.Message = "Digital Signature of the doctor";
-                            if (type == (int)enPORType.UploadPOR)
-                            {
-                                pendingData.Image = reader.TryGetValue<string>("Proof");
-                                pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
-                            }
-                            else if (type == (int)enPORType.RefusedPOR)
-                            {
-                                pendingData.Refusal = reader.TryGetValue<string>("Proof");
-                            }                            
-                            pendingSinglePORs.Add(pendingData);
-                        }
-                    }
-                }
-            }
-            return pendingSinglePORs;
-        }
-
-
-        public async Task<List<pendingPORData>> IsPORAccessible(string role,int type)
-        {
-            List<pendingPORData> porData = new List<pendingPORData>();
-            string connectionString = _configuration.GetConnectionString("connectionString");            
-            using (SqlConnection connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
-
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            string roleJson = reader.TryGetValue<string>("Settings");
-                            porData = await AmountCheckAndGetData(roleJson, role, type);                           
-                        }
-                    }
-                }
-            }
-            return porData;
-        }
-
-        private async Task<List<pendingPORData>> AmountCheckAndGetData(string roleJson, string role, int type)
+        public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type)
         {
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
             var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
             decimal policyAmount = roleData.Amount;
             var pendingPORs = GetPendingPORs(type);
-            var user = _tokenService.GetUserData();
             if (pendingPORs.Count > 0)
             {
                 foreach (var item in pendingPORs)
@@ -374,60 +238,28 @@ namespace CRM_V5_API.Models.POR
                     if (item.HonorariumAmount > policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
-                        {                            
-                            int ntype = (int)enGreaterLessType.GreaterThan;
-                            var tmp = await GetPORGreaterAmount(roleData.Amount, type, ntype);
-                            pendingSinglePORs.AddRange(tmp);
+                        {
+                            pendingSinglePORs.Add(item);
                         }
                     }
                     else if (item.HonorariumAmount < policyAmount)
                     {
                         if (roleData.ResponsiblePerson2 == role)
                         {
-                            int ntype = (int)enGreaterLessType.LessThan;
-                            var tmp = await GetPORGreaterAmount(roleData.Amount, type, ntype);
-                            pendingSinglePORs.AddRange(tmp);
-                        }
-                    }
-                }
-            }            
-            return pendingSinglePORs;
-        }
-
-        public bool IsPORAccessForInsert(string role)
-        {
-
-            string connectionString = _configuration.GetConnectionString("connectionString");
-            using (SqlConnection connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
-
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            string roleJson = reader.TryGetValue<string>("Settings");
-
-                            if (IsRoleMatch(roleJson, role))
-                            {
-                                return true;
-                            }
+                            pendingSinglePORs.Add(item);
                         }
                     }
                 }
             }
-            return false;
+            return pendingSinglePORs;
         }
-        private bool IsRoleMatch(string roleJson, string role)
+        
+        public bool IsRoleMatch(string roleJson, string role)
         {
             try
             {
                 var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
-                return roleData.ResponsiblePerson1 == role || roleData.ResponsiblePerson2 == role;                
+                return roleData.ResponsiblePerson1 == role || roleData.ResponsiblePerson2 == role;
             }
             catch (JsonException)
             {
@@ -435,33 +267,7 @@ namespace CRM_V5_API.Models.POR
             }
         }
 
-
-        public async Task<List<UploadedPORData>> IsPORAccessibleForUpload(string role, int type)
-        {
-            List<UploadedPORData> porData = new List<UploadedPORData>();
-            string connectionString = _configuration.GetConnectionString("connectionString");
-            using (SqlConnection connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
-
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            string roleJson = reader.TryGetValue<string>("Settings");
-                            porData = await AmountCheckAndGetDataForUpload(roleJson, role, type);
-                        }
-                    }
-                }
-            }
-            return porData;
-        }
-
-        private async Task<List<UploadedPORData>> AmountCheckAndGetDataForUpload(string roleJson, string role, int type)
+        public List<UploadedPORData> UploodRefusedPOR(string roleJson, string role, int type)
         {
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
             var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
@@ -476,19 +282,14 @@ namespace CRM_V5_API.Models.POR
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
-                            int ntype = (int)enGreaterLessType.GreaterThan;
-                            var tmp = await GetPORGreaterAmountForUpload(roleData.Amount, type, ntype);
-                            pendingSinglePORs.AddRange(tmp);
+                            pendingSinglePORs.Add(item);
                         }
                     }
                     else if (item.HonorariumAmount < policyAmount)
                     {
                         if (roleData.ResponsiblePerson2 == role)
                         {
-                            int ntype = (int)enGreaterLessType.LessThan;
-                            var tmp = await GetPORGreaterAmountForUpload(roleData.Amount, type, ntype);
-
-                            pendingSinglePORs.AddRange(tmp);
+                            pendingSinglePORs.Add(item);
                         }
                     }
                 }
