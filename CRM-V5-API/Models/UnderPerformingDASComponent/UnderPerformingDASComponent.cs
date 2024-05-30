@@ -111,12 +111,27 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                             }
                             CommentList comment = new CommentList
                             {
+                                Id = reader.TryGetValue<int>("Id"),
                                 Comment = reader.TryGetValue<string>("Comment"),
                                 AddedBy = reader.TryGetValue<string>("Name"),
                                 AddedOn = reader.TryGetValue<DateTime>("AddedOn")
                             };
+                            
+                            int replyCommentId = reader.TryGetValue<int>("ReplyId");
+                            if (replyCommentId > 0)
+                            {
+                                var reply = new ReplyList
+                                {
+                                    Id = reader.TryGetValue<int>("ReplyId"),
+                                    Comment = reader.TryGetValue<string>("ReplyComment"),
+                                    AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
+                                    AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn")
+                                };
+                                comment.Replies.Add(reply);
+                            }
 
                             singleTeamdata.Comments.Add(comment);
+
                         }
                     }
                 }
@@ -172,12 +187,26 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                             }
                             CommentList comment = new CommentList
                             {
+                                Id = reader.TryGetValue<int>("Id"),
                                 Comment = reader.TryGetValue<string>("Comment"),
                                 AddedBy = reader.TryGetValue<string>("Name"),
                                 AddedOn = reader.TryGetValue<DateTime>("AddedOn")
                             };
 
                             singleTeamdata.Comments.Add(comment);
+                            
+                            int replyCommentId = reader.TryGetValue<int>("ReplyCommentId");
+                            if (replyCommentId > 0)
+                            {
+                                var reply = new ReplyList
+                                {
+                                    Id = reader.TryGetValue<int>("ReplyCommentId"),
+                                    Comment = reader.TryGetValue<string>("ReplyComment"),
+                                    AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
+                                    AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn")
+                                };
+                                comment.Replies.Add(reply);
+                            }
                         }
                     }
                 }
@@ -334,10 +363,19 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
 
     public class CommentList
     {
+        public int Id { get; set; }
         public string Comment { get; set; }
         public string AddedBy { get; set; }
         public DateTime AddedOn { get; set; }
+        public List<ReplyList> Replies { get; set; } = new List<ReplyList>();
 
+    }
+    public class ReplyList
+    {
+        public int Id { get; set; }
+        public string Comment { get; set; }
+        public string AddedBy { get; set; }
+        public DateTime AddedOn { get; set; }
     }
 
     public class InsertComment
