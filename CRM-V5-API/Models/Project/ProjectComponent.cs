@@ -100,10 +100,7 @@ namespace CRM_V5_API.Models.Project
 
                 if (project.MedicalStores.Count() > 0)
                 {
-                    foreach (var medicalStore in project.MedicalStores)
-                    {
-                        SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
-                    }
+                    SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
                 }
 
                 if (project.Products.Count() > 0)
@@ -113,13 +110,10 @@ namespace CRM_V5_API.Models.Project
 
                 if (project.Teams.Count() > 0)
                 {
-                    foreach (var team in project.Teams)
+                    string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
+                    using (SqlConnection con1 = new SqlConnection(connectionString1))
                     {
-                        string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
-                        using (SqlConnection con1 = new SqlConnection(connectionString1))
-                        {
-                            SaveTeams(projectId, project.Teams);
-                        }
+                        SaveTeams(projectId, project.Teams);
                     }
                 }
                 var territoryName = getTerritoryName(project.TerritoryId);

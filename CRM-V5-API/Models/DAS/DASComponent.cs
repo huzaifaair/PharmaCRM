@@ -670,23 +670,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
-
-                //if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
-                //{
-                //    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                //    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                //    ProjectStatusIds = AccProjectStatusId.ToString() + "," + RejProjectStatusId.ToString();
-                //}
-                //else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
-                //{
-                //    var AccProjectStatusId = ApproveDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                //    ProjectStatusIds = AccProjectStatusId.ToString();
-                //}
-                //else
-                //{
-                //    var RejProjectStatusId = RejectDASStatusByRole(dD_DAS_Filters_ApprovedOrReject.CreaterRole);
-                //    ProjectStatusIds = RejProjectStatusId.ToString();
-                //}
+                
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
