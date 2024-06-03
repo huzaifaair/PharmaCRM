@@ -831,6 +831,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? Status { get; set; }
 
+            public string? TotalShare { get; set; }
         }
 
 
