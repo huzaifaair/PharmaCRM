@@ -255,7 +255,12 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.City = reader.TryGetValue<string>("CustomerCity");
                             refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+
                             refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
+
+                            refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
+
+
                             refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
                             refusedData.ConsentReceived = null;
                             
