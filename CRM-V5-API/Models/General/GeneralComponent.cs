@@ -7,6 +7,34 @@ namespace CRM_V5_API.Models.General
     //test
     public class GeneralComponent
     {
+
+
+        public static DataTable GetBrandGroups(string companyid, string FiscalYearCode, int TeamID, string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetBrancGroups";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@Compcode", companyid),
+                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                    new SqlParameter("@TeamID", TeamID)
+                    });
+                ObjStoredProc.Execute(GeneralDataSet, "BrandGroups");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetTeams(string companyid,string selectedEmployee, int Type, string ConnectionString)
         {
             using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
