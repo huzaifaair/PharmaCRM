@@ -18,13 +18,15 @@ namespace CRM_V5_API.Claims
                 UserId = user.UserId,
                 UserRole = user.UserRole,
                 TeamId = user.TeamId,     
-                EmployeeId = user.EmployeeId
+                EmployeeId = user.EmployeeId,
+                FCMToken = user.FCMToken,
             };
             return new List<Claim>
             {
                 new Claim(ClaimTypes.Name, user.UserId),
                 new Claim(ClaimTypes.Role, user.UserRole),
                 new Claim(ClaimTypes.Sid, user.EmployeeId.ToString()),
+                new Claim(ClaimTypes.UserData, user.FCMToken),
                 
                 new Claim(ClaimTypes.UserData, JsonConvert.SerializeObject(UserData)),                           
             };
@@ -37,5 +39,6 @@ namespace CRM_V5_API.Claims
         public string UserRole { get; set; }
         public int TeamId { get; set; }
         public int EmployeeId { get; set; }
+        public string FCMToken { get; set; }
     }
 }

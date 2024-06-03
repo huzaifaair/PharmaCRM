@@ -259,7 +259,8 @@ CREATE TABLE DAS_DD_InsertUnderperformingComment
 	Comment NVARCHAR(MAX) NULL,
 	AddedOn DATETIME NULL,
 	AddedBy VARCHAR(50) NULL,
-	ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId)
+	ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),
+	Attachment VARCHAR(MAX) NULL
 )
 GO
 
@@ -275,7 +276,25 @@ CREATE TABLE DAS_DD_InsertReplyComment
 
 GO
 
+--added by : Muhammad Shoaib on 03 June 2024
 
+
+CREATE TABLE DAS_DD_SaveFCMToken
+(
+Id INT PRIMARY KEY IDENTITY(1,1),
+UserId VARCHAR(50) NULL,
+FCM_Token VARCHAR(MAX) NULL,
+UDID VARCHAR(MAX) NULL,
+EmpId INT NULL,
+Token VARCHAR(MAX) NULL,
+LoginTime DATETIME NULL,
+IsActive BIT NULL,
+IsDeleted BIT NULL
+)
+
+
+
+GO
 
 --Stored Procedures QUERY 
 -- added by:  Muhammad Shoaib on 08th March 24 ---
@@ -2121,7 +2140,7 @@ BEGIN
 	SELECT DISTINCT
 		pr.ProjectId,    pr.TeamId,    t.Name AS TeamName,    pr.TerritoryId,    ter.TerritoryName,    pr.SPO_Name,    pr.CustomerCode,    pr.CustomerName,
 		pr.CustomerSpeciality,    pr.CustomerCity,    pro.ProductId,    pro.Units,    pro.Value,    das.Honorarium,    das.AcademicSpeciality,    pr.RequestCreatedOn ,
-		cm.Id, cm.Comment, emp.Name, cm.AddedOn, rcm.Id AS ReplyId, rcm.Comment AS ReplyComment , rcm.AddedOn AS ReplyAddedOn, emp.Name AS ReplyAddedBy
+		cm.Id, cm.Comment, cm.AddedBy,  emp.Name, cm.AddedOn, cm.Attachment, rcm.Id AS ReplyId, rcm.Comment AS ReplyComment , rcm.AddedBy AS ReplyAddedby, rcm.AddedOn AS ReplyAddedOn, emp.Name AS ReplyAddedBy
 	
 	FROM    DAS_DD_Project pr
 		INNER JOIN     DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
@@ -2145,44 +2164,46 @@ GO
 
 
 
-CREATE PROCEDURE DD_SP_GETMULTIUNDERPERFORMING
+
+CREATE PROCEDURE [dbo].[DD_SP_GETMULTIUNDERPERFORMING]
 AS
-BEGIN	
+BEGIN			
 		WITH ProjectDetails AS (
 			SELECT 
-				p.ProjectId,       p.TeamId,         t.Name as TeamName,         p.TerritoryId,         ter.TerritoryName,         p.SPO_Name,         p.CustomerCode, 
-				p.CustomerName, p.CustomerSpeciality,         p.CustomerCity,         pro.ProductId,         pro.Units, pro.Value,cm.Id, cm.Comment, emp.Name, cm.AddedOn ,
-				rcm.Id as ReplyCommentId, rcm.Comment as ReplyComment, rcm.AddedOn as ReplyAddedOn, emp.Name as ReplyAddedBy,
-				das.Honorarium,  das.AcademicSpeciality,       ROW_NUMBER() OVER (PARTITION BY p.ProjectId ORDER BY p.ProjectId) AS rn
-			FROM 
-				DAS_DD_Project p
-			LEFT JOIN         DAS_DD_ProjProduct pro ON p.ProjectId = pro.ProjectId
-			LEFT JOIN         DAS_DD_DASProject das ON p.ProjectId = das.ProjectId
-			LEFT JOIN         SS_TEAM t ON p.TeamId = t.TeamId
-			LEFT JOIN         tblTerritoryMasterNew ter ON p.TerritoryId = ter.TerritoryId
-			LEFT JOIN	   DAS_DD_InsertUnderperformingComment cm ON pro.ProjectId = cm.ProjectId
-			LEFT JOIN DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID
-			LEFT JOIN		vEmployeeAll emp ON cm.AddedBy = emp.EmpId
-			WHERE 
-				p.ProjectId IN (
-					SELECT pt.FK_DAS_DD_ProjectId
-					FROM  DAS_DD_ProjTeams pt
-					INNER JOIN                 DAS_DD_Project p ON p.ProjectId = pt.FK_DAS_DD_ProjectId
-					WHERE                 p.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-					GROUP BY                 pt.FK_DAS_DD_ProjectId
-					HAVING                 COUNT(pt.Fk_TeamId) > 1
-				)
-		)
-		SELECT 
-			ProjectId, TeamId,     TeamName,     TerritoryId,     TerritoryName,     SPO_Name,     CustomerCode,     CustomerName, 
-			CustomerSpeciality,     CustomerCity,     ProductId,     Units,     Value,     Honorarium,     AcademicSpeciality ,Id, Comment, Name, AddedOn ,
-			ReplyCommentId, ReplyComment, ReplyAddedOn, ReplyAddedBy
-		FROM     ProjectDetails
-		WHERE     rn = 1
-		ORDER BY     ProjectId;
-
+				p.ProjectId, p.TeamId, t.Name as TeamName, p.TerritoryId, ter.TerritoryName, p.SPO_Name, p.CustomerCode, p.CustomerName,
+				p.CustomerSpeciality, p.CustomerCity, pro.ProductId, pro.Units, pro.Value, cm.Id, cm.Comment, cm.AddedBy, emp1.Name, cm.AddedOn, cm.Attachment,
+				rcm.Id as ReplyCommentId, rcm.Comment as ReplyComment, rcm.AddedBy as ReplyCommentEmpId, rcm.AddedOn as ReplyAddedOn, emp2.Name as ReplyAddedByName,
+				das.Honorarium,				das.AcademicSpeciality,				ROW_NUMBER() OVER (PARTITION BY p.ProjectId ORDER BY p.ProjectId) AS rn
+				FROM 
+					DAS_DD_Project p
+				LEFT JOIN DAS_DD_ProjProduct pro ON p.ProjectId = pro.ProjectId
+				LEFT JOIN DAS_DD_DASProject das ON p.ProjectId = das.ProjectId
+				LEFT JOIN SS_TEAM t ON p.TeamId = t.TeamId
+				LEFT JOIN tblTerritoryMasterNew ter ON p.TerritoryId = ter.TerritoryId
+				LEFT JOIN DAS_DD_InsertUnderperformingComment cm ON pro.ProjectId = cm.ProjectId
+				LEFT JOIN DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID
+				LEFT JOIN vEmployeeAll emp1 ON cm.AddedBy = emp1.EmpId
+				LEFT JOIN vEmployeeAll emp2 ON rcm.AddedBy = emp2.EmpId
+				WHERE 
+					p.ProjectId IN (
+						SELECT pt.FK_DAS_DD_ProjectId
+						FROM DAS_DD_ProjTeams pt
+						INNER JOIN DAS_DD_Project p ON p.ProjectId = pt.FK_DAS_DD_ProjectId
+						WHERE p.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+						GROUP BY pt.FK_DAS_DD_ProjectId
+						HAVING COUNT(pt.Fk_TeamId) > 1
+					)
+			)
+			SELECT 
+				ProjectId, TeamId, TeamName, TerritoryId, TerritoryName, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, CustomerCity,ProductId, Units, Value,
+				Honorarium, AcademicSpeciality, Id, Comment, AddedBy, Name, AddedOn, Attachment, ReplyCommentId, ReplyComment, ReplyCommentEmpId, ReplyAddedOn, ReplyAddedByName
+			FROM ProjectDetails
+			WHERE rn = 1
+			ORDER BY ProjectId;
 END
 GO
+
+
 
 
 
@@ -2701,3 +2722,54 @@ LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
 Where C.DAS_ID = @DASID
 END
 GO
+
+
+Create Procedure DD_SP_InsertUnderperformingCommentWithAttachment
+@Comment VARCHAR(50), 
+@AddedBy VARCHAR(50), 
+@UserRole VARCHAR(50),
+@ProjectId INT,
+@attachment VARCHAR(MAX)
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY			
+			
+			INSERT INTO DAS_DD_InsertUnderperformingComment(Comment, AddedOn, AddedBy, ProjectId, UserRole, Attachment) VALUES (@Comment, GETDATE() , @AddedBy,@ProjectId, @UserRole, @attachment)
+			
+			COMMIT TRANSACTION
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+
+--added by : Muhammad Shoaib On 03 June 2024
+Create Procedure DD_SP_SaveFcmTokenAndUserDetails
+@userId NVARCHAR(50),
+@FcmToken NVARCHAR(MAX), 
+@Udid NVARCHAR(MAX), 
+@EmpId INT,
+@Token NVARCHAR(MAX),
+@IsActive BIT,
+@IsDeleted BIT
+AS
+BEGIN
+	BEGIN TRANSACTION
+		BEGIN TRY			
+
+			INSERT INTO DAS_DD_SaveFCMToken(UserId, FCM_Token, UDID, EmpId, Token, LoginTime, IsActive, IsDeleted) 
+			VALUES(@userId, @FcmToken, @Udid, @EmpId, @Token, GETDATE(), @IsActive, @IsDeleted)
+		
+		END TRY
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+END
+GO
+
+

@@ -7,5 +7,6 @@
         public int TeamId { get; set; }
         public string Token { get; set; }
         public int EmployeeId { get; set; }
+        public string FCMToken { get; set; }
     }
 }

@@ -16,6 +16,8 @@ using System.IdentityModel.Tokens.Jwt;
 using CRM_V5_API.Models.Product;
 using Org.BouncyCastle.Ocsp;
 using CRM_V5_API.Helper;
+using Newtonsoft.Json.Linq;
+using System.Security.Principal;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -480,11 +482,11 @@ namespace CRM_V5_API.Models.Security
                 if (newRows.Length > 0)
                 {
                     DataRow dr = newRows[0];
-                    
+
                     string strResult = dataService.GetDataWithClauseApplicationDB("*", "tblEmployee",
                                                                      $" EmpCode = '{dr["EmployeeId"]}' And CompanyId = {Convert.ToInt32(dr["Ccode"].ToString())}",
                                                                      ref loginResult); ;
-                    
+
                 }
                 else
                 {
@@ -510,7 +512,7 @@ namespace CRM_V5_API.Models.Security
                         if (RollResult.Tables[0].Rows.Count > 0)
                             _strEmpIdRole = RollResult.Tables[0].Rows[0]["Role"].ToString();
 
-                    } 
+                    }
                     else
                     {
                         Roll = dataService.GetDataWithClauseApplicationDB("CompanyId", "DataAccessControl",
@@ -1328,7 +1330,7 @@ namespace CRM_V5_API.Models.Security
 
             string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            DASMobileLogin securityUserData = new DASMobileLogin();            
+            DASMobileLogin securityUserData = new DASMobileLogin();
             password = SoftronicCrypto.Encrypt(password, password, username.ToLower());
 
             using (SqlConnection con = new SqlConnection(SecurityconnectionString))
@@ -1375,7 +1377,7 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.Designation = GetEmployeeReader.TryGetValue<string>("Designation");
                             securityUserData.City = GetEmployeeReader.TryGetValue<string>("city");
                             securityUserData.DepartmentId = GetEmployeeReader.TryGetValue<int>("TeamId");
-                            securityUserData.DepartmentName = GetEmployeeReader.TryGetValue<string>("Name");                                                       
+                            securityUserData.DepartmentName = GetEmployeeReader.TryGetValue<string>("Name");
                         }
                         GetEmployeeReader.Close();
 
@@ -1395,7 +1397,7 @@ namespace CRM_V5_API.Models.Security
 
 
                 }
-                else if(string.IsNullOrEmpty(securityUserData.UserName) && string.IsNullOrEmpty(securityUserData.Password))
+                else if (string.IsNullOrEmpty(securityUserData.UserName) && string.IsNullOrEmpty(securityUserData.Password))
                 {
                     securityUserData.ErrorMessage = ConstantMessages.INVALID_USERNAME;
                 }
@@ -1412,6 +1414,30 @@ namespace CRM_V5_API.Models.Security
             return securityUserData;
         }
 
+        public SaveFCMToken SaveFCMtoken(RefreshTokenRequest updatedToken, string UserId, int EmpId, string newJwtToken)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            SaveFCMToken response = new SaveFCMToken();
+            string query = "DD_SP_SaveFcmTokenAndUserDetails";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@userId", UserId );
+                cmd.Parameters.AddWithValue("@FcmToken", updatedToken.UpdatedFcmToken);
+                cmd.Parameters.AddWithValue("@Udid", updatedToken.UDID);
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                cmd.Parameters.AddWithValue("@Token", newJwtToken);
+                cmd.Parameters.AddWithValue("@IsActive", request.ProjectId);
+                cmd.Parameters.AddWithValue("@IsDeleted", request.ProjectId);
+
+
+                cmd.ExecuteNonQuery();
+            }
+
+            return response;
+        }
 
         public string GetRole(string designation)
         {
@@ -1480,7 +1506,17 @@ namespace CRM_V5_API.Models.Security
 
     //
 
-
+    public class SaveFCMToken
+    {
+        public string UserId { get; set; }
+        public string FcmToken { get; set; }
+        public string Udid { get; set; }
+        public int EmpId { get; set; }
+        public string JwtToken { get; set; }
+        public DateTime LoginTime { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsDeleted { get; set; }
+    }
 
 
 }

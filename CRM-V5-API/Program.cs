@@ -17,6 +17,9 @@ using System.Configuration;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using CRM_V5_API.ExceptionHandler;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
+using CRM_V5_API.NotificationService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -127,10 +130,19 @@ builder.Services.AddSwaggerGen(c => {
     });
 });
 
+// Add services to the container.
+builder.Services.AddControllers();
+
+builder.Services.AddSingleton<NotificationsServices>();
+
+// Initialize the Firebase Admin SDK
+FirebaseApp.Create(new AppOptions()
+{
+    Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
+});
 
 
 var app = builder.Build();
-
 
 var swaggerEndpoint = builder.Configuration.GetSection("Swagger:Endpoint").Value;
 var apiName = builder.Configuration.GetSection("Swagger:ApiName").Value;
