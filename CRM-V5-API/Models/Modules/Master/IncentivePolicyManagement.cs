@@ -26,6 +26,83 @@ namespace CRM_V5_API.Models.Modules.Master
             // Use Regex.IsMatch to check if the input matches the pattern
             return Regex.IsMatch(input, pattern);
         }
+        public static bool SaveIncentivePolicyBrandGroupDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail,
+            string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID,string BrandGroupIds,int DeductionsEmpType,decimal DeductionPercentage,int SelectedID,string Connectionstring, out string Message)
+        {
+            DataSet dsGeneral = new DataSet("ds");
+            dsGeneral.Tables.Add(GeneraldataTable);
+            dsGeneral.Tables[0].TableName = "tblIncentivePolicyAchievementDetailNew";
+            string AchievementXML = dsGeneral.GetXml();
+
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyBrandGroupDSMSM";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Compcode", Compcode),
+                            new SqlParameter("@ID", ID),
+                            new SqlParameter("@EmployeeRole", EmployeeList[0].EmployeeRole),
+                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                            new SqlParameter("@ExceedMonth", 0),
+                            new SqlParameter("@TeamID", TeamID),
+                            new SqlParameter("@BrandGroupIds", BrandGroupIds),
+                            new SqlParameter("@DeductionsEmpType", DeductionsEmpType),
+                            new SqlParameter("@DeductionPercentage", DeductionPercentage),
+                            new SqlParameter("@SelectedID", SelectedID),
+                            new SqlParameter("@EmployeeTypeCode", ""),
+                            new SqlParameter("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate),
+                            new SqlParameter("@FiscalYearToDate", EmployeeList[0].FiscalYearToDate),
+                            new SqlParameter("@MasterID", EmployeeList[0].MasterID),
+                            new SqlParameter("@ECminimum", EmployeeList[0].ECminimum),
+                            new SqlParameter("@ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget),
+                            new SqlParameter("@ECminimumYTD", EmployeeList[0].ECminimumYTD),
+                            new SqlParameter("@ECminimumSD", EmployeeList[0].ECminimumSD),
+                            new SqlParameter("@CCRupees", EmployeeList[0].CCRupees),
+                            new SqlParameter("@CCmax", EmployeeList[0].CCmax),
+                            new SqlParameter("@CClessthan", EmployeeList[0].CClessthan),
+                            new SqlParameter("@RolePromotion", EmployeeList[0].RolePromotion),
+                            new SqlParameter("@TeamIDs", EmployeeList[0].TeamIDs),
+                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
+                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
+                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
+                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
+                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
+                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
+                            new SqlParameter("@AchievementXML", AchievementXML),
+                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
+                            new SqlParameter("@CCmy3",EmployeeList[0].CCmy3),
+                            new SqlParameter("@Dedbg", EmployeeList[0].Dedbg),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    oTransaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
         public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail,
             string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
@@ -98,6 +175,86 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
+        public static bool SaveIncentivePolicyBrandGroupSM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, 
+            DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID,
+            string BrandGroupIds, int DeductionsEmpType, decimal DeductionPercentage, int SelectedID, string Connectionstring, out string Message)
+        {
+            DataSet dsGeneral = new DataSet("ds");
+            dsGeneral.Tables.Add(GeneraldataTable);
+            dsGeneral.Tables[0].TableName = "tblIncentivePolicyAchievementDetailNew";
+            string AchievementXML = dsGeneral.GetXml();
+
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyBrandGroupDSMSM";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Compcode", Compcode),
+                            new SqlParameter("@ID", ID),
+                            new SqlParameter("@EmployeeRole", EmployeeListSM[0].EmployeeRole),
+                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                            new SqlParameter("@ExceedMonth", 0),
+                            new SqlParameter("@TeamID", TeamID),
+                            new SqlParameter("@BrandGroupIds", BrandGroupIds),
+                            new SqlParameter("@DeductionsEmpType", DeductionsEmpType),
+                            new SqlParameter("@DeductionPercentage", DeductionPercentage),
+                            new SqlParameter("@SelectedID", SelectedID),
+                            new SqlParameter("@EmployeeTypeCode", ""),
+                            new SqlParameter("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate),
+                            new SqlParameter("@FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate),
+                            new SqlParameter("@MasterID", EmployeeListSM[0].MasterID),
+                            new SqlParameter("@ECminimum", EmployeeListSM[0].ECminimum),
+                            new SqlParameter("@ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget),
+                            new SqlParameter("@ECminimumYTD", EmployeeListSM[0].ECminimumYTD),
+                            new SqlParameter("@ECminimumSD", EmployeeListSM[0].ECminimumSD),
+                            new SqlParameter("@CCRupees", EmployeeListSM[0].CCRupees),
+                            new SqlParameter("@CCmax", EmployeeListSM[0].CCmax),
+                            new SqlParameter("@CClessthan", EmployeeListSM[0].CClessthan),
+                            new SqlParameter("@RolePromotion", EmployeeListSM[0].RolePromotion),
+                            new SqlParameter("@TeamIDs", EmployeeListSM[0].TeamIDs),
+                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
+                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
+                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
+                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
+                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
+                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
+                            new SqlParameter("@AchievementXML", AchievementXML),
+                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
+                            new SqlParameter("@CCmy3", EmployeeListSM[0].CCmy3),
+                            new SqlParameter("@Dedbg", 0),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    oTransaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+
+
         public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
@@ -1157,6 +1314,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal CCmax { get; set; }
             public decimal CClessthan { get; set; }
             public int CCmy3 { get; set; }
+            public int RolePromotion { get; set; }
             public int Dedbg { get; set; }
             public string? TeamIDs { get; set; }
 
@@ -1181,6 +1339,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal CCmax { get; set; }
             public decimal CClessthan { get; set; }
             public int CCmy3 { get; set; }
+
+            public int RolePromotion { get; set; }
             public string? TeamIDs { get; set; }
 
         }
@@ -1246,6 +1406,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal MinAchievement { get; set; }
             public string? DelFlag { get; set; }
             public int CCmy3 { get; set; }
+
+            
 
             public string? CCmy3Value { get; set; }
 
