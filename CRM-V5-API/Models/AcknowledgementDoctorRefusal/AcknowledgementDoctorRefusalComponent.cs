@@ -166,6 +166,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
                             response.Acknowledgedby = reader["Acknowledgedby"].ToString()!;
                             response.Acknowledgedon = reader["Acknowledgedon"] != DBNull.Value ? (DateTime?)reader["Acknowledgedon"] : null;
+                            response.IsMultiple = reader["IsMultiple"] != DBNull.Value ? (bool?)reader["IsMultiple"] : false;
                             DoctorRefusalList.Add(response);
                         }
                     }
@@ -207,6 +208,42 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             catch (Exception ex)
             {
                 _logger.LogError("unable to return list reason: " + ex.Message);
+                return false;
+            }
+        }
+
+        public bool UpdateProofOfReceiptAcknowlegementMultiple(List<DoctorRefusalUpdateMultiplePORRequest> request)
+        {
+            try
+            {
+                _logger.LogInformation("UpdateProofOfReceiptAcknowlegementMultiple Method Start");
+                foreach (var item in request)
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        string _sp = "DAS_SP_UpdateAcknowledgementProofOfReceiptPolicyMultiple";
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
+                            cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
+                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+                            cmd.Parameters.AddWithValue("@Id", item.Id);
+
+                            cmd.ExecuteNonQuery();
+                        }
+                        con.Close();
+                    }
+                }
+                _logger.LogInformation("UpdateProofOfReceiptAcknowlegementMultiple Method End");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("UpdateProofOfReceiptAcknowlegementMultiple exception: " + ex.Message);
                 return false;
             }
         }
@@ -656,44 +693,61 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             return result;
         }
 
-        public List<DasPORResponse> GetListOfPORagainstDAS(int DasId)
+        public async Task<List<DasPORResponse>> GetListOfPORagainstDAS(int DasId, enpendingPORTypes type)
         {
-            _logger.LogInformation("GetListOfLastSixMonthsProducts Method Start");
-
-            List<DasPORResponse> model = new List<DasPORResponse>();
-            var _sp = "DD_SP_GetPORByDASID";
-            using (SqlConnection con = new SqlConnection(connectionString))
+            _logger.LogInformation("GetListOfPORagainstDAS Method Start");
+            try
             {
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                List<DasPORResponse> model = new List<DasPORResponse>();
+                var _sp = string.Empty;
+                if (type == enpendingPORTypes.SinglePORType)
                 {
-                    con.Open();
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@DASID", DasId);
-                    cmd.ExecuteNonQuery();
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    _sp = "DD_SP_GetPORByDASID";
+                }
+                else if(type == enpendingPORTypes.MultiplePORType)
+                {
+                    _sp = "DD_SP_GetPORByDASIDMultiple";
+                }
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
-                        while (reader.Read())
+                        con.Open();
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@DASID", DasId);
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            DasPORResponse response = new DasPORResponse();
-                            response.DASID = (int?)reader["DasId"];
-                            response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
-                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
-                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
-                            response.DigitalSignature = reader["DigitalSignature"].ToString()!;
-                           model.Add(response);
+                            while (reader.Read())
+                            {
+                                DasPORResponse response = new DasPORResponse();
+                                response.ID = (int?)reader["Id"];
+                                response.DASID = (int?)reader["DasId"];
+                                response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
+                                response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                                response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                                response.DigitalSignature = reader["UploadConsent"] != DBNull.Value ? reader["UploadConsent"].ToString() : null;
+                                model.Add(response);
+                            }
                         }
                     }
                 }
-            }
-            foreach (var PORItems in model)
-            {
-                if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                foreach (var PORItems in model)
                 {
-                    PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                    if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                    {
+                        PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                    }
                 }
+                return model;
             }
-            return model;
+            catch (Exception ex)
+            {
+                _logger.LogError("GetListOfPORagainstDAS exception:" + ex.Message);
+                return null;
+            }
+           
         }
 
 
@@ -713,6 +767,15 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public DateTime ApprovedOn { get; set; }
             public int ApprovedBy { get; set; }
         }
+
+        public class DoctorRefusalUpdateMultiplePORRequest
+        {
+            public int Id { get; set; }
+            public int DASId { get; set; }
+            public bool isApproved { get; set; } = false;
+            public DateTime ApprovedOn { get; set; }
+            public int ApprovedBy { get; set; }
+        }
         public class DoctorRefusalResponse
         {
             public int? DASID { get; set; } = null;
@@ -727,6 +790,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public string CommentsofResponsibleIndividual { get; set; }
             public string Acknowledgedby { get; set; }
             public DateTime? Acknowledgedon { get; set; }
+            public bool? IsMultiple { get; set; }
         }
         public class ClosingApprovedDASFilterModel
         {
@@ -881,6 +945,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
         public class DasPORResponse
         {
+            public int? ID { get; set; } = null;
             public int? DASID { get; set; } = null;
             public string DASCreatedby { get; set; }
             public string Honorarium { get; set; }

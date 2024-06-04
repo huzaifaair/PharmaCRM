@@ -6,6 +6,9 @@ using static CRM_V5_API.Controllers.Security.SecurityController;
 using CRM_V5_API.Models.Project;
 using System.Drawing;
 using CRM_V5_API.Helper;
+using CRM_V5_API.Controllers.MedicalStore;
+using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
+using Org.BouncyCastle.Ocsp;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -13,14 +16,22 @@ namespace CRM_V5_API.Models.MedicalStore
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
+        private readonly ILogger<MedicalStoreController> _logger;
+        private readonly string connectionString;
         public MedicalStoreComponent(IConfiguration configuration)
         {
             //_configuration = configuration;
-            string connectionString = configuration.GetConnectionString("ConnectionString");
+            connectionString = configuration.GetConnectionString("ConnectionString");
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
-
+        public MedicalStoreComponent(IConfiguration configuration, ILogger<MedicalStoreController> logger)
+        {
+            connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+            _logger = logger;
+        }
         public List<MedicalStoreList> GetMedicalStoreList()
         {
             List<MedicalStoreList> medicalStores = new List<MedicalStoreList>();
@@ -182,7 +193,405 @@ namespace CRM_V5_API.Models.MedicalStore
             return count;
         }
 
+        public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request)
+        {
+            _logger.LogInformation("GetDASChemistList Method Start");
 
+            List<DASChemistListResponse> medicalStores = new List<DASChemistListResponse>();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "DAS_DD_GetDASChemistList";
+
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    con.Open();
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.ExecuteNonQuery();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (reader.Read())
+                        {
+                            DASChemistListResponse response = new DASChemistListResponse();
+                            response.DASId = (int)reader["DASId"];
+                            response.CreatedBy = reader["CreatedBy"].ToString()!;
+                            response.CreatedOn = reader["RequestCreatedOn"] != DBNull.Value ? (DateTime)reader["RequestCreatedOn"] : null;
+                            response.CreatorsEmployeeStatus = reader["Active"].ToString()!;
+                            response.CreatorsRole = reader["UserRole"].ToString()!;
+                            response.Team = reader["Team"].ToString()!;
+                            response.Doctor = reader["CustomerName"].ToString()!;
+                            response.City = reader["CustomerCity"].ToString()!;
+                            response.Brick = reader["Brick"].ToString()!;
+                            response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
+                            response.HonorariumAmount = (decimal)reader["Honorarium"];
+                            response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                            response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                            response.DASDuration = reader["ProjectDuration"].ToString()!;
+                            response.DurationPassed = reader["DurationPassed"].ToString()!;
+                            response.TrackingStartedFrom = reader["TrackingRequest"] != DBNull.Value ? reader["TrackingRequest"].ToString()! : string.Empty;
+                            response.ReasonforClosing = reader["ClosingReason"].ToString()!;
+                            response.Territory = reader["Territory"].ToString()!;
+                            response.CustomerCode = reader["CustomerCode"].ToString()!;
+                            response.ApprovedOn = reader["ApprovedOn"] != DBNull.Value ? (DateTime)reader["ApprovedOn"] : null;
+                            response.LastChangeDoneOn = reader["AddedOn"] != DBNull.Value ? (DateTime)reader["AddedOn"] : null;
+                            response.LastChangeDoneBy = reader["AddedBy"].ToString()!;
+                            medicalStores.Add(response);
+                        }
+                        reader.Close();
+                    }
+
+                    medicalStores = FilteredResponseList(medicalStores, request);
+                    _logger.LogInformation("GetDASChemistList Method end");
+                    return medicalStores;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetDASChemistList: " + ex.Message);
+                return null;
+            }
+        }
+        public async Task<List<DASChemistListWithDASIdResponse>> GetDASChemistListDetailsWithDasId(int DasId)
+        {
+            _logger.LogInformation("GetDASChemistList Method Start");
+
+            List<DASChemistListWithDASIdResponse> medicalStores = new List<DASChemistListWithDASIdResponse>();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "DAS_DD_GetDASChemistListByDASId";
+
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@DasId", DasId);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (reader.Read())
+                        {
+                            DASChemistListWithDASIdResponse response = new DASChemistListWithDASIdResponse();
+                            response.Id = (int)reader["Id"];
+                            response.ProjectId = (int)reader["ProjectId"];
+                            response.Chemist = reader["Chemist"].ToString()!;
+                            response.RetailerID = reader["RetailerID"].ToString()!;
+                            response.CityID = reader["CityID"].ToString()!;
+                            response.City = reader["City"].ToString()!;
+                            response.SalesShare = (decimal)reader["SalesShare"];
+                            response.Brick = reader["Brick"].ToString();
+                            response.BrickID = reader["BrickID"].ToString()!;
+                            medicalStores.Add(response);
+                        }
+                        reader.Close();
+                    }
+
+                    _logger.LogInformation("GetDASChemistList Method end");
+                    return medicalStores;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetDASChemistList: " + ex.Message);
+                return null;
+            }
+        }
+
+        public async Task SaveMedicalStores(int projectId, int addedBy, List<ProjectMedicalStore> medicalStores)
+        {
+            List<Task<bool>> addChemistTasks = new List<Task<bool>>();
+
+            foreach (var medicalStore in medicalStores)
+            {
+                var request = new ProjChemistHistoryRequest
+                {
+                    ProjectId = projectId,
+                    MedicalStore = medicalStore.MedicalStoreId,
+                    SalesShare = medicalStore.SalesShare,
+                    City = medicalStore.CityId,
+                    Brick = medicalStore.Brick,
+                    AddedBy = addedBy.ToString()
+                };
+
+                addChemistTasks.Add(AddChemist(request));
+            }
+
+            bool[] results = await Task.WhenAll(addChemistTasks);
+            bool isCompleted = results.All(result => result);
+        }
+        public async Task<bool> AddChemist(ProjChemistHistoryRequest request) {
+
+            bool isCompleted = false;
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    string insertQuery = "DAS_DD_CreateProjChemistHistory";
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                        cmd.Parameters.AddWithValue("@MedicalStoreId", request.MedicalStore);
+                        cmd.Parameters.AddWithValue("@Brick", request.Brick);
+                        cmd.Parameters.AddWithValue("@SalesShare", request.SalesShare);
+                        cmd.Parameters.AddWithValue("@CityId", request.City);
+                        cmd.Parameters.AddWithValue("@AddedBy", request.AddedBy);
+
+                        cmd.ExecuteNonQuery();
+                        isCompleted = true;
+                    }
+                }
+               return isCompleted;
+            }
+            catch (Exception ex)
+            {
+                isCompleted = false;
+                return isCompleted;
+            }
+        }
+        public async Task<bool> UpdateChemist(DASChemistListWithDASIdRequest request)
+        {
+            _logger.LogInformation("UpdateChemist Method Start");
+            bool isCompleted = false;
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    string insertQuery = "DD_SP_UpdateProjMedicalAndHistory";
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@ProjMedId", request.ProjMedId);
+                        cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                        cmd.Parameters.AddWithValue("@City", request.City);
+                        cmd.Parameters.AddWithValue("@Chemists", request.Chemists);
+                        cmd.Parameters.AddWithValue("@SalesShare", request.SalesShare);
+                        cmd.Parameters.AddWithValue("@Brick", request.Brick);
+                        cmd.Parameters.AddWithValue("@AddedBy", request.AddedBy);
+
+                        cmd.ExecuteNonQuery();
+                        isCompleted = true;
+                    }
+                }
+                _logger.LogInformation("UpdateChemist Method end");
+                return isCompleted;
+            }
+            catch (Exception ex)
+            {
+                isCompleted = false;
+                _logger.LogError("UpdateChemist: " + ex.Message);
+                return isCompleted;
+            }
+        }
+        public async Task<bool> DeleteChemist(DASChemistListDeleteRequest request)
+        {
+
+            _logger.LogInformation("DeleteChemist Method Start");
+            bool isCompleted = false;
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    string _sp = "DAS_DD_DeleteProjMedicalAndHistory";
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@ProjMedId", request.ProjMedId);
+                        cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+
+                        cmd.ExecuteNonQuery();
+                        isCompleted = true;
+                    }
+                }
+                _logger.LogInformation("DeleteChemist Method end");
+                return isCompleted;
+            }
+            catch (Exception ex)
+            {
+                isCompleted = false;
+                _logger.LogError("DeleteChemist exception: " + ex.Message);
+                return isCompleted;
+            }
+        }
+        private List<DASChemistListResponse> FilteredResponseList(List<DASChemistListResponse> responses, DASChemistListRequest filter)
+        {
+            var query = responses.AsQueryable();
+            if (filter.DASId > 0)
+            {
+                query = query.Where(r => r.DASId == filter.DASId);
+            }
+            if (!string.IsNullOrEmpty(filter.Team))
+            {
+                query = query.Where(r => r.Team == filter.Team);
+            }
+            if (!string.IsNullOrEmpty(filter.Territory))
+            {
+                query = query.Where(r => r.Territory == filter.Territory);
+            }
+            if (!string.IsNullOrEmpty(filter.Doctor))
+            {
+                query = query.Where(r => r.Doctor == filter.Doctor);
+            }
+            if (!string.IsNullOrEmpty(filter.CustomerCode))
+            {
+                query = query.Where(r => r.CustomerCode == filter.CustomerCode);
+            }
+            if (filter.Amount.HasValue)
+            {
+                if (filter.HonorariumAmount == ((int)HonorariumAmount.Greater_than).ToString())
+                {
+                    query = query.Where(r => r.HonorariumAmount >= filter.Amount.Value);
+                }
+                else if (filter.HonorariumAmount == ((int)HonorariumAmount.Less_than).ToString())
+                {
+                    query = query.Where(r => r.HonorariumAmount <= filter.Amount.Value);
+                }
+            }
+            if (filter.StartDate.HasValue && filter.EndDate.HasValue)
+            {
+                query = query.Where(r => r.CreatedOn.HasValue && (r.CreatedOn.Value >= filter.StartDate.Value && r.CreatedOn.Value <= filter.EndDate.Value));
+            }
+
+            return query.ToList();
+        }
+
+        public async Task<List<CityLookyp>> GetCityListing() {
+
+            
+            _logger.LogInformation("GetCityListing Method Start");
+
+            List<CityLookyp> cities = new List<CityLookyp>();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "DD_SP_GetCityLookup";
+
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            CityLookyp city = new CityLookyp();
+                            city.CityID = reader["CityID"].ToString()!;
+                            city.City = reader["City"].ToString()!;
+                            cities.Add(city);
+                        }
+                        reader.Close();
+                    }
+
+                    _logger.LogInformation("GetCityListing Method end");
+                    return cities;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetCityListing: " + ex.Message);
+                return null;
+            }
+        }
+
+        public async Task<List<ChemistLookup>> GetChemistListing(int CityId)
+        {
+
+
+            _logger.LogInformation("GetCityListing Method Start");
+
+            List<ChemistLookup> chemists = new List<ChemistLookup>();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "DD_SP_GetRetailersByCityId";
+
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@CityId", CityId);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            ChemistLookup chemist = new ChemistLookup();
+                            chemist.CityID = reader["CityID"].ToString()!;
+                            chemist.Retailer = reader["Retailer"].ToString()!;
+                            chemist.RetailerID = reader["RetailerID"].ToString()!;
+                            chemist.BrickID = reader["BrickID"].ToString()!;
+                            chemist.Brick = reader["Brick"].ToString()!;
+                            chemists.Add(chemist);
+                        }
+                        reader.Close();
+                    }
+
+                    _logger.LogInformation("GetCityListing Method end");
+                    return chemists;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetCityListing: " + ex.Message);
+                return null;
+            }
+        }
+
+        public async Task<List<ChemistByTerritoryLookup>> GetMedicalByTerritoryListing(int territoryId)
+        {
+
+
+            _logger.LogInformation("GetMedicalByTerritoryListing Method Start");
+
+            List<ChemistByTerritoryLookup> chemists = new List<ChemistByTerritoryLookup>();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string _sp = "DD_SP_GETMedicalStoresAgainstTerritories";
+
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@TerritoryId", territoryId);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            ChemistByTerritoryLookup chemist = new ChemistByTerritoryLookup();
+                            chemist.CityID = reader["CityId"].ToString()!;
+                            chemist.City = reader["City"].ToString()!;
+                            chemist.Brick = reader["Brick"].ToString()!;
+                            chemist.Retailer = reader["Retailer"].ToString()!;
+                            chemist.RetailerID = reader["MedicalStoreId"].ToString()!;
+                            chemist.SalesShare = (decimal)reader["SalesShare"];
+                            chemists.Add(chemist);
+                        }
+                        reader.Close();
+                    }
+
+                    _logger.LogInformation("GetMedicalByTerritoryListing Method end");
+                    return chemists;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetMedicalByTerritoryListing: " + ex.Message);
+                return null;
+            }
+        }
     }
 
 
@@ -193,5 +602,109 @@ namespace CRM_V5_API.Models.MedicalStore
         public string City { get; set; }
         public string BrickId { get; set; }
         public string BrickName { get; set; }
+    }
+
+    public class DASChemistListRequest
+    {
+        public int? DASId { get; set; } = null; 
+        public string? Team { get; set; } = string.Empty;
+        public string? Territory { get; set; } = string.Empty;
+        public string? Doctor { get; set; } = string.Empty;
+        public string? CustomerCode { get; set; } = string.Empty;
+        public decimal? Amount { get; set; } = 0;
+        public string? HonorariumAmount { get; set; } = string.Empty;
+        public DateTime? StartDate { get; set; } = null;
+        public DateTime? EndDate { get; set; } = null;
+    }
+    public class DASChemistListResponse
+    {
+        public int DASId { get; set; }
+        public DateTime? CreatedOn { get; set; }
+        public string? CreatedBy { get; set; }
+        public string CreatorsEmployeeStatus { get; set; }
+        public string CreatorsRole { get; set; }
+        public string Team { get; set; }
+        public string Doctor { get; set; }
+        public string City { get; set; }
+        public string Brick { get; set; }
+        public string Chemists { get; set; }
+        public string ActivityItem { get; set; }
+        public decimal HonorariumAmount { get; set; }
+        public decimal ProductSales { get; set; }
+        public decimal Salestarget { get; set; }
+        public string DASDuration { get; set; }
+        public string DurationPassed { get; set; }
+        public string? TrackingStartedFrom { get; set; }
+        public string? LastChangeDoneBy { get; set; }
+        public DateTime? LastChangeDoneOn { get; set; }
+        public string ReasonforClosing { get; set; }
+        public DateTime? ApprovedOn { get; set; } = null;
+        public string? Territory { get; set; } = string.Empty;
+        public string? CustomerCode { get; set; } = string.Empty;
+    }
+    public class DASChemistListWithDASIdResponse
+    {
+        public int Id { get; set; }
+        public int ProjectId { get; set; }
+        public string CityID { get; set; }
+        public string City { get; set; }
+        public string Chemist { get; set; }
+        public string RetailerID { get; set; }
+        public string Brick { get; set; }
+        public string BrickID { get; set; }
+        public decimal SalesShare { get; set; }
+
+    }
+
+    public class DASChemistListWithDASIdRequest
+    {
+        public int ProjMedId { get; set; }
+        public int ProjectId { get; set; }
+        public string City { get; set; }
+        public string Chemists { get; set; }
+        public double SalesShare { get; set; }
+        public string Brick { get; set; }
+        public string AddedBy { get; set; }
+
+    }
+
+    public class ProjChemistHistoryRequest
+    {
+        public int ProjectId { get; set; }
+        public string MedicalStore { get; set; }
+        public decimal SalesShare { get; set; }
+        public string City { get; set; }
+        public string Brick { get; set; }
+        public string AddedBy { get; set; }
+    }
+
+    public class CityLookyp {
+        public string CityID { get; set; }
+        public string City { get; set; }
+    }
+
+    public class ChemistLookup
+    {
+        public string CityID { get; set; }
+        public string Retailer { get; set; }
+        public string RetailerID { get; set; }
+        public string BrickID { get; set; }
+        public string Brick { get; set; }
+    }
+
+    public class ChemistByTerritoryLookup
+    {
+        public string CityID { get; set; }
+        public string City { get; set; }
+        public string Retailer { get; set; }
+        public string RetailerID { get; set; }
+        public decimal SalesShare { get; set; }
+        public string Brick { get; set; }
+    }
+
+    public class DASChemistListDeleteRequest
+    {
+        public int ProjMedId { get; set; }
+        public int ProjectId { get; set; }
     }
 }

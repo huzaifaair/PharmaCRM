@@ -95,6 +95,27 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
            
         }
 
+        [HttpPost("UpdateDoctorRefusalProofOfReceiptMultiplePOR")]
+        public IActionResult UpdateDoctorRefusalProofOfReceiptMultiplePOR([FromBody] List<DoctorRefusalUpdateMultiplePORRequest> request)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateProofOfReceiptAcknowlegementMultiple(request);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+
+        }
+
         #endregion
 
         #region CLOSING APPROVED DAS
@@ -206,11 +227,11 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         }
 
         [HttpGet("getPORagainstDAS")]
-        public IActionResult getPORagainstDAS(int DasID)
+        public async Task<IActionResult> getPORagainstDAS(int DasID, enpendingPORTypes PORtype)
         {
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetListOfPORagainstDAS(DasID);
+                var result = await new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetListOfPORagainstDAS(DasID, PORtype);
                 var response = new
                 {
                     Result = result,

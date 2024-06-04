@@ -199,6 +199,7 @@ namespace CRM_V5_API.Controllers.Project
 
                         if (DASCreationForWeb != null)
                         {
+                            var MedicalStore = new MedicalStoreComponent(_configuration).SaveMedicalStores(DASCreationForWeb.ProjectId, DASCreationForWeb.CreatedBy.Value, DASCreationForWeb.MedicalStores);
                             string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
                             return Ok(new
                             {
