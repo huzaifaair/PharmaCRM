@@ -1144,7 +1144,7 @@ namespace CRM_V5_API.Controllers.Security
             if (userData != null)
             {
                 var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken);
-                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId, newJwtToken);                
+                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId);                
                 return Ok(new { Token = newJwtToken, data = data, message = ConstantMessages.SUCCESS });
             }
             else

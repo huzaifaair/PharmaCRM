@@ -1414,7 +1414,7 @@ namespace CRM_V5_API.Models.Security
             return securityUserData;
         }
 
-        public SaveFCMToken SaveFCMtoken(RefreshTokenRequest updatedToken, string UserId, int EmpId, string newJwtToken)
+        public SaveFCMToken SaveFCMtoken(RefreshTokenRequest updatedToken, string UserId, int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             SaveFCMToken response = new SaveFCMToken();
@@ -1428,9 +1428,9 @@ namespace CRM_V5_API.Models.Security
                 cmd.Parameters.AddWithValue("@FcmToken", updatedToken.UpdatedFcmToken);
                 cmd.Parameters.AddWithValue("@Udid", updatedToken.UDID);
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                cmd.Parameters.AddWithValue("@Token", newJwtToken);
-                cmd.Parameters.AddWithValue("@IsActive", request.ProjectId);
-                cmd.Parameters.AddWithValue("@IsDeleted", request.ProjectId);
+                //cmd.Parameters.AddWithValue("@Token", newJwtToken);
+                //cmd.Parameters.AddWithValue("@IsActive", request.ProjectId);
+                //cmd.Parameters.AddWithValue("@IsDeleted", request.ProjectId);
 
 
                 cmd.ExecuteNonQuery();

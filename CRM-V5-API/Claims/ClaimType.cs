@@ -25,8 +25,7 @@ namespace CRM_V5_API.Claims
             {
                 new Claim(ClaimTypes.Name, user.UserId),
                 new Claim(ClaimTypes.Role, user.UserRole),
-                new Claim(ClaimTypes.Sid, user.EmployeeId.ToString()),
-                new Claim(ClaimTypes.UserData, user.FCMToken),
+                new Claim(ClaimTypes.Sid, user.EmployeeId.ToString()),                
                 
                 new Claim(ClaimTypes.UserData, JsonConvert.SerializeObject(UserData)),                           
             };
