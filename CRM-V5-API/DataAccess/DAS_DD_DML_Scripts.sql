@@ -5,7 +5,9 @@ CREATE TABLE DAS_DD_ProjMedical (
     DAS_DD_ProjMedicalId INT PRIMARY KEY IDENTITY(1,1),
 	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
     MedicalStoreId VARCHAR(8) ,
-    SalesShare DECIMAL(5, 2) 
+    SalesShare DECIMAL(5, 2),
+	CityId VARCHAR(8) NULL ,
+	Brick VARCHAR(100) NULL
 );
 
 CREATE TABLE DAS_DD_ProjProduct (
@@ -1624,19 +1626,54 @@ GO
 CREATE PROCEDURE DD_SP_GetDoctorsProofOfReceiptRefusal
 AS
 BEGIN
-Select P.DASId,(select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
-P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
-C.Refusal ,(select Name from vEmployeeAll Where EmpId = C.AcknowledgedBy) as AcknowledgedBy , C.AcknowledgedOn
 
-FROM DAS_DD_DASProject AS P 
-LEFT JOIN  DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-
-LEFT JOIN  DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
-LEFT JOIN  SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
-LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
-
-LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
-WHERE C.Refusal IS NOT NULL AND C.Refusal <> '' AND C.AcknowledgedBy IS NULL
+WITH BrickData AS (
+    SELECT 
+        PM.ProjectId,
+        B.BrickID,
+        B.Brick
+    FROM DAS_DD_ProjMedical AS PM
+    LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+    LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+),
+ProjectDetails AS (
+    SELECT 
+        P.DASId,
+        (SELECT Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy, 
+        GETDATE() AS ApprovedOn, 
+        P.Honorarium, 
+        DP.CustomerName, 
+        DP.CustomerSpeciality,
+        STUFF((
+            SELECT ', ' + B.Brick
+            FROM BrickData AS B
+            WHERE B.ProjectId = P.ProjectId
+            FOR XML PATH(''), TYPE
+        ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Brick,
+        DP.CustomerCity,
+        (C.PersonName + ' (' + C.Designation + ') ') AS ResponsibleIndividualforProofofReceipt,
+        C.Refusal,
+        (SELECT Name FROM vEmployeeAll WHERE EmpId = C.AcknowledgedBy) AS AcknowledgedBy, 
+        C.AcknowledgedOn,
+        CASE 
+            WHEN P.NoOfMonths > 1 THEN CAST(1 AS BIT)
+            ELSE CAST(0 AS BIT)
+        END AS IsMultiple,
+        ROW_NUMBER() OVER (PARTITION BY P.DASId ORDER BY (SELECT NULL)) AS RowNum
+    FROM DAS_DD_DASProject AS P 
+    LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+    LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+)
+SELECT 
+    DASId, CreatedBy, ApprovedOn, Honorarium, CustomerName, CustomerSpeciality,
+    Brick, CustomerCity, ResponsibleIndividualforProofofReceipt, Refusal,
+    AcknowledgedBy, AcknowledgedOn, IsMultiple
+FROM ProjectDetails
+WHERE 
+    Refusal IS NOT NULL 
+    AND Refusal <> '' 
+    AND (IsMultiple = 0 OR (IsMultiple = 1 AND AcknowledgedBy IS NULL AND RowNum = 1))
+	AND AcknowledgedBy IS NULL
 END
 GO
 
@@ -2710,16 +2747,352 @@ GO;
 
 
 
-
+--added by : Safra On 30 May 2024
 CREATE PROCEDURE DD_SP_GetPORByDASID
 	@DASID INT
 AS
 BEGIN
-	Select P.DASId,  C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,C.Refusal, C.UploadConsent
+	Select C.Id, P.DASId,  C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,C.Refusal, C.UploadConsent
 
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
 Where C.DAS_ID = @DASID
+END
+GO
+
+
+CREATE PROCEDURE DAS_DD_GetDASChemistList
+AS
+BEGIN
+    -- Define the CTE for Brick data
+    WITH BrickData AS (
+        SELECT 
+            PM.ProjectId,
+            B.BrickID,
+            B.Brick
+        FROM DAS_DD_ProjMedical AS PM
+        LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+        LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+    ),
+    ProjectDetails AS (
+        SELECT 
+            P.DASId,  
+           (Select Name from vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,
+            DP.RequestCreatedOn, 
+            E.Active, 
+            DP.UserRole, 
+            (SELECT Name FROM SS_Team WHERE TeamId = COALESCE(P.TeamId, DP.TeamId))  AS EffectiveTeamId,
+            DP.CustomerName,
+            DP.CustomerCity,
+            P.ProjectId,
+            P.AcademicSpeciality,
+            P.Honorarium,
+            DP.ProjectDuration,
+            DATEDIFF(MONTH, DP.RequestCreatedOn, GETDATE()) AS DurationPassed,
+            DP.TrackingRequest,
+            P.ClosingReason,
+            P.TerritoryId,
+            DP.CustomerCode,
+            (SELECT Name FROM SS_Team WHERE TeamId = COALESCE(P.TeamId, DP.TeamId)) AS Team,
+            (SELECT SUM(COALESCE(PP.Value, 0)) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) AS Salestarget,
+            (SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) AS Territory,
+            (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn,
+            (Select Name from vEmployeeAll Where EmpId =(  SELECT TOP 1 AddedBy FROM DAS_DD_ProjMedicalHistory WHERE ProjectId = P.ProjectId ORDER BY AddedOn DESC)) AS AddedBy,
+			( SELECT TOP 1 AddedOn FROM DAS_DD_ProjMedicalHistory WHERE ProjectId = P.ProjectId ORDER BY AddedOn DESC) AS AddedOn
+        FROM DAS_DD_DASProject AS P 
+        LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId 
+        LEFT JOIN vEmployeeAll AS E ON DP.CreatedBy = E.EmpId
+    )
+    
+    -- Main query
+    SELECT 
+        PD.DASId,  
+        PD.CreatedBy,
+        PD.RequestCreatedOn, 
+        PD.Active, 
+        PD.UserRole, 
+        PD.Team,
+        PD.CustomerName,
+        PD.CustomerCity,
+        STUFF((
+            SELECT ', ' + B.Brick
+            FROM BrickData AS B
+            WHERE B.ProjectId = PD.ProjectId
+            FOR XML PATH(''), TYPE
+        ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Brick,
+        PD.AcademicSpeciality,
+        PD.Honorarium,
+        PD.Salestarget,
+        PD.ProjectDuration,
+        PD.DurationPassed,
+        PD.TrackingRequest,
+        PD.ClosingReason,
+        PD.Territory,
+        PD.CustomerCode,
+        PD.ApprovedOn,
+        PD.AddedBy,
+		PD.AddedOn
+    FROM ProjectDetails AS PD
+    WHERE PD.ProjectDuration > PD.DurationPassed
+    GROUP BY 
+        PD.DASId,  
+        PD.ProjectId,
+        PD.CreatedBy,
+        PD.RequestCreatedOn, 
+        PD.Active, 
+        PD.UserRole, 
+        PD.Team,
+        PD.CustomerName,
+        PD.CustomerCity, 
+        PD.EffectiveTeamId,
+        PD.AcademicSpeciality,
+        PD.Honorarium, 
+        PD.ProjectDuration,
+        PD.DurationPassed,
+        PD.TrackingRequest,
+        PD.ClosingReason, 
+        PD.TerritoryId,
+        PD.CustomerCode,
+        PD.ApprovedOn,
+		PD.Salestarget,
+		PD.Territory,
+        PD.AddedBy, PD.AddedOn;
+END;
+GO
+
+CREATE PROCEDURE DD_SP_GetPORByDASIDMultiple
+	@DASID INT
+AS
+BEGIN
+	Select C.Id, P.DASId,  C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,C.Refusal, C.UploadConsent
+
+FROM DAS_DD_DASProject AS P 
+LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+Where C.DAS_ID = @DASID AND (C.IsAckowledge != 1  OR C.IsAckowledge IS NULL)
+END
+GO
+
+
+CREATE PROCEDURE DAS_SP_UpdateAcknowledgementProofOfReceiptPolicyMultiple 
+    @AcknowledgedOn datetime,
+    @AcknowledgedBy NVARCHAR(50),   
+	@IsAckowledge bit,
+    @DASId INT,
+    @Id INT
+AS
+BEGIN
+UPDATE DAS_DD_InsertProofOfReceipt 
+    SET AcknowledgedOn = @AcknowledgedOn,
+        AcknowledgedBy = @AcknowledgedBy,
+		IsAckowledge = @IsAckowledge
+		
+    WHERE Id = @Id AND  DAS_ID = @DASId;
+END
+GO
+
+
+CREATE TABLE DAS_DD_ProjMedicalHistory (
+    Id INT PRIMARY KEY IDENTITY(1,1), 
+    ProjMedId INT NULL,
+    ProjectId INT NULL,
+    MedicalStore NVARCHAR(255) NULL,
+    SalesShare DECIMAL(18,2) NULL,
+    City NVARCHAR(255) NULL,
+    Brick NVARCHAR(255) NULL,
+    AddedOn DATETIME NULL,
+    AddedBy NVARCHAR(255) NULL
+);
+Go;
+
+CREATE PROCEDURE [dbo].[DAS_DD_CreateProjChemistHistory]
+    @ProjectId INT,
+    @MedicalStoreId VARCHAR(8),
+    @SalesShare DECIMAL(5, 2),
+    @CityId VARCHAR(100) = NULL,
+    @Brick VARCHAR(100) = NULL,
+    @AddedBy NVARCHAR(255)
+AS
+BEGIN
+  SET NOCOUNT ON;
+ DECLARE @NewProjMedIdTable TABLE (DAS_DD_ProjMedicalId INT);
+
+    -- Insert into DAS_DD_ProjMedical and capture the new ID
+    INSERT INTO DAS_DD_ProjMedical (ProjectId, MedicalStoreId, SalesShare, CityId, Brick)
+    OUTPUT INSERTED.DAS_DD_ProjMedicalId INTO @NewProjMedIdTable
+    VALUES (@ProjectId, @MedicalStoreId, @SalesShare, @CityId, @Brick);
+
+	  -- Retrieve the new ID from the table variable
+    DECLARE @NewProjMedId INT;
+    SELECT @NewProjMedId = DAS_DD_ProjMedicalId FROM @NewProjMedIdTable;
+
+    -- Insert into DAS_DD_ProjMedicalHistory using the captured ID
+    INSERT INTO DAS_DD_ProjMedicalHistory (ProjMedId, ProjectId, MedicalStore, SalesShare, City, Brick, AddedOn, AddedBy)
+    VALUES (
+        @NewProjMedId,
+        @ProjectId,
+        @MedicalStoreId,
+        @SalesShare,
+        @CityId,
+        @Brick,
+        GETDATE(),  -- Assuming current date and time for AddedOn
+        @AddedBy  -- Using the input parameter for AddedBy
+    );
+END;
+GO
+
+
+CREATE PROCEDURE DAS_DD_UpdateProjChemistHistory
+    @Id INT,
+    @ProjMedId INT,
+    @ProjectId INT,
+    @MedicalStore NVARCHAR(255),
+    @SalesShare DECIMAL(18,2),
+    @City NVARCHAR(255),
+    @Brick NVARCHAR(255),
+    @AddedOn DATETIME,
+    @AddedBy NVARCHAR(255)
+AS
+BEGIN
+    UPDATE DAS_DD_ProjChemistHistory
+    SET ProjMedId = @ProjMedId,
+        ProjectId = @ProjectId,
+        MedicalStore = @MedicalStore,
+        SalesShare = @SalesShare,
+        City = @City,
+        Brick = @Brick,
+        AddedOn = @AddedOn,
+        AddedBy = @AddedBy
+    WHERE Id = @Id;
+END;
+GO
+
+CREATE PROCEDURE DAS_DD_DeleteProjChemistHistory
+    @Id INT
+AS
+BEGIN
+    DELETE FROM DAS_DD_ProjChemistHistory
+    WHERE Id = @Id;
+END;
+GO
+
+CREATE PROCEDURE DAS_DD_GetDASChemistListByDASId
+    @DasId INT
+AS
+BEGIN
+Select PM.DAS_DD_ProjMedicalId as Id, PM.ProjectId,SR.Retailer as Chemist,SR.RetailerID as RetailerID, C.City, C.CityID, PM.SalesShare, BR.BrickID, BR.Brick
+from DAS_DD_DASProject as DP
+INNER JOIN DAS_DD_ProjMedical as PM ON DP.ProjectId = PM.ProjectId
+INNER JOIN SS_Retailer as SR ON SR.RetailerID = PM.MedicalStoreId
+INNER JOIN SS_Brick as BR ON BR.BrickID = SR.BrickID 
+INNER JOIN SS_City as C ON C.CityID = BR.CityID
+Where DP.DasId = @DasId;
+END
+GO
+
+CREATE PROCEDURE DD_SP_GetCityLookup
+AS
+BEGIN
+	select CityID, City from SS_City
+END
+GO
+
+
+CREATE PROCEDURE DD_SP_GetRetailersByCityId
+    @CityId INT
+AS
+BEGIN
+      SELECT 
+        a.RetailerID,
+        R.Retailer,
+        b.CityID,
+		R.BrickID,
+		BR.Brick
+
+    FROM 
+        SS_Retailer_Mapping_Distributor AS a
+    INNER JOIN 
+        SS_Distributor AS b ON a.DistributorID = b.DistributorID
+    INNER JOIN 
+        SS_Retailer AS R ON a.RetailerID = R.RetailerID
+	 INNER JOIN 
+        SS_City AS C ON C.CityID = b.CityID
+	 INNER JOIN 
+        SS_Brick  AS BR ON BR.BrickID = R.BrickID
+    WHERE 
+        b.CityID = @CityId;
+END;
+GO
+
+CREATE PROCEDURE DD_SP_GETMedicalStoresAgainstTerritories
+	@TerritoryId INT
+AS
+BEGIN
+	Select PM.MedicalStoreId, R.Retailer, PM.SalesShare, PM.Brick, PM.CityId, C.City from  DAS_DD_Project as P 
+INNER JOIN DAS_DD_ProjMedical as PM ON P.ProjectId = PM.ProjectId 
+INNER JOIN SS_Retailer AS R ON PM.MedicalStoreId = R.RetailerID
+INNER JOIN SS_City AS C ON C.CityID = PM.CityId
+Where P.TerritoryId = @TerritoryId
+Group by  R.Retailer, PM.MedicalStoreId, PM.SalesShare,PM.Brick, PM.CityId, C.City
+END
+GO
+
+
+CREATE PROCEDURE DD_SP_UpdateProjMedicalAndHistory
+    @ProjMedId INT,
+    @ProjectId INT,
+    @City NVARCHAR(255),
+    @Chemists NVARCHAR(255),
+    @SalesShare DECIMAL(18, 2),
+    @Brick NVARCHAR(255),
+    @AddedBy NVARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Update DAS_DD_ProjMedical
+    UPDATE DAS_DD_ProjMedical
+    SET
+        CityId = @City,
+        MedicalStoreId = @Chemists,
+        SalesShare = @SalesShare,
+        Brick = @Brick
+    WHERE
+        DAS_DD_ProjMedicalId = @ProjMedId
+        AND ProjectId = @ProjectId;
+
+    -- Update DAS_DD_ProjMedicalHistory
+    UPDATE DAS_DD_ProjMedicalHistory
+    SET
+        City = @City,
+        MedicalStore = @Chemists,
+        SalesShare = @SalesShare,
+        Brick = @Brick,
+        AddedBy = @AddedBy
+    WHERE
+        ProjMedId = @ProjMedId
+        AND ProjectId = @ProjectId;
+END
+GO
+
+
+CREATE PROCEDURE DAS_DD_DeleteProjMedicalAndHistory
+    @ProjMedId INT,
+    @ProjectId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Delete from DAS_DD_ProjMedical
+    DELETE FROM DAS_DD_ProjMedical
+    WHERE
+        DAS_DD_ProjMedicalId = @ProjMedId
+        AND ProjectId = @ProjectId;
+
+    -- Delete from DAS_DD_ProjMedicalHistory
+    DELETE FROM DAS_DD_ProjMedicalHistory
+    WHERE
+        ProjMedId = @ProjMedId
+        AND ProjectId = @ProjectId;
 END
 GO
 

@@ -167,8 +167,8 @@ namespace CRM_V5_API.Models.Project
         private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
         {
 
-            string insertQuery = @"INSERT INTO DAS_DD_ProjMedical (ProjectId, MedicalStoreId, SalesShare)
-                           VALUES (@ProjectId, @MedicalStoreId, @SalesShare)";
+            string insertQuery = @"INSERT INTO DAS_DD_ProjMedical (ProjectId, MedicalStoreId, SalesShare, CityId, Brick)
+                           VALUES (@ProjectId, @MedicalStoreId, @SalesShare, @CityId, @Brick)";
             SqlCommand cmd = new SqlCommand(insertQuery, con);
 
             foreach (var store in medicalStores)
@@ -178,6 +178,8 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
                 cmd.Parameters.AddWithValue("@MedicalStoreId", store.MedicalStoreId);
                 cmd.Parameters.AddWithValue("@SalesShare", store.SalesShare);
+                cmd.Parameters.AddWithValue("@CityId", store.CityId);
+                cmd.Parameters.AddWithValue("@Brick", store.Brick);
 
                 cmd.ExecuteNonQuery();
 
@@ -731,13 +733,12 @@ namespace CRM_V5_API.Models.Project
                     dc.SaveQuotationForWeb(project.vendorQuotations, DASID);
 
 
-                if (project.MedicalStores.Count() > 0)
-                {
-                    foreach (var medicalStore in project.MedicalStores)
-                    {
-                        SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
-                    }
-                }
+                //if (project.MedicalStores.Count() > 0)
+                //{
+                   
+                //        SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
+                  
+                //}
 
                 if (project.Products.Count() > 0)
                 {
@@ -1012,8 +1013,11 @@ namespace CRM_V5_API.Models.Project
 
     public class ProjectMedicalStore
     {
+        public string CityId { get; set; } = string.Empty;
+        public string Brick { get; set; } = string.Empty;
         public string MedicalStoreId { get; set; }
         public decimal SalesShare { get; set; }
+        public string AddedBy { get; set; } = string.Empty;
     }
     public class CompititorList
     {
