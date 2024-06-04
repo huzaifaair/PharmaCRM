@@ -732,14 +732,6 @@ namespace CRM_V5_API.Models.Project
                 if (project.vendorQuotations.Count() > 0)
                     dc.SaveQuotationForWeb(project.vendorQuotations, DASID);
 
-
-                //if (project.MedicalStores.Count() > 0)
-                //{
-                   
-                //        SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
-                  
-                //}
-
                 if (project.Products.Count() > 0)
                 {
                     foreach (var product in project.Products)

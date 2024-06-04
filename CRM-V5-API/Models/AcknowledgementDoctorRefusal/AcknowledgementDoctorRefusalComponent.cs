@@ -166,7 +166,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
                             response.Acknowledgedby = reader["Acknowledgedby"].ToString()!;
                             response.Acknowledgedon = reader["Acknowledgedon"] != DBNull.Value ? (DateTime?)reader["Acknowledgedon"] : null;
-                            response.isMultiple = reader["IsMultiple"] != DBNull.Value ? (bool?)reader["IsMultiple"] : false;
+                            response.IsMultiple = reader["IsMultiple"] != DBNull.Value ? (bool?)reader["IsMultiple"] : false;
                             DoctorRefusalList.Add(response);
                         }
                     }
@@ -790,7 +790,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public string CommentsofResponsibleIndividual { get; set; }
             public string Acknowledgedby { get; set; }
             public DateTime? Acknowledgedon { get; set; }
-            public bool? isMultiple { get; set; }
+            public bool? IsMultiple { get; set; }
         }
         public class ClosingApprovedDASFilterModel
         {
