@@ -1,16 +1,24 @@
 ﻿--Tables QUERY 
+
+
 --added by : Muhammad Shoaib on 15 March 2024
 
-CREATE TABLE DAS_DD_ProjMedical (
-    DAS_DD_ProjMedicalId INT PRIMARY KEY IDENTITY(1,1),
-	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
-    MedicalStoreId VARCHAR(8) ,
-    SalesShare DECIMAL(5, 2),
-	CityId VARCHAR(8) NULL ,
-	Brick VARCHAR(100) NULL
-);
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedical')
+BEGIN
+    CREATE TABLE DAS_DD_ProjMedical (
+        DAS_DD_ProjMedicalId INT PRIMARY KEY IDENTITY(1,1),
+        ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),     
+        MedicalStoreId VARCHAR(8),
+        SalesShare DECIMAL(5, 2),
+        CityId VARCHAR(8) NULL,
+        Brick VARCHAR(100) NULL
+    );
+END
 
-CREATE TABLE DAS_DD_ProjProduct (
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjProduct')
+BEGIN
+	CREATE TABLE DAS_DD_ProjProduct (
     DAS_DD_ProjProduct INT PRIMARY KEY IDENTITY(1,1),   
 	ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId), 	
 	ProductId VARCHAR(10) ,
@@ -18,16 +26,21 @@ CREATE TABLE DAS_DD_ProjProduct (
 	Value Decimal(18,2) NULL ,
 	SalesLastSixMonthsValue Decimal(18,2) NULL
 );
+END
 
 
-CREATE TABLE DAS_DD_ProjTeams (
-     DAS_DD_ProjTeams INT PRIMARY KEY IDENTITY(1,1),   
-	 FK_TeamId INT foreign key references  SS_Team(TeamId),   
-	 FK_DAS_DD_ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),  		
-	 EmployeeId int 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjTeams')
+BEGIN
+	CREATE TABLE DAS_DD_ProjTeams (
+    DAS_DD_ProjTeams INT PRIMARY KEY IDENTITY(1,1),   
+	FK_TeamId INT foreign key references  SS_Team(TeamId),   
+	FK_DAS_DD_ProjectId int FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),  		
+	EmployeeId int 
 );
+END
 
-
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_Project')
+BEGIN
 CREATE TABLE DAS_DD_Project (
     ProjectId INT PRIMARY KEY IDENTITY(1,1),
     TerritoryId VARCHAR(50),
@@ -41,21 +54,26 @@ CREATE TABLE DAS_DD_Project (
     ProjectDuration INT,	    
     ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
 );
-
+END
 GO
 
 --added by : Muhammad Shoaib on 18 March 2024 
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjectStatus')
+BEGIN
 CREATE TABLE DAS_DD_ProjectStatus(
 Id int primary key identity(1,1),
 [Status] varchar(20)
 )
+END
 GO
 
 
 
 -- added by : S.M.Owais on 21 March 2024
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASProject')
+BEGIN
 CREATE TABLE DAS_DD_DASProject (
     DASId INT PRIMARY KEY IDENTITY(1,1),
     TerritoryId VARCHAR(50),
@@ -87,7 +105,9 @@ CREATE TABLE DAS_DD_DASProject (
     ClosedBy INT NULL
 	
 );
-
+END
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVendorQuotation')
+BEGIN
 CREATE TABLE DAS_DD_DASVendorQuotation(
     Id int primary key identity(1,1),
     [Vendorname] varchar(20),
@@ -97,7 +117,9 @@ CREATE TABLE DAS_DD_DASVendorQuotation(
     DASId INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
 );
 
-
+END
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_AcademicService')
+BEGIN
 CREATE TABLE DAS_DD_AcademicService(
     Id int primary key,
     [Description] varchar(20),
@@ -105,12 +127,14 @@ CREATE TABLE DAS_DD_AcademicService(
     [ApprovedOn] DATETIME,
     Code VARCHAR(10)
 );
-
+END
 GO
 
 
 -- added by : Muhammad Shoaib on 15 April 2024
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertConsentPolicy')
+BEGIN
 CREATE TABLE DAS_DD_InsertConsentPolicy
 (
     Id INT PRIMARY KEY IDENTITY(1, 1),
@@ -128,65 +152,87 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
 	UploadedOn Datetime NULL,
 	IsRefused BIT NULL
 );
-GO
-
-
-CREATE PROCEDURE DD_SP_InsertQuotation
-    @Vendorname NVARCHAR(100),
-    @Amount DECIMAL(18, 2),
-    @IsRecommended BIT,
-    @FilePath NVARCHAR(MAX),
-    @DASId INT
-AS
-BEGIN
-    INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
-    VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
 END
+GO
 
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DD_SP_InsertQuotation')
+BEGIN
+	CREATE PROCEDURE DD_SP_InsertQuotation
+		@Vendorname NVARCHAR(100),
+		@Amount DECIMAL(18, 2),
+		@IsRecommended BIT,
+		@FilePath NVARCHAR(MAX),
+		@DASId INT
+	AS
+	BEGIN
+		INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
+		VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
+	END
+
+END
 -- added by : Muhammad Shoaib on 16 April 2024
-CREATE TABLE DAS_DD_TeamBudgetSummary
-(
-    Id INT PRIMARY KEY IDENTITY(1, 1),
-    Budget DECIMAL NULL,
-    BudgetApprovedDAS DECIMAL NULL,
-    BudgetPendingDAS DECIMAL NULL,    
-    AddedOn DATETIME NULL,    
-	DataYear INT null,
-    TeamID INT FOREIGN KEY REFERENCES SS_Team(TeamId)
-);
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_TeamBudgetSummary')
+BEGIN
+	CREATE TABLE DAS_DD_TeamBudgetSummary
+	(
+		Id INT PRIMARY KEY IDENTITY(1, 1),
+		Budget DECIMAL NULL,
+		BudgetApprovedDAS DECIMAL NULL,
+		BudgetPendingDAS DECIMAL NULL,    
+		AddedOn DATETIME NULL,    
+		DataYear INT null,
+		TeamID INT FOREIGN KEY REFERENCES SS_Team(TeamId)
+	);
+END
 GO
 
-CREATE TABLE DAS_DD_CompetitorProduct (
-    Id INT PRIMARY KEY IDENTITY(1, 1),
-    ProductId VARCHAR(50),
-    ProductName VARCHAR(255),
-    Units DECIMAL(18, 2),
-	projectId int foreign key references DAS_DD_Project(ProjectId))
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_CompetitorProduct')
+BEGIN
+	CREATE TABLE DAS_DD_CompetitorProduct (
+		Id INT PRIMARY KEY IDENTITY(1, 1),
+		ProductId VARCHAR(50),
+		ProductName VARCHAR(255),
+		Units DECIMAL(18, 2),
+		projectId int foreign key references DAS_DD_Project(ProjectId))
+	
+END
 GO
 
 
 
 
-CREATE TABLE DAS_DD_TransactionLogTAB (
-    ID int IDENTITY(1,1) PRIMARY KEY,
-	Code nVarchar(255),
-    EmpId int NOT NULL,
-    DataEntryDateTime DATETIME,
-    EmpRole nVarchar(255),
-	Status int,
-	FormId int foreign key references DAS_DD_FormData(Id)
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_TransactionLogTAB')
+BEGIN
+	CREATE TABLE DAS_DD_TransactionLogTAB (
+		ID int IDENTITY(1,1) PRIMARY KEY,
+		Code nVarchar(255),
+		EmpId int NOT NULL,
+		DataEntryDateTime DATETIME,
+		EmpRole nVarchar(255),
+		Status int,
+		FormId int foreign key references DAS_DD_FormData(Id)
 );
+END
 GO
 
 
 --added by Areeb Shahid 03-May-2024
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_PoliciesMasterTAB')
+BEGIN
 CREATE TABLE DAS_DD_PoliciesMasterTAB (
     ID int IDENTITY(1,1) PRIMARY KEY,
 	Name nVarchar(500),
 );
+END
 GO
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_PoliciesDetailTAB')
+BEGIN
 CREATE TABLE DAS_DD_PoliciesDetailTAB (
     ID int IDENTITY(1,1) PRIMARY KEY,
 	PolicyId int FOREIGN KEY REFERENCES DAS_DD_PoliciesMasterTAB(ID), 
@@ -194,30 +240,46 @@ CREATE TABLE DAS_DD_PoliciesDetailTAB (
 	DataEntryEditUserId Varchar(255) , 
 	DataEntryEditDateTime DateTime
 );
+END
 GO
-
-
 
 --added by Muhammad Shoaib On 08-May-2024
-CREATE TABLE DAS_DD_BankData(			
-Id int primary key identity(1,1),
-BankName varchar(50)
-)
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_BankData')
+BEGIN
+	CREATE TABLE DAS_DD_BankData(			
+	Id int primary key identity(1,1),
+	BankName varchar(50)
+	)
+END
+
 GO
 
-CREATE TABLE DAS_DD_FormData
-(
-Id int primary key identity(1,1),
-FormName varchar(50)
-)
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_FormData')
+BEGIN
+	CREATE TABLE DAS_DD_FormData
+	(
+	Id int primary key identity(1,1),
+	FormName varchar(50)
+	)
+END
 GO
 
-CREATE TABLE DAS_DD_PaymentMode
-(
-Id int primary key identity(1,1),
-Mode varchar(50)
-)
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_PaymentMode')
+BEGIN
+
+	CREATE TABLE DAS_DD_PaymentMode
+	(
+	Id int primary key identity(1,1),
+	Mode varchar(50)
+	)
+END
 GO
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_AnnualBudget_Teams')
+BEGIN
 
 CREATE TABLE [dbo].[DAS_DD_AnnualBudget_Teams](
 	[Id] [int] IDENTITY(1,1) NOT NULL,
@@ -231,82 +293,90 @@ CREATE TABLE [dbo].[DAS_DD_AnnualBudget_Teams](
 ) ON [PRIMARY]
 GO
 ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] ADD  CONSTRAINT [DF_DAS_DD_AnnualBudget_Teams_CanBudgetExceed]  DEFAULT ((0)) FOR [CanBudgetExceed]
+END
 GO
 
 
 -- added by:  Muhammad Shoaib on 15 May 24 ---
-CREAtE TABLE DAS_DD_InsertProofOfReceipt
-(
-  Id INT PRIMARY KEY IDENTITY(1, 1),
-  UploadConsent NVARCHAR(MAX) NULL,
-  Refusal NVARCHAR(MAX) NULL,
-  EmpId INT,
-  Designation NVARCHAR(50) NULL,
-  PersonName NVARCHAR(50) NULL,
-  DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
-  IsAckowledge bit NULL,
-  AcknowledgedBy VARCHAR(50) NULL,
-  AcknowledgedOn DATETIME NULL,
-  UploadedOn Datetime NULL,
-  IsRefused BIT NULL
-)
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertProofOfReceipt')
+BEGIN
+	CREAtE TABLE DAS_DD_InsertProofOfReceipt
+	(
+	  Id INT PRIMARY KEY IDENTITY(1, 1),
+	  UploadConsent NVARCHAR(MAX) NULL,
+	  Refusal NVARCHAR(MAX) NULL,
+	  EmpId INT,
+	  Designation NVARCHAR(50) NULL,
+	  PersonName NVARCHAR(50) NULL,
+	  DAS_ID INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+	  IsAckowledge bit NULL,
+	  AcknowledgedBy VARCHAR(50) NULL,
+	  AcknowledgedOn DATETIME NULL,
+	  UploadedOn Datetime NULL,
+	  IsRefused BIT NULL
+	)
+END
 GO
 
 
 -- added by:  Muhammad Shoaib on 21 May 24 ---
-CREATE TABLE DAS_DD_InsertUnderperformingComment
-(
-	Id INT PRIMARY KEY IDENTITY(1, 1),
-	Comment NVARCHAR(MAX) NULL,
-	AddedOn DATETIME NULL,
-	AddedBy VARCHAR(50) NULL,
-	ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId)
-)
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertUnderperformingComment')
+BEGIN
+
+	CREATE TABLE DAS_DD_InsertUnderperformingComment
+	(
+		Id INT PRIMARY KEY IDENTITY(1, 1),
+		Comment NVARCHAR(MAX) NULL,
+		AddedOn DATETIME NULL,
+		AddedBy VARCHAR(50) NULL,
+		ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId)
+	)
+END
 GO
 
-
-CREATE TABLE DAS_DD_InsertReplyComment
-(	
-	Id INT PRIMARY KEY IDENTITY(1, 1),
-	Comment NVARCHAR(MAX) NULL,
-	AddedOn DATETIME NULL,
-	AddedBy VARCHAR(50) NULL,
-	CommentID INT FOREIGN KEY REFERENCES DAS_DD_InsertUnderperformingComment(Id)
-)
-
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertReplyComment')
+BEGIN
+	CREATE TABLE DAS_DD_InsertReplyComment
+	(	
+		Id INT PRIMARY KEY IDENTITY(1, 1),
+		Comment NVARCHAR(MAX) NULL,
+		AddedOn DATETIME NULL,
+		AddedBy VARCHAR(50) NULL,
+		CommentID INT FOREIGN KEY REFERENCES DAS_DD_InsertUnderperformingComment(Id)
+	)
+END
 GO
 
-CREATE TABLE DAS_DD_ProjMedicalHistory (
-    Id INT PRIMARY KEY IDENTITY(1,1), 
-    ProjMedId INT NULL,
-    ProjectId INT NULL,
-    MedicalStore NVARCHAR(255) NULL,
-    SalesShare DECIMAL(18,2) NULL,
-    City NVARCHAR(255) NULL,
-    Brick NVARCHAR(255) NULL,
-    AddedOn DATETIME NULL,
-    AddedBy NVARCHAR(255) NULL
-);
-Go;
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedicalHistory')
+BEGIN
 
-CREATE TABLE DAS_DD_DASVerificationTable
-(
-    DAS_ID INT,
-    VerificationDoneby NVARCHAR(255) NULL,
-    VerificationDoneon DATETIME NULL,
-    VerficationOutcome NVARCHAR(255) NULL,
-    VerfierRemark NVARCHAR(MAX) NULL,
-    NotToBeVerified BIT DEFAULT 0
-);
+	CREATE TABLE DAS_DD_ProjMedicalHistory (
+		Id INT PRIMARY KEY IDENTITY(1,1), 
+		ProjMedId INT NULL,
+		ProjectId INT NULL,
+		MedicalStore NVARCHAR(255) NULL,
+		SalesShare DECIMAL(18,2) NULL,
+		City NVARCHAR(255) NULL,
+		Brick NVARCHAR(255) NULL,
+		AddedOn DATETIME NULL,
+		AddedBy NVARCHAR(255) NULL
+	);
+END
 GO
 
---Stored Procedures QUERY 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVerificationTable')
+BEGIN
 
-
-
-
-
-
-
-
+	CREATE TABLE DAS_DD_DASVerificationTable
+	(
+		DAS_ID INT,
+		VerificationDoneby NVARCHAR(255) NULL,
+		VerificationDoneon DATETIME NULL,
+		VerficationOutcome NVARCHAR(255) NULL,
+		VerfierRemark NVARCHAR(MAX) NULL,
+		NotToBeVerified BIT DEFAULT 0
+	);
+END
+GO
