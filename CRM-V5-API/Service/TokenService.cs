@@ -27,14 +27,26 @@ namespace CRM_V5_API.Service
             JwtTokenSetting = jwtTokenSettings.Value;
             _httpContextAccessor = httpContextAccessor;
         }
-        public TokenApiModel CreateToken()
+        public TokenApiModel CreateToken(string UserId, string FCMToken, string UserRole, int EmpId, int TeamId)
         {
+            UserSessionHelper user = new UserSessionHelper();
+            user.UserId = UserId;
+            user.UserRole = UserRole;
+            user.FCMToken = FCMToken;
+            user.EmployeeId = EmpId;
+            user.TeamId = TeamId;
+
+
+            var claims = ClaimType.GetClaims(user);
+
             var key = JwtTokenSetting.Key;
             var issuer = JwtTokenSetting.Issuer;
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
-            DateTime expiresIn = DateTime.UtcNow.AddMinutes(30);
-            var tokenDescriptor = new JwtSecurityToken(issuer, issuer, expires: expiresIn, signingCredentials: credentials);
+           
+            DateTime expiresIn = DateTime.Now.AddMonths(1);
+
+            var tokenDescriptor = new JwtSecurityToken(issuer, issuer, expires: expiresIn, claims: claims, signingCredentials: credentials);
             var token = new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
 
             return new TokenApiModel
@@ -44,7 +56,7 @@ namespace CRM_V5_API.Service
             };
         }
 
-        public TokenApiModel CreateToken(string UserId,string UserRole, int TeamId, int EmpId)
+        public TokenApiModel CreateToken(string UserId, string UserRole, int TeamId, int EmpId)
         {
             UserSessionHelper user = new UserSessionHelper();
             user.UserId = UserId;

@@ -188,4 +188,19 @@
         Greater_than = 1,
         Less_than =2
     }
+
+    public enum enNotificationLabel
+    {
+        NewProjectRequest = 1,
+        NewMulti_TeamProjectRequest = 2,
+        ProjectRequestUpdate = 3,
+        NewDASRequest = 4,
+        DASRequestUpdate = 5,
+    }
+
+    public enum enDeviceType
+    {
+        Android = 1,
+        IOS = 2,
+    }
 }
