@@ -1298,7 +1298,9 @@ BEGIN
 	pp.ProductId,
 	prj.UserRole AS CreatedRole,
 	vEmployeeAll.Name as CreatedBy,
+	tmn.TerritoryId AS TerritoryId,
 	tmn.TerritoryName AS Territory,
+	prj.TeamId AS TeamId,
 	prj.TeamName AS Team,
 	vEmployeeAll.Active as CreaterEmployeeStatus,
 	prj.CustomerName AS Doctor,
@@ -2772,6 +2774,7 @@ BEGIN
             P.ClosingReason,
             P.TerritoryId,
             DP.CustomerCode,
+            (SELECT STRING_AGG(SP.Product, ', ') FROM DAS_DD_ProjProduct AS PP JOIN SS_Product_Setup AS SP ON PP.ProductId = SP.ProductId WHERE PP.ProjectId = P.ProjectId) AS Products,
             (SELECT Name FROM SS_Team WHERE TeamId = COALESCE(P.TeamId, DP.TeamId)) AS Team,
             (SELECT SUM(COALESCE(PP.Value, 0)) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) AS Salestarget,
             (SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) AS Territory,
@@ -2810,7 +2813,8 @@ BEGIN
         PD.CustomerCode,
         PD.ApprovedOn,
         PD.AddedBy,
-		PD.AddedOn
+		PD.AddedOn,
+        PD.Products
     FROM ProjectDetails AS PD
     WHERE PD.ProjectDuration > PD.DurationPassed
     GROUP BY 
@@ -2835,7 +2839,7 @@ BEGIN
         PD.ApprovedOn,
 		PD.Salestarget,
 		PD.Territory,
-        PD.AddedBy, PD.AddedOn;
+        PD.AddedBy, PD.AddedOn,PD.Products;
 END;
 GO
 
