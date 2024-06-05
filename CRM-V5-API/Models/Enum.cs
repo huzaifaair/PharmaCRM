@@ -197,4 +197,10 @@
         NewDASRequest = 4,
         DASRequestUpdate = 5,
     }
+
+    public enum enDeviceType
+    {
+        Android = 1,
+        IOS = 2,
+    }
 }

@@ -1144,7 +1144,7 @@ namespace CRM_V5_API.Controllers.Security
             if (userData != null)
             {
                 var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole,userData.EmployeeId, userData.TeamId);
-                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId, newJwtToken.AccessToken);                 
+                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId, newJwtToken.AccessToken, (int)request.DeviceType);                 
                 return Ok(new { Token = newJwtToken,data = data, message = ConstantMessages.SUCCESS });
             }
             else
@@ -1157,6 +1157,7 @@ namespace CRM_V5_API.Controllers.Security
         {
             public string UpdatedFcmToken { get; set; }
             public string UDID { get; set; }
+            public enDeviceType DeviceType { get; set; }
         }
 
         public class Users

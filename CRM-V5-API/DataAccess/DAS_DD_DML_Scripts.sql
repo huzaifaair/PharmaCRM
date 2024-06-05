@@ -290,11 +290,8 @@ UDID VARCHAR(MAX) NULL,
 EmpId INT NULL,
 Token VARCHAR(MAX) NULL,
 LoginTime DATETIME NULL,
-IsActive BIT NULL,
-IsDeleted BIT NULL
+DeviceType INT NULL,
 )
-
-
 
 GO
 
@@ -3125,20 +3122,24 @@ GO
 
 
 --added by : Muhammad Shoaib On 03 June 2024
-Create Procedure DD_SP_SaveFcmTokenAndUserDetails
+
+
+Create Procedure [dbo].[DD_SP_SaveFcmTokenAndUserDetails]
 @userId NVARCHAR(50),
 @FcmToken NVARCHAR(MAX), 
 @Udid NVARCHAR(MAX), 
 @EmpId INT,
-@Token NVARCHAR(MAX)
+@Token NVARCHAR(MAX),
+@DeviceType INT
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
 
-			INSERT INTO DAS_DD_SaveFCMToken(UserId, FCM_Token, UDID, EmpId, Token, LoginTime) 
-			VALUES(@userId, @FcmToken, @Udid, @EmpId, @Token, GETDATE())
-		
+			INSERT INTO DAS_DD_SaveFCMToken(UserId, FCM_Token, UDID, EmpId, Token, LoginTime, DeviceType) 
+			VALUES(@userId, @FcmToken, @Udid, @EmpId, @Token, GETDATE(), @DeviceType)
+
+			COMMIT TRANSACTION;
 		END TRY
 	BEGIN CATCH
 		PRINT 'Error occurred: ' + ERROR_MESSAGE();
@@ -3147,22 +3148,24 @@ BEGIN
 END
 GO
 
+
+
 --added by : Muhammad Shoaib On 04 June 2024
-CREATE PROCEDURE DD_SP_DeleteFcmToken
+CREATE PROCEDURE [dbo].[DD_SP_DeleteFcmToken]
 @UDID VARCHAR(MAX)
 AS
 BEGIN
-
-	BEGIN TRANSACTION
-		BEGIN TRY
-			DELETE FROM DAS_DD_SaveFCMToken WHERE UDID = @UDID
-		END TRY
-	
-	BEGIN CATCH
-		PRINT 'Error occurred: ' + ERROR_MESSAGE();
-		ROLLBACK TRANSACTION
-	END CATCH
-
-END
-GO
-
+   BEGIN TRANSACTION;
+	BEGIN TRY
+        IF EXISTS (SELECT * FROM DAS_DD_SaveFCMToken WHERE UDID = @UDID)
+        BEGIN
+            DELETE FROM DAS_DD_SaveFCMToken WHERE UDID = @UDID;
+            COMMIT TRANSACTION;
+        END
+	COMMIT TRANSACTION
+    END TRY
+    BEGIN CATCH
+        --PRINT 'Error occurred: ' + ERROR_MESSAGE();
+        ROLLBACK TRANSACTION;
+    END CATCH;
+END;

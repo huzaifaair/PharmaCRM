@@ -20,6 +20,7 @@ using Newtonsoft.Json.Linq;
 using System.Security.Principal;
 using System.Drawing;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
+using System.Transactions;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -1416,34 +1417,34 @@ namespace CRM_V5_API.Models.Security
             return securityUserData;
         }
 
-        public SaveFCMToken SaveFCMtoken(RefreshTokenRequest updatedToken, string userId, int empId, string newJwtToken)
+        public SaveFCMToken SaveFCMtoken(RefreshTokenRequest updatedToken, string userId, int empId, string newJwtToken, int deviceType)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             SaveFCMToken response = new SaveFCMToken();
-            DeleteFcmToken(updatedToken.UDID);      
-            
-            using (SqlConnection con = new SqlConnection(connectionString))
+            DeleteFcmToken(updatedToken.UDID);
+
+            using (TransactionScope scope = new TransactionScope())
             {
-                con.Open();
-                using (SqlTransaction transaction = con.BeginTransaction())
+                try
                 {
-                    try
+                    using (SqlConnection con = new SqlConnection(connectionString))
                     {
+                        con.Open();
                         string query = "DD_SP_SaveFcmTokenAndUserDetails";
-                        using (SqlCommand cmd = new SqlCommand(query, con, transaction))
+                        using (SqlCommand cmd = new SqlCommand(query, con))
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
-
                             cmd.Parameters.AddWithValue("@userId", userId);
                             cmd.Parameters.AddWithValue("@FcmToken", updatedToken.UpdatedFcmToken);
                             cmd.Parameters.AddWithValue("@Udid", updatedToken.UDID);
                             cmd.Parameters.AddWithValue("@EmpId", empId);
                             cmd.Parameters.AddWithValue("@Token", newJwtToken);
-
+                            cmd.Parameters.AddWithValue("@DeviceType", deviceType);
                             cmd.ExecuteNonQuery();
                         }
+
                         string selectQuery = @"SELECT TOP 1 * FROM DAS_DD_SaveFCMToken ORDER BY Id DESC";
-                        using (SqlCommand selectCmd = new SqlCommand(selectQuery, con, transaction))
+                        using (SqlCommand selectCmd = new SqlCommand(selectQuery, con))
                         {
                             using (SqlDataReader reader = selectCmd.ExecuteReader())
                             {
@@ -1451,46 +1452,27 @@ namespace CRM_V5_API.Models.Security
                                 {
                                     response = new SaveFCMToken
                                     {
-                                        UserId = reader.GetString(reader.GetOrdinal("UserId")),
-                                        FcmToken = reader.GetString(reader.GetOrdinal("FCM_Token")),
-                                        Udid = reader.GetString(reader.GetOrdinal("UDID")),
-                                        EmpId = reader.GetInt32(reader.GetOrdinal("EmpId")),
-                                        JwtToken = reader.GetString(reader.GetOrdinal("Token")),
-                                        LoginTime = reader.GetDateTime(reader.GetOrdinal("LoginTime"))
+                                        UserId = reader.TryGetValue<string>("UserId"),
+                                        FcmToken = reader.TryGetValue<string>("FCM_Token"),
+                                        Udid = reader.TryGetValue<string>("UDID"),
+                                        EmpId = reader.TryGetValue<int>("EmpId"),
+                                        JwtToken = reader.TryGetValue<string>("Token"),
+                                        LoginTime = reader.TryGetValue<DateTime>("LoginTime"),
+                                        DeviceType = reader.TryGetValue<int>("DeviceType")
                                     };
                                 }
                             }
                         }
-                        transaction.Commit();
                     }
-                    catch (Exception ex)
-                    {
-                        transaction.Rollback();
-                        throw;
-                    }
+                    scope.Complete();
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception("An error occurred while saving FCM token.", ex);
                 }
             }
+
             return response;
-        }
-
-        public bool IsActiveEmployee(int EmpId)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            SaveFCMToken response = new SaveFCMToken();
-            string query = "SELECT Active='active' FROM vEmployeeAll WHERE EmpId = @EmpId";
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                SqlCommand cmd = new SqlCommand(query, con);
-
-                cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@EmpId", EmpId);
-
-                con.Open();
-                int rowsAffected = cmd.ExecuteNonQuery();
-                if (rowsAffected > 0)
-                    return true;
-                return false;
-            }
         }
 
         public int DeleteFcmToken(string udid)
@@ -1499,19 +1481,15 @@ namespace CRM_V5_API.Models.Security
             int rowsAffected = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                using (SqlCommand cmd = new SqlCommand("DD_SP_DeleteFcmToken", con))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@UDID", udid);
-                    con.Open();
-                    
-                    rowsAffected = cmd.ExecuteNonQuery(); 
-                }
+                string _sp = "DELETE FROM DAS_DD_SaveFCMToken where UDID = @UDID";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                con.Open();
+                cmd.Parameters.AddWithValue("@UDID", udid);
+
+                rowsAffected = cmd.ExecuteNonQuery();
             }
             return rowsAffected;
         }
-
-
 
 
         public string GetRole(string designation)
@@ -1589,6 +1567,7 @@ namespace CRM_V5_API.Models.Security
         public int EmpId { get; set; }
         public string JwtToken { get; set; }
         public DateTime LoginTime { get; set; }
+        public int DeviceType { get; set; }
     }
 
 
