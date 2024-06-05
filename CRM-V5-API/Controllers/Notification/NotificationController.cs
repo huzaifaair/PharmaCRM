@@ -21,7 +21,7 @@ namespace CRM_V5_API.Controllers.Notification
         {
             try
             {
-                string response = await _notificationService.SendPushNotification(request.FcmDeviceToken, request.Title, request.Body);
+                string response = await _notificationService.SendPushNotification(request.FcmDeviceToken, request.Title, request.Body,request.Message);
                 return Ok(new { MessageId = response });
             }
             catch (Exception ex)

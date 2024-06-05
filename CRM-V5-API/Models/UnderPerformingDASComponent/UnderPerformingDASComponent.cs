@@ -217,7 +217,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                 {
                                     Id = replyCommentId,
                                     Comment = reader.TryGetValue<string>("ReplyComment"),
-                                    AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
+                                    AddedBy = reader.TryGetValue<string>("ReplyAddedByName"),
                                     AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn"),
                                     EmployeeId = reader.TryGetValue<int>("ReplyCommentEmpId")
                                 };
@@ -231,26 +231,67 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             return underperformind_data;
         }
 
-        public InsertComment InsertComment(InsertComment request, int empId, string userRole)
+        public Get_insert_Underperforming InsertComment(InsertComment request, int empId, string userRole)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            Get_insert_Underperforming response = new Get_insert_Underperforming();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
-                string insertQuery = "DD_SP_InsertUnderperformingComment";
-                using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                using (SqlTransaction transaction = con.BeginTransaction())
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    try
+                    {
+                        string insertQuery = "DD_SP_InsertUnderperformingComment";
+                        using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@Comment", request.Comment);
-                    cmd.Parameters.AddWithValue("@AddedBy", empId);
-                    cmd.Parameters.AddWithValue("@UserRole", userRole);
-                    cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                            cmd.Parameters.AddWithValue("@Comment", request.Comment);
+                            cmd.Parameters.AddWithValue("@AddedBy", empId);
+                            cmd.Parameters.AddWithValue("@UserRole", userRole);
+                            cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
 
-                    cmd.ExecuteNonQuery();
+                            cmd.ExecuteNonQuery();
+                        }
+                        string selectQuery = @"
+                                            SELECT TOP 1 cm.ProjectId , cm.Comment , cm.UserRole, cm.AddedOn, cm.Attachment, emp.Name
+                                            FROM DAS_DD_InsertUnderperformingComment cm 
+                                            JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId
+                                            WHERE cm.AddedBy = @AddedBy AND cm.ProjectId = @ProjectId
+                                            ORDER BY cm.AddedOn DESC";
+
+                        using (SqlCommand selectCmd = new SqlCommand(selectQuery, con, transaction))
+                        {
+                            selectCmd.Parameters.AddWithValue("@AddedBy", empId);
+                            selectCmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+
+                            using (SqlDataReader reader = selectCmd.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    response = new Get_insert_Underperforming
+                                    {
+                                        ProjectId = reader.TryGetValue<int>("ProjectId"),
+                                        UserRole = reader.TryGetValue<string>("UserRole"),
+                                        AddedBy = reader.TryGetValue<string>("Name"),
+                                        AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
+                                        Comment = reader.TryGetValue<string>("Comment")
+                                    };
+                                }
+                            }
+                            response.EmployeeId = empId;
+                        }
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
                 }
             }
-            return request;
+            return response;
         }
 
         public Get_insert_Underperforming InsertCommentWithAttachment(InsertComment request, int empId, string userRole)
@@ -302,7 +343,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                         AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
                                         Comment = reader.TryGetValue<string>("Comment"),
                                         Attachment = reader.TryGetValue<string>("attachment"),
-                                        
+
                                     };
                                 }
                             }
@@ -335,8 +376,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.AddWithValue("@Comment", comment);
-                cmd.Parameters.AddWithValue("@AddedBy", role);
-                cmd.Parameters.AddWithValue("@UserRole", empId);
+                cmd.Parameters.AddWithValue("@AddedBy", empId);
+                cmd.Parameters.AddWithValue("@UserRole", role);
                 cmd.Parameters.AddWithValue("@Id", Id);
 
                 cmd.ExecuteNonQuery();

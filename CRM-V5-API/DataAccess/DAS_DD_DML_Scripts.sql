@@ -2171,13 +2171,14 @@ GO
 
 
 --added by : Muhammad Shoaib On 20 May 2024
+
 CREATE PROCEDURE DD_SP_GETSINGLEUNDERPERFORMING
 AS
 BEGIN
 	SELECT DISTINCT
 		pr.ProjectId,    pr.TeamId,    t.Name AS TeamName,    pr.TerritoryId,    ter.TerritoryName,    pr.SPO_Name,    pr.CustomerCode,    pr.CustomerName,
 		pr.CustomerSpeciality,    pr.CustomerCity,    pro.ProductId,    pro.Units,    pro.Value,    das.Honorarium,    das.AcademicSpeciality,    pr.RequestCreatedOn ,
-		cm.Id, cm.Comment, cm.AddedBy,  emp.Name, cm.AddedOn, cm.Attachment, rcm.Id AS ReplyId, rcm.Comment AS ReplyComment , rcm.AddedBy AS ReplyAddedby, rcm.AddedOn AS ReplyAddedOn, emp.Name AS ReplyAddedBy
+		cm.Id, cm.Comment, cm.AddedBy,  emp1.Name, cm.AddedOn, cm.Attachment, rcm.Id AS ReplyId, rcm.Comment AS ReplyComment , rcm.AddedBy AS ReplyAddedby, rcm.AddedOn AS ReplyAddedOn, emp2.Name AS ReplyAddedBy
 	
 	FROM    DAS_DD_Project pr
 		INNER JOIN     DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
@@ -2185,8 +2186,9 @@ BEGIN
 		INNER JOIN     SS_TEAM t ON pr.TeamId = t.TeamId
 		INNER JOIN     tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
 		LEFT JOIN	   DAS_DD_InsertUnderperformingComment cm ON pr.ProjectId = cm.ProjectId
-		LEFT JOIN      DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID 
-		LEFT JOIN	   vEmployeeAll emp ON cm.AddedBy = emp.EmpId AND rcm.AddedBy = emp.EmpId
+		LEFT JOIN      DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID 		
+		LEFT JOIN      vEmployeeAll emp1 ON cm.AddedBy = emp1.EmpId
+		LEFT JOIN      vEmployeeAll emp2 ON rcm.AddedBy = emp2.EmpId
 	WHERE
 		pr.ProjectId IN (
 			SELECT pr.ProjectId
@@ -2198,6 +2200,8 @@ BEGIN
 		);
 END
 GO
+
+
 
 
 
@@ -3126,16 +3130,14 @@ Create Procedure DD_SP_SaveFcmTokenAndUserDetails
 @FcmToken NVARCHAR(MAX), 
 @Udid NVARCHAR(MAX), 
 @EmpId INT,
-@Token NVARCHAR(MAX),
-@IsActive BIT,
-@IsDeleted BIT
+@Token NVARCHAR(MAX)
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
 
-			INSERT INTO DAS_DD_SaveFCMToken(UserId, FCM_Token, UDID, EmpId, Token, LoginTime, IsActive, IsDeleted) 
-			VALUES(@userId, @FcmToken, @Udid, @EmpId, @Token, GETDATE(), @IsActive, @IsDeleted)
+			INSERT INTO DAS_DD_SaveFCMToken(UserId, FCM_Token, UDID, EmpId, Token, LoginTime) 
+			VALUES(@userId, @FcmToken, @Udid, @EmpId, @Token, GETDATE())
 		
 		END TRY
 	BEGIN CATCH
@@ -3145,4 +3147,22 @@ BEGIN
 END
 GO
 
+--added by : Muhammad Shoaib On 04 June 2024
+CREATE PROCEDURE DD_SP_DeleteFcmToken
+@UDID VARCHAR(MAX)
+AS
+BEGIN
+
+	BEGIN TRANSACTION
+		BEGIN TRY
+			DELETE FROM DAS_DD_SaveFCMToken WHERE UDID = @UDID
+		END TRY
+	
+	BEGIN CATCH
+		PRINT 'Error occurred: ' + ERROR_MESSAGE();
+		ROLLBACK TRANSACTION
+	END CATCH
+
+END
+GO
 

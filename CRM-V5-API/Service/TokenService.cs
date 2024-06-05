@@ -27,11 +27,15 @@ namespace CRM_V5_API.Service
             JwtTokenSetting = jwtTokenSettings.Value;
             _httpContextAccessor = httpContextAccessor;
         }
-        public TokenApiModel CreateToken(string UserId, string FCMToken)
+        public TokenApiModel CreateToken(string UserId, string FCMToken, string UserRole, int EmpId, int TeamId)
         {
             UserSessionHelper user = new UserSessionHelper();
             user.UserId = UserId;
+            user.UserRole = UserRole;
             user.FCMToken = FCMToken;
+            user.EmployeeId = EmpId;
+            user.TeamId = TeamId;
+
 
             var claims = ClaimType.GetClaims(user);
 

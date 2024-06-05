@@ -1143,14 +1143,14 @@ namespace CRM_V5_API.Controllers.Security
             var userData = _tokenService.GetUserData();
             if (userData != null)
             {
-                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken);
-                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId);                
-                return Ok(new { Token = newJwtToken, data = data, message = ConstantMessages.SUCCESS });
+                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole,userData.EmployeeId, userData.TeamId);
+                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId, newJwtToken.AccessToken);                 
+                return Ok(new { Token = newJwtToken,data = data, message = ConstantMessages.SUCCESS });
             }
             else
             {
                 return NotFound();
-            }            
+            } 
         }
 
         public class RefreshTokenRequest
