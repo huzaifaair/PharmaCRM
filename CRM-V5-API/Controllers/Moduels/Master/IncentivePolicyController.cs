@@ -703,6 +703,180 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
 
+        [HttpPost("SaveIncentivePolicyBrandGroupSPO")]
+        public IActionResult SaveIncentivePolicyBrandGroupSPO([FromBody] SPOEmployeeTypeData SPOEmployeeTypeData,
+            string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string BrandGroupIds, int DeductionsEmpType, decimal DeductionPercentage, int SelectedID)
+        {
+
+            APIResponse response = new APIResponse();
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            string Message = "";
+
+            if (SPOEmployeeTypeData == null)
+            {
+                return BadRequest("No data received.");
+            }
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("UserRole", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            dataTable.Columns.Add("LastSavedDate", typeof(string));
+
+            DataRow newRow = dataTable.NewRow();
+            newRow["Compcode"] = Compcode;
+            newRow["EntUser"] = EntUser;
+            newRow["EntTerm"] = EntTerm;
+            newRow["EntTermIP"] = EntTermIP;
+            newRow["EntUserCode"] = EntUserCode;
+            newRow["EntUserEmpName"] = EntUserEmpName;
+            newRow["UserRole"] = UserRole;
+            newRow["EntUserEmpID"] = EntUserEmpID;
+            dataTable.Rows.Add(newRow);
+
+
+            DataTable SPODiscountdataTable = new DataTable();
+
+            // Add columns to DataTable
+            SPODiscountdataTable.Columns.Add("Compcode", typeof(string));
+            SPODiscountdataTable.Columns.Add("EmployeeRole", typeof(string));
+            SPODiscountdataTable.Columns.Add("FiscalYearCode", typeof(string));
+            SPODiscountdataTable.Columns.Add("FiscalYearFromDate", typeof(string));
+            SPODiscountdataTable.Columns.Add("DID", typeof(int));
+            SPODiscountdataTable.Columns.Add("MasterID", typeof(int));
+            SPODiscountdataTable.Columns.Add("FiscalYearToDate", typeof(string));
+            SPODiscountdataTable.Columns.Add("EmployeeTypeCode", typeof(string));
+            SPODiscountdataTable.Columns.Add("DiscountFrom", typeof(decimal));
+            SPODiscountdataTable.Columns.Add("DelFlag", typeof(string));
+            SPODiscountdataTable.Columns.Add("DiscountTo", typeof(decimal));
+            SPODiscountdataTable.Columns.Add("PerPackvalueCode", typeof(int));
+            SPODiscountdataTable.Columns.Add("PriceCode", typeof(int));
+            SPODiscountdataTable.Columns.Add("EntUser", typeof(string));
+            SPODiscountdataTable.Columns.Add("EntUserEmpID", typeof(string));
+            SPODiscountdataTable.Columns.Add("EntTerm", typeof(string));
+            SPODiscountdataTable.Columns.Add("EntTermIP", typeof(string));
+            SPODiscountdataTable.Columns.Add("EntUserCode", typeof(string));
+            SPODiscountdataTable.Columns.Add("EntUserEmpName", typeof(string));
+
+            // Add rows to the DataTable
+
+            foreach (var EmployeeTypeDiscount in SPOEmployeeTypeData.EmployeeTypeDiscountList)
+            {
+                DataRow row = SPODiscountdataTable.NewRow();
+                row["Compcode"] = EmployeeTypeDiscount.Compcode;
+                row["EmployeeRole"] = EmployeeTypeDiscount.EmployeeRole;
+                row["FiscalYearCode"] = EmployeeTypeDiscount.FiscalYearCode;
+                row["EmployeeTypeCode"] = EmployeeTypeDiscount.EmployeeTypeCode;
+                row["FiscalYearFromDate"] = EmployeeTypeDiscount.FiscalYearFromDate;
+                row["FiscalYearToDate"] = EmployeeTypeDiscount.FiscalYearToDate;
+                row["DID"] = EmployeeTypeDiscount.DID;
+                row["MasterID"] = EmployeeTypeDiscount.MasterID;
+                row["DiscountFrom"] = EmployeeTypeDiscount.DiscountFrom;
+                row["DiscountTo"] = EmployeeTypeDiscount.DiscountTo;
+                row["PerPackvalueCode"] = EmployeeTypeDiscount.PerPackvalueCode;
+                row["PriceCode"] = EmployeeTypeDiscount.PriceCode;
+                row["DelFlag"] = EmployeeTypeDiscount.DelFlag;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["EntUserEmpName"] = EntUserEmpName;
+                row["EntUserEmpID"] = EntUserEmpID;
+                SPODiscountdataTable.Rows.Add(row);
+            }
+
+
+            DataTable GeneraldataTable = new DataTable();
+
+            // Add columns to DataTable
+            GeneraldataTable.Columns.Add("Compcode", typeof(string));
+            GeneraldataTable.Columns.Add("EmployeeRole", typeof(string));
+            GeneraldataTable.Columns.Add("FiscalYearCode", typeof(string));
+            GeneraldataTable.Columns.Add("FiscalYearFromDate", typeof(string));
+            GeneraldataTable.Columns.Add("DID", typeof(int));
+            GeneraldataTable.Columns.Add("MasterID", typeof(int));
+            GeneraldataTable.Columns.Add("FiscalYearToDate", typeof(string));
+            GeneraldataTable.Columns.Add("AchievementFrom", typeof(decimal));
+            GeneraldataTable.Columns.Add("DelFlag", typeof(string));
+            GeneraldataTable.Columns.Add("AchievementTo", typeof(decimal));
+            GeneraldataTable.Columns.Add("Amount", typeof(decimal));
+            GeneraldataTable.Columns.Add("MinAchievement", typeof(decimal));
+            GeneraldataTable.Columns.Add("CCmy3", typeof(int));
+            GeneraldataTable.Columns.Add("EntUser", typeof(string));
+            GeneraldataTable.Columns.Add("EntUserEmpID", typeof(string));
+            GeneraldataTable.Columns.Add("EntTerm", typeof(string));
+            GeneraldataTable.Columns.Add("EntTermIP", typeof(string));
+            GeneraldataTable.Columns.Add("EntUserCode", typeof(string));
+            GeneraldataTable.Columns.Add("EntUserEmpName", typeof(string));
+
+            // Add rows to the DataTable
+
+            foreach (var EmployeeAchievement in SPOEmployeeTypeData.EmployeeAchievementListSPO)
+            {
+                DataRow row = GeneraldataTable.NewRow();
+                row["Compcode"] = EmployeeAchievement.Compcode;
+                row["EmployeeRole"] = EmployeeAchievement.EmployeeRole;
+                row["FiscalYearCode"] = EmployeeAchievement.FiscalYearCode;
+                row["FiscalYearFromDate"] = EmployeeAchievement.FiscalYearFromDate;
+                row["FiscalYearToDate"] = EmployeeAchievement.FiscalYearToDate;
+                row["DID"] = EmployeeAchievement.DID;
+                row["MasterID"] = EmployeeAchievement.MasterID;
+                row["AchievementFrom"] = EmployeeAchievement.AchievementFrom;
+                row["AchievementTo"] = EmployeeAchievement.AchievementTo;
+                row["Amount"] = EmployeeAchievement.Amount;
+                row["MinAchievement"] = EmployeeAchievement.MinAchievement;
+                row["CCmy3"] = EmployeeAchievement.CCmy3;
+                row["DelFlag"] = EmployeeAchievement.DelFlag;
+                row["EntUser"] = EntUser;
+                row["EntTerm"] = EntTerm;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["EntUserEmpName"] = EntUserEmpName;
+                row["EntUserEmpID"] = EntUserEmpID;
+                GeneraldataTable.Rows.Add(row);
+            }
+            bool Status = IncentivePolicyManagement.SaveIncentivePolicyBrandGroupSPO(SPOEmployeeTypeData.EmployeeTypeList, SPODiscountdataTable, GeneraldataTable, dataTable.Rows[0], Compcode, EmployeeTypeCode, FiscalYearCode, AttachmentFileName, ID, TeamID, BrandGroupIds, DeductionsEmpType, DeductionPercentage, SelectedID, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+            if (Status)
+            {
+
+                response.IsValid = true;
+                response.Message = Message;
+                return Ok(new { Response = response });
+
+            }
+            else
+            {
+                response.IsValid = false;
+                response.Message = "Failed";
+                return Ok(new { Response = response });
+
+            }
+
+
+        }
+
+
 
         [HttpPost("SaveIncentivePolicySPO")]
         public IActionResult SaveIncentivePolicySPO([FromBody] SPOEmployeeTypeData SPOEmployeeTypeData,
