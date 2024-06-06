@@ -64,7 +64,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpPost("InsertComment")]
         [Service.Authorize]
-        public IActionResult InsertComment([FromBody] InsertComment request)
+        public IActionResult InsertComment([FromBody] InsertComment request, bool IsAttach)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -72,12 +72,24 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var isCheck = under.IsDasAccessible(role.ToUpper());
             if (isCheck)
             {
-                var insertRequest = under.InsertComment(request, user.EmployeeId, role);
-                return Ok(new
+                if (IsAttach)
                 {
-                    insertRequest = insertRequest,
-                    successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
-                });
+                    var insertRequest = under.InsertCommentWithAttachment(request, user.EmployeeId, role);
+                    return Ok(new
+                    {
+                        insertRequest = insertRequest,
+                        successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
+                    });
+                }
+                else
+                {
+                    var insertRequest = under.InsertComment(request, user.EmployeeId, role);
+                    return Ok(new
+                    {
+                        insertRequest = insertRequest,
+                        successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
+                    });
+                }                
             }
             else
             {

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Controllers.DAS;
+using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 
 namespace CRM_V5_API.Controllers.MedicalStore
 {
@@ -140,6 +141,183 @@ namespace CRM_V5_API.Controllers.MedicalStore
             }
         }
 
+        #endregion
+
+        #region Chemist/Medical_Store Change Web
+
+        [HttpPost("GetChemistShareListingDAS")]
+        public async Task<IActionResult> GetChemistShareListingDAS([FromBody] DASChemistListRequest request)
+        {
+            _logger.LogInformation("In GetChemistShareListingDAS For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).GetDASChemistList(request);
+                if (MedicalStoreData != null) { 
+                    _logger.LogInformation("Ended GetChemistShareListingDAS For WEB :" + ConstantMessages.FOUND_RECORD);
+                     return Ok(MedicalStoreData);
+                }
+                else
+                    _logger.LogInformation("Ended GetChemistShareListingDAS For WEB :" + ConstantMessages.NO_RECORD);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
+        [HttpGet("GetChemistShareWithDASId")]
+        public async Task<IActionResult> GetChemistShareWithDASId(int DasId)
+        {
+            _logger.LogInformation("In GetChemistShareWithDASId For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).GetDASChemistListDetailsWithDasId(DasId);
+                if (MedicalStoreData != null)
+                {
+                    _logger.LogInformation("Ended GetChemistShareWithDASId For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(MedicalStoreData);
+                }
+                else
+                    _logger.LogInformation("Ended GetChemistShareWithDASId For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
+        [HttpPost("AddChemistShare")]
+        public async Task<IActionResult> AddChemistShare([FromBody] ProjChemistHistoryRequest request)
+        {
+            _logger.LogInformation("In AddChemistShare For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).AddChemist(request);
+                if (MedicalStoreData != null)
+                {
+                    _logger.LogInformation("Ended AddChemistShare For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(MedicalStoreData);
+                }
+                else
+                    _logger.LogInformation("Ended AddChemistShare For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
+        [HttpPost("UpdateChemistShare")]
+        public async Task<IActionResult> UpdateChemistShare([FromBody]DASChemistListWithDASIdRequest request)
+        {
+            _logger.LogInformation("In UpdateChemistShare For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).UpdateChemist(request);
+                if (MedicalStoreData != null)
+                {
+                    _logger.LogInformation("Ended UpdateChemistShare For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(MedicalStoreData);
+                }
+                else
+                    _logger.LogInformation("Ended UpdateChemistShare For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+        [HttpPost("DeleteChemistShare")]
+        public async Task<IActionResult> DeleteChemistShare([FromBody] DASChemistListDeleteRequest request)
+        {
+            _logger.LogInformation("In DeleteChemistShare For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).DeleteChemist(request);
+                if (MedicalStoreData != null)
+                {
+                    _logger.LogInformation("Ended DeleteChemistShare For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(MedicalStoreData);
+                }
+                else
+                    _logger.LogInformation("Ended DeleteChemistShare For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
+        [HttpGet("GetCityLookup")]
+        public async Task<IActionResult> GetCityLookup()
+        {
+            _logger.LogInformation("In GetCityLookup For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var Lookup = await new MedicalStoreComponent(_configuration, _logger).GetCityListing();
+                if (Lookup != null)
+                {
+                    _logger.LogInformation("Ended GetCityLookup For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(Lookup);
+                }
+                else
+                    _logger.LogInformation("Ended GetCityLookup For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
+        [HttpGet("GetChemistLookup")]
+        public async Task<IActionResult> GetChemistLookup(int CityId)
+        {
+            _logger.LogInformation("In GetCityLookup For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var Lookup = await new MedicalStoreComponent(_configuration, _logger).GetChemistListing(CityId);
+                if (Lookup != null)
+                {
+                    _logger.LogInformation("Ended GetCityLookup For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(Lookup);
+                }
+                else
+                    _logger.LogInformation("Ended GetCityLookup For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
+        [HttpGet("GetMedicalByTerritoryListing")]
+        public async Task<IActionResult> GetMedicalByTerritoryListing(int TerritoryId)
+        {
+            _logger.LogInformation("In GetMedicalByTerritoryListing For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var Lookup = await new MedicalStoreComponent(_configuration, _logger).GetMedicalByTerritoryListing(TerritoryId);
+                if (Lookup != null)
+                {
+                    _logger.LogInformation("Ended GetMedicalByTerritoryListing For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(Lookup);
+                }
+                else
+                    _logger.LogInformation("Ended GetMedicalByTerritoryListing For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
 
         #endregion
 
