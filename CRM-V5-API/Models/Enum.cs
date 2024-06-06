@@ -193,9 +193,12 @@
     {
         NewProjectRequest = 1,
         NewMulti_TeamProjectRequest = 2,
-        ProjectRequestUpdate = 3,
-        NewDASRequest = 4,
-        DASRequestUpdate = 5,
+        ProjectRequestUpdateForProjectApproval = 3,
+        ProjectRequestUpdateForProjectRejection = 4,
+        NewDASRequest = 5,
+        DASRequestUpdateForInitiatorOnApproval = 6,
+        DASRequestUpdateForInitiatorOnRejection = 7,
+        DASRequestReceived = 8
     }
 
     public enum enDeviceType
@@ -203,4 +206,13 @@
         Android = 1,
         IOS = 2,
     }
+
+    public enum enCreationPolicy
+    {
+        ALL = 0,
+        SPO = 1,
+        DSM = 2
+    }
+
+
 }

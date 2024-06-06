@@ -292,8 +292,55 @@ Token VARCHAR(MAX) NULL,
 LoginTime DATETIME NULL,
 DeviceType INT NULL,
 )
+GO
+
+
+--added  by : Muhammad Shoaib on 06 June 2024
+
+CREATE TABLE DAS_DD_PushNotificationContent
+(
+	Id INT PRIMARY KEY IDENTITY,
+	NotificationLabel INT NULL,
+	NotificationSubject VARCHAR(50),
+	NotificationContent VARCHAR(MAX)
+)
 
 GO
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+    1,
+    'New Project Request',
+    '[NOTIFICATION_LABEL]' + CHAR(13) + CHAR(10) +
+    '[ROLE_NAME]-[TEAM]-[TERRITORY] has created a new Project Request for Doctor [DOCTOR]. Please review and take action.'
+);
+
+GO
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     2,
+    'New Multi-Team Project Request',
+    '[NOTIFICATION_LABEL]<bold>' + CHAR(13) + CHAR(10) +
+    '[ROLE_NAME] Performed by -[TEAM] - [TERRITORY] has created a new Project Request for Doctor [DOCTOR] and has invited you to participate. Please review and take action.'
+);
+
+GO
+
+
 
 --Stored Procedures QUERY 
 -- added by:  Muhammad Shoaib on 08th March 24 ---
@@ -428,7 +475,8 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE [dbo].[DD_SP_GetPendingProjectsAtMyEnd]
+
+CREATE PROCEDURE DD_SP_GetPendingProjectsAtMyEnd
 	@projectStatusId INT 
 AS
 	BEGIN
@@ -3169,3 +3217,90 @@ BEGIN
         ROLLBACK TRANSACTION;
     END CATCH;
 END;
+GO
+
+
+CREATE PROCEDURE DD_SP_GetProjectsById
+	@projectId INT
+AS
+BEGIN 
+	SELECT P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
+	cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
+	p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
+	SS_Product_Setup.Product, pr.Units, pr.Value, st.Name
+
+	FROM DAS_DD_Project AS P
+
+	LEFT JOIN DAS_DD_ProjProduct Pr ON  P.ProjectId = pr.ProjectId
+	LEFT JOIN DAS_DD_ProjTeams Prt ON  p.ProjectId = Prt.FK_DAS_DD_ProjectId
+	LEFT JOIN DAS_DD_CompetitorProduct cp ON  cp.ProductId = pr.ProductId And cp.projectId  = pr.ProjectId
+	LEFT JOIN tblTerritoryMasterNew tr ON p.TerritoryId = tr.TerritoryId	
+	LEFT JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
+	LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+	LEFT JOIN SS_Team  St ON t.FK_TeamId= st.TeamId
+
+	WHERE P.ProjectId = @projectId 	
+	And SS_Product_Setup.FiscalYearToDate = (SELECT MAX(SS_Product_Setup.FiscalYearToDate) FROM SS_Product_Setup WHERE SS_Product_Setup.ProductID = Pr.ProductId)
+	And SS_Product_Setup.ProductID = Pr.ProductId
+	
+END
+GO
+
+CREATE PROCEDURE DD_SP_GetFcmToken
+@Designation VARCHAR(50)
+AS
+BEGIN
+	select emp.Name , tk.UserId , tk.FCM_Token ,tk.UDID, emp.EmpId from vEmployeeAll emp
+	JOIN DAS_DD_SaveFCMToken tk ON emp.EmpId = tk.empid 
+	WHERE Designation = @Designation
+END
+GO
+
+
+
+
+
+
+
+
+
+CREATE PROCEDURE [dbo].[DD_SP_GETMULTIUNDERPERFORMING]
+AS
+BEGIN			
+		WITH ProjectDetails AS (
+			SELECT 
+				p.ProjectId, p.TeamId, t.Name as TeamName, p.TerritoryId, ter.TerritoryName, p.SPO_Name, p.CustomerCode, p.CustomerName,
+				p.CustomerSpeciality, p.CustomerCity, pro.ProductId, pro.Units, pro.Value,das.Honorarium, das.AcademicSpeciality, cm.Id, cm.Comment, cm.AddedBy, emp1.Name, 
+				cm.AddedOn, cm.Attachment,rcm.Id as ReplyCommentId, rcm.Comment as ReplyComment, rcm.AddedBy as ReplyCommentEmpId, rcm.AddedOn as ReplyAddedOn, 
+				emp2.Name as ReplyAddedByName, ROW_NUMBER() OVER (PARTITION BY p.ProjectId ORDER BY p.ProjectId) AS rn
+				FROM 
+					DAS_DD_Project p
+				LEFT JOIN DAS_DD_ProjProduct pro ON p.ProjectId = pro.ProjectId
+				LEFT JOIN DAS_DD_DASProject das ON p.ProjectId = das.ProjectId
+				LEFT JOIN SS_TEAM t ON p.TeamId = t.TeamId
+				LEFT JOIN tblTerritoryMasterNew ter ON p.TerritoryId = ter.TerritoryId
+				LEFT JOIN DAS_DD_InsertUnderperformingComment cm ON pro.ProjectId = cm.ProjectId
+				LEFT JOIN DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID
+				LEFT JOIN vEmployeeAll emp1 ON cm.AddedBy = emp1.EmpId
+				LEFT JOIN vEmployeeAll emp2 ON rcm.AddedBy = emp2.EmpId
+				WHERE 
+					p.ProjectId IN (
+						SELECT pt.FK_DAS_DD_ProjectId
+						FROM DAS_DD_ProjTeams pt
+						INNER JOIN DAS_DD_Project p ON p.ProjectId = pt.FK_DAS_DD_ProjectId
+						WHERE p.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+						GROUP BY pt.FK_DAS_DD_ProjectId
+						HAVING COUNT(pt.Fk_TeamId) > 1
+					)
+			)
+			SELECT 
+				ProjectId, TeamId, TeamName, TerritoryId, TerritoryName, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, CustomerCity,ProductId, Units, Value,
+				Honorarium, AcademicSpeciality, Id, Comment, AddedBy, Name, AddedOn, Attachment, ReplyCommentId, ReplyComment, ReplyCommentEmpId, ReplyAddedOn, ReplyAddedByName
+			FROM ProjectDetails			
+			ORDER BY ProjectId;
+END
+GO
+
+
+
+
