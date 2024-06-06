@@ -92,8 +92,22 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                    
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else if (Message.Contains("Validation"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
                 }
             }
             catch (Exception ex)
@@ -243,8 +257,23 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                    
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else if (Message.Contains("Validation"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                    //return true;
                 }
             }
             catch (Exception ex)
@@ -469,8 +498,22 @@ namespace CRM_V5_API.Models.Modules.Master
                     paramDepartment.Direction = ParameterDirection.Output;
                     recordsAffected = objStoredProc.Execute();
                     Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else if (Message.Contains("Validation"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
                 }
             }
             catch (Exception ex)

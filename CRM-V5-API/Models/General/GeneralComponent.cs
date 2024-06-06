@@ -219,8 +219,7 @@ namespace CRM_V5_API.Models.General
             }
         }
 
-
-        public static DataTable GetEmployees(string companyid,int Type,string TeamId,string Empid,string ConnectionString)
+        public static DataTable GetDesignation(string companyid, int Type, string TeamId, string Empid, string ConnectionString)
         {
             using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -239,6 +238,61 @@ namespace CRM_V5_API.Models.General
                 if (EmployeesDataSet.Tables.Count > 0)
                 {
                     return EmployeesDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetEmployees(string companyid, int Type, string TeamId, string Empid, string ConnectionString)
+        {
+            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (SPOEmployeesStoredProc.Connection == null)
+                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet EmployeesDataSet = new DataSet();
+                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployees";
+                SPOEmployeesStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@Type", Type),
+                    new SqlParameter("@TeamId", TeamId),
+                    new SqlParameter("@Empid", Empid),
+                    });
+                SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
+                if (EmployeesDataSet.Tables.Count > 0)
+                {
+                    return EmployeesDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetDesignation(string companyid,string  EmployeeTypeCode,string FiscalYearcode, string TeamId,string ConnectionString)
+        {
+            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (SPOEmployeesStoredProc.Connection == null)
+                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeDesignation";
+                SPOEmployeesStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
+                    new SqlParameter("@FiscalYearcode", FiscalYearcode),
+                    new SqlParameter("@TeamId", TeamId),
+                    });
+                SPOEmployeesStoredProc.Execute(GeneralDataSet, "Designation");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
                 }
                 else
                 {
@@ -293,6 +347,13 @@ namespace CRM_V5_API.Models.General
             public string? EmpCode { get; set; }
             public string? EmpName { get; set; }
         }
+
+        public class DesignationModel
+        {
+            public int? dsgid { get; set; }
+            public string? dsgName { get; set; }
+        }
+
         public class FiscalYearModel
         {
             public string? FiscalYearCode { get; set; }

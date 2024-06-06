@@ -24,10 +24,11 @@ namespace CRM_V5_API.Controllers.Moduels.General
             _configuration = configuration;
         }
 
+
         [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}/{Empid}")]
-        public IActionResult GetEmployees(string companyId,int Type, string TeamId, string Empid)
+        public IActionResult GetEmployees(string companyId, int Type, string TeamId, string Empid)
         {
-            
+
             DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, Empid, _configuration.GetConnectionString("ConnectionString").ToString());
             List<GeneralComponent.EmployeeModel> EmployeeList = new List<GeneralComponent.EmployeeModel>();
             if (Employees.Rows.Count > 0)
@@ -59,6 +60,41 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
+
+        [HttpGet("GetDesignation/{companyid}/{EmployeeTypeCode}/{FiscalYearcode}/{TeamId}")]
+        public IActionResult GetDesignation(string companyId, string EmployeeTypeCode, string FiscalYearcode, string TeamId)
+        {
+
+            DataTable Designations = GeneralComponent.GetDesignation(companyId, EmployeeTypeCode, FiscalYearcode, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<GeneralComponent.DesignationModel> DesignationsList = new List<GeneralComponent.DesignationModel>();
+            if (Designations.Rows.Count > 0)
+            {
+                for (int i = 0; i < Designations.Rows.Count; i++)
+                {
+                    DesignationModel ObjDesignations = new DesignationModel();
+                    ObjDesignations.dsgid = Convert.ToInt32(Designations.Rows[i]["dsgid"]);
+                    ObjDesignations.dsgName = Convert.ToString(Designations.Rows[i]["dsgName"]);
+                    DesignationsList.Add(ObjDesignations);
+
+                }
+                if (DesignationsList.Count > 0)
+
+                    return Ok(DesignationsList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
         [HttpGet("GetBrandGroups/{companyId}/{FiscalYearCode}/{TeamID}")]
         //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
         public IActionResult GetBrandGroups(string companyId, string FiscalYearCode, int TeamID)
