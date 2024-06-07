@@ -222,26 +222,49 @@ namespace CRM_V5_API.Controllers.Project
         public IActionResult ApprovedRejectProject(int projectId, bool IsApproved)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
-            var data = _tokenService.GetUserData();
+            NotificationsServices notification = new NotificationsServices(_configuration);
+            var userData = _tokenService.GetUserData();
+            var projectData = PC.GetProjectById(projectId);
+            enNotificationLabel templateKey = 0;
+            object responseValue = null;
+            object redirectionDetails = null;
+            var UserRole = userData.UserRole;
+            int EmpId = projectData.CreatedBy;
+            
             int projectStatus = 0;
             string message = string.Empty;
 
             if (IsApproved)
-            {
-                projectStatus = ProjectComponent.ApprovedStatusByRole(data.UserRole);
-                ProjectComponent.EntryLogs(projectId, data.EmployeeId, projectStatus, data.UserRole);
+            {               
+                templateKey = enNotificationLabel.ProjectRequestUpdateForProjectApproval;
+                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), PROJECT_ID = projectId, ROLE_NAME = UserRole.ToUpper(), TEAM = projectData.TeamName, TERRITORY = projectData.TerritoryName, DOCTOR = projectData.CustomerName };
+                redirectionDetails = new { notificationLabel = templateKey, Id = projectId};
+
+                projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
+                ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, UserRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
             }
             else
             {
-                projectStatus = ProjectComponent.RejectStatusByRole(data.UserRole);
-                ProjectComponent.EntryLogs(projectId, data.EmployeeId, projectStatus, data.UserRole);
+                templateKey = enNotificationLabel.ProjectRequestUpdateForProjectRejection;
+                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), PROJECT_ID = projectId, ROLE_NAME = UserRole.ToUpper(), TEAM = projectData.TeamName, TERRITORY = projectData.TerritoryName, DOCTOR = projectData.CustomerName };
+                redirectionDetails = new { notificationLabel = templateKey, Id = projectId };
+
+                projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
+                ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, UserRole);
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
             var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);
-
+            var token = notification.getFcmTokenByEmpId(EmpId);                               
+            var notificationModel = notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);           
+            
             if (approvedReject)
-                return Ok(message);
+                return Ok(new
+                {
+                    createProject = approvedReject,
+                    successMessage = message,
+                    notify = notificationModel
+                });
             else
                 return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
         }

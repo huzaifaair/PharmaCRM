@@ -404,9 +404,9 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public List<ProjectDetails> GetProjectById(int ProjectId)
+        public ProjectDetails GetProjectById(int ProjectId)
         {
-            List<ProjectDetails> projectDetails = new List<ProjectDetails>();
+            ProjectDetails projectDetails = new ProjectDetails();
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
 
@@ -418,17 +418,16 @@ namespace CRM_V5_API.Models.Project
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@projectId", ProjectId);
+
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read())
+                        while (reader.Read())
                         {
                             int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
 
-                            ProjectDetails project = projectDetails.FirstOrDefault(p => p.ProjectId == projectId);
-
-                            if (project == null)
+                            if (projectDetails.ProjectId == 0)
                             {
-                                project = new ProjectDetails
+                                projectDetails = new ProjectDetails
                                 {
                                     ProjectId = projectId,
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
@@ -438,14 +437,14 @@ namespace CRM_V5_API.Models.Project
                                     City = reader.TryGetValue<string>("CustomerCity"),
                                     RequestCreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
                                     TeamName = reader.TryGetValue<string>("Name"),
+                                    CreatedBy = reader.TryGetValue<int>("createdby"),
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
-                                projectDetails.Add(project);
                             }
 
                             string productId = reader.TryGetValue<string>("ProductId");
-                            ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
+                            ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
 
                             if (product == null)
                             {
@@ -457,7 +456,7 @@ namespace CRM_V5_API.Models.Project
                                     NextMnthUnit = reader.TryGetValue<decimal>("Units"),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
-                                project.ProductLists.Add(product);
+                                projectDetails.ProductLists.Add(product);
                             }
 
                             product.CompetitorProducts.Add(new CompititorList
@@ -465,31 +464,29 @@ namespace CRM_V5_API.Models.Project
                                 Name = reader.TryGetValue<string>("CP_NAME"),
                                 Units = reader.TryGetValue<decimal>("Units")
                             });
-
-                            foreach (var existingProject in projectDetails)
-                            {
-                                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
-                                {
-                                    foreach (var products in existingProject.ProductLists)
-                                    {
-                                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
-
-                                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
-                                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
-                                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
-                                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
-
-                                        existingProject.SumOfProducts.UpdateWithProduct(products);
-                                    }
-                                }
-                            }
-
                         }
                     }
                 }
-
-                return projectDetails;
             }
+            if (projectDetails.ProductLists != null && projectDetails.ProductLists.Count > 0)
+            {
+                foreach (var product in projectDetails.ProductLists)
+                {
+                    var unitsAndRate = pc.GetUnitsAndRate(product.ProductId);
+
+                    if (unitsAndRate != null)
+                    {
+                        product.LastSixMnthAvgRate = unitsAndRate.LastSixMnthAvgRate;
+                        product.LastSixMnthAvgUnit = unitsAndRate.LastSixMnthAvgUnit;
+                        product.LastMnthRate = unitsAndRate.LastMnthRate;
+                        product.LastMnthUnit = unitsAndRate.LastMnthUnit;
+
+                        projectDetails.SumOfProducts.UpdateWithProduct(product);
+                    }
+                }
+            }
+
+            return projectDetails;
         }
 
         public EDIT_DAS_DD_Project EditProject(int projectId, EDIT_DAS_DD_Project projectData)
@@ -1255,6 +1252,7 @@ namespace CRM_V5_API.Models.Project
         public string Speciality { get; set; }
         public string City { get; set; }
         public string TeamName { get; set; }
+        public int CreatedBy { get; set; }
         public List<ProjectList> ProductLists { get; set; } = new List<ProjectList>();
         public SumOfProducts SumOfProducts { get; set; }
     }

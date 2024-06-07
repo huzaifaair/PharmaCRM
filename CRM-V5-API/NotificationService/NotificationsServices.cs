@@ -173,6 +173,35 @@ namespace CRM_V5_API.NotificationService
             return policy;
         }
 
+        public GetFcmTokenByDesignation getFcmTokenByEmpId(int EmpId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string query = "SELECT * FROM DAS_DD_SaveFCMToken WHERE EmpId = @EmpId";
+            GetFcmTokenByDesignation empTokenList = null;
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    empTokenList = new GetFcmTokenByDesignation
+                    {
+                        UserId = reader.TryGetValue<string>("UserId"),
+                        FcmToken = reader.TryGetValue<string>("FCM_Token"),
+                        UDID = reader.TryGetValue<string>("UDID"),
+                        EmpId = reader.TryGetValue<int>("EmpId")
+                    };
+                }
+                reader.Close();
+            }
+            return empTokenList;
+        }
+
     }
 
     public class NotificationServiceRequest
