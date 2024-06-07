@@ -60,36 +60,35 @@ namespace CRM_V5_API.NotificationService
             }
         }
 
-        //public async Task<string> SendPushNotificationToAll(List<string> tokens, string title, string body)
-        //{
-        //    var messaging = FirebaseMessaging.DefaultInstance;
-        //    var message = new Message
-        //    {
-        //        Tokens = tokens,
-        //        Notification = new Notification
-        //        {
-        //            Title = title,
-        //            Body = body
-        //        }
-        //    };
+        public async Task<string> SendPushNotificationToAll(List<string> tokens, string title, string body)
+        {
+            var messaging = FirebaseMessaging.DefaultInstance;
+            var message = new MulticastMessage
+            {
+                Tokens = tokens,
+                Notification = new Notification
+                {
+                    Title = title,
+                    Body = body
+                }
+            };
+            try
+            {               
+                var result = await messaging.SendMulticastAsync(message);
+                return "Success";
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error sending push notification: {ex.Message}");
+                throw new Exception($"Unexpected error sending push notification: {ex.Message}");
+            }
+        }
 
-        //    try
-        //    {
-        //        var result = await messaging.SendMulticastAsync(message);
-        //        return result; 
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Console.WriteLine($"Error sending push notification: {ex.Message}");
-        //        throw new Exception($"Unexpected error sending push notification: {ex.Message}");
-        //    }
-        //}
-
-
-        public async Task<NotificationServiceRequest> SendNotification(string FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
+       
+        public async Task<NotificationServiceRequestForSingle> SendNotification(string FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
         {
             var template = GetTemplateByTemplateKey(templateKey);
-            var notificationModel = new NotificationServiceRequest()
+            var notificationModel = new NotificationServiceRequestForSingle()
             {
                 FcmDeviceToken = FcmDeviceToken,
                 Title = template.Subject,
@@ -100,26 +99,27 @@ namespace CRM_V5_API.NotificationService
             return notificationModel;
         }
 
-        //public async Task<NotificationServiceRequest> SendNotificationToMultiple(List<string> FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
-        //{
-        //    var template = GetTemplateByTemplateKey(templateKey);
-        //    var notificationModel = new NotificationServiceRequest()
-        //    {
-        //        FcmDeviceToken = FcmDeviceToken,
-        //        Title = template.Subject,
-        //        Body = messageDetails == null ? template.Message : messageDetails.ToPropertyDictionary().ReplaceProps(template.Message),
-        //        RedirectionalDetails = redirectionalDetails,
-        //    };
-        //    var result = await SendPushNotificationToAll(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body);
-        //    return notificationModel;
-        //}
+
+        public async Task<NotificationServiceRequest> SendNotificationToMultiple(List<string> FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
+        {
+            var template = GetTemplateByTemplateKey(templateKey);
+            var notificationModel = new NotificationServiceRequest()
+            {
+                FcmDeviceToken = FcmDeviceToken,
+                Title = template.Subject,
+                Body = messageDetails == null ? template.Message : messageDetails.ToPropertyDictionary().ReplaceProps(template.Message),
+                RedirectionalDetails = redirectionalDetails,
+            };
+            var result = await SendPushNotificationToAll(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body);
+            return notificationModel;
+        }
+
 
         public NotificationTemplate GetTemplateByTemplateKey(enNotificationLabel templateKey)
         {
             NotificationTemplate template = getTemplateByKey(templateKey);
             return template;
         }
-
         public NotificationTemplate getTemplateByKey(enNotificationLabel templateKey)
         {
 
@@ -144,17 +144,16 @@ namespace CRM_V5_API.NotificationService
             }
             return policy;
         }
-
-
         public List<GetFcmTokenByDesignation> getFcmTokenByDesignation(string designation)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string storedProcedureName = "SELECT * FROM DAS_DD_PushNotificationContent WHERE NotificationLabel = @NotificationLabel";
+            string storedProcedureName = "DD_SP_GetFcmToken";
             List<GetFcmTokenByDesignation> policy = new List<GetFcmTokenByDesignation>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(storedProcedureName, con);
-                cmd.Parameters.AddWithValue("@NotificationLabel", designation);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Designation", designation);
 
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -175,7 +174,16 @@ namespace CRM_V5_API.NotificationService
         }
 
     }
+
     public class NotificationServiceRequest
+    {
+        public List<string> FcmDeviceToken { get; set; }
+        public string Title { get; set; }
+        public string Body { get; set; }
+        public object RedirectionalDetails { get; set; }
+    }
+
+    public class NotificationServiceRequestForSingle
     {
         public string FcmDeviceToken { get; set; }
         public string Title { get; set; }

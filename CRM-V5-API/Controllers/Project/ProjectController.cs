@@ -67,11 +67,12 @@ namespace CRM_V5_API.Controllers.Project
                             responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = templateKey, Id = createProject.ProjectId };
                         }
-                        var notify = notification.SendNotification(data.FCMToken, templateKey, responseValue, redirectionDetails);
-
-                        //var token = notification.getFcmTokenByDesignation(UserRole);
-                        //var noti = notification.SendNotificationToMultiple(token.ToList(), templateKey, responseValue, redirectionDetails);
-
+                        
+                        var nextRole = PC.GetNextRole(UserRole);
+                        var role =   PC.getRolesByCharacters(nextRole);
+                        var tokenList = notification.getFcmTokenByDesignation(role);
+                        var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+                        var notificationModel = notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
 
                         if (createProject != null)
                         {
@@ -80,7 +81,7 @@ namespace CRM_V5_API.Controllers.Project
                             {
                                 createProject = createProject,
                                 successMessage = successMessage,
-                                notify = notify
+                                notify = notificationModel
                             });
                         }
                         else
@@ -182,9 +183,6 @@ namespace CRM_V5_API.Controllers.Project
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
             }
         }
-
-
-
 
 
         [HttpGet("GetProjects")]

@@ -798,6 +798,39 @@ namespace CRM_V5_API.Models.Project
                 return 0;
         }
 
+
+        public string getRolesByCharacters(string userRole)
+        {
+            var role = userRole.ToLower();
+            if (userRole == enApproverAuthority.spo.ToString())
+                return role = "Sales Promotion Officer";
+            else if (userRole == enApproverAuthority.dsm.ToString())
+                return role = "District Sales Manager";
+            else if (userRole == enApproverAuthority.sm.ToString())
+                return role = "Sales Manager";
+            return string.Empty;
+        }
+
+        public string GetNextRole(string role)
+        {
+            role = role.ToLower();
+
+            if (role == enApproverAuthority.spo.ToString())
+                return enApproverAuthority.dsm.ToString();
+            else if (role == enApproverAuthority.dsm.ToString())
+                return enApproverAuthority.sm.ToString();
+            else if (role == enApproverAuthority.sm.ToString())
+                return enApproverAuthority.pm.ToString();
+            else if (role == enApproverAuthority.pm.ToString())
+                return enApproverAuthority.buh.ToString();
+            else if (role == enApproverAuthority.buh.ToString())
+                return enApproverAuthority.th.ToString();
+            else if (role == enApproverAuthority.th.ToString())
+                return enApproverAuthority.td.ToString();
+            else
+                return string.Empty;
+        }
+
         public static List<ApprovalAuthorityList> IsRoleMatch(string roleJson)
         {
             try

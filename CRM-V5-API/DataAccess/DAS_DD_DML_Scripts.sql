@@ -1,6 +1,4 @@
 ﻿--Tables QUERY 
-
-
 --added by : Muhammad Shoaib on 15 March 2024
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedical')
@@ -155,22 +153,6 @@ CREATE TABLE DAS_DD_InsertConsentPolicy
 END
 GO
 
-
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DD_SP_InsertQuotation')
-BEGIN
-	CREATE PROCEDURE DD_SP_InsertQuotation
-		@Vendorname NVARCHAR(100),
-		@Amount DECIMAL(18, 2),
-		@IsRecommended BIT,
-		@FilePath NVARCHAR(MAX),
-		@DASId INT
-	AS
-	BEGIN
-		INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
-		VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
-	END
-
-END
 -- added by : Muhammad Shoaib on 16 April 2024
 
 
@@ -488,7 +470,18 @@ BEGIN
 END
 
 GO
-
+CREATE PROCEDURE DD_SP_InsertQuotation
+		@Vendorname NVARCHAR(100),
+		@Amount DECIMAL(18, 2),
+		@IsRecommended BIT,
+		@FilePath NVARCHAR(MAX),
+		@DASId INT
+	AS
+	BEGIN
+		INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
+		VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
+	END
+GO
 
 --added by : Muhammad Shoaib on 19 March 2024 
 
@@ -2593,37 +2586,6 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedicalHistory')
-BEGIN
-
-	CREATE TABLE DAS_DD_ProjMedicalHistory (
-		Id INT PRIMARY KEY IDENTITY(1,1), 
-		ProjMedId INT NULL,
-		ProjectId INT NULL,
-		MedicalStore NVARCHAR(255) NULL,
-		SalesShare DECIMAL(18,2) NULL,
-		City NVARCHAR(255) NULL,
-		Brick NVARCHAR(255) NULL,
-		AddedOn DATETIME NULL,
-		AddedBy NVARCHAR(255) NULL
-	);
-END
-GO
-
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVerificationTable')
-BEGIN
-
-	CREATE TABLE DAS_DD_DASVerificationTable
-	(
-		DAS_ID INT,
-		VerificationDoneby NVARCHAR(255) NULL,
-		VerificationDoneon DATETIME NULL,
-		VerficationOutcome NVARCHAR(255) NULL,
-		VerfierRemark NVARCHAR(MAX) NULL,
-		NotToBeVerified BIT DEFAULT 0
-	);
-END
-GO
 
 
 Create Procedure DD_SP_InsertUnderperformingCommentWithAttachment
@@ -2735,14 +2697,6 @@ BEGIN
 	WHERE Designation = @Designation
 END
 GO
-
-
-
-
-
-
-
-
 
 CREATE PROCEDURE [dbo].[DD_SP_GETMULTIUNDERPERFORMING]
 AS

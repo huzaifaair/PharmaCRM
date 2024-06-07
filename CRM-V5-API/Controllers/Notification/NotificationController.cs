@@ -18,7 +18,7 @@ namespace CRM_V5_API.Controllers.Notification
         }
 
         [HttpPost("SendNotification")]
-        public async Task<IActionResult> SendNotification([FromBody] NotificationServiceRequest request)
+        public async Task<IActionResult> SendNotification([FromBody] NotificationServiceRequestForSingle request)
         {
             try
             {
@@ -27,7 +27,6 @@ namespace CRM_V5_API.Controllers.Notification
             }
             catch (Exception ex)
             {
-                // Log the exception
                 Console.WriteLine(ex.Message);
                 return StatusCode(500, new { Error = ex.Message });
             }
