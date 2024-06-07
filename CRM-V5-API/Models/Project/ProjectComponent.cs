@@ -121,6 +121,7 @@ namespace CRM_V5_API.Models.Project
 
                 EntryLogs(projectId, CreatedBy, project.ProjectStatus, userRole);
             }
+
             return project;
         }
         public void SaveProjectProducts(SqlConnection con, int projectId, List<ProjProd> products)
@@ -732,23 +733,18 @@ namespace CRM_V5_API.Models.Project
                 if (project.vendorQuotations.Count() > 0)
                     dc.SaveQuotationForWeb(project.vendorQuotations, DASID);
 
+
                 if (project.Products.Count() > 0)
                 {
-                    foreach (var product in project.Products)
-                    {
-                        SaveProjectProducts(con, project.ProjectId, project.Products);
-                    }
+                    SaveProjectProducts(con, project.ProjectId, project.Products);
                 }
 
                 if (project.SharedTeams.Count() > 0)
                 {
-                    foreach (var team in project.SharedTeams)
+                    string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
+                    using (SqlConnection con1 = new SqlConnection(connectionString1))
                     {
-                        string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
-                        using (SqlConnection con1 = new SqlConnection(connectionString1))
-                        {
-                            SaveTeams(projectId, project.SharedTeams);
-                        }
+                        SaveTeams(projectId, project.SharedTeams);
                     }
                 }
                 EntryLogs(DASID,project.CreatedBy, project.ProjectStatusId, project.UserRole);
