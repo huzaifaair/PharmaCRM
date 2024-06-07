@@ -59,6 +59,43 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
+        [HttpGet("GetBrandGroups/{companyId}/{FiscalYearCode}/{TeamID}")]
+        //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
+        public IActionResult GetBrandGroups(string companyId, string FiscalYearCode, int TeamID)
+        {
+
+            DataTable BrandGroups = GeneralComponent.GetBrandGroups(companyId, FiscalYearCode, TeamID, _configuration.GetConnectionString("ConnectionString").ToString());
+            
+                List<IDNameDataModelMS> BrandGroupList = new List<IDNameDataModelMS>();
+                if (BrandGroups.Rows.Count > 0)
+                {
+                    for (int i = 0; i < BrandGroups.Rows.Count; i++)
+                    {
+                        IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                        ObjTeam.id = Convert.ToString(BrandGroups.Rows[i]["ProductGroupId"]);
+                        ObjTeam.itemName = Convert.ToString(BrandGroups.Rows[i]["ProductGroup"]);
+                    BrandGroupList.Add(ObjTeam);
+
+                    }
+                    if (BrandGroupList.Count >= 0)
+
+                        return Ok(BrandGroupList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            
+
+
+        }
+
 
 
         [HttpGet("GetTeams/{companyId}/{selectedEmployee}/{Type}")]

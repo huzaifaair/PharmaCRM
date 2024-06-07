@@ -111,7 +111,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
             }
             else
             {
-                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
             }
 
         }

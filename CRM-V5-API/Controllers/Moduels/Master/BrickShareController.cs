@@ -122,6 +122,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.Approvallevel = Convert.ToInt32(Territories.Rows[i]["Approvallevel"]);
                     TeamTerritories.BSID = Convert.ToInt32(Territories.Rows[i]["BSID"]);
                     TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                    TeamTerritories.TotalShare = Convert.ToString(Territories.Rows[i]["TotalShare"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -267,7 +268,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             {
                 response.IsValid = true;
-                response.Message = "SuccessFul";
+                response.Message = Message;
                 return Ok(response);
             }
             else
