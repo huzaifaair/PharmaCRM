@@ -158,7 +158,7 @@ GO
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DD_SP_InsertQuotation')
 BEGIN
-	CREATE PROCEDURE DD_SP_InsertQuotation
+	EXEC('CREATE PROCEDURE DD_SP_InsertQuotation
 		@Vendorname NVARCHAR(100),
 		@Amount DECIMAL(18, 2),
 		@IsRecommended BIT,
@@ -168,7 +168,7 @@ BEGIN
 	BEGIN
 		INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
 		VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
-	END
+	END ');
 
 END
 -- added by : Muhammad Shoaib on 16 April 2024
@@ -291,10 +291,13 @@ CREATE TABLE [dbo].[DAS_DD_AnnualBudget_Teams](
 	[LastSavedBy] [nvarchar](100) NOT NULL,
 	[LastSavedOn] [datetime2](7) NOT NULL
 ) ON [PRIMARY]
-GO
-ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] ADD  CONSTRAINT [DF_DAS_DD_AnnualBudget_Teams_CanBudgetExceed]  DEFAULT ((0)) FOR [CanBudgetExceed]
 END
 GO
+
+ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] 
+ADD  CONSTRAINT [DF_DAS_DD_AnnualBudget_Teams_CanBudgetExceed]  
+DEFAULT ((0)) FOR [CanBudgetExceed]
+GO;
 
 
 -- added by:  Muhammad Shoaib on 15 May 24 ---
@@ -710,7 +713,7 @@ GO
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertReplyComment')
 BEGIN
-	CREATE TABLE DAS_DD_InsertReplyComment
+	EXEC('CREATE TABLE DAS_DD_InsertReplyComment
 	(	
 		Id INT PRIMARY KEY IDENTITY(1, 1),
 		Comment NVARCHAR(MAX) NULL,
@@ -723,6 +726,7 @@ BEGIN
     VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @City, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName,@UserRole);
 
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
+	 END');
 END;
 GO
 
@@ -2504,7 +2508,7 @@ CREATE PROCEDURE DD_SP_GetProductDataForLastSixMonths
    @DASID INT
 AS
 BEGIN
-    DECLARE @GivenDate DATE;
+      DECLARE @GivenDate DATE;
     DECLARE @ProjectID INT;
     DECLARE @ProductIDs NVARCHAR(MAX) = '';
 
@@ -2529,7 +2533,7 @@ BEGIN
     DECLARE @EndDate DATE = EOMONTH(DATEADD(MONTH, -1, @GivenDate));
 
     -- Split the comma-separated list using a recursive CTE
-     ;WITH SplitProductIDs AS (
+   ;WITH SplitProductIDs AS (
     SELECT 
         CAST(NULLIF(LEFT(@ProductIDs, CHARINDEX(',', @ProductIDs + ',') - 1), '') AS NVARCHAR) AS ProductID,
         STUFF(@ProductIDs, 1, CHARINDEX(',', @ProductIDs + ','), '') AS RemainingProductIDs
@@ -2544,8 +2548,30 @@ BEGIN
     WHERE 
         RemainingProductIDs <> ''
 	)
+    SELECT 
+        [ProductID],
+        [FiscalYearFromDate],
+        [FiscalYearToDate],
+        [JanTP],
+        [FebTP],
+        [MarTP],
+        [AprTP],
+        [MayTP],
+        [JunTP],
+        [JulTP],
+        [AugTP],
+        [SepTP],
+        [OctTP],
+        [NovTP],
+        [DecTP]
+    FROM 
+        [PharmaCRM].[dbo].[SS_Product_Setup]
+    WHERE 
+        FiscalYearFromDate <= @EndDate 
+        AND FiscalYearToDate >= @StartDate
+        AND ProductID IN (SELECT ProductID FROM SplitProductIDs);
 END
-GO
+GO;
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedicalHistory')
 BEGIN
