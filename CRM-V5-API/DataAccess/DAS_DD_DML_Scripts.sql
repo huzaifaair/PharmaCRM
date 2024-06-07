@@ -100,7 +100,8 @@ CREATE TABLE DAS_DD_DASProject (
 	IsDASClosed BIT DEFAULT 0,
     ClosingReason NVARCHAR(MAX) NULL,
     ClosedOn DATETIME NULL,
-    ClosedBy INT NULL
+    ClosedBy INT NULL,
+	UserRole VARCHAR(50) NULL
 	
 );
 END
@@ -404,4 +405,71 @@ VALUES
     '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
     'The Project Request [PROJECT_ID] for Doctor [DOCTOR] has been Approved By [ROLE_NAME] Performed by [TEAM] - [TERRITORY]'
 );
+GO
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     5,
+    'New DAS Request',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    '[ROLE_NAME] Performed by [TEAM] has created a new DAS Request for Doctor [DOCTOR]. Please review and take action. '
+);
+
+GO
+
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     6,
+    'DAS Request Update',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    'The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] Performed by [TEAM] and forwarded to next approval authority . '
+);
+
+
+GO
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     7,
+    'DAS Request Update',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    'The DAS Request [DASID] for Doctor [DOCTOR] has been rejected by [ROLE_NAME] Performed by [TEAM]. '
+);
+
+GO
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     8,
+    'DAS Request Received',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    'The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] Performed by [TEAM] - [TERRITORY]. Please review and take action. '
+);
+
 GO

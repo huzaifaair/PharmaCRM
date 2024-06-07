@@ -72,6 +72,7 @@ namespace CRM_V5_API.Controllers.Project
                         var role =   PC.getRolesByCharacters(nextRole);
                         var tokenList = notification.getFcmTokenByDesignation(role);
                         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
                         var notificationModel = notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
 
                         if (createProject != null)
@@ -81,7 +82,7 @@ namespace CRM_V5_API.Controllers.Project
                             {
                                 createProject = createProject,
                                 successMessage = successMessage,
-                                notify = notificationModel
+                                Data = notificationModel
                             });
                         }
                         else

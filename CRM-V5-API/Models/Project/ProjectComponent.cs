@@ -143,7 +143,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public string getTerritoryName(string territoryId)
+        public static string getTerritoryName(string territoryId)
         {
             string territoryName = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
@@ -167,7 +167,7 @@ namespace CRM_V5_API.Models.Project
             return territoryName;
         }
 
-        public string getTeamName(int teamId)
+        public static string getTeamName(int teamId)
         {
             string teamName = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");

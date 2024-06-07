@@ -8,6 +8,8 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Runtime.CompilerServices;
 using System.Security.Permissions;
+using System.Text.Json.Serialization;
+using System.Text.Json;
 
 namespace CRM_V5_API.NotificationService
 {
@@ -27,8 +29,11 @@ namespace CRM_V5_API.NotificationService
         }
 
 
-        public async Task<string> SendPushNotification(string token, string title, string body)
+        public async Task<string> SendPushNotification(string token, string title, string body, object? redirectionalDetails)
         {
+
+            var data = redirectionalDetails?.ToString() ?? "";
+
             var message = new Message()
             {
                 Token = token,
@@ -37,6 +42,7 @@ namespace CRM_V5_API.NotificationService
                     Title = title,
                     Body = body,
                 },
+                Data = new Dictionary<string, string> { { "RedirectionalDetails", data } }
             };
             try
             {
@@ -60,9 +66,12 @@ namespace CRM_V5_API.NotificationService
             }
         }
 
-        public async Task<string> SendPushNotificationToAll(List<string> tokens, string title, string body)
+        public async Task<string> SendPushNotificationToAll(List<string> tokens, string title, string body, object? redirectionalDetails)
         {
             var messaging = FirebaseMessaging.DefaultInstance;
+
+            var data = redirectionalDetails?.ToString() ?? ""; 
+
             var message = new MulticastMessage
             {
                 Tokens = tokens,
@@ -70,11 +79,20 @@ namespace CRM_V5_API.NotificationService
                 {
                     Title = title,
                     Body = body
-                }
+                },
+                Data = new Dictionary<string, string> { { "RedirectionalDetails", data } } 
             };
             try
-            {               
-                var result = await messaging.SendMulticastAsync(message);
+            {
+                var response = await messaging.SendMulticastAsync(message);
+                if (response.FailureCount > 0)
+                {
+                    var errors = response.Responses
+                        .Where(r => !r.IsSuccess)
+                        .Select(r => r.Exception.ToString());
+                    Console.WriteLine($"Error sending push notification: {string.Join(", ", errors)}");
+                    throw new Exception($"Failed to send notifications to {response.FailureCount} tokens.");
+                }
                 return "Success";
             }
             catch (Exception ex)
@@ -84,7 +102,11 @@ namespace CRM_V5_API.NotificationService
             }
         }
 
-       
+
+
+
+
+
         public async Task<NotificationServiceRequestForSingle> SendNotification(string FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
         {
             var template = GetTemplateByTemplateKey(templateKey);
@@ -95,25 +117,26 @@ namespace CRM_V5_API.NotificationService
                 Body = messageDetails == null ? template.Message : messageDetails.ToPropertyDictionary().ReplaceProps(template.Message),
                 RedirectionalDetails = redirectionalDetails,
             };
-            var result = await SendPushNotification(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body);
+            var result = await SendPushNotification(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body, redirectionalDetails);
             return notificationModel;
         }
-
 
         public async Task<NotificationServiceRequest> SendNotificationToMultiple(List<string> FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
         {
             var template = GetTemplateByTemplateKey(templateKey);
-            var notificationModel = new NotificationServiceRequest()
+
+            var notificationModel = new NotificationServiceRequest
             {
                 FcmDeviceToken = FcmDeviceToken,
                 Title = template.Subject,
                 Body = messageDetails == null ? template.Message : messageDetails.ToPropertyDictionary().ReplaceProps(template.Message),
                 RedirectionalDetails = redirectionalDetails,
             };
-            var result = await SendPushNotificationToAll(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body);
+
+            var result = await SendPushNotificationToAll(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body, redirectionalDetails);
+                     
             return notificationModel;
         }
-
 
         public NotificationTemplate GetTemplateByTemplateKey(enNotificationLabel templateKey)
         {

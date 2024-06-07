@@ -79,14 +79,12 @@ namespace CRM_V5_API.Models.DAS
 
                 if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
                 {
-
                     cmd.Parameters.AddWithValue("@Bankname", DBNull.Value);
                     cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                     cmd.Parameters.AddWithValue("@TitleofAccount", DBNull.Value);
                 }
                 else
                 {
-
                     if (request.PaymentMode == (int)enPaymentMode.Online)
                     {
                         cmd.Parameters.AddWithValue("@Bankname", request.Bankname);
@@ -104,7 +102,8 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
                 cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
 
-                cmd.Parameters.AddWithValue("@CreatedBy", role);
+                cmd.Parameters.AddWithValue("@CreatedBy", empId);
+                cmd.Parameters.AddWithValue("@UserRole", role);
 
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
@@ -126,6 +125,12 @@ namespace CRM_V5_API.Models.DAS
 
                 ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                 request.DasId = dasId;
+
+                var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
+                request.TerritoryName = territoryName;
+                var teamName = ProjectComponent.getTeamName(request.TeamId);
+                request.TeamName = teamName;
+
                 return request;
             }
         }
@@ -166,7 +171,13 @@ namespace CRM_V5_API.Models.DAS
                     das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
                     das.PaymentMode = reader.TryGetValue<int>("PaymentMode");
                     das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
+                    das.CreatedBy = reader.TryGetValue<int>("CreatedBy");
                 }
+
+                var territoryName = ProjectComponent.getTerritoryName(das.TerritoryId.ToString());
+                das.TerritoryName = territoryName;
+
+
                 reader.Close();
             }
 
@@ -988,6 +999,8 @@ namespace CRM_V5_API.Models.DAS
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public int DasStatusId { get; set; }
+        public string TeamName { get; set; }
+        public string TerritoryName { get; set; }
     }
 
     public class GET_DAS_DD_DAS
@@ -1029,6 +1042,8 @@ namespace CRM_V5_API.Models.DAS
         public int PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
         public int DasId { get; set; }
+        public int CreatedBy { get; set; }
+        public string TerritoryName { get; set; }
     }
 
 
