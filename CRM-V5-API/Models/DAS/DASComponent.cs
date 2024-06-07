@@ -685,7 +685,8 @@ namespace CRM_V5_API.Models.DAS
 
                             //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;                            
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
-                            das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                            int approvalStatusValue = (int)reader["ApprovalStatus"];
+                            das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
 
                             das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
                             das.Territory = reader.TryGetValue<string>("Territory");
@@ -736,7 +737,7 @@ namespace CRM_V5_API.Models.DAS
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
-                dasList = dasList.Where(i => i.Team == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
+                dasList = dasList.Where(i => i.TeamId == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("A"))
             {
@@ -764,11 +765,11 @@ namespace CRM_V5_API.Models.DAS
             }
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
             {
-                dasList = dasList.Where(x => x.ApprovalStatus  == enProjectStatus.Approved).ToList();
+                dasList = dasList.Where(x => x.ApprovalStatus  == nameof(enProjectStatus.Approved)).ToList();
             }
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Rejected")
             {
-                dasList = dasList.Where(x => x.ApprovalStatus == enProjectStatus.RejectBySM || x.ApprovalStatus == enProjectStatus.RejectByBUH || x.ApprovalStatus == enProjectStatus.RejectByDSM || x.ApprovalStatus == enProjectStatus.RejectByTH || x.ApprovalStatus == enProjectStatus.RejectByPM || x.ApprovalStatus == enProjectStatus.RejectByTD).ToList();
+                dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.RejectBySM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByBUH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByDSM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByPM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTD)).ToList();
             }
             return dasList;
         }
@@ -1088,7 +1089,7 @@ namespace CRM_V5_API.Models.DAS
         public int DASID { get; set; }
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
-        public enProjectStatus ApprovalStatus { get; set; }
+        public string ApprovalStatus { get; set; }
         public string TeamShare { get; set; } = string.Empty;
         public string CreatedRole { get; set; } = string.Empty;
         public string Territory { get; set; } = string.Empty;
@@ -1165,6 +1166,7 @@ namespace CRM_V5_API.Models.DAS
         public string CustomerCode { get; set; } = string.Empty;
         public string Region { get; set; } = string.Empty;
         public string District { get; set; } = string.Empty;
+        public string SPO { get; set; } = string.Empty;
 
 
     }

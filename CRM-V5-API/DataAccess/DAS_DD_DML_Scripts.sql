@@ -158,7 +158,7 @@ GO
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DD_SP_InsertQuotation')
 BEGIN
-	CREATE PROCEDURE DD_SP_InsertQuotation
+	EXEC('CREATE PROCEDURE DD_SP_InsertQuotation
 		@Vendorname NVARCHAR(100),
 		@Amount DECIMAL(18, 2),
 		@IsRecommended BIT,
@@ -168,7 +168,7 @@ BEGIN
 	BEGIN
 		INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
 		VALUES (@Vendorname, @Amount, @IsRecommended, @FilePath, @DASId);
-	END
+	END ');
 
 END
 -- added by : Muhammad Shoaib on 16 April 2024
@@ -291,10 +291,13 @@ CREATE TABLE [dbo].[DAS_DD_AnnualBudget_Teams](
 	[LastSavedBy] [nvarchar](100) NOT NULL,
 	[LastSavedOn] [datetime2](7) NOT NULL
 ) ON [PRIMARY]
-GO
-ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] ADD  CONSTRAINT [DF_DAS_DD_AnnualBudget_Teams_CanBudgetExceed]  DEFAULT ((0)) FOR [CanBudgetExceed]
 END
 GO
+
+ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] 
+ADD  CONSTRAINT [DF_DAS_DD_AnnualBudget_Teams_CanBudgetExceed]  
+DEFAULT ((0)) FOR [CanBudgetExceed]
+GO;
 
 
 -- added by:  Muhammad Shoaib on 15 May 24 ---
@@ -710,7 +713,7 @@ GO
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertReplyComment')
 BEGIN
-	CREATE TABLE DAS_DD_InsertReplyComment
+	EXEC('CREATE TABLE DAS_DD_InsertReplyComment
 	(	
 		Id INT PRIMARY KEY IDENTITY(1, 1),
 		Comment NVARCHAR(MAX) NULL,
@@ -723,6 +726,7 @@ BEGIN
     VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @City, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName,@UserRole);
 
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
+	 END');
 END;
 GO
 
@@ -1230,7 +1234,9 @@ BEGIN
 	pp.ProductId,
 	prj.UserRole AS CreatedRole,
 	vEmployeeAll.Name as CreatedBy,
+	tmn.TerritoryId AS TerritoryId,
 	tmn.TerritoryName AS Territory,
+	prj.TeamId AS TeamId,
 	prj.TeamName AS Team,
 	vEmployeeAll.Active as CreaterEmployeeStatus,
 	prj.CustomerName AS Doctor,
@@ -2502,7 +2508,7 @@ CREATE PROCEDURE DD_SP_GetProductDataForLastSixMonths
    @DASID INT
 AS
 BEGIN
-    DECLARE @GivenDate DATE;
+      DECLARE @GivenDate DATE;
     DECLARE @ProjectID INT;
     DECLARE @ProductIDs NVARCHAR(MAX) = '';
 
@@ -2527,7 +2533,7 @@ BEGIN
     DECLARE @EndDate DATE = EOMONTH(DATEADD(MONTH, -1, @GivenDate));
 
     -- Split the comma-separated list using a recursive CTE
-     ;WITH SplitProductIDs AS (
+   ;WITH SplitProductIDs AS (
     SELECT 
         CAST(NULLIF(LEFT(@ProductIDs, CHARINDEX(',', @ProductIDs + ',') - 1), '') AS NVARCHAR) AS ProductID,
         STUFF(@ProductIDs, 1, CHARINDEX(',', @ProductIDs + ','), '') AS RemainingProductIDs
@@ -2542,8 +2548,30 @@ BEGIN
     WHERE 
         RemainingProductIDs <> ''
 	)
+    SELECT 
+        [ProductID],
+        [FiscalYearFromDate],
+        [FiscalYearToDate],
+        [JanTP],
+        [FebTP],
+        [MarTP],
+        [AprTP],
+        [MayTP],
+        [JunTP],
+        [JulTP],
+        [AugTP],
+        [SepTP],
+        [OctTP],
+        [NovTP],
+        [DecTP]
+    FROM 
+        [PharmaCRM].[dbo].[SS_Product_Setup]
+    WHERE 
+        FiscalYearFromDate <= @EndDate 
+        AND FiscalYearToDate >= @StartDate
+        AND ProductID IN (SELECT ProductID FROM SplitProductIDs);
 END
-GO
+GO;
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedicalHistory')
 BEGIN
@@ -2561,6 +2589,151 @@ BEGIN
 	);
 END
 GO
+
+CREATE PROCEDURE DAS_DD_GetDASChemistList
+AS
+BEGIN
+    -- Define the CTE for Brick data
+    WITH BrickData AS (
+        SELECT 
+            PM.ProjectId,
+            B.BrickID,
+            B.Brick
+        FROM DAS_DD_ProjMedical AS PM
+        LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+        LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+    ),
+    ProjectDetails AS (
+        SELECT 
+            P.DASId,  
+           (Select Name from vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,
+            DP.RequestCreatedOn, 
+            E.Active, 
+            DP.UserRole, 
+            (SELECT Name FROM SS_Team WHERE TeamId = COALESCE(P.TeamId, DP.TeamId))  AS EffectiveTeamId,
+            DP.CustomerName,
+            DP.CustomerCity,
+            P.ProjectId,
+            P.AcademicSpeciality,
+            P.Honorarium,
+            DP.ProjectDuration,
+            DATEDIFF(MONTH, DP.RequestCreatedOn, GETDATE()) AS DurationPassed,
+            DP.TrackingRequest,
+            P.ClosingReason,
+            P.TerritoryId,
+            DP.CustomerCode,
+            (SELECT STRING_AGG(SP.Product, ', ') FROM DAS_DD_ProjProduct AS PP JOIN SS_Product_Setup AS SP ON PP.ProductId = SP.ProductId WHERE PP.ProjectId = P.ProjectId) AS Products,
+            (SELECT Name FROM SS_Team WHERE TeamId = COALESCE(P.TeamId, DP.TeamId)) AS Team,
+            (SELECT SUM(COALESCE(PP.Value, 0)) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) AS Salestarget,
+            (SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) AS Territory,
+            (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn,
+            (Select Name from vEmployeeAll Where EmpId =(  SELECT TOP 1 AddedBy FROM DAS_DD_ProjMedicalHistory WHERE ProjectId = P.ProjectId ORDER BY AddedOn DESC)) AS AddedBy,
+			( SELECT TOP 1 AddedOn FROM DAS_DD_ProjMedicalHistory WHERE ProjectId = P.ProjectId ORDER BY AddedOn DESC) AS AddedOn
+        FROM DAS_DD_DASProject AS P 
+        LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId 
+        LEFT JOIN vEmployeeAll AS E ON DP.CreatedBy = E.EmpId
+    )
+    
+    -- Main query
+    SELECT 
+        PD.DASId,  
+        PD.CreatedBy,
+        PD.RequestCreatedOn, 
+        PD.Active, 
+        PD.UserRole, 
+        PD.Team,
+        PD.CustomerName,
+        PD.CustomerCity,
+        STUFF((
+            SELECT ', ' + B.Brick
+            FROM BrickData AS B
+            WHERE B.ProjectId = PD.ProjectId
+            FOR XML PATH(''), TYPE
+        ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Brick,
+        PD.AcademicSpeciality,
+        PD.Honorarium,
+        PD.Salestarget,
+        PD.ProjectDuration,
+        PD.DurationPassed,
+        PD.TrackingRequest,
+        PD.ClosingReason,
+        PD.Territory,
+        PD.CustomerCode,
+        PD.ApprovedOn,
+        PD.AddedBy,
+		PD.AddedOn,
+        PD.Products
+    FROM ProjectDetails AS PD
+    WHERE PD.ProjectDuration > PD.DurationPassed
+    GROUP BY 
+        PD.DASId,  
+        PD.ProjectId,
+        PD.CreatedBy,
+        PD.RequestCreatedOn, 
+        PD.Active, 
+        PD.UserRole, 
+        PD.Team,
+        PD.CustomerName,
+        PD.CustomerCity, 
+        PD.EffectiveTeamId,
+        PD.AcademicSpeciality,
+        PD.Honorarium, 
+        PD.ProjectDuration,
+        PD.DurationPassed,
+        PD.TrackingRequest,
+        PD.ClosingReason, 
+        PD.TerritoryId,
+        PD.CustomerCode,
+        PD.ApprovedOn,
+		PD.Salestarget,
+		PD.Territory,
+        PD.AddedBy, PD.AddedOn,PD.Products;
+END;
+GO
+
+CREATE PROCEDURE DD_SP_GetPORByDASIDMultiple
+	@DASID INT
+AS
+BEGIN
+	Select C.Id, P.DASId,  C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,C.Refusal, C.UploadConsent
+
+FROM DAS_DD_DASProject AS P 
+LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+Where C.DAS_ID = @DASID AND (C.IsAckowledge != 1  OR C.IsAckowledge IS NULL)
+END
+GO
+
+
+CREATE PROCEDURE DAS_SP_UpdateAcknowledgementProofOfReceiptPolicyMultiple 
+    @AcknowledgedOn datetime,
+    @AcknowledgedBy NVARCHAR(50),   
+	@IsAckowledge bit,
+    @DASId INT,
+    @Id INT
+AS
+BEGIN
+UPDATE DAS_DD_InsertProofOfReceipt 
+    SET AcknowledgedOn = @AcknowledgedOn,
+        AcknowledgedBy = @AcknowledgedBy,
+		IsAckowledge = @IsAckowledge
+		
+    WHERE Id = @Id AND  DAS_ID = @DASId;
+END
+GO
+
+
+CREATE TABLE DAS_DD_ProjMedicalHistory (
+    Id INT PRIMARY KEY IDENTITY(1,1), 
+    ProjMedId INT NULL,
+    ProjectId INT NULL,
+    MedicalStore NVARCHAR(255) NULL,
+    SalesShare DECIMAL(18,2) NULL,
+    City NVARCHAR(255) NULL,
+    Brick NVARCHAR(255) NULL,
+    AddedOn DATETIME NULL,
+    AddedBy NVARCHAR(255) NULL
+);
+Go;
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVerificationTable')
 BEGIN
