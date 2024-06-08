@@ -1,0 +1,14 @@
+IF OBJECT_ID('dbo.DD_SP_GETTeams', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_GETTeams
+END
+GO
+
+
+CREATE PROCEDURE DD_SP_GETTeams
+AS
+BEGIN   
+    SELECT * FROM SS_Team;
+END;
+GO

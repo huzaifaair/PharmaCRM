@@ -22,6 +22,8 @@ using System.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
 using CRM_V5_API.Service;
 using CRM_V5_API.Models;
+using System.Security.Claims;
+using CRM_V5_API.Claims;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -37,8 +39,7 @@ namespace CRM_V5_API.Controllers.Security
         private readonly IAntiforgery _antiforgery;
 
         //private readonly IHttpContextAccessor _httpContextAccessor;
-        private readonly ITokenService _tokenService;
-
+        private readonly ITokenService _tokenService;       
 
 
         public SecurityController(IConfiguration configuration, ValidateAntiForgeryTokenFilter validateAntiForgeryTokenFilter,
@@ -1133,10 +1134,36 @@ namespace CRM_V5_API.Controllers.Security
             }
 
         }
+
+        [Service.Authorize]
+        [HttpPost("RefreshTokenAPI")]
+        public IActionResult RefreshTokenAPI([FromBody] RefreshTokenRequest request)
+        {
+            LoginComponent connectivity = new LoginComponent(_configuration);
+            var userData = _tokenService.GetUserData();
+            if (userData != null)
+            {
+                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole,userData.EmployeeId, userData.TeamId);
+                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId, newJwtToken.AccessToken, (int)request.DeviceType);                 
+                return Ok(new { Token = newJwtToken,data = data, message = ConstantMessages.SUCCESS });
+            }
+            else
+            {
+                return NotFound();
+            } 
+        }
+
+        public class RefreshTokenRequest
+        {
+            public string UpdatedFcmToken { get; set; }
+            public string UDID { get; set; }
+            public enDeviceType DeviceType { get; set; }
+        }
+
         public class Users
         {
             public string Username { get; set; }
-            public string Password { get; set; }          
+            public string Password { get; set; }
         }
        
         public class clsHeader

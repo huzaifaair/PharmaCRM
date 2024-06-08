@@ -16,6 +16,7 @@
         public string City { get; set; }
         public DateTime LastCLosingMonth { get; set; }
         public string ErrorMessage { get; set; }
+        public string FCMToken { get; set; }
     }
 }
 
