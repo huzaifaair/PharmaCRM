@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
@@ -163,7 +164,6 @@ namespace CRM_V5_API.Models.ConsentForm
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             foreach (ConsentDelegateTask task in delegateTasks)
             {
-
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -178,6 +178,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                         cmd.ExecuteNonQuery();
                     }
+
                 }
             }
         }
@@ -513,6 +514,19 @@ namespace CRM_V5_API.Models.ConsentForm
             catch (JsonException)
             {
                 return false;
+            }
+        }
+
+        public string getRole(string roleJson)
+        {
+            try
+            {
+                var roleData = JsonSerializer.Deserialize<ConsentFormPolicy>(roleJson);
+                return roleData.Role;
+            }
+            catch (JsonException)
+            {
+                return "false";
             }
         }
 

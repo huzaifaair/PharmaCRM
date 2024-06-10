@@ -31,7 +31,7 @@ public class DASController : ControllerBase
 
     [HttpPost("CreateDAS")]
     [Service.Authorize]
-    public IActionResult CreateDAS([FromBody] DAS_DD_DAS request)
+    public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
         ProjectComponent PC = new ProjectComponent(_configuration);
         NotificationsServices notification = new NotificationsServices(_configuration);
@@ -44,27 +44,38 @@ public class DASController : ControllerBase
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
-
-
+        
         var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId);
 
         templateKey = enNotificationLabel.NewDASRequest;
         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
-        redirectionDetails = new { notificationLabel = templateKey, Id = createProject.DasId };
+        redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
 
         var nextRole = PC.GetNextRole(userRole);
         var role = PC.getRolesByCharacters(nextRole);
         var tokenList = notification.getFcmTokenByDesignation(role);
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
-        var notificationModel = notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+        NotificationServiceRequest? notificationModel = null;
+        string notificationStatus = "Notification sent successfully";
+
+        try
+        {
+            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+        }
+        catch (Exception ex)
+        {
+            notificationStatus = $"Error sending notification: {ex.Message}";
+            Console.WriteLine(notificationStatus);
+        }
 
         if (createProject != null)
             return Ok(new
             {
                 createProject = createProject,
                 successMessage = ConstantMessages.CREATE_DAS_SUCCESS,
-                notificationModel = notificationModel
+                NotificationStatus = notificationStatus,
+                NotificationModel = notificationModel
             });
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
@@ -94,7 +105,7 @@ public class DASController : ControllerBase
 
     [HttpPost("ApproveRejectDASByDasId")]
     [Service.Authorize]
-    public IActionResult ApproveRejectDASByDasId(int DasId, bool IsApproved)
+    public async Task<IActionResult> ApproveRejectDASByDasId(int DasId, bool IsApproved)
     {
         _logger.LogInformation("In Approve Reject DAS");
 
@@ -111,12 +122,11 @@ public class DASController : ControllerBase
         object redirectionDetails = null;
         var UserRole = userData.UserRole;
         int EmpId = dasData.CreatedBy;
-
         if (IsApproved)
         {
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnApproval;
-            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName};
-            redirectionDetails = new { notificationLabel = templateKey, Id = DasId };
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
             projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
@@ -124,24 +134,37 @@ public class DASController : ControllerBase
         else
         {
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnRejection;
-            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName};
-            redirectionDetails = new { notificationLabel = templateKey, Id = DasId };
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
             projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
-        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
 
+        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
+        NotificationServiceRequestForSingle? notificationModel = null;
+        string notificationStatus = "Notification sent successfully";
         var token = notification.getFcmTokenByEmpId(EmpId);
-        var notificationModel = notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);
-        
+        try
+        {
+            notificationModel = await notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);
+        }
+        catch (Exception ex)
+        {
+            notificationStatus = $"Error sending notification: {ex.Message}";
+            Console.WriteLine(notificationStatus);
+        }
+
         if (result)
+        {
             return Ok(new
             {
-                createProject = dasData,
-                successMessage = message,
-                notify = notificationModel
+                CreateProject = dasData,
+                SuccessMessage = message,
+                NotificationStatus = notificationStatus,
+                NotificationModel = notificationModel
             });
+        }
         else
         {
             return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.EDIT_DAS_FAILURE);

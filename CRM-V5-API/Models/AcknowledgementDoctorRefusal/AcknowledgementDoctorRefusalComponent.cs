@@ -7,6 +7,7 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.VendorQuotations;
 using Newtonsoft.Json.Linq;
 using SoftronicServices;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Diagnostics;
@@ -258,11 +259,12 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
         }
 
-        public bool UpdateConcentAcknowlegement(List<DoctorRefusalUpdateRequest> request)
+        public List<RefusalAcknowledgementNotificationResponse> UpdateConcentAcknowlegement(List<DoctorRefusalUpdateRequest> request)
         {
             try
             {
                 _logger.LogInformation("UpdateConcentAcknowlegement Method Start");
+                List<RefusalAcknowledgementNotificationResponse> refusalList = new List<RefusalAcknowledgementNotificationResponse>(); 
                 foreach (var item in request)
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -281,17 +283,25 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             cmd.ExecuteNonQuery();
                         }
                         con.Close();
+                        RefusalAcknowledgementNotificationResponse response = new RefusalAcknowledgementNotificationResponse();
+                        response.DASId = item.DASId;
+                        response.ApprovedBy = item.ApprovedBy;
+                        refusalList.Add(response);
                     }
+
                 }
                 _logger.LogInformation("UpdateConcentAcknowlegement Method End");
-                return true;
+
+                return refusalList;
             }
             catch (Exception ex)
             {
                 _logger.LogError("unable to return list reason: " + ex.Message);
-                return false;
+                return null;
             }
         }
+
+
 
         public List<ClosingApprovedDASResponse> GetClosingDAS(ClosingApprovedDASFilterModel request)
         {
@@ -775,6 +785,12 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public int DASId {  get; set; }
             public bool isApproved { get; set; } = false;
             public DateTime ApprovedOn { get; set; }
+            public int ApprovedBy { get; set; }
+        }
+
+        public class RefusalAcknowledgementNotificationResponse
+        {
+            public int DASId { get; set; }
             public int ApprovedBy { get; set; }
         }
 

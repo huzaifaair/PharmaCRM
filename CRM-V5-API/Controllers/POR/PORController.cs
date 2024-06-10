@@ -1,8 +1,10 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
 using CRM_V5_API.Models;
+using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.POR;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -44,8 +46,14 @@ namespace CRM_V5_API.Controllers.POR
         {
             _logger.LogInformation("In InsertSinglePOR");
             PORComponent porComponent = new PORComponent(_configuration, _tokenService);
-            var user = _tokenService.GetUserData();
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            NotificationsServices notification = new NotificationsServices(_configuration);
+            DASComponent dasComponent = new DASComponent(_configuration);
 
+            var user = _tokenService.GetUserData();
+            enNotificationLabel templateKey = 0;
+            object responseValue = null;
+            object redirectionDetails = null;
             var EmpId = user.EmployeeId;
             var EmpRole = user.UserRole;
             var projectStatus = ProjectComponent.GetProjectStatusIdByRole(EmpRole);
@@ -56,12 +64,60 @@ namespace CRM_V5_API.Controllers.POR
             {
                 if (request != null)
                 {
-
                     var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus, nType);
+
+                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    var teamName = ProjectComponent.getTeamName(user.TeamId);
+                    var dasData = dasComponent.GetDAS(porData.Das_ID);
+
+                    if (type == (int)enConsentForm.uploadConsent)
+                    {
+                        templateKey = enNotificationLabel.ProofofReceiptUploaded;
+                        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
+                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
+                    }
+                    else if (type == (int)enConsentForm.RefusualComments)
+                    {
+                        templateKey = enNotificationLabel.ProofofReceiptRefusedbyDoctor;
+                        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
+                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
+                    }
+                    else if (type == (int)enConsentForm.DelegateThisTask)
+                    {
+                        var employeeId = porData.delegateTaks.Select(x => x.EmpId).FirstOrDefault();
+                        var designation = porData.delegateTaks.Select(x => x.Designation).FirstOrDefault();
+
+                        templateKey = enNotificationLabel.ProofofReceiptDelegatedforDAS_DAS_ID;
+                        var TeamNames = notification.getNameAndTeamByEmpId(employeeId);
+                        
+                        responseValue = new { DAS_ID = porData.Das_ID, NOTIFICATION_LABEL = templateKey.ToString(), DASID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName ,ROLE = designation, EMP_NAME = Name, TEAM = teamName};
+                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
+                    }
+                    
+                    var responsiblePerson = porComponent.getResponsiblePerson(policies.Settings);
+                    var role = PC.getRolesByCharacters(responsiblePerson);                    
+                    var tokenList = notification.getFcmTokenByDesignation(role);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+                    
+                    NotificationServiceRequest? notificationModel = null;
+                    string notificationStatus = string.Empty;
+
+                    try
+                    {
+                        notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        notificationStatus = $"Error sending notification: {ex.Message}";
+                        Console.WriteLine(notificationStatus);
+                    }
+
                     return Ok(new
                     {
                         das = porData,
-                        successMessage = ConstantMessages.CREATE_POR_SUCCESS
+                        successMessage = ConstantMessages.CREATE_POR_SUCCESS,
+                        NotificationStatus = ConstantMessages.NOTIFICATION_STATUS,
+                        NotificationModel = notificationModel
                     });
                 }
                 else

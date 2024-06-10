@@ -51,7 +51,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             }
             return false;
         }
-        private bool IsRoleMatch(string roleJson, string role)
+        public bool IsRoleMatch(string roleJson, string role)
         {
             try
             {
