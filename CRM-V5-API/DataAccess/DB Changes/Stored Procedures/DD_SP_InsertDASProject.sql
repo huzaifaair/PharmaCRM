@@ -5,6 +5,7 @@ BEGIN
 END
 GO
 
+
 CREATE PROCEDURE DD_SP_InsertDASProject
     @TerritoryId INT,
     @SPO_Name NVARCHAR(100),
@@ -21,10 +22,11 @@ CREATE PROCEDURE DD_SP_InsertDASProject
     @MonthlyInstallments DECIMAL(18, 2),
     @Beneficiary INT, 
     @PaymentMode INT, 
-    @Bankname NVARCHAR(100),
+	@Bankname NVARCHAR(100),
     @IBAN NVARCHAR(50),
     @TitleofAccount NVARCHAR(100),
-    @CreatedBy NVARCHAR(100),
+    @CreatedBy INT,
+	@UserRole NVARCHAR(100),
     @ProjectStatusId INT,
     @CreatedOn DATETIME,
     @ProjectId INT,
@@ -36,14 +38,15 @@ BEGIN
 
     INSERT INTO DAS_DD_DASProject (
         TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, PendingCount, ApprovedCount, AcademicSpeciality, PlannedExecutionDate, 
-        Honorarium, NoofMonths, MonthlyInstallments, Beneficiary, PaymentMode, Bankname, IBAN, TitleofAccount, CreatedBy, ProjectStatusId, CreatedOn, ProjectId, TeamId
+        Honorarium, NoofMonths, MonthlyInstallments, Beneficiary, PaymentMode, Bankname, IBAN, TitleofAccount, CreatedBy, ProjectStatusId, CreatedOn, ProjectId, TeamId, UserRole
     )
     VALUES (
         @TerritoryId, @SPO_Name, @DoctorName, @DoctorCode, @DoctorSpeciality, @DoctorCity, @PendingCount, @ApprovedCount, @AcademicSpeciality, @PlannedExecutionDate, 
-        @Honorarium, @NoofMonths, @MonthlyInstallments, @Beneficiary, @PaymentMode, @Bankname, @IBAN, @TitleofAccount, @CreatedBy, @ProjectStatusId, @CreatedOn, @ProjectId, @TeamId
+        @Honorarium, @NoofMonths, @MonthlyInstallments, @Beneficiary, @PaymentMode, @Bankname, @IBAN, @TitleofAccount, @CreatedBy, @ProjectStatusId, @CreatedOn, @ProjectId, @TeamId,@UserRole
     );
 
     SET @DASID = SCOPE_IDENTITY();
 
 END
 GO
+

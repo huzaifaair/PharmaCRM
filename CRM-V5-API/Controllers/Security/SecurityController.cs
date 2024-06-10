@@ -104,12 +104,12 @@ namespace CRM_V5_API.Controllers.Security
         }
 
         [HttpGet("RemoveFormRightInRedis")]
-        public async Task<string> RemoveFormRightInRedis(string userId)
+        public async Task<string> RemoveFormRightInRedis(string _UserId)
         {
             Utilities Utilities = new Utilities(_configuration);
             try
             {
-                string[] values = userId.Split(',');
+                string[] values = _UserId.Split(',');
 
                 for (int i = 0; i < values.Length; i++)
                 {

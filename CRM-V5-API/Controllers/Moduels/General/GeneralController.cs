@@ -24,10 +24,11 @@ namespace CRM_V5_API.Controllers.Moduels.General
             _configuration = configuration;
         }
 
+
         [HttpGet("GetEmployees/{companyId}/{Type}/{TeamId}/{Empid}")]
-        public IActionResult GetEmployees(string companyId,int Type, string TeamId, string Empid)
+        public IActionResult GetEmployees(string companyId, int Type, string TeamId, string Empid)
         {
-            
+
             DataTable Employees = GeneralComponent.GetEmployees(companyId, Type, TeamId, Empid, _configuration.GetConnectionString("ConnectionString").ToString());
             List<GeneralComponent.EmployeeModel> EmployeeList = new List<GeneralComponent.EmployeeModel>();
             if (Employees.Rows.Count > 0)
@@ -59,6 +60,41 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
+
+        [HttpGet("GetDesignation/{companyid}/{EmployeeTypeCode}/{FiscalYearcode}/{TeamId}")]
+        public IActionResult GetDesignation(string companyId, string EmployeeTypeCode, string FiscalYearcode, string TeamId)
+        {
+
+            DataTable Designations = GeneralComponent.GetDesignation(companyId, EmployeeTypeCode, FiscalYearcode, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<GeneralComponent.DesignationModel> DesignationsList = new List<GeneralComponent.DesignationModel>();
+            if (Designations.Rows.Count > 0)
+            {
+                for (int i = 0; i < Designations.Rows.Count; i++)
+                {
+                    DesignationModel ObjDesignations = new DesignationModel();
+                    ObjDesignations.dsgid = Convert.ToInt32(Designations.Rows[i]["dsgid"]);
+                    ObjDesignations.dsgName = Convert.ToString(Designations.Rows[i]["dsgName"]);
+                    DesignationsList.Add(ObjDesignations);
+
+                }
+                if (DesignationsList.Count > 0)
+
+                    return Ok(DesignationsList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
         [HttpGet("GetBrandGroups/{companyId}/{FiscalYearCode}/{TeamID}")]
         //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
         public IActionResult GetBrandGroups(string companyId, string FiscalYearCode, int TeamID)
@@ -96,14 +132,80 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
-
-
-        [HttpGet("GetTeams/{companyId}/{selectedEmployee}/{Type}")]
+        [HttpGet("GetVacantTeams/{companyId}/{selectedEmployee}/{Type}/{LoginEmpID}/{LoginUserRole}")]
         //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
-        public IActionResult GetTeams(string companyId,string selectedEmployee, int Type)
+        public IActionResult GetVacantTeams(string companyId, string selectedEmployee, int Type,int LoginEmpID,string LoginUserRole)
         {
 
-           DataTable Teams = GeneralComponent.GetTeams(companyId, selectedEmployee, Type, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Teams = GeneralComponent.GetVacantTeams(companyId, selectedEmployee, Type, LoginEmpID, LoginUserRole,_configuration.GetConnectionString("ConnectionString").ToString());
+            if (Type == 4 || Type == 5 || Type == 6)
+            {
+                List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                        ObjTeam.id = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        ObjTeam.itemName = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(ObjTeam);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+            else
+            {
+                List<TeamModel> TeamList = new List<TeamModel>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        TeamModel Team = new TeamModel();
+                        Team.TeamId = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        Team.Name = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(Team);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+
+
+        }
+
+
+
+        [HttpGet("GetTeams/{companyId}/{selectedEmployee}/{Type}/{LoginEmpID?}/{LoginUserRole?}")]
+        //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
+        public IActionResult GetTeams(string companyId,string selectedEmployee, int Type, int LoginEmpID = 0, string LoginUserRole = "")
+        {
+
+           DataTable Teams = GeneralComponent.GetTeams(companyId, selectedEmployee, Type, LoginEmpID, LoginUserRole,_configuration.GetConnectionString("ConnectionString").ToString());
             if (Type == 4 || Type == 5 || Type == 6)
             {
                 List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();

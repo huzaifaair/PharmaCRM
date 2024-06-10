@@ -15,7 +15,7 @@
             return dictionary;
         }
 
-        public static string ReplaceProps(this string template, Dictionary<string, object> props)
+        public static string ReplaceProps(this Dictionary<string, object> props, string template)
         {
             foreach (var prop in props)
             {
