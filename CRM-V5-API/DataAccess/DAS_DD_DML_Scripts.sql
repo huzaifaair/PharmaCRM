@@ -1,6 +1,23 @@
 ﻿--Tables QUERY 
 --added by : Muhammad Shoaib on 15 March 2024
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedicalHistory')
+BEGIN
+
+	CREATE TABLE DAS_DD_ProjMedicalHistory (
+		Id INT PRIMARY KEY IDENTITY(1,1), 
+		ProjMedId INT NULL,
+		ProjectId INT NULL,
+		MedicalStore NVARCHAR(255) NULL,
+		SalesShare DECIMAL(18,2) NULL,
+		City NVARCHAR(255) NULL,
+		Brick NVARCHAR(255) NULL,
+		AddedOn DATETIME NULL,
+		AddedBy NVARCHAR(255) NULL
+	);
+END
+GO
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedical')
 BEGIN
     CREATE TABLE DAS_DD_ProjMedical (
@@ -155,8 +172,6 @@ END
 GO
 
 -- added by : Muhammad Shoaib on 16 April 2024
-
-
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_TeamBudgetSummary')
 BEGIN
 	CREATE TABLE DAS_DD_TeamBudgetSummary
@@ -264,21 +279,18 @@ GO
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_AnnualBudget_Teams')
 BEGIN
 
-CREATE TABLE [dbo].[DAS_DD_AnnualBudget_Teams](
+CREATE TABLE DAS_DD_AnnualBudget_Teams(
 	[Id] [int] IDENTITY(1,1) NOT NULL,
 	[FiscalYear] [nvarchar](50) NOT NULL,
 	[TeamId] [nvarchar](50) NOT NULL,
 	[TeamName] [nvarchar](100) NOT NULL,
 	[BudgetRps] [int] NOT NULL,
-	[CanBudgetExceed] [bit] NOT NULL,
+	[CanBudgetExceed] [bit] DEFAULT(0) NOT NULL,
 	[LastSavedBy] [nvarchar](100) NOT NULL,
 	[LastSavedOn] [datetime2](7) NOT NULL
-) ON [PRIMARY]
-GO
-ALTER TABLE [dbo].[DAS_DD_AnnualBudget_Teams] ADD  CONSTRAINT [DF_DAS_DD_AnnualBudget_Teams_CanBudgetExceed]  DEFAULT ((0)) FOR [CanBudgetExceed]
+) 
 END
 GO
-
 
 -- added by:  Muhammad Shoaib on 15 May 24 ---
 
@@ -317,7 +329,8 @@ CREATE TABLE DAS_DD_InsertUnderperformingComment
 )
 GO
 
-
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_InsertReplyComment')
+BEGIN
 CREATE TABLE DAS_DD_InsertReplyComment
 (	
 	Id INT PRIMARY KEY IDENTITY(1, 1),
@@ -326,28 +339,45 @@ CREATE TABLE DAS_DD_InsertReplyComment
 	AddedBy VARCHAR(50) NULL,
 	CommentID INT FOREIGN KEY REFERENCES DAS_DD_InsertUnderperformingComment(Id)
 )
-
+END
 GO
 
 --added by : Muhammad Shoaib on 03 June 2024
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_SaveFCMToken')
+BEGIN
+	CREATE TABLE DAS_DD_SaveFCMToken
+	(
+	Id INT PRIMARY KEY IDENTITY(1,1),
+	UserId VARCHAR(50) NULL,
+	FCM_Token VARCHAR(MAX) NULL,
+	UDID VARCHAR(MAX) NULL,
+	EmpId INT NULL,
+	Token VARCHAR(MAX) NULL,
+	LoginTime DATETIME NULL,
+	DeviceType INT NULL
+	)
 
+END
+	GO
 
-CREATE TABLE DAS_DD_SaveFCMToken
-(
-Id INT PRIMARY KEY IDENTITY(1,1),
-UserId VARCHAR(50) NULL,
-FCM_Token VARCHAR(MAX) NULL,
-UDID VARCHAR(MAX) NULL,
-EmpId INT NULL,
-Token VARCHAR(MAX) NULL,
-LoginTime DATETIME NULL,
-DeviceType INT NULL,
-)
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVerificationTable')
+BEGIN
+
+	CREATE TABLE DAS_DD_DASVerificationTable
+	(
+		DAS_ID INT,
+		VerificationDoneby NVARCHAR(255) NULL,
+		VerificationDoneon DATETIME NULL,
+		VerficationOutcome NVARCHAR(255) NULL,
+		VerfierRemark NVARCHAR(MAX) NULL,
+		NotToBeVerified BIT DEFAULT 0
+	);
+END
 GO
 
-
 --added  by : Muhammad Shoaib on 06 June 2024
-
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_PushNotificationContent')
+BEGIN
 CREATE TABLE DAS_DD_PushNotificationContent
 (
 	Id INT PRIMARY KEY IDENTITY,
@@ -355,7 +385,7 @@ CREATE TABLE DAS_DD_PushNotificationContent
 	NotificationSubject VARCHAR(50),
 	NotificationContent VARCHAR(MAX)
 )
-
+END
 GO
 
 
@@ -458,6 +488,7 @@ VALUES
 );
 
 GO
+
 INSERT INTO DAS_DD_PushNotificationContent
 (
     NotificationLabel,
@@ -471,5 +502,4 @@ VALUES
     '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
     'The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] Performed by [TEAM] - [TERRITORY]. Please review and take action. '
 );
-
 GO
