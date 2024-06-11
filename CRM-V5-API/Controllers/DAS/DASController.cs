@@ -142,12 +142,14 @@ public class DASController : ControllerBase
         }
 
         var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
-        NotificationServiceRequestForSingle? notificationModel = null;
+        NotificationServiceRequest? notificationModel = null;
         string notificationStatus = "Notification sent successfully";
-        var token = notification.getFcmTokenByEmpId(EmpId);
+        
+        var tokenList = notification.getFcmTokenByEmpId(EmpId);
+        var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
         try
         {
-            notificationModel = await notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);
+            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
         }
         catch (Exception ex)
         {
@@ -192,8 +194,8 @@ public class DASController : ControllerBase
         _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId);
         if (das != null)
             return Ok(das);
         else
@@ -223,7 +225,8 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, projectStatusId);
         if (das != null)
             return Ok(das);
         else
@@ -236,7 +239,8 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId);
         if (das != null)
             return Ok(das);
         else

@@ -1,0 +1,13 @@
+IF OBJECT_ID('dbo.DD_SP_GetFcmByEmpId', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_GetFcmByEmpId
+END
+GO
+CREATE PROCEDURE DD_SP_GetFcmByEmpId
+	@EmpId INT
+AS
+BEGIN
+	SELECT * FROM DAS_DD_SaveFCMToken WHERE EmpId = @EmpId
+END
+GO

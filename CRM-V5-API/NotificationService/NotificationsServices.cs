@@ -11,6 +11,7 @@ using System.Security.Permissions;
 using System.Text.Json.Serialization;
 using System.Text.Json;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace CRM_V5_API.NotificationService
 {
@@ -193,33 +194,34 @@ namespace CRM_V5_API.NotificationService
             return policy;
         }
 
-        public GetFcmTokenByDesignation getFcmTokenByEmpId(int EmpId)
+        public List<GetFcmTokenByDesignation> getFcmTokenByEmpId(int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "SELECT * FROM DAS_DD_SaveFCMToken WHERE EmpId = @EmpId";
-            GetFcmTokenByDesignation empTokenList = null;
+            string query = "DD_SP_GetFcmByEmpId";
+            List<GetFcmTokenByDesignation> policy = new List<GetFcmTokenByDesignation>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(query, con);
+                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
 
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
-                if (reader.Read())
+                while (reader.Read())
                 {
-                    empTokenList = new GetFcmTokenByDesignation
-                    {
-                        UserId = reader.TryGetValue<string>("UserId"),
-                        FcmToken = reader.TryGetValue<string>("FCM_Token"),
-                        UDID = reader.TryGetValue<string>("UDID"),
-                        EmpId = reader.TryGetValue<int>("EmpId")
-                    };
+                    GetFcmTokenByDesignation empTokenList = new GetFcmTokenByDesignation();
+                    empTokenList.UserId = reader.TryGetValue<string>("UserId");
+                    empTokenList.FcmToken = reader.TryGetValue<string>("FCM_Token");
+                    empTokenList.UDID = reader.TryGetValue<string>("UDID");
+                    empTokenList.EmpId = reader.TryGetValue<int>("EmpId");
+
+                    policy.Add(empTokenList);
                 }
                 reader.Close();
             }
-            return empTokenList;
+            return policy;
         }
 
         public string getNameByEmpId(int EmpId)
