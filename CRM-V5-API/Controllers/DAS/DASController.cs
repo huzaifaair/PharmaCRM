@@ -1,10 +1,14 @@
-﻿using CRM_V5_API.Models;
+﻿using CRM_V5_API.Claims;
+using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
+using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;
+using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 
 namespace CRM_V5_API.Controllers.DAS;
 
@@ -27,20 +31,51 @@ public class DASController : ControllerBase
 
     [HttpPost("CreateDAS")]
     [Service.Authorize]
-    public IActionResult CreateDAS([FromBody] DAS_DD_DAS request)
+    public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
+        ProjectComponent PC = new ProjectComponent(_configuration);
+        NotificationsServices notification = new NotificationsServices(_configuration);
+
         var data = _tokenService.GetUserData();
-        var role = data.UserRole;
+        var userRole = data.UserRole;
         var teamId = data.TeamId;
         var empId = data.EmployeeId;
         request.TeamId = teamId;
+        enNotificationLabel templateKey = 0;
+        object responseValue = null;
+        object redirectionDetails = null;
+        
+        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId);
 
-        var createProject = new DASComponent(_configuration).CreateDAS(request, role, empId);
+        templateKey = enNotificationLabel.NewDASRequest;
+        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
+        redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
+
+        var nextRole = PC.GetNextRole(userRole);
+        var role = PC.getRolesByCharacters(nextRole);
+        var tokenList = notification.getFcmTokenByDesignation(role);
+        var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+        NotificationServiceRequest? notificationModel = null;
+        string notificationStatus = "Notification sent successfully";
+
+        try
+        {
+            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+        }
+        catch (Exception ex)
+        {
+            notificationStatus = $"Error sending notification: {ex.Message}";
+            Console.WriteLine(notificationStatus);
+        }
+
         if (createProject != null)
             return Ok(new
             {
                 createProject = createProject,
-                successMessage = ConstantMessages.CREATE_DAS_SUCCESS
+                successMessage = ConstantMessages.CREATE_DAS_SUCCESS,
+                NotificationStatus = notificationStatus,
+                NotificationModel = notificationModel
             });
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
@@ -70,29 +105,66 @@ public class DASController : ControllerBase
 
     [HttpPost("ApproveRejectDASByDasId")]
     [Service.Authorize]
-    public IActionResult ApproveRejectDASByDasId(int DasId, bool IsApproved)
+    public async Task<IActionResult> ApproveRejectDASByDasId(int DasId, bool IsApproved)
     {
         _logger.LogInformation("In Approve Reject DAS");
+
+        NotificationsServices notification = new NotificationsServices(_configuration);
         DASComponent dasComponent = new DASComponent(_configuration);
         ProjectComponent projectComponent = new ProjectComponent(_configuration);
-        var user = _tokenService.GetUserData();
+        var dasData = dasComponent.GetDAS(DasId);
+        var userData = _tokenService.GetUserData();
         int projectStatus = 0;
         string message = string.Empty;
 
-
+        enNotificationLabel templateKey = 0;
+        object responseValue = null;
+        object redirectionDetails = null;
+        var UserRole = userData.UserRole;
+        int EmpId = dasData.CreatedBy;
         if (IsApproved)
         {
-            projectStatus = ProjectComponent.ApprovedStatusByRole(user.UserRole);
+            templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnApproval;
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
+
+            projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
         }
         else
         {
-            projectStatus = ProjectComponent.RejectStatusByRole(user.UserRole);
+            templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnRejection;
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
+
+            projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
+
         var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
+        NotificationServiceRequestForSingle? notificationModel = null;
+        string notificationStatus = "Notification sent successfully";
+        var token = notification.getFcmTokenByEmpId(EmpId);
+        try
+        {
+            notificationModel = await notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);
+        }
+        catch (Exception ex)
+        {
+            notificationStatus = $"Error sending notification: {ex.Message}";
+            Console.WriteLine(notificationStatus);
+        }
+
         if (result)
-            return Ok(message);
+        {
+            return Ok(new
+            {
+                CreateProject = dasData,
+                SuccessMessage = message,
+                NotificationStatus = notificationStatus,
+                NotificationModel = notificationModel
+            });
+        }
         else
         {
             return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.EDIT_DAS_FAILURE);
@@ -203,7 +275,7 @@ public class DASController : ControllerBase
             });
         }
         else
-            return BadRequest();       
+            return BadRequest();
     }
 
     [HttpGet("GetBankName")]
@@ -229,7 +301,7 @@ public class DASController : ControllerBase
     [HttpGet("GetDurationByProjectId")]
     [Service.Authorize]
     public IActionResult GetDurationByProjectId(int projectId)
-    {        
+    {
         var duration = new DASComponent(_configuration).GetDurationByProjectId(projectId);
         return Ok(duration);
     }

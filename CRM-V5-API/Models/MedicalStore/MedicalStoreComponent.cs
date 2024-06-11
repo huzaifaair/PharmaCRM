@@ -224,6 +224,7 @@ namespace CRM_V5_API.Models.MedicalStore
                             response.Brick = reader["Brick"].ToString()!;
                             response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
                             response.HonorariumAmount = (decimal)reader["Honorarium"];
+                            response.Products = reader["Products"].ToString()!;
                             response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
                             response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
                             response.DASDuration = reader["ProjectDuration"].ToString()!;
@@ -630,6 +631,7 @@ namespace CRM_V5_API.Models.MedicalStore
         public string Chemists { get; set; }
         public string ActivityItem { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string Products { get; set; }
         public decimal ProductSales { get; set; }
         public decimal Salestarget { get; set; }
         public string DASDuration { get; set; }

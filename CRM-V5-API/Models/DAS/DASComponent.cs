@@ -79,14 +79,12 @@ namespace CRM_V5_API.Models.DAS
 
                 if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
                 {
-
                     cmd.Parameters.AddWithValue("@Bankname", DBNull.Value);
                     cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                     cmd.Parameters.AddWithValue("@TitleofAccount", DBNull.Value);
                 }
                 else
                 {
-
                     if (request.PaymentMode == (int)enPaymentMode.Online)
                     {
                         cmd.Parameters.AddWithValue("@Bankname", request.Bankname);
@@ -104,7 +102,8 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
                 cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
 
-                cmd.Parameters.AddWithValue("@CreatedBy", role);
+                cmd.Parameters.AddWithValue("@CreatedBy", empId);
+                cmd.Parameters.AddWithValue("@UserRole", role);
 
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
@@ -126,6 +125,12 @@ namespace CRM_V5_API.Models.DAS
 
                 ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                 request.DasId = dasId;
+
+                var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
+                request.TerritoryName = territoryName;
+                var teamName = ProjectComponent.getTeamName(request.TeamId);
+                request.TeamName = teamName;
+
                 return request;
             }
         }
@@ -166,7 +171,13 @@ namespace CRM_V5_API.Models.DAS
                     das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
                     das.PaymentMode = reader.TryGetValue<int>("PaymentMode");
                     das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
+                    das.CreatedBy = reader.TryGetValue<int>("CreatedBy");
                 }
+
+                var territoryName = ProjectComponent.getTerritoryName(das.TerritoryId.ToString());
+                das.TerritoryName = territoryName;
+
+
                 reader.Close();
             }
 
@@ -685,7 +696,8 @@ namespace CRM_V5_API.Models.DAS
 
                             //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;                            
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
-                            das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                            int approvalStatusValue = (int)reader["ApprovalStatus"];
+                            das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
 
                             das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
                             das.Territory = reader.TryGetValue<string>("Territory");
@@ -736,7 +748,7 @@ namespace CRM_V5_API.Models.DAS
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
-                dasList = dasList.Where(i => i.Team == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
+                dasList = dasList.Where(i => i.TeamId == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.TerritoryId) && !dD_DAS_Filters_ApprovedOrReject.TerritoryId.Equals("A"))
             {
@@ -764,11 +776,11 @@ namespace CRM_V5_API.Models.DAS
             }
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
             {
-                dasList = dasList.Where(x => x.ApprovalStatus  == enProjectStatus.Approved).ToList();
+                dasList = dasList.Where(x => x.ApprovalStatus  == nameof(enProjectStatus.Approved)).ToList();
             }
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Rejected")
             {
-                dasList = dasList.Where(x => x.ApprovalStatus == enProjectStatus.RejectBySM || x.ApprovalStatus == enProjectStatus.RejectByBUH || x.ApprovalStatus == enProjectStatus.RejectByDSM || x.ApprovalStatus == enProjectStatus.RejectByTH || x.ApprovalStatus == enProjectStatus.RejectByPM || x.ApprovalStatus == enProjectStatus.RejectByTD).ToList();
+                dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.RejectBySM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByBUH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByDSM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByPM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTD)).ToList();
             }
             return dasList;
         }
@@ -988,6 +1000,8 @@ namespace CRM_V5_API.Models.DAS
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public int DasStatusId { get; set; }
+        public string TeamName { get; set; }
+        public string TerritoryName { get; set; }
     }
 
     public class GET_DAS_DD_DAS
@@ -1029,6 +1043,8 @@ namespace CRM_V5_API.Models.DAS
         public int PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
         public int DasId { get; set; }
+        public int CreatedBy { get; set; }
+        public string TerritoryName { get; set; }
     }
 
 
@@ -1088,7 +1104,7 @@ namespace CRM_V5_API.Models.DAS
         public int DASID { get; set; }
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
-        public enProjectStatus ApprovalStatus { get; set; }
+        public string ApprovalStatus { get; set; }
         public string TeamShare { get; set; } = string.Empty;
         public string CreatedRole { get; set; } = string.Empty;
         public string Territory { get; set; } = string.Empty;
@@ -1165,6 +1181,7 @@ namespace CRM_V5_API.Models.DAS
         public string CustomerCode { get; set; } = string.Empty;
         public string Region { get; set; } = string.Empty;
         public string District { get; set; } = string.Empty;
+        public string SPO { get; set; } = string.Empty;
 
 
     }

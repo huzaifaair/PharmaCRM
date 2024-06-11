@@ -267,6 +267,19 @@ namespace CRM_V5_API.Models.POR
             }
         }
 
+        public string getResponsiblePerson(string roleJson)
+        {
+            try
+            {
+                var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
+                return roleData.ResponsiblePerson1;
+            }
+            catch (JsonException)
+            {
+                return "false";
+            }
+        }
+
         public List<UploadedPORData> UploodRefusedPOR(string roleJson, string role, int type)
         {
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
