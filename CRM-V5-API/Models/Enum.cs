@@ -198,7 +198,18 @@
         NewDASRequest = 5,
         DASRequestUpdateForInitiatorOnApproval = 6,
         DASRequestUpdateForInitiatorOnRejection = 7,
-        DASRequestReceived = 8
+        DASRequestReceived = 8,
+        ReviewRequiredforUnderperfomingDAS = 9,
+        UnderperformingDASUpdate = 10,
+        ConsentFormRequired = 11,
+        ConsentFormhasbeenUploaded = 12,
+        ConsentFormRefusedbyDoctor = 13,
+        ConsentFormRefusalhasbeenAcknowledgment = 14,
+        ConsentFormDelegated = 15,
+        ProofofReceiptRequired = 16,
+        ProofofReceiptUploaded = 17,
+        ProofofReceiptRefusedbyDoctor = 18,
+        ProofofReceiptDelegatedforDAS_DAS_ID = 19 
     }
 
     public enum enDeviceType

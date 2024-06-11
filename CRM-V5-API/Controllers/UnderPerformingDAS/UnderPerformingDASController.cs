@@ -1,10 +1,18 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
 using CRM_V5_API.Models;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Bcpg.OpenPgp;
+using Pipelines.Sockets.Unofficial.Arenas;
+using System.Numerics;
+using System.Xml.Linq;
 
 namespace CRM_V5_API.Controllers.UnderPerformingDAS
 {
@@ -64,30 +72,93 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpPost("InsertComment")]
         [Service.Authorize]
-        public IActionResult InsertComment([FromBody] InsertComment request, bool IsAttach)
+        public async Task<IActionResult> InsertComment([FromBody] InsertComment request, bool IsAttach)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            NotificationsServices notification = new NotificationsServices(_configuration);
+            DASComponent dasComponent = new DASComponent(_configuration);
+            ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
-            var isCheck = under.IsDasAccessible(role.ToUpper());
+            
+            enNotificationLabel templateKey = 0;
+            object responseValue = null;
+            object redirectionDetails = null;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);           
+            var isCheck  = under.IsRoleMatch(policies.Settings, role.ToUpper());
+            var policiesForEmailIntimation = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy);
+            var projectData = PC.GetProjectById(request.ProjectId);
+
+
             if (isCheck)
             {
                 if (IsAttach)
                 {
                     var insertRequest = under.InsertCommentWithAttachment(request, user.EmployeeId, role);
+                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    templateKey = enNotificationLabel.UnderperformingDASUpdate;
+                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment};
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId };
+
+                    var responsiblePerson = cfc.getRole(policiesForEmailIntimation.Settings);
+                    var userRole = PC.getRolesByCharacters(responsiblePerson);
+                    var tokenList = notification.getFcmTokenByDesignation(userRole);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+                    NotificationServiceRequest? notificationModel = null;
+                    string notificationStatus = string.Empty;
+
+                    try
+                    {
+                        notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        notificationStatus = $"Error sending notification: {ex.Message}";
+                        Console.WriteLine(notificationStatus);
+                    }
+
                     return Ok(new
                     {
                         insertRequest = insertRequest,
-                        successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
+                        successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS,
+                        NotificationStatus = ConstantMessages.NOTIFICATION_STATUS,
+                        NotificationModel = notificationModel
                     });
                 }
                 else
                 {
                     var insertRequest = under.InsertComment(request, user.EmployeeId, role);
+                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    templateKey = enNotificationLabel.UnderperformingDASUpdate;
+                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment };
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId };
+
+                    var responsiblePerson = cfc.getRole(policies.Settings);
+                    var userRole = PC.getRolesByCharacters(responsiblePerson);
+                    var tokenList = notification.getFcmTokenByDesignation(userRole);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+                    NotificationServiceRequest? notificationModel = null;
+                    string notificationStatus = "Notification sent successfully";
+
+                    try
+                    {
+                        notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        notificationStatus = $"Error sending notification: {ex.Message}";
+                        Console.WriteLine(notificationStatus);
+                    }
                     return Ok(new
                     {
                         insertRequest = insertRequest,
-                        successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS
+                        successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS,
+                        NotificationStatus = notificationStatus,
+                        NotificationModel = notificationModel
                     });
                 }                
             }

@@ -32,7 +32,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.AuthorizeAttribute]
-        public IActionResult CreateProject([FromBody] DAS_DD_Project projectList)
+        public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
@@ -59,36 +59,49 @@ namespace CRM_V5_API.Controllers.Project
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
                             responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
-                            redirectionDetails = new { notificationLabel = templateKey, Id = createProject.ProjectId };
+                            redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
                         else
                         {
                             templateKey = enNotificationLabel.NewProjectRequest;
                             responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
-                            redirectionDetails = new { notificationLabel = templateKey, Id = createProject.ProjectId };
+                            redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
-                        
+
                         var nextRole = PC.GetNextRole(UserRole);
-                        var role =   PC.getRolesByCharacters(nextRole);
+                        var role = PC.getRolesByCharacters(nextRole);
                         var tokenList = notification.getFcmTokenByDesignation(role);
                         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
-                        var notificationModel = notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                        NotificationServiceRequest? notificationModel = null;
+                        string notificationStatus = "Notification sent successfully";
+
+                        try
+                        {
+                            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                        }
+                        catch (Exception ex)
+                        {
+                            notificationStatus = $"Error sending notification: {ex.Message}";
+                            Console.WriteLine(notificationStatus);
+                        }
 
                         if (createProject != null)
                         {
                             string successMessage = ConstantMessages.PROJECT_SUCCESS;
                             return Ok(new
                             {
-                                createProject = createProject,
-                                successMessage = successMessage,
-                                Data = notificationModel
+                                CreateProject = createProject,
+                                SuccessMessage = successMessage,
+                                NotificationStatus = notificationStatus,
+                                NotificationModel = notificationModel
                             });
                         }
                         else
                         {
                             return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
                         }
+
                     }
                     else
                     {
@@ -220,54 +233,95 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("ApprovedRejectProject")]
         [Service.Authorize]
-        public IActionResult ApprovedRejectProject(int projectId, bool IsApproved)
+        public async Task<IActionResult> ApprovedRejectProject(int projectId, bool isApproved)
         {
-            ProjectComponent PC = new ProjectComponent(_configuration);
+            ProjectComponent pc = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
             var userData = _tokenService.GetUserData();
-            var projectData = PC.GetProjectById(projectId);
-            enNotificationLabel templateKey = 0;
-            object responseValue = null;
-            object redirectionDetails = null;
-            var UserRole = userData.UserRole;
-            int EmpId = projectData.CreatedBy;
-            
-            int projectStatus = 0;
-            string message = string.Empty;
+            var projectData = pc.GetProjectById(projectId);
 
-            if (IsApproved)
-            {               
+            if (projectData == null)
+            {
+                return NotFound(new { message = "Project not found" });
+            }
+
+            enNotificationLabel templateKey;
+            object responseValue;
+            object redirectionDetails;
+            string userRole = userData.UserRole;
+            int empId = projectData.CreatedBy;
+            int projectStatus;
+            string message;
+
+            if (isApproved)
+            {
+                // Setup for approval
                 templateKey = enNotificationLabel.ProjectRequestUpdateForProjectApproval;
-                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), PROJECT_ID = projectId, ROLE_NAME = UserRole.ToUpper(), TEAM = projectData.TeamName, TERRITORY = projectData.TerritoryName, DOCTOR = projectData.CustomerName };
-                redirectionDetails = new { notificationLabel = templateKey, Id = projectId};
+                responseValue = new
+                {
+                    NOTIFICATION_LABEL = templateKey.ToString(),
+                    PROJECT_ID = projectId,
+                    ROLE_NAME = userRole.ToUpper(),
+                    TEAM = projectData.TeamName,
+                    TERRITORY = projectData.TerritoryName,
+                    DOCTOR = projectData.CustomerName
+                };
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId };
 
-                projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
-                ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, UserRole);
+                projectStatus = ProjectComponent.ApprovedStatusByRole(userRole);
+                ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
             }
             else
             {
+                // Setup for rejection
                 templateKey = enNotificationLabel.ProjectRequestUpdateForProjectRejection;
-                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), PROJECT_ID = projectId, ROLE_NAME = UserRole.ToUpper(), TEAM = projectData.TeamName, TERRITORY = projectData.TerritoryName, DOCTOR = projectData.CustomerName };
-                redirectionDetails = new { notificationLabel = templateKey, Id = projectId };
+                responseValue = new
+                {
+                    NOTIFICATION_LABEL = templateKey.ToString(),
+                    PROJECT_ID = projectId,
+                    ROLE_NAME = userRole.ToUpper(),
+                    TEAM = projectData.TeamName,
+                    TERRITORY = projectData.TerritoryName,
+                    DOCTOR = projectData.CustomerName
+                };
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId };
 
-                projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
-                ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, UserRole);
+                projectStatus = ProjectComponent.RejectStatusByRole(userRole);
+                ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
-            var approvedReject = PC.AcceptRejectProject(projectId, projectStatus);
-            var token = notification.getFcmTokenByEmpId(EmpId);                               
-            var notificationModel = notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);           
-            
+
+            var approvedReject = pc.AcceptRejectProject(projectId, projectStatus);
+
+            NotificationServiceRequestForSingle? notificationModel = null;
+            string notificationStatus = "Notification sent successfully";
+            var token = notification.getFcmTokenByEmpId(empId);
+
+            try
+            {
+                notificationModel = await notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);
+            }
+            catch (Exception ex)
+            {
+                notificationStatus = $"Error sending notification: {ex.Message}";
+                Console.WriteLine(notificationStatus);
+            }
+
             if (approvedReject)
+            {
                 return Ok(new
                 {
-                    createProject = approvedReject,
-                    successMessage = message,
-                    notify = notificationModel
+                    CreateProject = approvedReject,
+                    SuccessMessage = message,
+                    NotificationStatus = notificationStatus,
+                    NotificationModel = notificationModel
                 });
+            }
             else
+            {
                 return StatusCode(404, ConstantMessages.UPDATE_STATUS_FAILED);
+            }
         }
 
 

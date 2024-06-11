@@ -1,11 +1,18 @@
 ﻿using CRM_V5_API.Controllers.DAS;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.Project;
+using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
+using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Asn1.Pkcs;
 using System.Configuration;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 
 namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
@@ -32,67 +39,106 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
 
 
         [HttpPost("GetDoctorRefusalListing")]
-        public async Task<IActionResult> GetDoctorRefusalListing([FromBody]DoctorRefusalRequest request)
+        public async Task<IActionResult> GetDoctorRefusalListing([FromBody] DoctorRefusalRequest request)
         {
-           
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+                var PORPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+                var result = await new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request, consentPolicy.Settings, PORPolicy.Settings);
+                var response = new
                 {
-                    var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
-                    var PORPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                    var result = await new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request,consentPolicy.Settings,PORPolicy.Settings);
-                    var response = new
-                    {
-                        Result = result,
-                        Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
         }
 
         [HttpPost("UpdateDoctorRefusalConsent")]
-        public IActionResult UpdateDoctorRefusalConsent([FromBody] List<DoctorRefusalUpdateRequest> request)
+        public async Task<IActionResult> UpdateDoctorRefusalConsent([FromBody] List<DoctorRefusalUpdateRequest> request)
         {
-            
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+                DASComponent dasComponent = new DASComponent(_configuration);
+                enNotificationLabel templateKey = 0;
+                object responseValue = null;
+                object redirectionDetails = null;
+                
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateConcentAcknowlegement(request);
+                var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+                NotificationServiceRequest? notificationModel = null;
+                string notificationStatus = string.Empty;
+
+                foreach (var item in result)
                 {
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateConcentAcknowlegement(request);
-                    var response = new
+                    var dasData = dasComponent.GetDAS(item.DASId);
+                    var employeeId = item.ApprovedBy;
+                    var Name = new NotificationsServices(_configuration).getNameByEmpId(employeeId);
+                    var TeamNames = new NotificationsServices(_configuration).getNameAndTeamByEmpId(employeeId);
+                    var userRole = new NotificationsServices(_configuration).getUserRole(employeeId);
+
+                    templateKey = enNotificationLabel.ConsentFormRefusalhasbeenAcknowledgment;
+                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = item.DASId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName,  ROLE = userRole.ToUpper(), EMP_NAME = Name, TEAM = TeamNames };
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };                    
+                    var responsiblePerson = cfc.getRole(consentPolicy.Settings);
+                    
+                    var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson);
+                    var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+                    
+                    try
                     {
-                        Result = result,
-                        Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
-                    };
-                    return Ok(response);
+                        notificationModel = await new NotificationsServices(_configuration).SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        notificationStatus = $"Error sending notification: {ex.Message}";
+                        Console.WriteLine(notificationStatus);
+                    }
                 }
-                else
+
+                var response = new
                 {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
-           
+                    Result = result,
+                    Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE,
+                    NotificationStatus = ConstantMessages.NOTIFICATION_STATUS,
+                    NotificationModel = notificationModel
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+
         }
 
         [HttpPost("UpdateDoctorRefusalProofOfReceipt")]
         public IActionResult UpdateDoctorRefusalProofOfReceipt([FromBody] List<DoctorRefusalUpdateRequest> request)
         {
-           
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateProofOfReceiptAcknowlegement(request);
+                var response = new
                 {
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateProofOfReceiptAcknowlegement(request);
-                    var response = new
-                    {
-                        Result = result,
-                        Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
-           
+                    Result = result,
+                    Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+
         }
 
         [HttpPost("UpdateDoctorRefusalProofOfReceiptMultiplePOR")]
@@ -122,43 +168,43 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         [HttpPost("GetClosingDASListing")]
         public IActionResult GetClosingDASListing([FromBody] ClosingApprovedDASFilterModel request)
         {
-           
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetClosingDAS(request);
+                var response = new
                 {
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetClosingDAS(request);
-                    var response = new
-                    {
-                        Result = result,
-                        Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
-          
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+
         }
 
         [HttpPost("UpdateClosindDAS")]
         public IActionResult UpdateClosindDAS([FromBody] List<UpdateClosingApprovedDASRequest> request)
         {
-           
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateClosingDAS(request);
+                var response = new
                 {
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateClosingDAS(request);
-                    var response = new
-                    {
-                        Result = result,
-                        Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
-           
+                    Result = result,
+                    Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+
         }
 
         #endregion
@@ -167,44 +213,44 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         [HttpPost("GetDASVerificationListing")]
         public IActionResult GetDASVerificationListing([FromBody] DASVerificationFilterModel request)
         {
-            
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                var verificationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.Metrics);
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies.Settings);
+                var response = new
                 {
-                    var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-                    var verificationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.Metrics);
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies.Settings);
-                    var response = new
-                    {
-                        Result = result,
-                        Policy = verificationPolicy.Settings,
-                        Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
-           
+                    Result = result,
+                    Policy = verificationPolicy.Settings,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+
         }
 
         [HttpPost("UpdateDASVerification")]
         public IActionResult UpdateDASVerification([FromBody] List<DASVerificationUpdateRequest> request)
         {
-                if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateDASVerification(request);
+                var response = new
                 {
-                    var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateDASVerification(request);
-                    var response = new
-                    {
-                        Result = result,
-                        Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
-                    };
-                    return Ok(response);
-                }
-                else
-                {
-                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
-                }
+                    Result = result,
+                    Message = result != null ? ConstantMessages.UPDATE_SUCCESS : ConstantMessages.UPDATE_FAILURE
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
         }
 
         [HttpGet("GetProductsLastSixMonths")]
