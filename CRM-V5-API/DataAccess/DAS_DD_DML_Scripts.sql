@@ -503,3 +503,185 @@ VALUES
     'The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] Performed by [TEAM] - [TERRITORY]. Please review and take action. '
 );
 GO
+
+--added by : Muhammad shoaib on 10 June 2024
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     9,
+    'Review Required for Underperfoming DAS',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    'Your DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] is not performing well. Please tap here to add comments in the App. '
+);
+GO
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     10,
+    'Underperforming DAS-Update',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    '[ROLE] - [ADDEDBY] DAS Doctor [DOCTOR] [COMMENTS].'
+);
+GO
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     11,
+    'Consent Form Required',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+    'You are required to upload the Consent Form against DAS [DAS_ID] - [DOCTOR] in Territory [TERRITORY_NAME] of Team [TEAM].'
+);
+GO
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     12,
+    'Consent Form has been Uploaded',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'[ROLE] - [UPLOADER_NAME] - [TEAM] has uploaded theConsent Form against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME].'
+);
+GO
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     13,
+    'Consent Form Refused by Doctor',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'Consent against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been refused by the Doctor. Please acknowledge the refusal and validate the remarks.'
+);
+GO
+
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     14,
+    'Consent Form Refusal has been Acknowledgment',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'Refusal againt Consent Form for [DAS_ID] for [DOCTOR] in Territory <TERRITORY_NAME> has been acknowledged by the [ROLE] - [EMP_NAME] in Team [TEAM].'
+
+);
+GO
+
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     15,
+    'Consent Form Delegated',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'Task to upload Consent against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been delegated to you by [ROLE] - [EMP_NAME] in Team [TEAM].'
+);
+GO
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     16,
+    'Proof of Receipt Required',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'You are required to upload the Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] of [TEAM].'
+);
+GO
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     17,
+    'Proof of Receipt Uploaded',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'[ROLE] - [UPLOADER_NAME] - [TEAM] has uploaded the Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME].'
+);
+
+GO
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     18,
+    'Proof of Receipt Refused by Doctor',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +    
+	'Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been refused by the Doctor. Please acknowledge the refusal and validate the remarks.'
+);
+GO
+
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     19,
+    'Proof of Receipt Delegated for DAS [DAS_ID]',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'Task to upload Proof of Receipt against DAS [DASID] for [DOCTOR] in Territory [TERRITORY_NAME] has been delegated to you by [ROLE] - [EMP_NAME] in Team [TEAM].'
+);
+GO
+
+
+
+
+

@@ -799,12 +799,14 @@ namespace CRM_V5_API.Models.Project
         public string getRolesByCharacters(string userRole)
         {
             var role = userRole.ToLower();
-            if (userRole == enApproverAuthority.spo.ToString())
+            if (role == enApproverAuthority.spo.ToString())
                 return role = "Sales Promotion Officer";
-            else if (userRole == enApproverAuthority.dsm.ToString())
+            else if (role == enApproverAuthority.dsm.ToString())
                 return role = "District Sales Manager";
-            else if (userRole == enApproverAuthority.sm.ToString())
+            else if (role == enApproverAuthority.sm.ToString())
                 return role = "Sales Manager";
+            else if (role == enApproverAuthority.pm.ToString())
+                return role = "Product Manager";
             return string.Empty;
         }
 

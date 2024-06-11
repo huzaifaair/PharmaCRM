@@ -10,6 +10,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Permissions;
 using System.Text.Json.Serialization;
 using System.Text.Json;
+using Newtonsoft.Json;
 
 namespace CRM_V5_API.NotificationService
 {
@@ -29,18 +30,18 @@ namespace CRM_V5_API.NotificationService
         }
 
 
-        public async Task<string> SendPushNotification(string token, string title, string body, object? redirectionalDetails)
+        public async Task<string> SendPushNotification(NotificationServiceRequestForSingle notificationModel)
         {
 
-            var data = redirectionalDetails?.ToString() ?? "";
+            var data = JsonConvert.SerializeObject(notificationModel.RedirectionalDetails) ?? "";
 
             var message = new Message()
             {
-                Token = token,
+                Token = notificationModel.FcmDeviceToken,
                 Notification = new Notification()
                 {
-                    Title = title,
-                    Body = body,
+                    Title = notificationModel.Title,
+                    Body = notificationModel.Body,
                 },
                 Data = new Dictionary<string, string> { { "RedirectionalDetails", data } }
             };
@@ -54,8 +55,8 @@ namespace CRM_V5_API.NotificationService
             {
                 if (ex.ErrorCode == ErrorCode.NotFound)
                 {
-                    Console.WriteLine("The FCM token is unregistered: " + token);
-                    throw new Exception($"The FCM token is unregistered: {token}");
+                    Console.WriteLine("The FCM token is unregistered: " + notificationModel.FcmDeviceToken);
+                    throw new Exception($"The FCM token is unregistered: {notificationModel.FcmDeviceToken}");
                 }
                 var errorDetails = ex.HttpResponse != null ? await ex.HttpResponse.Content.ReadAsStringAsync() : "No response details";
                 throw new Exception($"Error sending push notification: {ex.Message}, Reason: {ex.ErrorCode}, Details: {errorDetails}");
@@ -66,19 +67,18 @@ namespace CRM_V5_API.NotificationService
             }
         }
 
-        public async Task<string> SendPushNotificationToAll(List<string> tokens, string title, string body, object? redirectionalDetails)
+        public async Task<string> SendPushNotificationToAll(NotificationServiceRequest notificationServiceRequest)
         {
             var messaging = FirebaseMessaging.DefaultInstance;
-
-            var data = redirectionalDetails?.ToString() ?? ""; 
+            var data = JsonConvert.SerializeObject(notificationServiceRequest.RedirectionalDetails) ?? "";
 
             var message = new MulticastMessage
             {
-                Tokens = tokens,
+                Tokens = notificationServiceRequest.FcmDeviceToken,
                 Notification = new Notification
                 {
-                    Title = title,
-                    Body = body
+                    Title = notificationServiceRequest.Title,
+                    Body = notificationServiceRequest.Body
                 },
                 Data = new Dictionary<string, string> { { "RedirectionalDetails", data } } 
             };
@@ -103,10 +103,6 @@ namespace CRM_V5_API.NotificationService
         }
 
 
-
-
-
-
         public async Task<NotificationServiceRequestForSingle> SendNotification(string FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
         {
             var template = GetTemplateByTemplateKey(templateKey);
@@ -117,9 +113,10 @@ namespace CRM_V5_API.NotificationService
                 Body = messageDetails == null ? template.Message : messageDetails.ToPropertyDictionary().ReplaceProps(template.Message),
                 RedirectionalDetails = redirectionalDetails,
             };
-            var result = await SendPushNotification(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body, redirectionalDetails);
+            var result = await SendPushNotification(notificationModel);
             return notificationModel;
         }
+
 
         public async Task<NotificationServiceRequest> SendNotificationToMultiple(List<string> FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
         {
@@ -133,7 +130,7 @@ namespace CRM_V5_API.NotificationService
                 RedirectionalDetails = redirectionalDetails,
             };
 
-            var result = await SendPushNotificationToAll(notificationModel.FcmDeviceToken, notificationModel.Title, notificationModel.Body, redirectionalDetails);
+            var result = await SendPushNotificationToAll(notificationModel);
                      
             return notificationModel;
         }
@@ -225,7 +222,84 @@ namespace CRM_V5_API.NotificationService
             return empTokenList;
         }
 
+        public string getNameByEmpId(int EmpId)
+        {
+            string Name = string.Empty;
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            
+            string query = "select Name from vEmployeeAll where EmpId = @EmpId";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        Name = reader.TryGetValue<string>("Name");
+                    }
+                }
+            }
+            return Name;
+        }
+        public string getUserRole(int EmpId)
+        {
+            string desingation = string.Empty;
+            string connectionString = _configuration.GetConnectionString("connectionString");
+
+            string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        desingation = reader.TryGetValue<string>("Designation");
+                    }
+                }
+            }
+            return desingation;
+        }
+
+
+
+        public GetTeamNames getNameAndTeamByEmpId(int EmpId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            GetTeamNames getTeam = new GetTeamNames();
+            string query = "DD_SP_GetTeamNameAgiaintEmpId";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        getTeam.Name = reader.TryGetValue<string>("Name");
+                        getTeam.TeamName.Add(reader.TryGetValue<string>("TeamName"));
+                    }
+                }
+            }
+            return getTeam;
+        }
     }
+
+    public class GetTeamNames
+    {
+        public string Name { get; set; }
+        public List<string> TeamName { get; set; }
+    }
+
 
     public class NotificationServiceRequest
     {
