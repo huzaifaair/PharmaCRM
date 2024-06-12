@@ -388,7 +388,64 @@ namespace CRM_V5_API.Models.Modules.Setup
             return teamBudget;
         }
 
+        public List<District> GetDistrict() {
+            List<District> List = new List<District>();
 
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string query = "select DistrictId,DistrictName from tblDistrictMasterNew";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            District district = new District
+                            {
+                                DistrictId = reader.TryGetValue<string>("DistrictId"),
+                                DistrictName = reader.TryGetValue<string>("DistrictName"),
+                            };
+                            List.Add(district);
+                        }
+                    }
+                }
+            }
+
+            return List;
+        }
+        public List<Region> GetRegion() {
+
+            List<Region> List = new List<Region>();
+
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string query = "select RegionID,RegionName from tblregionmasternew";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Region region = new Region
+                            {
+                                RegionId = reader.TryGetValue<string>("RegionId"),
+                                RegionName = reader.TryGetValue<string>("RegionName"),
+                            };
+                            List.Add(region);
+                        }
+                    }
+                }
+            }
+            return List;
+        }
 
         public class Team
         {
@@ -402,6 +459,20 @@ namespace CRM_V5_API.Models.Modules.Setup
             public string TerritoryId { get; set; }
             public string TerritoryName { get; set; }
         }
+
+        public class Region
+        {
+            public string RegionId { get; set; }
+            public string RegionName { get; set; }
+        }
+
+
+        public class District
+        {
+            public string DistrictId { get; set; }
+            public string DistrictName { get; set; }
+        }
+
 
         public class CustomerDetails
         {

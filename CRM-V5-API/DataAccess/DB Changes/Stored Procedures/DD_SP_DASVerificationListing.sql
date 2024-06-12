@@ -52,7 +52,7 @@ SELECT
     DV.VerficationOutcome, 
     DV.VerfierRemark, 
     DV.NotToBeVerified,
-    (SELECT TOP 1 DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole ='DSM' AND Status = 3 AND FormId = 2) AS DasApprovedDate,
+    (SELECT TOP 1 DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole = @LastRole AND Status = 3 AND FormId = 2) AS DasApprovedDate,
     (SELECT COUNT(UploadConsent) FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = P.DASId AND Refusal IS NULL) AS UploadConsentCount
 FROM 
     DAS_DD_DASProject AS P 
@@ -71,7 +71,7 @@ LEFT JOIN
 LEFT JOIN 
     SS_Brick AS B ON B.BrickID = R.BrickID
 WHERE 
-    P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'DSM' AND Status = 3 AND FormId = 2);
+    P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2);
 
 END
 GO
