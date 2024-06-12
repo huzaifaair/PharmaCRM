@@ -170,6 +170,46 @@ namespace CRM_V5_API.Controllers.Modules.Setup
             }
         }
 
+        [HttpGet("GetAllDistrictForWeb")]
+        public IActionResult GetAllDistrictForWeb()
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new TeamComponent(_configuration).GetDistrict();
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+        }
+
+        [HttpGet("GetAllRegionForWeb")]
+        public IActionResult GetAllRegionForWeb()
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new TeamComponent(_configuration).GetRegion();
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+            }
+        }
+
 
 
         [HttpGet("GetSPOForWeb/{TerritoryId}")]
