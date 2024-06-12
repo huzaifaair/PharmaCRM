@@ -231,6 +231,41 @@ namespace CRM_V5_API.Controllers.Project
         }
 
 
+        [HttpGet("GetApprovedRejectProject")]
+        [Service.Authorize]
+        public IActionResult GetApprovedRejectProject(int status)
+        {
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var data = _tokenService.GetUserData();
+            if (data != null)
+            {
+                var teamId = data.TeamId;
+                var roleUser = data.UserRole;
+                var ids = ProjectComponent.GetStatusIdByRole(roleUser);                
+                var GetProjects = PC.GetApprovedRejectProjectList(teamId, status);
+
+                if (GetProjects != null)
+                {
+                    return Ok(new
+                    {
+                        rejectProjectList = GetProjects
+                    });
+                }
+                else
+                {
+                    return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
+                }
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+            }
+        }
+
+
+
+
+
         [HttpPost("ApprovedRejectProject")]
         [Service.Authorize]
         public async Task<IActionResult> ApprovedRejectProject(int projectId, bool isApproved)
@@ -294,13 +329,15 @@ namespace CRM_V5_API.Controllers.Project
 
             var approvedReject = pc.AcceptRejectProject(projectId, projectStatus);
 
-            NotificationServiceRequestForSingle? notificationModel = null;
+            NotificationServiceRequest? notificationModel = null;
             string notificationStatus = "Notification sent successfully";
-            var token = notification.getFcmTokenByEmpId(empId);
-
+            
+            var tokenList = notification.getFcmTokenByEmpId(empId);
+            var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+            
             try
             {
-                notificationModel = await notification.SendNotification(token.FcmToken, templateKey, responseValue, redirectionDetails);
+                notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
             }
             catch (Exception ex)
             {

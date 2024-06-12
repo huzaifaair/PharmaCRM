@@ -61,8 +61,8 @@
     public enum enApproverAuthority
     {
         spo,
-        sm,
         dsm,
+        sm,
         pm,
         buh,
         th,
@@ -224,6 +224,17 @@
         SPO = 1,
         DSM = 2
     }
+
+    public enum enDashboard
+    {
+        DAS = 1,
+        Projects = 2,
+        DASConsentForm = 3,
+        DASProofOfReceipt = 4,
+        DASUnderPerforming = 5
+    }
+
+
 
 
 }

@@ -20,7 +20,7 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
 		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
 
-		WHERE p.ProjectStatusId IN(8, 9, 10, 11, 12, 13) AND t.FK_TeamId = @TeamId  AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
+		WHERE p.ProjectStatusId IN(8, 9, 10, 11, 12, 13) AND p.TeamId = @TeamId  AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
 		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
 
 END

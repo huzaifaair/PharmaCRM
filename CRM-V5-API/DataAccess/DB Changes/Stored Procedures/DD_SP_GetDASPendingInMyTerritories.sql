@@ -12,7 +12,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-	SELECT 
+SELECT 
 		das.DASId, t.TerritoryName, pro.SPO_Name, pro.RequestCreatedOn, 
 		pro.CustomerName, pro.CustomerSpeciality, pro.CustomerCity, 
 		tm.Name AS TeamName, das.AcademicSpeciality, das.Honorarium, 
@@ -21,16 +21,11 @@ BEGIN
 
 	FROM 
 		DAS_DD_DASProject das 
-	INNER JOIN 
-		DAS_DD_Project pro ON das.DASId = pro.ProjectId
-	INNER JOIN 
-		DAS_DD_DASVendorQuotation v ON das.DASId = v.DASId 
-	INNER JOIN 
-		tblTerritoryMasterNew t ON pro.TerritoryId = t.TerritoryId
-	INNER JOIN 
-		SS_Team tm ON pro.TeamId = tm.TeamId
+	INNER JOIN DAS_DD_Project pro ON das.ProjectId = pro.ProjectId
+	INNER JOIN DAS_DD_DASVendorQuotation v ON das.DASId = v.DASId 
+	INNER JOIN tblTerritoryMasterNew t ON pro.TerritoryId = t.TerritoryId
+	INNER JOIN SS_Team tm ON pro.TeamId = tm.TeamId
 	WHERE 
-		das.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-		AND pro.TeamId = @TeamId;
+		das.ProjectStatusId IN (1, 2, 4, 5, 6, 7) AND pro.TeamId = @TeamId;
 END;
 GO
