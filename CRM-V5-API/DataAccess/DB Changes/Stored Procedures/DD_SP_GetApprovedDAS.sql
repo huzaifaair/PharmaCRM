@@ -1,0 +1,17 @@
+IF OBJECT_ID('dbo.DD_SP_GetApprovedDAS', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_GetApprovedDAS
+END
+GO
+
+CREATE PROCEDURE DD_SP_GetApprovedDAS	
+AS
+BEGIN
+	SELECT d.DASId, d.CreatedOn AS RequestCreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
+	d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate,d.TitleofAccount ,team.Name FROM DAS_DD_DASProject AS d
+	LEFT JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
+	LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId 
+	LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId WHERE d.ProjectStatusId = 3
+END
+GO

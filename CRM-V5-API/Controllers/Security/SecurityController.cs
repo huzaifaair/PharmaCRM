@@ -35,11 +35,11 @@ namespace CRM_V5_API.Controllers.Security
     {
         private readonly IConfiguration _configuration;
         private readonly ValidateAntiForgeryTokenFilter _validateAntiForgeryTokenFilter;
-        
+
         private readonly IAntiforgery _antiforgery;
 
         //private readonly IHttpContextAccessor _httpContextAccessor;
-        private readonly ITokenService _tokenService;       
+        private readonly ITokenService _tokenService;
 
 
         public SecurityController(IConfiguration configuration, ValidateAntiForgeryTokenFilter validateAntiForgeryTokenFilter,
@@ -49,7 +49,7 @@ namespace CRM_V5_API.Controllers.Security
             _validateAntiForgeryTokenFilter = validateAntiForgeryTokenFilter;
             _antiforgery = antiforgery;
             _tokenService = tokenService;
-            
+
 
 
         }
@@ -74,7 +74,7 @@ namespace CRM_V5_API.Controllers.Security
         }
 
 
-        
+
 
         [HttpGet("RemoveKeyInRedis")]
         public bool RemoveKeyInRedis([FromServices] Utilities utilities)
@@ -143,14 +143,14 @@ namespace CRM_V5_API.Controllers.Security
                 }
                 Utilities utilities = new Utilities(_configuration);
                 LoginComponent logComp = new LoginComponent(_configuration);
-                DataTable dtMenu =logComp.GetMenuData(_ApplicationCode, _UserId, _CCode, _Culture,_configuration);
+                DataTable dtMenu = logComp.GetMenuData(_ApplicationCode, _UserId, _CCode, _Culture, _configuration);
                 DataTable dtSubMenu = new DataTable();
                 _CCode = Convert.ToInt32(_CCode).ToString();
                 int _totalChunksMenu = 0;
 
                 if (dtMenu != null && dtMenu.Rows.Count > 0)
                 {
-                    if (utilities.RemoveAllKeyInRedis(_UserId + _ApplicationCode + _CCode,_configuration))
+                    if (utilities.RemoveAllKeyInRedis(_UserId + _ApplicationCode + _CCode, _configuration))
                     {
                         string _Check = "True";
                     }
@@ -227,14 +227,14 @@ namespace CRM_V5_API.Controllers.Security
 
                 Utilities utilities = new Utilities(_configuration);
                 LoginComponent logComp = new LoginComponent(_configuration);
-                DataTable dtMenu =logComp.GetMenuData(_ApplicationCode, _UserId, _CCode, _Culture,_configuration);
+                DataTable dtMenu = logComp.GetMenuData(_ApplicationCode, _UserId, _CCode, _Culture, _configuration);
                 DataTable dtSubMenu = new DataTable();
                 _CCode = Convert.ToInt32(_CCode).ToString();
                 int _totalChunksMenu = 0;
 
                 if (dtMenu != null && dtMenu.Rows.Count > 0)
                 {
-                    if (utilities.RemoveAllKeyInRedis(_UserId + _ApplicationCode + _CCode,_configuration))
+                    if (utilities.RemoveAllKeyInRedis(_UserId + _ApplicationCode + _CCode, _configuration))
                     {
                         string _Check = "True";
                     }
@@ -320,7 +320,7 @@ namespace CRM_V5_API.Controllers.Security
                 if (!string.IsNullOrEmpty(prefix))
                 {
                     others otherProperty = new others();
-                    string loginDetail = utilities.GetKeyInRedis(prefix + "DecryptLoginDetail",_configuration);
+                    string loginDetail = utilities.GetKeyInRedis(prefix + "DecryptLoginDetail", _configuration);
 
                     if (!string.IsNullOrEmpty(loginDetail) && loginDetail.Length > 0)
                     {
@@ -420,11 +420,11 @@ namespace CRM_V5_API.Controllers.Security
 
                 erpLogin.CompID = SoftronicCrypto.Encrypt(_CompanyId, Constant.passPhrase, Constant.saltValue);
                 erpLogin.password = SoftronicCrypto.Encrypt(_password, _password, _UserId.ToLower());
-                erpLogin.CompName = SoftronicCrypto.Encrypt(_CompanyName,Constant.passPhrase,Constant.saltValue);
-                erpLogin.USERIDCODE = SoftronicCrypto.Encrypt(SecurityUsrDat.UserIdCode,Constant.passPhrase,Constant.saltValue);
-                erpLogin.USERID = SoftronicCrypto.Encrypt(SecurityUsrDat.DECUserId.ToLower(),Constant.passPhrase,Constant.saltValue);
+                erpLogin.CompName = SoftronicCrypto.Encrypt(_CompanyName, Constant.passPhrase, Constant.saltValue);
+                erpLogin.USERIDCODE = SoftronicCrypto.Encrypt(SecurityUsrDat.UserIdCode, Constant.passPhrase, Constant.saltValue);
+                erpLogin.USERID = SoftronicCrypto.Encrypt(SecurityUsrDat.DECUserId.ToLower(), Constant.passPhrase, Constant.saltValue);
                 erpLogin.CompetitorAllowed = CompetitorAllowed;
-                erpLogin.UserCulture = SoftronicCrypto.Encrypt(_culture,Constant.passPhrase,Constant.saltValue);
+                erpLogin.UserCulture = SoftronicCrypto.Encrypt(_culture, Constant.passPhrase, Constant.saltValue);
                 erpLogin.FormUri = "ERPMain.aspx";
 
                 erpLogin.App = SoftronicCrypto.Encrypt("true", Constant.passPhrase, Constant.saltValue);
@@ -464,7 +464,7 @@ namespace CRM_V5_API.Controllers.Security
                 await utilities.SetSessionTimeOutAsync(prefix, _KeepMeSigin);
 
                 // Increment the counter for each request to CheckPasswordChange
-              //  _LoginCounter.Inc();
+                //  _LoginCounter.Inc();
 
             }
             catch (Exception ex)
@@ -703,7 +703,7 @@ namespace CRM_V5_API.Controllers.Security
 
             return returnVal;
         }
-        
+
 
 
 
@@ -778,7 +778,7 @@ namespace CRM_V5_API.Controllers.Security
             //    check = true;
             //}
 
-           // return Ok(check);
+            // return Ok(check);
             return Ok(true);
         }
 
@@ -786,7 +786,7 @@ namespace CRM_V5_API.Controllers.Security
         [HttpGet("GetTokken")]
         public IActionResult GetTokken()
         {
-       var response = new ObjectResult(new AntiForgeryTokenModel());
+            var response = new ObjectResult(new AntiForgeryTokenModel());
 
             string cookieToken;
             string formToken;
@@ -841,7 +841,7 @@ namespace CRM_V5_API.Controllers.Security
                                " IsAuditTrailApplied " +
                                " from fn_General_GetFormHeader('" + Utilities.GetApplicationId() + "','" + Culture + "','" + UserId + "','" + CompanyId + "','" + UserEmpId + "','" + _URL + "','" + FormId + "')";
 
-                DataServices _dataService  = new DataServices(_configuration);
+                DataServices _dataService = new DataServices(_configuration);
                 string result = _dataService.ExecuteSecurityReader(query, ref ds);
 
                 if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
@@ -905,7 +905,7 @@ namespace CRM_V5_API.Controllers.Security
                 {
                     Utilities Utilities = new Utilities(_configuration);
                     others otherProperty = new others();
-                    string _loginDetail = Utilities.GetKeyInRedis(Prefix + "LoginDetail",_configuration);
+                    string _loginDetail = Utilities.GetKeyInRedis(Prefix + "LoginDetail", _configuration);
                     if (!String.IsNullOrEmpty(_loginDetail) && _loginDetail.Length > 0)
                     {
                         DataTable dtloginDetail = JsonConvert.DeserializeObject<DataTable>(_loginDetail);
@@ -972,13 +972,13 @@ namespace CRM_V5_API.Controllers.Security
                                 }
                             }
 
-                            if (!String.IsNullOrEmpty(Utilities.GetKeyInRedis(Prefix + "qsSession",_configuration)) &&
+                            if (!String.IsNullOrEmpty(Utilities.GetKeyInRedis(Prefix + "qsSession", _configuration)) &&
                                 Utilities.GetKeyInRedis(Prefix + "qsSession", _configuration) == "SessionExpiry")
                             {
                                 _RedirectPath = "ErrorPage.aspx?qsSession=SessionExpiry";
                             }
-                            else if (!String.IsNullOrEmpty(Utilities.GetKeyInRedis(Prefix + "qsAccess",_configuration)) &&
-                                Utilities.GetKeyInRedis(Prefix + "qsAccess",_configuration) == "Denied")
+                            else if (!String.IsNullOrEmpty(Utilities.GetKeyInRedis(Prefix + "qsAccess", _configuration)) &&
+                                Utilities.GetKeyInRedis(Prefix + "qsAccess", _configuration) == "Denied")
                             {
                                 _RedirectPath = "MainPage.aspx?qsAccess=Denied";
                             }
@@ -1127,7 +1127,7 @@ namespace CRM_V5_API.Controllers.Security
                 response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS });
                 return response;
             }
-            else 
+            else
             {
                 response = BadRequest(new { message = userData_.ErrorMessage });
                 return response;
@@ -1143,15 +1143,30 @@ namespace CRM_V5_API.Controllers.Security
             var userData = _tokenService.GetUserData();
             if (userData != null)
             {
-                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole,userData.EmployeeId, userData.TeamId);
-                var data = connectivity.SaveFCMtoken(request,userData.UserId, userData.EmployeeId, newJwtToken.AccessToken, (int)request.DeviceType);                 
-                return Ok(new { Token = newJwtToken,data = data, message = ConstantMessages.SUCCESS });
+                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole, userData.EmployeeId, userData.TeamId);
+                var data = connectivity.SaveLoginSession(request, userData.UserId, userData.EmployeeId, newJwtToken.AccessToken, (int)request.DeviceType);
+                return Ok(new { Token = newJwtToken, data = data, message = ConstantMessages.SUCCESS });
             }
             else
             {
                 return NotFound();
-            } 
+            }
         }
+
+        [Service.Authorize]
+        [HttpDelete("LogOut")]
+        public IActionResult LogOut(string udid)
+        {
+            LoginComponent connectivity = new LoginComponent(_configuration);
+            
+            if (string.IsNullOrEmpty(udid))
+            {
+                return BadRequest(new { message = "Invalid UDID" });
+            }
+            connectivity.DeleteLogoutSession(udid);      
+            return Ok(new { message = "Logout Successfully" });
+        }
+
 
         public class RefreshTokenRequest
         {
@@ -1165,7 +1180,7 @@ namespace CRM_V5_API.Controllers.Security
             public string Username { get; set; }
             public string Password { get; set; }
         }
-       
+
         public class clsHeader
         {
             public string? formName { get; set; }
@@ -1185,6 +1200,6 @@ namespace CRM_V5_API.Controllers.Security
             public string? CName { get; set; }
         }
 
-        
+
     }
 }

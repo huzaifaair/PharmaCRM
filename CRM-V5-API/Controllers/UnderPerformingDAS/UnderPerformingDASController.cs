@@ -91,7 +91,6 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var policiesForEmailIntimation = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy);
             var projectData = PC.GetProjectById(request.ProjectId);
 
-
             if (isCheck)
             {
                 if (IsAttach)
@@ -102,7 +101,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment};
                     redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId };
 
-                    var responsiblePerson = cfc.getRole(policiesForEmailIntimation.Settings);
+                    var responsiblePerson = cfc.getRole(policies.Settings);
                     var userRole = PC.getRolesByCharacters(responsiblePerson);
                     var tokenList = notification.getFcmTokenByDesignation(userRole);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();

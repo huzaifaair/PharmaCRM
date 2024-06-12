@@ -1417,11 +1417,11 @@ namespace CRM_V5_API.Models.Security
             return securityUserData;
         }
 
-        public SaveFCMToken SaveFCMtoken(RefreshTokenRequest updatedToken, string userId, int empId, string newJwtToken, int deviceType)
+        public SaveFCMToken SaveLoginSession(RefreshTokenRequest updatedToken, string userId, int empId, string newJwtToken, int deviceType)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             SaveFCMToken response = new SaveFCMToken();
-            DeleteFcmToken(updatedToken.UDID);
+            DeleteLogoutSession(updatedToken.UDID);
 
             using (TransactionScope scope = new TransactionScope())
             {
@@ -1475,14 +1475,15 @@ namespace CRM_V5_API.Models.Security
             return response;
         }
 
-        public int DeleteFcmToken(string udid)
+        public int DeleteLogoutSession(string udid)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             int rowsAffected = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "DELETE FROM DAS_DD_SaveFCMToken where UDID = @UDID";
+                string _sp = "DD_SP_DeleteLogoutSession";
                 SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 cmd.Parameters.AddWithValue("@UDID", udid);
 
