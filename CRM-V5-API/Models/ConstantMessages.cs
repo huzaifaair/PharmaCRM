@@ -136,5 +136,12 @@
 
         public static readonly string NOTIFICATION_STATUS = "Notification sent successfully";
 
+
+        public static readonly string CREATE_CHEMIST_CHANGE_POLICY_SUCCESS = "Chemist Change Policy Has Been Created.";
+        public static readonly string CREATE_CHEMIST_CHANGE_POLICY_FAILURE = "Failed to create the Chemist Change policy.";
+
+        public static readonly string CREATE_EMAIL_INTIMATION_POLICY_SUCCESS = "Email Intimation Policy Has Been Created.";
+        public static readonly string CREATE_EMAIL_INTIMATION_POLICY_FAILURE = "Failed to create the Email Intimation policy.";
+
     }
 }
