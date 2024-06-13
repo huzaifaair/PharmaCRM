@@ -1,4 +1,18 @@
 
+--CONSTANT queries of DAS_DD_FormData
+INSERT INTO DAS_DD_FormData VALUES ('ApprovedOrReject_DAS_SP_ForWEB')
+INSERT INTO DAS_DD_FormData VALUES ('DAS')
+INSERT INTO DAS_DD_FormData VALUES ('ConsentForm')
+INSERT INTO DAS_DD_FormData VALUES ('Project')
+INSERT INTO DAS_DD_FormData VALUES ('ProofOfReceipt')
+
+
+--CONSTANT queries of DAS_DD_PaymentMode
+INSERT INTO DAS_DD_PaymentMode VALUES ('Online')
+INSERT INTO DAS_DD_PaymentMode VALUES ('Cheque')
+  
+  
+--CONSTANT queries of DAS_DD_BankData
 INSERT INTO DAS_DD_BankData VALUES ('Habib Bank Limited')
 INSERT INTO DAS_DD_BankData VALUES ('National Bank of Pakistan')
 INSERT INTO DAS_DD_BankData VALUES ('Habib Metropolitan Bank')
@@ -11,6 +25,7 @@ INSERT INTO DAS_DD_BankData VALUES ('Meezan Bank')
 INSERT INTO DAS_DD_BankData VALUES ('Standard Chartered')
 
 
+--CONSTANT queries of DAS_DD_PoliciesMasterTAB
 INSERT INTO DAS_DD_PoliciesMasterTAB VALUES('Email Intimation Policy')
 INSERT INTO DAS_DD_PoliciesMasterTAB VALUES('Escalation Policy')
 INSERT INTO DAS_DD_PoliciesMasterTAB VALUES('Consent Form Policy')
@@ -27,6 +42,7 @@ INSERT INTO DAS_DD_PoliciesMasterTAB VALUES('Chemist Change Policy')
 
 
 
+--CONSTANT queries of DAS_DD_PushNotificationContent
 INSERT INTO DAS_DD_PushNotificationContent
 (
     NotificationLabel,
