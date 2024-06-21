@@ -42,12 +42,12 @@ WITH DateParsed AS (
 )
 SELECT *,
     DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) AS MonthsPassed,
-    CASE 
-        WHEN P.DasDuration > 0 THEN 
-            ROUND(DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) * 100.0 / P.DasDuration, 2)
-        ELSE 
-            NULL 
-    END AS DurationPassedPercentage
+   CASE 
+		WHEN P.DasDuration > 0 THEN 
+		  CAST(FLOOR(DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) * 100.0 / P.DasDuration) AS DECIMAL(10, 0))
+		ELSE 
+			NULL
+	END AS DurationPassedPercentage
 FROM DateParsed as P
 GROUP BY 
     DASId, IsDasClosed, Team, CustomerName, CreatedBy, SPO, Territory, City, Region, District, DasApprovedDate,

@@ -61,7 +61,7 @@ namespace CRM_V5_API.Models.Reports
                                 model.HonorariumRatio = reader["HonorariumRatio"] != DBNull.Value ? (decimal)reader["HonorariumRatio"] : 0;
                                 model.TrackingRequestDate = reader["TrackingRequestDate"] != DBNull.Value ? (DateTime?)reader["TrackingRequestDate"] : null;
                                 model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
-                                model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : null;
+                                model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
 
                                 individualDAS.Add(model);
                             }
@@ -72,7 +72,7 @@ namespace CRM_V5_API.Models.Reports
 
                     model.TeamDetails = getTeams(model.ProjectId);
                     model.ChemistDetails = getMedical(model.ProjectId);
-                    model.ProductDetailsCombined = InitializeDummyData(model.PlannedBusiness.ToString()); //getMatricsValue(model.ProjectId);
+                    model.ProductDetailsCombined = getMatricsValue(model.ProjectId); //getMatricsValue(model.ProjectId);
                     model.ProductDetailsIndividual = InitializeDummyDataIndividual();
                     model.PastSales = InitializeDummyDataPastSales();
                     model.monthSummary = new Monthsummany
@@ -86,7 +86,7 @@ namespace CRM_V5_API.Models.Reports
                         Total = model.PastSales.Sum(p => p.Total),
                     };
                 }
-                return individualDAS;
+                return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
 
 
             }
@@ -175,20 +175,6 @@ namespace CRM_V5_API.Models.Reports
                 _logger.LogError("Something went wrong at IndividualDASReports: getMedical in Reports Component" + ex.Message);
                 return null;
             }
-        }
-
-        public static List<Matrics> InitializeDummyData(string planned)
-        {
-            var dummyData = new List<Matrics>
-        {
-            new Matrics { DurationInMonths = "3", InvoiceMonth = "01", InvoiceYear = "2024", ActualValue = "5000", PlannedValue = planned },
-            new Matrics { DurationInMonths = "3", InvoiceMonth = "02", InvoiceYear = "2024", ActualValue = "6000", PlannedValue = planned },
-            new Matrics { DurationInMonths = "3", InvoiceMonth = "03", InvoiceYear = "2024", ActualValue = "7000", PlannedValue = planned },
-            new Matrics { DurationInMonths = "4", InvoiceMonth = "04", InvoiceYear = "2024", ActualValue = "8000", PlannedValue = planned },
-            new Matrics { DurationInMonths = "4", InvoiceMonth = "05", InvoiceYear = "2024", ActualValue = "9000", PlannedValue = planned }
-        };
-
-            return dummyData;
         }
 
         public static List<ProductDetails> InitializeDummyDataIndividual()
