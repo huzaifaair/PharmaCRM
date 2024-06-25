@@ -77,6 +77,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -101,8 +102,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
-                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
-                                    SalesAchieved = 0.0M,
+                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),                                    
+                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
                                 underperformind_data.Add(data);
@@ -185,8 +186,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
                                     TeamShare = string.Empty,
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
-                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
-                                    SalesAchieved = 0.0M,
+                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),                                    
+                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
                                 underperformind_data.Add(singleTeamdata);

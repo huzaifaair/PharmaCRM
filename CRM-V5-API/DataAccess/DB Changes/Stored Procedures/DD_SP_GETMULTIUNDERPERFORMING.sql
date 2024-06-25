@@ -15,6 +15,10 @@ BEGIN
 				p.CustomerSpeciality, p.CustomerCity, pro.ProductId, pro.Units, pro.Value,das.Honorarium, das.AcademicSpeciality, cm.Id, cm.Comment, cm.AddedBy, emp1.Name, 
 				cm.AddedOn, cm.Attachment,rcm.Id as ReplyCommentId, rcm.Comment as ReplyComment, rcm.AddedBy as ReplyCommentEmpId, rcm.AddedOn as ReplyAddedOn, 
 				emp2.Name as ReplyAddedByName, ROW_NUMBER() OVER (PARTITION BY p.ProjectId ORDER BY p.ProjectId) AS rn
+				,(SELECT SUM(sales.Rate) 
+				 FROM Ss_vw_sales sales 
+				 JOIN DAS_DD_ProjProduct prod ON sales.[3S ProductID] = prod.ProductId
+				 WHERE prod.ProjectId = pro.ProjectId) AS SalesAchieved
 				FROM 
 					DAS_DD_Project p
 				LEFT JOIN DAS_DD_ProjProduct pro ON p.ProjectId = pro.ProjectId
@@ -37,7 +41,7 @@ BEGIN
 			)
 			SELECT 
 				ProjectId, TeamId, TeamName, TerritoryId, TerritoryName, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, CustomerCity,ProductId, Units, Value,
-				Honorarium, AcademicSpeciality, Id, Comment, AddedBy, Name, AddedOn, Attachment, ReplyCommentId, ReplyComment, ReplyCommentEmpId, ReplyAddedOn, ReplyAddedByName
+				Honorarium, AcademicSpeciality, Id, Comment, AddedBy, Name, AddedOn, Attachment, ReplyCommentId, ReplyComment, ReplyCommentEmpId, ReplyAddedOn, ReplyAddedByName,SalesAchieved
 			FROM ProjectDetails			
 			ORDER BY ProjectId;
 END

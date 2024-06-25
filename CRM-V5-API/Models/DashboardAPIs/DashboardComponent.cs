@@ -1,8 +1,12 @@
 ﻿using CRM_V5_API.Helper;
+using CRM_V5_API.Models.UnderPerformingDASComponent;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Drawing;
+using System.Reflection;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 namespace CRM_V5_API.Models.DashboardAPIs
@@ -10,7 +14,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
     public class DashboardComponent
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-        static DataServices dataService = new DataServices(_configuration);        
+        static DataServices dataService = new DataServices(_configuration);
         public DashboardComponent(IConfiguration configuration)
         {
             //_configuration = configuration;
@@ -50,6 +54,156 @@ namespace CRM_V5_API.Models.DashboardAPIs
             }
             return count;
         }
+
+
+
+        public List<GetOpenDAS> GetOpenDasDetails(int EmpId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            List<GetOpenDAS> openDas = new List<GetOpenDAS>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "DD_SP_GetOpenDASDetails";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    con.Open();
+                    cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int projectId = reader.TryGetValue<int>("ProjectId");
+                            var data = openDas.FirstOrDefault(p => p.ProjectId == projectId);
+                            if (data == null)
+                            {
+                                int durationPassedDays = reader.TryGetValue<int>("DurationPassedDays");
+                                int durationRemainingDays = reader.TryGetValue<int>("DurationRemainingDays");
+                                data = new GetOpenDAS
+                                {
+                                    ProjectId = projectId,
+                                    DAS_ID = reader.TryGetValue<int>("DASId"),
+                                    Region = reader.TryGetValue<string>("RegionName"),
+                                    District = reader.TryGetValue<string>("DistrictName"),
+                                    Territory = reader.TryGetValue<string>("TerritoryName"),
+                                    Doctor = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
+                                    SalesTarget = reader.TryGetValue<decimal>("SalesTarget"),
+                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieve"),
+                                    DurationPassed = FormatDuration(durationPassedDays),
+                                    DurationRemaining = FormatDuration(durationRemainingDays),
+                                    CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
+                                    Duration = reader.TryGetValue<int>("ProjectDuration"),
+                                };
+                                openDas.Add(data);
+                            }
+                        }
+                    }
+                }
+            }
+            return openDas;
+        }
+        private string FormatDuration(int totalDays)
+        {
+            int months = totalDays / 30;
+            int days = totalDays % 30;
+            return $"{months} months {days} days";
+        }
+        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string query = "DD_SP_GetCountByModule";
+            int count = 0;
+
+            string idsString = string.Join(",", ids);
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@Module", modules);
+                    cmd.Parameters.AddWithValue("@Type", type);
+
+                    if (modules == (int)enModules.Projects)
+                    {
+                        if (type == (int)enCountStatusListing.RequestAtMyEnd)
+                        {
+                            cmd.Parameters.AddWithValue("@Status", status);
+                        }
+                        else if (type == (int)enCountStatusListing.RequestInTerritory)
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                        }
+                        else if (type == (int)enCountStatusListing.RequestApproved)
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                        }
+                        else if (type == (int)enCountStatusListing.RequestTBD)
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                        }
+                    }
+                    else if (modules == (int)enModules.DAS)
+                    {
+                        if (type == (int)enCountStatusListing.RequestAtMyEnd)
+                        {
+                            cmd.Parameters.AddWithValue("@Status", status);
+                        }
+                        else if (type == (int)enCountStatusListing.RequestInTerritory)
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                        }
+                        else if (type == (int)enCountStatusListing.RequestApproved)
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                        }
+                        else if (type == (int)enCountStatusListing.RequestTBD)
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                        }
+                    }
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            count = reader.TryGetValue<int>("TotalCount");
+                        }
+                    }
+                }
+            }
+            return count;
+        }
+
+
+
+
+    }
+
+    public class GetOpenDAS
+    {
+        public int DAS_ID { get; set; }
+        public int ProjectId { get; set; }
+        public string Region { get; set; }
+        public string District { get; set; }
+        public string Territory { get; set; }
+        public string Doctor { get; set; }
+        public string Speciality { get; set; }
+        public decimal Honorarium { get; set; }
+        public decimal SalesTarget { get; set; }
+        public decimal SalesAchieved { get; set; }
+        public string DurationPassed { get; set; }
+        public string DurationRemaining { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public int Duration { get; set; }
 
     }
 }
