@@ -44,6 +44,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? IncentiveMonth { get; set; }
             public string? LastMonthProcessed { get; set; }
             public string? ProcessedBy { get; set; }
+            public bool Processed { get; set; }
         }
     }
     
