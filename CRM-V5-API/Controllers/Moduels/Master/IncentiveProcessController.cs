@@ -79,11 +79,17 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             List<IncentiveProcessMonthDataForGraph> incentiveProcessMonthList = new List<IncentiveProcessMonthDataForGraph>();
 
+            List<IncentiveProcessMonthTeamCountModel> IncentiveProcessMonthTeamCountList = new List<IncentiveProcessMonthTeamCountModel>();
+
+            List<IncentiveProcessMonthTeamWiseEmployeeModel> IncentiveProcessMonthTeamWiseEmployeeList = new List<IncentiveProcessMonthTeamWiseEmployeeModel>();
+
             if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
             {
-                DataTable table = incentiveProcessData.Tables[0];
+                DataTable tableGraph = incentiveProcessData.Tables[0];
+                DataTable tableCount = incentiveProcessData.Tables[1];
+                DataTable tableEmployee = incentiveProcessData.Tables[2];
 
-                foreach (DataRow row in table.Rows)
+                foreach (DataRow row in tableGraph.Rows)
                 {
                     var item = new IncentiveProcessMonthDataForGraph
                     {
@@ -94,7 +100,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     };
 
                     // Populate dynamic columns
-                    foreach (DataColumn column in table.Columns)
+                    foreach (DataColumn column in tableGraph.Columns)
                     {
                         if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "Role")
                         {
@@ -105,7 +111,41 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     incentiveProcessMonthList.Add(item);
                 }
 
-                return Ok(incentiveProcessMonthList);
+                if (tableCount.Rows.Count > 0)
+                {
+                    for (int i = 0; i < tableCount.Rows.Count; i++)
+                    {
+                        IncentiveProcessMonthTeamCountModel ObjIncentiveProcessMonthTeamCount = new IncentiveProcessMonthTeamCountModel();
+                        ObjIncentiveProcessMonthTeamCount.ID = Convert.ToInt32(tableCount.Rows[i]["ID"]);
+                        ObjIncentiveProcessMonthTeamCount.TeamID = Convert.ToString(tableCount.Rows[i]["TeamID"]);
+                        ObjIncentiveProcessMonthTeamCount.TeamName = Convert.ToString(tableCount.Rows[i]["TeamName"]);
+                        ObjIncentiveProcessMonthTeamCount.EmployeeCount = Convert.ToInt32(tableCount.Rows[i]["EmployeeCount"]);
+                        ObjIncentiveProcessMonthTeamCount.IncentiveAmount = Convert.ToDecimal(tableCount.Rows[i]["IncentiveAmount"]);
+                        IncentiveProcessMonthTeamCountList.Add(ObjIncentiveProcessMonthTeamCount);
+
+                    }
+                }
+                if (tableEmployee.Rows.Count > 0)
+                {
+                    for (int i = 0; i < tableEmployee.Rows.Count; i++)
+                    {
+                        IncentiveProcessMonthTeamWiseEmployeeModel ObjIncentiveProcessMonthTeamWiseEmployee = new IncentiveProcessMonthTeamWiseEmployeeModel();
+                        ObjIncentiveProcessMonthTeamWiseEmployee.ID = Convert.ToInt32(tableEmployee.Rows[i]["ID"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.TeamID = Convert.ToString(tableEmployee.Rows[i]["TeamID"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.TeamName = Convert.ToString(tableEmployee.Rows[i]["TeamName"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeCode = Convert.ToString(tableEmployee.Rows[i]["EmployeeCode"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeName = Convert.ToString(tableEmployee.Rows[i]["EmployeeName"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.DateofJoining = Convert.ToString(tableEmployee.Rows[i]["DateofJoining"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.TargetRs = Convert.ToDecimal(tableEmployee.Rows[i]["TargetRs"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.SalesRs = Convert.ToDecimal(tableEmployee.Rows[i]["SalesRs"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.AchievementPer = Convert.ToDecimal(tableEmployee.Rows[i]["AchievementPer"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.IncentiveAmount = Convert.ToDecimal(tableEmployee.Rows[i]["IncentiveAmount"]);
+                        IncentiveProcessMonthTeamWiseEmployeeList.Add(ObjIncentiveProcessMonthTeamWiseEmployee);
+
+                    }
+                }
+
+                return Ok(new { incentiveProcessMonthList, IncentiveProcessMonthTeamCountList, IncentiveProcessMonthTeamWiseEmployeeList});
             }
             else
             {
