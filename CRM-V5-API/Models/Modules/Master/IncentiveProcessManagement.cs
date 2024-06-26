@@ -73,6 +73,7 @@ namespace CRM_V5_API.Models.Modules.Master
         public class IncentiveProcessMonthModel
         {
             public string? IncentiveMonth { get; set; }
+            public string? IncentiveMonthValue { get; set; }
             public string? LastMonthProcessed { get; set; }
             public string? ProcessedBy { get; set; }
             public bool Processed { get; set; }
