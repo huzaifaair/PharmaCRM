@@ -70,5 +70,49 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
 
+
+        [HttpGet("GetIncentiveProcessData/{compCode}/{MonthYear}/{FiscalYearCode}/{Quarter}")]
+        public IActionResult GetIncentiveProcessData(string compCode, string MonthYear, string FiscalYearCode, int Quarter)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, connectionString);
+
+            List<IncentiveProcessMonthDataForGraph> incentiveProcessMonthList = new List<IncentiveProcessMonthDataForGraph>();
+
+            if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
+            {
+                DataTable table = incentiveProcessData.Tables[0];
+
+                foreach (DataRow row in table.Rows)
+                {
+                    var item = new IncentiveProcessMonthDataForGraph
+                    {
+                        ID = 0,
+                        TeamID = row["TeamID"].ToString(),
+                        TeamName = row["TeamName"].ToString(),
+                        Role = row["Role"].ToString(),
+                    };
+
+                    // Populate dynamic columns
+                    foreach (DataColumn column in table.Columns)
+                    {
+                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "Role")
+                        {
+                            item.DynamicColumns[column.ColumnName] = row[column.ColumnName];
+                        }
+                    }
+
+                    incentiveProcessMonthList.Add(item);
+                }
+
+                return Ok(incentiveProcessMonthList);
+            }
+            else
+            {
+                return NotFound("No data found for the specified parameters.");
+            }
+        }
+
+
     }
 }
