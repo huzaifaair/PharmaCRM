@@ -118,7 +118,9 @@ CREATE TABLE DAS_DD_DASProject (
     ClosingReason NVARCHAR(MAX) NULL,
     ClosedOn DATETIME NULL,
     ClosedBy INT NULL,
-	UserRole VARCHAR(50) NULL
+	UserRole VARCHAR(50) NULL,
+	DsDuration VARCHAR(50) NULL,
+	DASCode VARCHAR(100)
 	
 );
 END
