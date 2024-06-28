@@ -21,12 +21,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
     {
         public readonly IConfiguration _configuration;
         private readonly ITokenService _tokenService;
+        private readonly ILogger<TerritoryManagementController> _logger;
 
 
-        public TerritoryManagementController(IConfiguration configuration, ITokenService tokenService)
+        public TerritoryManagementController(IConfiguration configuration, ITokenService tokenService, ILogger<TerritoryManagementController> logger)
         {
             _configuration = configuration;
             _tokenService = tokenService;
+            _logger = logger;
         }
 
 
@@ -86,131 +88,154 @@ namespace CRM_V5_API.Controllers.Modules.Master
         [HttpGet("GetTeamTerritoriesBricksParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
         public IActionResult GetTeamTerritoriesBricksParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
         {
-            DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<TeamTerritoriesModel> TeamTerritoriesList = new List<TeamTerritoriesModel>();
-            List<TeamBricksWithoutSharingModel> TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
-
-            List<TeamBricksWithoutTerritoryModel> TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
-
-            if (GeneralDataSet.Tables.Count>0)
+            try
             {
-                DataTable Territories = GeneralDataSet.Tables[0];
-                DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[1];
-                DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[2];
-                if (Territories.Rows.Count > 0)
+                DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+                List<TeamTerritoriesModel> TeamTerritoriesList = new List<TeamTerritoriesModel>();
+                List<TeamBricksWithoutSharingModel> TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
+                List<TeamBricksWithoutTerritoryModel> TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
+
+                if (GeneralDataSet.Tables.Count > 0)
                 {
-                    for (int i = 0; i < Territories.Rows.Count; i++)
-                    {
-                        TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
-                        TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
-                        TeamTerritories.Teamid = Convert.ToString(Territories.Rows[i]["Teamid"]);
-                        TeamTerritories.TerritoryID = Convert.ToString(Territories.Rows[i]["TerritoryID"]);
-                        TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
-                        TeamTerritories.BrickId = Convert.ToString(Territories.Rows[i]["BrickId"]);
-                        TeamTerritories.Brick = Convert.ToString(Territories.Rows[i]["Brick"]);
-                        TeamTerritories.BrickAssignedto = Convert.ToString(Territories.Rows[i]["BrickAssignedto"]);
-                        TeamTerritories.ChangeDescriptionSystemGenerated = Convert.ToString(Territories.Rows[i]["ChangeDescriptionSystemGenerated"]);
-                        TeamTerritories.DSMComments = Convert.ToString(Territories.Rows[i]["DSMComments"]);
-                        TeamTerritories.RequestCreatedByDSMName = Convert.ToString(Territories.Rows[i]["RequestCreatedByDSMName"]);
-                        TeamTerritories.RequestCreatedOn = Convert.ToString(Territories.Rows[i]["RequestCreatedOn"]);
-                        TeamTerritories.ApprovedBySM = Convert.ToInt32(Territories.Rows[i]["ApprovedBySM"]);
-                        TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(Territories.Rows[i]["ApprovedDisapprovedOnSM"]);
-                        TeamTerritories.SMComments = Convert.ToString(Territories.Rows[i]["SMComments"]);
-                        TeamTerritories.SMName = Convert.ToString(Territories.Rows[i]["SMName"]);
-                        TeamTerritories.ApprovedByBUH = Convert.ToInt32(Territories.Rows[i]["ApprovedByBUH"]);
-                        TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(Territories.Rows[i]["ApprovedDisapprovedOnBUH"]);
-                        TeamTerritories.BUHComments = Convert.ToString(Territories.Rows[i]["BUHComments"]);
-                        TeamTerritories.BUHName = Convert.ToString(Territories.Rows[i]["BUHName"]);
-                        TeamTerritories.Approvallevel = Convert.ToInt32(Territories.Rows[i]["Approvallevel"]);
-                        TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
-                        TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
-                        TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
-                        TeamTerritoriesList.Add(TeamTerritories);
+                    DataTable Territories = GeneralDataSet.Tables[0];
+                    DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[1];
+                    DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[2];
 
+                    if (Territories.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < Territories.Rows.Count; i++)
+                        {
+                            TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
+                            TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
+                            TeamTerritories.Teamid = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                            TeamTerritories.TerritoryID = Convert.ToString(Territories.Rows[i]["TerritoryID"]);
+                            TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
+                            TeamTerritories.BrickId = Convert.ToString(Territories.Rows[i]["BrickId"]);
+                            TeamTerritories.Brick = Convert.ToString(Territories.Rows[i]["Brick"]);
+                            TeamTerritories.BrickAssignedto = Convert.ToString(Territories.Rows[i]["BrickAssignedto"]);
+                            TeamTerritories.ChangeDescriptionSystemGenerated = Convert.ToString(Territories.Rows[i]["ChangeDescriptionSystemGenerated"]);
+                            TeamTerritories.DSMComments = Convert.ToString(Territories.Rows[i]["DSMComments"]);
+                            TeamTerritories.RequestCreatedByDSMName = Convert.ToString(Territories.Rows[i]["RequestCreatedByDSMName"]);
+                            TeamTerritories.RequestCreatedOn = Convert.ToString(Territories.Rows[i]["RequestCreatedOn"]);
+                            TeamTerritories.ApprovedBySM = Convert.ToInt32(Territories.Rows[i]["ApprovedBySM"]);
+                            TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(Territories.Rows[i]["ApprovedDisapprovedOnSM"]);
+                            TeamTerritories.SMComments = Convert.ToString(Territories.Rows[i]["SMComments"]);
+                            TeamTerritories.SMName = Convert.ToString(Territories.Rows[i]["SMName"]);
+                            TeamTerritories.ApprovedByBUH = Convert.ToInt32(Territories.Rows[i]["ApprovedByBUH"]);
+                            TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(Territories.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                            TeamTerritories.BUHComments = Convert.ToString(Territories.Rows[i]["BUHComments"]);
+                            TeamTerritories.BUHName = Convert.ToString(Territories.Rows[i]["BUHName"]);
+                            TeamTerritories.Approvallevel = Convert.ToInt32(Territories.Rows[i]["Approvallevel"]);
+                            TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
+                            TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
+                            TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                            TeamTerritoriesList.Add(TeamTerritories);
+                        }
                     }
+                    if (TeamBricksWithoutSharing.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < TeamBricksWithoutSharing.Rows.Count; i++)
+                        {
+                            TeamBricksWithoutSharingModel TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel();
+                            TeamBricksWithoutSharingModelObj.BrickID = Convert.ToString(TeamBricksWithoutSharing.Rows[i]["BrickID"]);
+                            TeamBricksWithoutSharingModelObj.Territories = Convert.ToString(TeamBricksWithoutSharing.Rows[i]["Territories"]);
+                            TeamBricksWithoutSharingModelObj.CountBrickID = Convert.ToInt32(TeamBricksWithoutSharing.Rows[i]["CountBrickID"]);
+                            TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
+                        }
+                    }
+                    if (TeamBricksWithoutTerritory.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < TeamBricksWithoutTerritory.Rows.Count; i++)
+                        {
+                            TeamBricksWithoutTerritoryModel TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel();
+                            TeamBricksWithoutTerritoryObj.BrickID = Convert.ToString(TeamBricksWithoutTerritory.Rows[i]["BrickID"]);
+                            TeamBricksWithoutTerritoryObj.BrickName = Convert.ToString(TeamBricksWithoutTerritory.Rows[i]["BrickName"]);
+                            TeamBricksWithoutTerritoryObj.DistributorName = Convert.ToString(TeamBricksWithoutTerritory.Rows[i]["DistributorName"]);
+                            TeamBricksWithoutTerritoryObj.CountBrickID = Convert.ToInt32(TeamBricksWithoutTerritory.Rows[i]["CountBrickID"]);
+                            TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
+                        }
+                    }
+
+                    return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
                 }
-                if (TeamBricksWithoutSharing.Rows.Count > 0) // Ensure there are at least two tables
+                else
                 {
-                    for (int i = 0; i < TeamBricksWithoutSharing.Rows.Count; i++)
-                    {
-                        TeamBricksWithoutSharingModel TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel();
-                        TeamBricksWithoutSharingModelObj.BrickID = Convert.ToString(TeamBricksWithoutSharing.Rows[i]["BrickID"]);
-                        TeamBricksWithoutSharingModelObj.Territories = Convert.ToString(TeamBricksWithoutSharing.Rows[i]["Territories"]);
-                        TeamBricksWithoutSharingModelObj.CountBrickID = Convert.ToInt32(TeamBricksWithoutSharing.Rows[i]["CountBrickID"]);
-                        TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
-
-                    }
+                    return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
                 }
-                if (TeamBricksWithoutTerritory.Rows.Count > 0) // Ensure there are at least two tables
-                {
-                    for (int i = 0; i < TeamBricksWithoutTerritory.Rows.Count; i++)
-                    {
-                        TeamBricksWithoutTerritoryModel TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel();
-                        TeamBricksWithoutTerritoryObj.BrickID = Convert.ToString(TeamBricksWithoutTerritory.Rows[i]["BrickID"]);
-                        TeamBricksWithoutTerritoryObj.BrickName = Convert.ToString(TeamBricksWithoutTerritory.Rows[i]["BrickName"]);
-                        TeamBricksWithoutTerritoryObj.DistributorName = Convert.ToString(TeamBricksWithoutTerritory.Rows[i]["DistributorName"]);
-                        TeamBricksWithoutTerritoryObj.CountBrickID = Convert.ToInt32(TeamBricksWithoutTerritory.Rows[i]["CountBrickID"]);
-                        TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
-
-                    }
-                }
-                return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
-
             }
-            else
-                return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
+            catch (Exception ex)
+            {
+                // Log the error
+                _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
 
+                // Return a user-friendly error message
+                return StatusCode(500, new { error = "An error has been occurred. Please contact the system administrator." });
+            }
         }
+
         [HttpGet("GetTeamTerritoriesSPOsParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
         public IActionResult GetTeamTerritoriesSPOsParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
         {
-            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOsParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<TeamTerritoriesSPOsModel> TeamTerritoriesSPOsList = new List<TeamTerritoriesSPOsModel>();
-            if (TerritoriesSPOs.Rows.Count > 0)
+            try
             {
-                for (int i = 0; i < TerritoriesSPOs.Rows.Count; i++)
+                DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOsParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<TeamTerritoriesSPOsModel> TeamTerritoriesSPOsList = new List<TeamTerritoriesSPOsModel>();
+                if (TerritoriesSPOs.Rows.Count > 0)
                 {
-                    TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
-                    TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
-                    TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
-                    TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
-                    TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
-                    TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
-                    TeamTerritories.SPO = Convert.ToString(TerritoriesSPOs.Rows[i]["SPO"]);
-                    TeamTerritories.Allocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allocatedwef"]);
-                    TeamTerritories.Deallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Deallocatedwef"]);
-                    TeamTerritories.DSMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["DSMComments"]);
-                    TeamTerritories.RequestCreatedByDSMName = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByDSMName"]);
-                    TeamTerritories.RequestCreatedOn = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedOn"]);
-                    TeamTerritories.ApprovedBySM = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedBySM"]);
-                    TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnSM"]);
-                    TeamTerritories.SMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["SMComments"]);
-                    TeamTerritories.SMName = Convert.ToString(TerritoriesSPOs.Rows[i]["SMName"]);
-                    TeamTerritories.ApprovedByBUH = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedByBUH"]);
-                    TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnBUH"]);
-                    TeamTerritories.BUHComments = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHComments"]);
-                    TeamTerritories.BUHName = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHName"]);
-                    TeamTerritories.Approvallevel = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Approvallevel"]);
-                    TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
-                    TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
-                    TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
-                    TeamTerritoriesSPOsList.Add(TeamTerritories);
+                    for (int i = 0; i < TerritoriesSPOs.Rows.Count; i++)
+                    {
+                        TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
+                        TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
+                        TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                        TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
+                        TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
+                        TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
+                        TeamTerritories.SPO = Convert.ToString(TerritoriesSPOs.Rows[i]["SPO"]);
+                        TeamTerritories.Allocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Allocatedwef"]);
+                        TeamTerritories.Deallocatedwef = Convert.ToString(TerritoriesSPOs.Rows[i]["Deallocatedwef"]);
+                        TeamTerritories.DSMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["DSMComments"]);
+                        TeamTerritories.RequestCreatedByDSMName = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedByDSMName"]);
+                        TeamTerritories.RequestCreatedOn = Convert.ToString(TerritoriesSPOs.Rows[i]["RequestCreatedOn"]);
+                        TeamTerritories.ApprovedBySM = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedBySM"]);
+                        TeamTerritories.ApprovedDisapprovedOnSM = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnSM"]);
+                        TeamTerritories.SMComments = Convert.ToString(TerritoriesSPOs.Rows[i]["SMComments"]);
+                        TeamTerritories.SMName = Convert.ToString(TerritoriesSPOs.Rows[i]["SMName"]);
+                        TeamTerritories.ApprovedByBUH = Convert.ToInt32(TerritoriesSPOs.Rows[i]["ApprovedByBUH"]);
+                        TeamTerritories.ApprovedDisapprovedOnBUH = Convert.ToString(TerritoriesSPOs.Rows[i]["ApprovedDisapprovedOnBUH"]);
+                        TeamTerritories.BUHComments = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHComments"]);
+                        TeamTerritories.BUHName = Convert.ToString(TerritoriesSPOs.Rows[i]["BUHName"]);
+                        TeamTerritories.Approvallevel = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Approvallevel"]);
+                        TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
+                        TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
+                        TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                        TeamTerritoriesSPOsList.Add(TeamTerritories);
 
-                }
+                    }
 
-                if (TeamTerritoriesSPOsList.Count > 0)
-                {
+                    if (TeamTerritoriesSPOsList.Count > 0)
+                    {
 
-                    return Ok(TeamTerritoriesSPOsList);
+                        return Ok(TeamTerritoriesSPOsList);
+                    }
+                    else
+                    {
+                        return Ok(TeamTerritoriesSPOsList);
+                    }
+
                 }
                 else
                 {
                     return Ok(TeamTerritoriesSPOsList);
                 }
-
             }
-            else
-                return Ok(TeamTerritoriesSPOsList);
+            catch (Exception ex)
+            {
+                // Log the error
+                _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
+
+                // Return a user-friendly error message
+                return StatusCode(500, new { error = "An error has been occurred. Please contact the system administrator." });
+            }
 
         }
 
