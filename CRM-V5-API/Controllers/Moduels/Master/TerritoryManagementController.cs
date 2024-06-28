@@ -173,6 +173,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
+
+
         [HttpGet("GetTeamTerritoriesSPOsParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
         public IActionResult GetTeamTerritoriesSPOsParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
         {
