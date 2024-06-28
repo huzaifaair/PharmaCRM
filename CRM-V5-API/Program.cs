@@ -23,13 +23,35 @@ using CRM_V5_API.NotificationService;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var logger = new LoggerConfiguration()
-  .ReadFrom.Configuration(builder.Configuration)
-  .Enrich.FromLogContext()
-  .CreateLogger();
+
+
+
+// Configuring SeriLog for logging 
+
+// Correctly configure the log path
+var logPath = Path.Combine(AppContext.BaseDirectory, builder.Configuration.GetSection("CorsSettings:LogPath").Value);
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Debug()
+    .WriteTo.File(
+        path: logPath,
+        rollingInterval: RollingInterval.Day
+     )
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 builder.Logging.ClearProviders();
-builder.Logging.AddSerilog(logger);
+builder.Logging.AddSerilog();
+
+
+//var logger = new LoggerConfiguration()
+//  .ReadFrom.Configuration(builder.Configuration)
+//  .Enrich.FromLogContext()
+//  .CreateLogger();
+
+//builder.Logging.ClearProviders();
+//builder.Logging.AddSerilog(logger);
 
 // Read CORS settings from configuration
 var corsSettings = builder.Configuration.GetSection("CorsSettings");

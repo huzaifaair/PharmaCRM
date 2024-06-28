@@ -9,16 +9,15 @@ CREATE PROCEDURE DD_SP_InsertProjProduct
     @ProjectId INT,
     @ProductId VARCHAR(100),
     @Units DECIMAL(18, 2), 
-    @Value DECIMAL(18, 2),
-    @SalesLastSixMonthsValue DECIMAL(18, 2) NULL,
+    @Value DECIMAL(18, 2),    
     @ProductIdOutput INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value,SalesLastSixMonthsValue)
-    VALUES (@ProjectId, @ProductId, @Units, @Value,@SalesLastSixMonthsValue);
-
+    INSERT INTO DAS_DD_ProjProduct (ProjectId, ProductId, Units, Value)
+    VALUES (@ProjectId, @ProductId, @Units, @Value);
+	
     SET @ProductIdOutput = SCOPE_IDENTITY(); 
 END
 GO
