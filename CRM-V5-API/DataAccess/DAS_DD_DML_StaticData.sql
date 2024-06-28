@@ -336,3 +336,24 @@ VALUES
 GO
 
 
+
+-- Insert project status values into DAS_DD_ProjectStatus table
+INSERT INTO DAS_DD_ProjectStatus (Status)
+VALUES 
+    ('PendingAtSM'),
+    ('PendingAtDSM'),
+    ('PendingAtPM'),
+    ('PendingAtBUH'),
+    ('PendingAtTH'),
+    ('PendingAtTD'),
+    ('RejectBySM'),
+    ('RejectByDSM'),
+    ('RejectByPM'),
+    ('RejectByBUH'),
+    ('RejectByTH'),
+    ('RejectByTD'),
+    ('Approved');
+GO
+
+
+

@@ -31,7 +31,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("CreateProject")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
