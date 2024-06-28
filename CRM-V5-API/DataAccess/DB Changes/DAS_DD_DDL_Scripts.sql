@@ -36,7 +36,8 @@ CREATE TABLE DAS_DD_Project (
     TeamId INT,
 	TeamName VARCHAR(50),
 	RequestCreatedOn DATETIME,
-	ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
+	ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
+	CreatedOn DATETIME
 );
 END
 GO
