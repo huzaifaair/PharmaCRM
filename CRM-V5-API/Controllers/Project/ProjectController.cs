@@ -31,7 +31,7 @@ namespace CRM_V5_API.Controllers.Project
         }
 
         [HttpPost("CreateProject")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
@@ -241,7 +241,7 @@ namespace CRM_V5_API.Controllers.Project
             {
                 var teamId = data.TeamId;
                 var roleUser = data.UserRole;
-                var ids = ProjectComponent.GetStatusIdByRole(roleUser);                
+                var ids = ProjectComponent.GetAcceptStatusIdByRole(roleUser);                
                 var GetProjects = PC.GetApprovedRejectProjectList(teamId, status);
 
                 if (GetProjects != null)

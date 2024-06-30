@@ -8,7 +8,7 @@ GO
 
 CREATE PROCEDURE DD_SP_InsertProject
 (  
-    @TerritoryId INT,
+    @TerritoryId NVARCHAR(50),
     @SPO_Name NVARCHAR(100),
     @CustomerName NVARCHAR(100),
     @CustomerCode NVARCHAR(50),
@@ -28,8 +28,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
 	
-	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole,TeamId)
-    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, @TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole,@TeamId);
+	INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, 
+	TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole,TeamId,CreatedOn)
+    VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, 
+	@TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole,@TeamId, GETDATE());
 	
 	SET @ProjectId = SCOPE_IDENTITY();
 

@@ -258,6 +258,44 @@ public class PoliciesController : ControllerBase
         }
     }
 
+    [HttpPost("DASChemistChangeAuthority")]
+    public IActionResult DASChemistChangeAuthority([FromBody] DASChemistChangeAuthority chemistChnagePolicy, string ID)
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).ChemistChangePolicy(chemistChnagePolicy, ID);
+            var response = new
+            {
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_CHEMIST_CHANGE_POLICY_SUCCESS : ConstantMessages.CREATE_CHEMIST_CHANGE_POLICY_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+
+    [HttpPost("EmailIntimationPolicy")]
+    public IActionResult EmailIntimationPolicy([FromBody] EmailIntimationPolicy emailIntimationPolicy, string ID)
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).EmailIntimationPolicy(emailIntimationPolicy, ID);
+            var response = new
+            {
+                Result = result,
+                Message = result ? ConstantMessages.CREATE_EMAIL_INTIMATION_POLICY_SUCCESS : ConstantMessages.CREATE_EMAIL_INTIMATION_POLICY_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+
     #region Annual Budget Team
     [HttpGet("GetAnnualBudget")]
     public IActionResult GetAnnualBudget(string FiscalYear)

@@ -2,14 +2,14 @@
 {
     public enum enProjectStatus
     {
-        PendingAtSM = 1,
-        PendingAtDSM = 2,
+        PendingAtDSM = 1,
+        PendingAtSM = 2,
         PendingAtPM = 4,
         PendingAtBUH = 5,
         PendingAtTH = 6,
         PendingAtTD = 7,
-        RejectBySM = 8,
-        RejectByDSM = 9,
+        RejectByDSM = 8,
+        RejectBySM = 9,
         RejectByPM = 10,
         RejectByBUH = 11,
         RejectByTH = 12,
@@ -139,7 +139,8 @@
         ApprovalAuthority = 9,
         Metrics = 10 , 
         AnnualBudgets = 11 ,
-        ProjectCreationPolicy = 12
+        ProjectCreationPolicy = 12,
+        ChemistChangePolicy = 13
     }
 
     public enum enDAS_DD_DoctorRefusal
@@ -234,6 +235,23 @@
         DASUnderPerforming = 5
     }
 
+
+    public enum enModules
+    {
+        Projects = 1,
+        DAS = 2,
+        ConsentForm = 3, 
+        ProofOfReceipt = 4,
+        UnderperformingDAS = 5
+    }
+
+    public enum enCountStatusListing
+    {
+        RequestAtMyEnd = 1,
+        RequestInTerritory = 2,
+        RequestApproved = 3,
+        RequestTBD = 4,
+    }
 
 
 

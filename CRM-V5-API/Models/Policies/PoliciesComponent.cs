@@ -440,6 +440,40 @@ namespace CRM_V5_API.Models.Policies
             }
         }
 
+        public bool ChemistChangePolicy(DASChemistChangeAuthority chemistChnagePolicy, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<DASChemistChangeAuthority>(chemistChnagePolicy);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ChemistChangePolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+        public bool EmailIntimationPolicy(EmailIntimationPolicy emailIntimationPolicy, string ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
+                string SettingJson = GenericListCovertToJson<EmailIntimationPolicy>(emailIntimationPolicy);
+
+                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
 
 
     }
@@ -533,6 +567,14 @@ namespace CRM_V5_API.Models.Policies
         public string Role { get; set; }
     }
 
+    public class DASChemistChangeAuthority
+    {
+        public string Role { get; set; }
+        public string Intimiation { get; set; }
+        public bool IsCreateDAS { get; set; }
+        public string Email { get; set; }
+    }
+
     #region Annual Budget
 
     public class AnnualBudgetResponse
@@ -556,5 +598,36 @@ namespace CRM_V5_API.Models.Policies
         public string LastSavedBy { get; set; }
         public DateTime LastSavedOn { get; set; }
     }
+
+    public class EmailIntimationPolicy
+    {
+        public ProjectAndDas projectAndDAS { get; set; }
+        public string UnderperformingReviews { get; set; }
+        public ConsentAndProofOfReceipt ConsentFormAndPOR { get; set; }
+        public DasVerification DASVerificationSummary { get; set; }
+    }
+    public class ProjectAndDas
+    {
+        public string Role { get; set; }
+        public bool IsRequestRejected { get; set; }
+        public bool IsClosed { get; set; }
+        public List<Employee> Employees { get; set; }
+    }
+    public class ConsentAndProofOfReceipt
+    {
+        public int Days { get; set; }
+        public string Roles { get; set; }
+        public string DoctorRefused { get; set; }
+        public string ConsentPORUploadIntimation { get; set; }
+    }
+    public class DasVerification
+    {
+        public string Role { get; set; }
+        public string Email { get; set; }
+        public DateTime IntimationTime { get; set; }
+    }
+
+
+
     #endregion
 }
