@@ -102,6 +102,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritoriesBrickModel TeamTerritories = new TeamTerritoriesBrickModel();
                     TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                    TeamTerritories.DistrictName = Convert.ToString(Territories.Rows[i]["DistrictName"]);
                     TeamTerritories.TerritoryID = Convert.ToString(Territories.Rows[i]["TerritoryID"]);
                     TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
                     TeamTerritories.BrickId = Convert.ToString(Territories.Rows[i]["BrickId"]);
@@ -123,6 +124,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.BSID = Convert.ToInt32(Territories.Rows[i]["BSID"]);
                     TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
                     TeamTerritories.TotalShare = Convert.ToString(Territories.Rows[i]["TotalShare"]);
+                    TeamTerritories.SelfTerritory = Convert.ToString(Territories.Rows[i]["SelfTerritory"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -223,6 +225,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("EntUserEmpName", typeof(string));
             dataTable.Columns.Add("ApprovalLevel", typeof(int));
 
+            dataTable.Columns.Add("SelfTerritory", typeof(string));
 
 
 
@@ -261,6 +264,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["UserRole"] = UserRole;
                 row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
                 row["Approvallevel"] = Convert.ToInt16(TeamDistrictTerritory.Approvallevel);
+
+                row["SelfTerritory"] = TeamDistrictTerritory.SelfTerritory;
+
                 dataTable.Rows.Add(row);
 
             }
