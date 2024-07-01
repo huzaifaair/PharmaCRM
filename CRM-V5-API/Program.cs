@@ -30,6 +30,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Correctly configure the log path
 var logPath = Path.Combine(AppContext.BaseDirectory, builder.Configuration.GetSection("CorsSettings:LogPath").Value);
+if (string.IsNullOrEmpty(logPath))
+{
+    throw new ArgumentNullException("CorsSettings:LogPath", "Log path cannot be null or empty.");
+}
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Debug()
@@ -45,13 +49,6 @@ builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
 
 
-//var logger = new LoggerConfiguration()
-//  .ReadFrom.Configuration(builder.Configuration)
-//  .Enrich.FromLogContext()
-//  .CreateLogger();
-
-//builder.Logging.ClearProviders();
-//builder.Logging.AddSerilog(logger);
 
 // Read CORS settings from configuration
 var corsSettings = builder.Configuration.GetSection("CorsSettings");
