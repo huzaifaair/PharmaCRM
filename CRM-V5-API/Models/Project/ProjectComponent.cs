@@ -822,7 +822,7 @@ namespace CRM_V5_API.Models.Project
             return projectDetails;
         }
 
-        public static List<int> GetStatusIdByRole(string role)
+        public static List<int> GetAcceptStatusIdByRole(string role)
         {
             role = role.ToLower();
             List<int> statusIds = new List<int>();
@@ -860,6 +860,53 @@ namespace CRM_V5_API.Models.Project
             else if (role == enApproverAuthority.td.ToString().ToLower())
             {
                 statusIds.Add((int)enProjectStatus.Approved);
+            }
+            return statusIds;
+        }
+
+        public static List<int> GetRejectStatusIdByRole(string role)
+        {
+            role = role.ToLower();
+            List<int> statusIds = new List<int>();
+
+            if (role == enApproverAuthority.dsm.ToString().ToLower())
+            {
+                statusIds.Add((int)enProjectStatus.RejectByDSM);
+                statusIds.Add((int)enProjectStatus.RejectBySM);
+                statusIds.Add((int)enProjectStatus.RejectByPM);
+                statusIds.Add((int)enProjectStatus.RejectByBUH);
+                statusIds.Add((int)enProjectStatus.RejectByTH);
+                statusIds.Add((int)enProjectStatus.RejectByTD);
+            }
+            else if (role == enApproverAuthority.sm.ToString().ToLower())
+            {
+                statusIds.Add((int)enProjectStatus.RejectBySM);
+                statusIds.Add((int)enProjectStatus.RejectByPM);
+                statusIds.Add((int)enProjectStatus.RejectByBUH);
+                statusIds.Add((int)enProjectStatus.RejectByTH);
+                statusIds.Add((int)enProjectStatus.RejectByTD);
+            }
+            else if (role == enApproverAuthority.pm.ToString().ToLower())
+            {
+                statusIds.Add((int)enProjectStatus.RejectByPM);
+                statusIds.Add((int)enProjectStatus.RejectByBUH);
+                statusIds.Add((int)enProjectStatus.RejectByTH);
+                statusIds.Add((int)enProjectStatus.RejectByTD);
+            }
+            else if (role == enApproverAuthority.buh.ToString().ToLower())
+            {
+                statusIds.Add((int)enProjectStatus.RejectByBUH);
+                statusIds.Add((int)enProjectStatus.RejectByTH);
+                statusIds.Add((int)enProjectStatus.RejectByTD);
+            }
+            else if (role == enApproverAuthority.th.ToString().ToLower())
+            {
+                statusIds.Add((int)enProjectStatus.RejectByTH);
+                statusIds.Add((int)enProjectStatus.RejectByTD);
+            }
+            else if (role == enApproverAuthority.td.ToString().ToLower())
+            {
+                statusIds.Add((int)enProjectStatus.RejectByTD);
             }
             return statusIds;
         }

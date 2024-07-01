@@ -779,6 +779,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Active { get; set; }
             public string? Status { get; set; }
 
+            public string? SelfTerritory { get; set; }
 
 
         }
@@ -787,6 +788,7 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             public string? Compcode { get; set; }
             public string? Teamid { get; set; }
+            public string? DistrictName { get; set; }
             public string? TerritoryID { get; set; }
             public string? TerritoryName { get; set; }
             public string? BrickId { get; set; }
@@ -832,6 +834,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Status { get; set; }
 
             public string? TotalShare { get; set; }
+            public string? SelfTerritory { get; set; }
         }
 
 

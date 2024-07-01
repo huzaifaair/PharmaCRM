@@ -24,6 +24,7 @@ using CRM_V5_API.Service;
 using CRM_V5_API.Models;
 using System.Security.Claims;
 using CRM_V5_API.Claims;
+using CRM_V5_API.ExceptionHandler;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -40,8 +41,6 @@ namespace CRM_V5_API.Controllers.Security
 
         //private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ITokenService _tokenService;
-
-
         public SecurityController(IConfiguration configuration, ValidateAntiForgeryTokenFilter validateAntiForgeryTokenFilter,
             IAntiforgery antiforgery, ITokenService tokenService)
         {
@@ -49,7 +48,7 @@ namespace CRM_V5_API.Controllers.Security
             _validateAntiForgeryTokenFilter = validateAntiForgeryTokenFilter;
             _antiforgery = antiforgery;
             _tokenService = tokenService;
-
+         
 
 
         }
@@ -1114,26 +1113,48 @@ namespace CRM_V5_API.Controllers.Security
         [HttpPost("DASMobileLogin")]
         public IActionResult DASMobileLogin([FromBody] Users user)
         {
+            LogHelper.Info("In DASMobileLogin");
             LoginComponent connectivity = new LoginComponent(_configuration);
             string message = string.Empty;
             IActionResult response = Unauthorized();
-            var userData_ = connectivity.AuthenticateUserForMobileLogin(user.Username, user.Password);
 
-            if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
+            // Convert username to lowercase to handle case-insensitivity
+            string usernameLower = user.Username.ToLower();
+
+            LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
+            var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
+            LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
+            try
             {
-                userData_.Designation = connectivity.GetRole(userData_.Designation);
-                var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId);
+                LogHelper.Info("In try block of DASMobileLogin");
+                LogHelper.Info("UserName : " + userData_.UserName);
+                LogHelper.Info("Password : " + userData_.Password);
 
-                response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS });
+                if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
+                {
+                    LogHelper.Info("In If condition when userData_ is not null");
+                    userData_.Designation = connectivity.GetRole(userData_.Designation);
+                    LogHelper.Info("Designation : " + userData_.Designation);
+                    var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId);
+                    LogHelper.Info("JWT Token :  " + token);
+                    response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS });
+                    LogHelper.Info("Login Successfully");
+                    return response;
+                }
+                else
+                {
+                    response = BadRequest(new { message = userData_.ErrorMessage });
+                    return response;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
+                response = StatusCode(500, new { message = "An error occurred while processing your request." });
                 return response;
             }
-            else
-            {
-                response = BadRequest(new { message = userData_.ErrorMessage });
-                return response;
-            }
-
         }
+
 
         [Service.Authorize]
         [HttpPost("RefreshTokenAPI")]
@@ -1158,12 +1179,12 @@ namespace CRM_V5_API.Controllers.Security
         public IActionResult LogOut(string udid)
         {
             LoginComponent connectivity = new LoginComponent(_configuration);
-            
+
             if (string.IsNullOrEmpty(udid))
             {
                 return BadRequest(new { message = "Invalid UDID" });
             }
-            connectivity.DeleteLogoutSession(udid);      
+            connectivity.DeleteLogoutSession(udid);
             return Ok(new { message = "Logout Successfully" });
         }
 
