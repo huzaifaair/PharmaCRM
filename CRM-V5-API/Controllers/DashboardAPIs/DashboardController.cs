@@ -48,9 +48,43 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
         }
 
 
+        [Service.Authorize]
+        [HttpGet("openDas")]
+        public IActionResult openDas()
+        {
+            var component = new DashboardComponent(_configuration);
+            var userData = _tokenService.GetUserData();
+            int EmpId = userData.EmployeeId;
+            var openDas = component.GetOpenDasDetails(EmpId);
+            return Ok(new
+            {
+                openDas = openDas,
+            });
+        }
 
-       
-
+        [Service.Authorize]
+        [HttpGet("GetCount")]
+        public IActionResult GetCount(int modules, int type)
+        {
+            var component = new DashboardComponent(_configuration);
+            var userData = _tokenService.GetUserData();
+            int status = ProjectComponent.GetProjectStatusIdByPolicy(userData.UserRole);
+            int teamId = userData.TeamId;
+            List<int> ids = new List<int>();
+            if (type == (int)enCountStatusListing.RequestApproved)
+            {
+                ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);
+            }
+            else if(type == (int)enCountStatusListing.RequestTBD)
+            {
+                ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
+            }
+            var count = component.GetCountsByModule(modules, type, status, teamId, ids);
+            return Ok(new
+            {
+                count = count
+            });
+        }
 
     }
 }
