@@ -4,6 +4,10 @@ using static CRM_V5_API.Controllers.Security.SecurityController;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using Pipelines.Sockets.Unofficial.Arenas;
+using CRM_V5_API.Helper;
+using CRM_V5_API.Models.Product;
+using static CRM_V5_API.Models.Reports.ReportsComponent;
 
 namespace CRM_V5_API.Models.Reports
 {
@@ -22,7 +26,62 @@ namespace CRM_V5_API.Models.Reports
             _logger = logger;
         }
 
-        public async Task<List<IndividualDASReportResponse>> IndividualDASReports(IndividualDASReportRequest reportRequest)
+        public List<IndividualDASReportResponse> GetDASReports(IndividualDASReportRequest reportRequest)
+        {
+            try
+            {
+                List<IndividualDASReportResponse> individualDAS = new List<IndividualDASReportResponse>();
+                string _sp = "DD_SP_GetDASReports";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        con.Open();
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                IndividualDASReportResponse model = new IndividualDASReportResponse();
+                                model.DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0;
+                                model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
+                                model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
+                                model.Team = reader["Team"].ToString();
+                                model.CustomerName = reader["CustomerName"].ToString();
+                                model.CreatedBy = reader["CreatedBy"].ToString();
+                                model.SPO = reader["SPO"].ToString();
+                                model.Territory = reader[name: "Territory"].ToString();
+                                model.City = reader["City"].ToString();
+                                model.Region = reader["Region"].ToString();
+                                model.District = reader["District"].ToString();
+                                model.DasApprovedDate = reader["DasApprovedDate"] != DBNull.Value ? (DateTime?)reader["DasApprovedDate"] : null;
+                                model.TrackingStartedFrom = reader["TrackingStartedFrom"].ToString();
+                                model.DasDuration = reader["DasDuration"] != DBNull.Value ? (decimal)reader["DasDuration"] : 0;
+                                model.Honorarium = reader["Honorarium"] != DBNull.Value ? (decimal)reader["Honorarium"] : 0;
+                                model.IsSingleTeam = reader["IsSingleTeam"] != DBNull.Value ? (bool)reader["IsSingleTeam"] : false;
+                                model.PlannedBusiness = reader["PlannedBusiness"] != DBNull.Value ? (decimal)reader["PlannedBusiness"] : 0;
+                                model.HonorariumRatio = reader["HonorariumRatio"] != DBNull.Value ? (decimal)reader["HonorariumRatio"] : 0;
+                                model.TrackingRequestDate = reader["TrackingRequestDate"] != DBNull.Value ? (DateTime?)reader["TrackingRequestDate"] : null;
+                                model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
+                                model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
+                                individualDAS.Add(model);
+                            }
+                        }
+                    }
+                }
+                return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports in Reports Component" + ex.Message);
+                return null;
+            }
+        }
+
+
+        public List<IndividualDASReportResponse> IndividualDASReports(int DASId)
         {
             try
             {
@@ -33,10 +92,11 @@ namespace CRM_V5_API.Models.Reports
                     using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        await con.OpenAsync();
-                        await cmd.ExecuteNonQueryAsync();
+                        con.Open();
+                        cmd.Parameters.AddWithValue("@DASId", DASId);
+                        cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                        using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
@@ -45,6 +105,7 @@ namespace CRM_V5_API.Models.Reports
                                 model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
                                 model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
                                 model.Team = reader["Team"].ToString();
+                                model.TeamId = reader["TeamId"].ToString();
                                 model.CustomerName = reader["CustomerName"].ToString();
                                 model.CreatedBy = reader["CreatedBy"].ToString();
                                 model.SPO = reader["SPO"].ToString();
@@ -72,23 +133,21 @@ namespace CRM_V5_API.Models.Reports
 
                     model.TeamDetails = getTeams(model.ProjectId);
                     model.ChemistDetails = getMedical(model.ProjectId);
-                    model.ProductDetailsCombined = getMatricsValue(model.ProjectId); //getMatricsValue(model.ProjectId);
-                    model.ProductDetailsIndividual = InitializeDummyDataIndividual();
-                    model.PastSales = InitializeDummyDataPastSales();
+                    model.ProductDetailsCombined = getMatricsValue(model.ProjectId);
+                    model.ProductDetailsIndividual = ProductDataIndividual(model.ProjectId);
+                    model.PastSales = GetPastSales(Convert.ToInt16(model.TeamId)); //InitializeDummyDataPastSales();
                     model.monthSummary = new Monthsummany
                     {
-                        Month1 = model.PastSales.Sum(p => p.Month1),
-                        Month2 = model.PastSales.Sum(p => p.Month2),
-                        Month3 = model.PastSales.Sum(p => p.Month3),
-                        Month4 = model.PastSales.Sum(p => p.Month4),
-                        Month5 = model.PastSales.Sum(p => p.Month5),
-                        Month6 = model.PastSales.Sum(p => p.Month6),
-                        Total = model.PastSales.Sum(p => p.Total),
+                        Month1 = model.PastSales.Sales.Sum(p => p.Month1),
+                        Month2 = model.PastSales.Sales.Sum(p => p.Month2),
+                        Month3 = model.PastSales.Sales.Sum(p => p.Month3),
+                        Month4 = model.PastSales.Sales.Sum(p => p.Month4),
+                        Month5 = model.PastSales.Sales.Sum(p => p.Month5),
+                        Month6 = model.PastSales.Sales.Sum(p => p.Month6),
+                        Total = model.PastSales.Sales.Sum(p => p.Total),
                     };
                 }
                 return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
-
-
             }
             catch (Exception ex)
             {
@@ -177,30 +236,163 @@ namespace CRM_V5_API.Models.Reports
             }
         }
 
-        public static List<ProductDetails> InitializeDummyDataIndividual()
-        {
-            var dummyData = new List<ProductDetails>
-        {
-            new ProductDetails {  Product= "Product A", ActualValue = "50", PlannedValue = "50" },
-            new ProductDetails {  Product= "Product A", ActualValue = "60", PlannedValue = "50" },
-            new ProductDetails {  Product= "Product B", ActualValue = "47", PlannedValue = "50" },
-            new ProductDetails {  Product= "Product B", ActualValue = "58", PlannedValue = "50" },
-            new ProductDetails { Product= "Product B", ActualValue = "9", PlannedValue = "50" }
-        };
 
-            return dummyData;
+        public List<ProductsList> GetProjectProducts(int projectId) 
+        {
+
+            try
+            {
+                List<ProductsList> productList = new List<ProductsList>();
+
+                string _sp = "DAS_DD_ProductsDetailsForReport";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                        con.Open();
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                ProductsList model = new ProductsList();
+                                model.ProductId = reader["ProductID"].ToString();
+                                model.ProductName = reader["Product"].ToString();
+                                productList.Add(model);
+                            }
+                        }
+                    }
+                }
+                return productList;
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports: GetProjectProducts in Reports Component" + ex.Message);
+                return null;
+            }
+        }
+        public List<ProductsList> ProductDataIndividual(int projectId)
+        {
+            try
+            {
+                var products = GetProjectProducts(projectId);
+                List<ProductsList> matrics = new List<ProductsList>();
+                foreach (var item in products)
+                {
+                    string _sp = "DD_SP_GetProductIndividualValues";
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandTimeout = 0;
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.AddWithValue("@ProductId", item.ProductId);
+
+                            con.Open();
+
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                ProductsList model = new ProductsList
+                                {
+                                    ProductId = item.ProductId,
+                                    ProductName = item.ProductName,
+                                    Actual = new List<string>(),
+                                    Planned = new List<string>(),
+                                    MonthYear = new List<string>()
+                                };
+
+                                while (reader.Read())
+                                {
+                                    string actual = reader["ActualUnits"].ToString();
+                                    string planned = reader["PlannedUnits"].ToString();
+                                    string monthYear = reader["InvoiceMonth"].ToString();
+
+                                    model.Actual.Add(actual);
+                                    model.Planned.Add(planned);
+                                    model.MonthYear.Add(monthYear);
+                                }
+
+                                matrics.Add(model);
+                            }
+                        }
+                    }
+                }
+
+                return matrics;
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports: getMedical in Reports Component" + ex.Message);
+                return null;
+            }
         }
 
-        public static List<ProductPastSales> InitializeDummyDataPastSales()
+        public ProductsMonthsSummary GetPastSales(int teamId) 
         {
-            var dummyData = new List<ProductPastSales>
-        {
-            new ProductPastSales {  Product= "Product A", Month1 = 2, Month2 = 3,Month3 = 5, Month4 = 15,Month5 = 10,Month6 = 15, Total = 50 },
-            new ProductPastSales {  Product= "Product B", Month1 = 2, Month2 = 8,Month3 = 10, Month4 = 15,Month5 = 10,Month6 = 15, Total = 60  }
-        };
 
-            return dummyData;
-        }
+            try
+            {
+                ProductsMonthsSummary response = new ProductsMonthsSummary();
+                List<ProductData> data = new List<ProductData>();
+                string _sp = "DD_SP_GetTeamProductSales";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@TeamID", teamId);
+                        con.Open();
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                ProductData model = new ProductData();
+                                model.ProductID = reader["ProductID"].ToString();
+                                model.ProductName = reader["ProductName"].ToString();
+                                model.MonthYear = reader["month_year"].ToString();
+                                model.TotalUnits = (decimal)reader["total_units"];
+                                data.Add(model);
+                            }
+                        }
+                    }
+                }
+                var distinctMonths = data.Select(d => d.MonthYear).Distinct().ToList();
+
+                // Group by ProductName
+                var groupedData = data.GroupBy(d => d.ProductName)
+                                    .Select(group => new ProductPastSales
+                                    {
+                                        Product = group.Key,
+                                        Month1 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[0])?.TotalUnits ?? 0,
+                                        Month2 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[1])?.TotalUnits ?? 0,
+                                        Month3 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[2])?.TotalUnits ?? 0,
+                                        Month4 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[3])?.TotalUnits ?? 0,
+                                        Month5 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[4])?.TotalUnits ?? 0,
+                                        //Month6 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[5])?.TotalUnits ?? 0,
+                                        Total = group.Sum(g => g.TotalUnits)
+                                    })
+                                    .ToList();
+                response.Months = distinctMonths;
+                response.Sales = groupedData;
+                return response;
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports: getMedical in Reports Component" + ex.Message);
+                return null;
+            }
+        
+        } 
         public List<Matrics> getMatricsValue(int projectId)
         {
             try
@@ -242,7 +434,39 @@ namespace CRM_V5_API.Models.Reports
             }
         }
 
-        #region Models
+
+
+        public async Task<List<ConsolidatedDASResponse>> ConsolidatedDasAsanalysisReport(ConsolidatedDASRequest reportRequest)
+        {
+            List<ConsolidatedDASResponse> DAS = new List<ConsolidatedDASResponse>();
+            try
+            {
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+            return DAS;
+        }
+
+        public async Task<List<DoctorwiseDASResponse>> DoctorwiseDASReport(DoctorwiseDASRequest reportRequest)
+        {
+            List<DoctorwiseDASResponse> DAS = new List<DoctorwiseDASResponse>();
+            try
+            {
+
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+            return DAS;
+
+        }
+        
+        #region Models report 1 (a-b)
         public class IndividualDASReportRequest
         {
             public DateTime? TrackingStartDate { get; set; } = null;
@@ -261,7 +485,6 @@ namespace CRM_V5_API.Models.Reports
             public string HonorariumAmount { get; set; } = null;
             public string Amount { get; set; } = null;
         }
-
         public class ChemistDetails {
             public string Brick { get; set; }
             public string MedicalStore { get; set; }
@@ -275,8 +498,6 @@ namespace CRM_V5_API.Models.Reports
             public string Territory { get; set; }
             public string CurrentSPO { get; set; }
         }
-
-
         public class Matrics {
             public string DurationInMonths { get; set; }
             public string InvoiceMonth { get; set; }
@@ -285,39 +506,59 @@ namespace CRM_V5_API.Models.Reports
             public string PlannedValue { get; set; }
 
         }
+
+        public class ProductsList
+        {
+            public string ProductId { get; set; }
+            public string ProductName { get; set; }
+            public List<string> Actual { get; set; }
+            public List<string> Planned { get; set; }
+            public List<string> MonthYear { get; set; }
+
+
+        }
         public class ProductDetails
         {
-            public string Product { get; set; }
+            public string DurationInMonths { get; set; }
+            public string InvoiceMonth { get; set; }
+            public string InvoiceYear { get; set; }
             public string ActualValue { get; set; }
             public string PlannedValue { get; set; }
+
+        }
+        public class ProductsMonthsSummary { 
+        
+            public List<string> Months { get; set; }
+            public List<ProductPastSales> Sales { get; set; }
 
         }
         public class ProductPastSales
         {
             public string Product { get; set; }
-            public int Month1 { get; set; }
-            public int Month2 { get; set; }
-            public int Month3 { get; set; }
-            public int Month4 { get; set; }
-            public int Month5 { get; set; }
-            public int Month6 { get; set; }
-            public int Total { get; set; }
+            public decimal Month1 { get; set; }
+            public decimal Month2 { get; set; }
+            public decimal Month3 { get; set; }
+            public decimal Month4 { get; set; }
+            public decimal Month5 { get; set; }
+            public decimal Month6 { get; set; }
+            public decimal Total { get; set; }
 
         }
         public class Monthsummany {
-            public int Month1 { get; set; }
-            public int Month2 { get; set; }
-            public int Month3 { get; set; }
-            public int Month4 { get; set; }
-            public int Month5 { get; set; }
-            public int Month6 { get; set; }
-            public int Total { get; set; }
+            public decimal Month1 { get; set; }
+            public decimal Month2 { get; set; }
+            public decimal Month3 { get; set; }
+            public decimal Month4 { get; set; }
+            public decimal Month5 { get; set; }
+            public decimal Month6 { get; set; }
+            public decimal Total { get; set; }
         }
         public class IndividualDASReportResponse
         {
             public int DASId { get; set; }
             public int ProjectId { get; set; }
             public bool IsDasClosed { get; set; }
+            public string TeamId { get; set; }
             public string Team { get; set; }
             public string CustomerName { get; set; }
             public string CreatedBy { get; set; }
@@ -339,11 +580,195 @@ namespace CRM_V5_API.Models.Reports
             public List<TeamDetails> TeamDetails { get; set; }
             public List<ChemistDetails> ChemistDetails { get; set; }
             public List<Matrics> ProductDetailsCombined { get; set; }
-            public List<ProductDetails> ProductDetailsIndividual { get; set; }
-            public List<ProductPastSales> PastSales { get; set; }
+            public List<ProductsList> ProductDetailsIndividual { get; set; }
+            public ProductsMonthsSummary PastSales { get; set; }
             public Monthsummany monthSummary { get; set; }
 
         }
+
+        public class ProductData
+        {
+            public string ProductID { get; set; }
+            public string ProductName { get; set; }
+            public string MonthYear { get; set; }
+            public decimal TotalUnits { get; set; }
+        }
         #endregion
+
+        #region Models report 2
+        public class ConsolidatedDASRequest {
+            public DateTime? TrackingStartDate { get; set; } = null;
+            public DateTime? TrackingEndDate { get; set; } = null;
+            public List<int> TeamId { get; set; } = null;
+            public string Region { get; set; } = null;
+            public string District { get; set; } = null;
+            public string TerritoryId { get; set; } = null;
+            public List<int> ProductIds { get; set; } = null;
+            public string DASType { get; set; } = null;
+            public string DASDuration { get; set; } = null;
+            public string Doctor { get; set; } = null;
+            public string HonorariumAmount { get; set; } = null;
+            public string Amount { get; set; } = null;
+        }
+
+        public class ConsolidatedDASResponse {
+            public int TotalDas { get; set; } = 0;
+            public int CompletedDasCount { get; set; } = 0;
+            public DateTime CompletedDasDate { get; set; }
+            public int RunningDasCount { get; set; } = 0;
+            public CompletedDAS CompletedDASReport { get; set; }
+            public RunningDAS RunningDASReport { get; set; }
+            public ReturnPerRupee ReturnPerRupeeReport { get; set; }
+            public TotalSale TotalSaleReport { get; set; }
+            public int TotalSales { get; set; }
+            public int SalesViaDAS { get; set; }
+            public int TotalHonorariumValue { get; set; }
+            public int HonorariumSales { get; set; } //in percentage
+            public int DASSalesOrTotalSales { get; set; } //in percentage
+            public int TotalProductsCount { get; set; }
+            public List<ProductSummary> TopTenProducts { get; set; }
+            public DASPerformanceSummary TopPerformingRunningDAS { get; set; } 
+            public DASPerformanceSummary LeastPerformingCompletedDAS { get; set; }
+            public DASDrilldownSummary Summary { get; set; }
+
+        }
+
+        public class CompletedDAS {
+            public int CriteriaForSuccessfullDAS { get; set; } = 0; 
+            public int Failed { get; set; } = 0;
+            public int Successfull { get; set; } = 0;
+        }
+        public class RunningDAS {
+            public int OnTrack { get; set; } = 0;
+            public int OffTrack { get; set; } = 0;
+        }
+        public class ReturnPerRupee
+        {
+            public int CY { get; set; } = 0;
+            public int LY { get; set; } = 0;
+        }
+        public class TotalSale
+        {
+            public int TotalSales { get; set; } = 0;
+            public int DASSales { get; set; } = 0;
+        }
+        public class DASPerformanceSummary 
+        {
+            public int DASId { get; set; }
+            public string Team { get; set; }
+            public string Region { get; set; }
+            public string Doctor { get; set; }
+            public string Speciality { get; set; }
+            public decimal SalesTarget { get; set; }
+            public decimal ActualSales { get; set; }
+            public decimal TargetAchieved { get; set; }
+            public int DurationPassed { get; set; }
+            public int DurationPassedPercentage { get; set; }
+            public int DurationRemaining { get; set; }
+            public int DurationRemainingPercentage { get; set; }
+        }
+        public class DASDrilldownSummary 
+        {
+            public int DASId { get; set; }
+            public string CreatedBy { get; set; }
+            public string Team { get; set; }
+            public string Region { get; set; }
+            public string District { get; set; }
+            public string Territory { get; set; }
+            public string Doctor { get; set; }
+            public string Speciality { get; set; }
+            public decimal Honorarium { get; set; }
+            public decimal DasDuration { get; set; }
+            public decimal SalesTarget { get; set; }
+            public decimal ActualSales { get; set; }
+            public int TargetAchievedPercentage { get; set; }
+            public decimal? DurationPassed { get; set; }
+            public decimal? DurationPassedPercentage { get; set; }
+            public decimal? TimeLeft { get; set; }
+            public string DASStatus { get; set; }
+            public string DASProgress { get; set; }
+            public string DASOutcome { get; set; }
+        }
+        public class ProductSummary 
+        { 
+            public string Product {  get; set; }
+            public string Success {  get; set; }
+            public string Failed {  get; set; }
+        
+        }
+        #endregion
+
+        #region Models report 3
+        public class DoctorwiseDASRequest {
+            public string Doctor { get; set; } = string.Empty;
+            public string DASStatus { get; set; } = string.Empty;
+            public string DASProgress { get; set; } = string.Empty;
+            public string DASOutcome { get; set; } = string.Empty;
+            public string HonorariumAmount { get; set; } = string.Empty;
+            public string Amount { get; set; } = string.Empty;
+            public DateTime? TrackingStartDate { get; set; } = null;
+            public DateTime? TrackingEndDate { get; set; } = null;
+            public List<int> TeamId { get; set; } = null;
+            public string Region { get; set; } = string.Empty;
+            public string District { get; set; } = string.Empty;
+            public string TerritoryId { get; set; } = string.Empty;
+            public List<int> ProductIds { get; set; } = null;
+        }
+
+        public class DoctorwiseDASResponse
+        {
+            public string DoctorID { get; set; } = string.Empty;
+            public string DoctorName { get; set; } = string.Empty;
+            public string Speciality { get; set; } = string.Empty;
+            public string Class { get; set; } = string.Empty;
+            public DateTime DateStart { get; set; }//date range
+            public DateTime DateEnd { get; set; } //date range
+            public DateTime EnlistedDate { get; set; }
+            public string LastDAS { get; set; } = string.Empty;
+            public string LastDASCompletion { get; set; } = string.Empty;
+            public string LastDASType { get; set; } = string.Empty;
+            public string LastDASTeam { get; set; } = string.Empty;
+            public DASDrilldownSummary summary { get; set; }
+            public BusinessMatrics Running { get; set; }
+            public BusinessMatrics Completed { get; set; }
+
+        }
+
+        public class BusinessMatrics 
+        {
+         public int TotalDAS { get; set; }
+         public int PlannedBusiness { get; set; }
+         public int BusinessReceived { get; set; }
+         public DateTime BusinessReceivedToDate { get; set; }
+         public int TotalHonorarium { get; set; }
+         public int HonorariumRatio { get; set; }
+         public int TargetAchievent { get; set; }
+         public int IsSuccessfull { get; set; }
+         public List<PlannedVsActual> plannedVsActualBusiness { get; set; }
+         public List<TeamwiseHonorarium> TeamwiseHonorarium { get; set; }
+         public List<TeamwiseBusiness> TeamwiseBusiness { get; set; }
+        }
+
+        public class PlannedVsActual
+        {
+            public int Planned { get; set; }
+            public int PlannedPercentage { get; set; }
+            public int Actual { get; set; }
+        }
+
+        public class TeamwiseHonorarium
+        {
+            public int Team { get; set; }
+            public int Amount { get; set; }
+            public int PlannedPercentage { get; set; }
+        }
+        public class TeamwiseBusiness
+        {
+            public int Team { get; set; }
+            public int Amount { get; set; }
+            public int PlannedPercentage { get; set; }
+        }
+        #endregion
+
     }
 }
