@@ -21,6 +21,8 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using System.Text.Json;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
+using Microsoft.AspNetCore.Http;
+using System.Globalization;
 
 
 
@@ -1174,7 +1176,7 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@AcademicSpeciality", academicServices.AcademicSpeciality);
 
                     academicServices.PlannedExecutionDate = academicServices.Month + "-" + academicServices.Year;
-                    cmd.Parameters.AddWithValue("@PlannedExecutionDate", academicServices.PlannedExecutionDate);
+                    cmd.Parameters.AddWithValue("@PlannedExecutionDate", DateTime.ParseExact(academicServices.PlannedExecutionDate, "MMM-yyyy", CultureInfo.InvariantCulture));
 
                     cmd.Parameters.AddWithValue("@Honorarium", academicServices.HonorariumAmount);
                     cmd.Parameters.AddWithValue("@NoofMonths", academicServices.noOfMonths);
