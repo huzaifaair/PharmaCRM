@@ -29,5 +29,57 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
+        public static DataTable GetPM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DSGeneral = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetPM";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@LoginUserid", LoginUserid),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                GeneralStoredProc.Execute(DSGeneral, "GetPM");
+                if (DSGeneral.Tables.Count > 0)
+                {
+                    return DSGeneral.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+
+        public class BTeamPMModel
+        {
+            public string? CompCode { get; set; }
+            public string? EmpCode { get; set; }
+            public string? EmpName { get; set; }
+            public string? EmpRole { get; set; }
+
+
+
+        }
+
+
+        public class TargetModel
+        {
+            public string? CompCode { get; set; }
+            public string? FiscalYearFromDate { get; set; }
+            public string? FiscalYearToDate { get; set; }
+
+        }
+
+
+
     }
+
 }

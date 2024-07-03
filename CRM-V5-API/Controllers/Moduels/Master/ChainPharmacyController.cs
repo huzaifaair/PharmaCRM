@@ -19,6 +19,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
     [Route("api/ChainPharmacy")]
 
     public class ChainPharmacyController : Controller
+        
     {
         public readonly IConfiguration _configuration;
 

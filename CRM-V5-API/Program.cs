@@ -23,13 +23,32 @@ using CRM_V5_API.NotificationService;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var logger = new LoggerConfiguration()
-  .ReadFrom.Configuration(builder.Configuration)
-  .Enrich.FromLogContext()
-  .CreateLogger();
+
+
+
+// Configuring SeriLog for logging 
+
+// Correctly configure the log path
+var logPath = Path.Combine(AppContext.BaseDirectory, builder.Configuration.GetSection("CorsSettings:LogPath").Value);
+if (string.IsNullOrEmpty(logPath))
+{
+    throw new ArgumentNullException("CorsSettings:LogPath", "Log path cannot be null or empty.");
+}
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Debug()
+    .WriteTo.File(
+        path: logPath,
+        rollingInterval: RollingInterval.Day
+     )
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 builder.Logging.ClearProviders();
-builder.Logging.AddSerilog(logger);
+builder.Logging.AddSerilog();
+
+
 
 // Read CORS settings from configuration
 var corsSettings = builder.Configuration.GetSection("CorsSettings");
@@ -65,16 +84,12 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 builder.Services.AddAntiforgery();
 //builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
-
 // Use global registration for the filter
 builder.Services.AddScoped<ValidateAntiForgeryTokenFilter>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 builder.Services.AddScoped<SessionHelper>();
-
-
-
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -141,7 +156,6 @@ FirebaseApp.Create(new AppOptions()
     Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
 });
 
-
 var app = builder.Build();
 
 var swaggerEndpoint = builder.Configuration.GetSection("Swagger:Endpoint").Value;
@@ -168,6 +182,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 app.UseGlobalExceptionHandlerMiddleware();
+
 // Create histogram for measuring the duration of HTTP requests
 var httpRequestDuration = Metrics.CreateHistogram(
     "http_request_duration_seconds",
@@ -262,6 +277,11 @@ app.Use(async (context, next) =>
         processNumThreads.Set(Process.GetCurrentProcess().Threads.Count);
         processVirtualMemory.Set(Process.GetCurrentProcess().VirtualMemorySize64);
         dotnetTotalMemory.Set(GC.GetTotalMemory(false));
+
+        // Log request duration and status code
+        var loggerFactory = context.RequestServices.GetService<ILoggerFactory>();
+        var requestLogger = loggerFactory.CreateLogger("RequestMetrics");
+        requestLogger.LogInformation($"Request to {context.Request.Path} took {elapsedSeconds} seconds and returned status code {context.Response.StatusCode}");
     }
 });
 
