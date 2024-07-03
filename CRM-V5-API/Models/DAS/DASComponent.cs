@@ -60,6 +60,7 @@ namespace CRM_V5_API.Models.DAS
                 {
                     request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
                 }
+                var DasCode = GenerateDASID(request.TeamName, DateTime.Now.Year);
 
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
@@ -109,7 +110,9 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
+                cmd.Parameters.AddWithValue("@DasCode", DasCode);
 
+               
                 SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
                 dasIdParam.Direction = ParameterDirection.Output;
                 cmd.Parameters.Add(dasIdParam);
@@ -132,9 +135,75 @@ namespace CRM_V5_API.Models.DAS
                 var teamName = ProjectComponent.getTeamName(request.TeamId);
                 request.TeamName = teamName;
 
+
+
                 return request;
             }
         }
+
+        public static string GenerateDASID(string teamName, int year)
+        {
+            string lastDasCode = getLastDasCode();
+            int newSequenceNumber = 1;
+
+            if (!string.IsNullOrEmpty(lastDasCode))
+            {
+                string[] parts = lastDasCode.Split('-');
+                if (parts.Length == 3 && int.TryParse(parts[2], out int lastSequenceNumber))
+                {
+                    newSequenceNumber = lastSequenceNumber + 1;
+                }
+            }
+            
+            string dasID = $"{teamName}-{year}-{newSequenceNumber:D4}";
+
+            return dasID;
+        }
+
+        public bool cronJob_CheckAndSkipRequest()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "DD_SP_CronJob_CheckAndSkipRequest";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                try
+                {
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                    return false;
+                }
+            }
+        }
+
+        public static string getLastDasCode()
+        {
+            var DasCode = string.Empty;
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "select top(1) * from das_dd_dasProject order by DASId desc";
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        DasCode = reader.TryGetValue<string>("DASCode");
+                    }
+                }
+            }
+            return DasCode;
+        }
+
 
         public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
         {

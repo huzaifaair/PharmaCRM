@@ -1053,6 +1053,10 @@ namespace CRM_V5_API.Models.Project
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
+                DateTime TrackingDate = DateTime.ParseExact($"{project.AcademicServices.Month}-{project.AcademicServices.Year}", Constants.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
+                TrackingDate = new DateTime(TrackingDate.Year, TrackingDate.Month, 1);
+                string trackingDate = TrackingDate.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+
                 DASComponent dc = new DASComponent(_configuration);
                 string insertProcedure = "DD_SP_InsertProjectForWeb";
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
@@ -1089,6 +1093,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@TeamName", project.TeamName);
                 cmd.Parameters.AddWithValue("@RequestCreatedOn", project.RequestCreatedOn);
                 cmd.Parameters.AddWithValue("@UserRole", UserRole);
+                cmd.Parameters.AddWithValue("@TrackingRequest", trackingDate.ToString());
 
                 SqlParameter projectIdParam = new SqlParameter("@ProjectId", SqlDbType.Int);
                 projectIdParam.Direction = ParameterDirection.Output;
@@ -1158,7 +1163,7 @@ namespace CRM_V5_API.Models.Project
             int dasId = 0;
             con.Open();
             SqlTransaction transaction = con.BeginTransaction();
-
+            var DasCode = DASComponent.GenerateDASID(project.TeamName, DateTime.Now.Year);
             try
             {
                 using (SqlCommand cmd = con.CreateCommand())
@@ -1167,6 +1172,14 @@ namespace CRM_V5_API.Models.Project
 
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandText = "DD_SP_InsertDASProjectForWeb";
+
+                    cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
+                    cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
+
+                    cmd.Parameters.AddWithValue("@DoctorCode", project.CustomerDetail.DoctorCode);
+                    cmd.Parameters.AddWithValue("@Name", project.CustomerDetail.Name);
+                    cmd.Parameters.AddWithValue("@Speciality", project.CustomerDetail.Speciality);
+                    cmd.Parameters.AddWithValue("@City", project.CustomerDetail.City);
 
                     cmd.Parameters.AddWithValue("@AcademicSpeciality", academicServices.AcademicSpeciality);
 
@@ -1182,6 +1195,7 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
 
                     cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
+                    cmd.Parameters.AddWithValue("@DasCode", DasCode);
 
                     SqlParameter dasIdParam = new SqlParameter("@DASId", SqlDbType.Int);
                     dasIdParam.Direction = ParameterDirection.Output;
@@ -1209,8 +1223,6 @@ namespace CRM_V5_API.Models.Project
                         cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                         cmd.Parameters.AddWithValue("@TitleofAccount", beneficiaries.TitleOfAccount);
                     }
-
-
 
                     cmd.ExecuteNonQuery();
 
