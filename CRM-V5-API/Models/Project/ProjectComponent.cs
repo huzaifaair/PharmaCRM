@@ -1156,7 +1156,7 @@ namespace CRM_V5_API.Models.Project
             int dasId = 0;
             con.Open();
             SqlTransaction transaction = con.BeginTransaction();
-
+            var DasCode = DASComponent.GenerateDASID(Convert.ToInt32(project.TeamId), DateTime.Now.Year);
             try
             {
                 using (SqlCommand cmd = con.CreateCommand())
@@ -1165,6 +1165,11 @@ namespace CRM_V5_API.Models.Project
 
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandText = "DD_SP_InsertDASProjectForWeb";
+
+                    cmd.Parameters.AddWithValue("@DoctorCode", project.CustomerDetail.DoctorCode);
+                    cmd.Parameters.AddWithValue("@Name", project.CustomerDetail.Name);
+                    cmd.Parameters.AddWithValue("@Speciality", project.CustomerDetail.Speciality);
+                    cmd.Parameters.AddWithValue("@City", project.CustomerDetail.City);
 
                     cmd.Parameters.AddWithValue("@AcademicSpeciality", academicServices.AcademicSpeciality);
 
@@ -1180,6 +1185,7 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
 
                     cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
+                    cmd.Parameters.AddWithValue("@DasCode", DasCode);
 
                     SqlParameter dasIdParam = new SqlParameter("@DASId", SqlDbType.Int);
                     dasIdParam.Direction = ParameterDirection.Output;
@@ -1207,8 +1213,6 @@ namespace CRM_V5_API.Models.Project
                         cmd.Parameters.AddWithValue("@IBAN", DBNull.Value);
                         cmd.Parameters.AddWithValue("@TitleofAccount", beneficiaries.TitleOfAccount);
                     }
-
-
 
                     cmd.ExecuteNonQuery();
 

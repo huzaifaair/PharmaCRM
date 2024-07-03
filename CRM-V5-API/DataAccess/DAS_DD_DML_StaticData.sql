@@ -352,8 +352,10 @@ VALUES
     ('RejectByPM'),
     ('RejectByBUH'),
     ('RejectByTH'),
-    ('RejectByTD');
+    ('RejectByTD'),
+	('IsSkip');
 GO
+
 
 
 

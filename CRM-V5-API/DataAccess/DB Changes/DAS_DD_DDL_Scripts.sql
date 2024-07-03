@@ -146,12 +146,14 @@ CREATE TABLE DAS_DD_DASVendorQuotation(
 );
 
 END
+
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_AcademicService')
 BEGIN
 CREATE TABLE DAS_DD_AcademicService(
-    Id int primary key,
-    [Description] varchar(20),
-    [ApprovedBy] int,
+    Id INT PRIMARY KEY IDENTITY,
+    [Description] VARCHAR(20),
+    [ApprovedBy] INT,
     [ApprovedOn] DATETIME,
     Code VARCHAR(10)
 );
