@@ -407,18 +407,18 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public decimal getTotalSalesTarget(int projectId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "select SUM(Value) from  DAS_DD_ProjProduct where ProjectId = @ProjectId";
+            string query = "DD_SP_GetTotalSalesTarget";
             decimal totalSalesTarget = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(query, con);
-
+                cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
                 SqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
                 {
-                    totalSalesTarget = reader.TryGetValue<decimal>("Value");
+                    totalSalesTarget = reader.TryGetValue<decimal>("TotalSalesTarget");
                 }
             }
             return totalSalesTarget;
