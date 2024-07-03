@@ -1053,6 +1053,10 @@ namespace CRM_V5_API.Models.Project
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
+                DateTime TrackingDate = DateTime.ParseExact($"{project.AcademicServices.Month}-{project.AcademicServices.Year}", Constants.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
+                TrackingDate = new DateTime(TrackingDate.Year, TrackingDate.Month, 1);
+                string trackingDate = TrackingDate.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+
                 DASComponent dc = new DASComponent(_configuration);
                 string insertProcedure = "DD_SP_InsertProjectForWeb";
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
@@ -1089,6 +1093,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@TeamName", project.TeamName);
                 cmd.Parameters.AddWithValue("@RequestCreatedOn", project.RequestCreatedOn);
                 cmd.Parameters.AddWithValue("@UserRole", UserRole);
+                cmd.Parameters.AddWithValue("@TrackingRequest", trackingDate.ToString());
 
                 SqlParameter projectIdParam = new SqlParameter("@ProjectId", SqlDbType.Int);
                 projectIdParam.Direction = ParameterDirection.Output;
