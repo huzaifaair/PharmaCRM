@@ -60,7 +60,7 @@ namespace CRM_V5_API.Models.DAS
                 {
                     request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
                 }
-                var DasCode = GenerateDASID(request.TeamId, DateTime.Now.Year);
+                var DasCode = GenerateDASID(request.TeamName, DateTime.Now.Year);
 
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
@@ -141,7 +141,7 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
-        public static string GenerateDASID(int teamID, int year)
+        public static string GenerateDASID(string teamName, int year)
         {
             string lastDasCode = getLastDasCode();
             int newSequenceNumber = 1;
@@ -155,7 +155,7 @@ namespace CRM_V5_API.Models.DAS
                 }
             }
             
-            string dasID = $"{teamID}-{year}-{newSequenceNumber:D4}";
+            string dasID = $"{teamName}-{year}-{newSequenceNumber:D4}";
 
             return dasID;
         }

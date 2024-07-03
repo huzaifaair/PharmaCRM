@@ -371,13 +371,12 @@ namespace CRM_V5_API.Controllers.Project
 
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    var createdBy = DasData.CreatedBy;
-                    var UserRole = PC.GetRoleByEmpId(createdBy);
+                    var UserRole = PC.GetRoleByEmpId(DasData.CreatedBy);
                     UserRole = PC.GetInitials(UserRole);
 
                     if (UserRole != null)
                     {
-                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, createdBy);
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, DasData.CreatedBy);
 
                         if (DASCreationForWeb != null)
                         {

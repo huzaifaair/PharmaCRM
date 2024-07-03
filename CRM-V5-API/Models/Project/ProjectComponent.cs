@@ -1158,7 +1158,7 @@ namespace CRM_V5_API.Models.Project
             int dasId = 0;
             con.Open();
             SqlTransaction transaction = con.BeginTransaction();
-            var DasCode = DASComponent.GenerateDASID(Convert.ToInt32(project.TeamId), DateTime.Now.Year);
+            var DasCode = DASComponent.GenerateDASID(project.TeamName, DateTime.Now.Year);
             try
             {
                 using (SqlCommand cmd = con.CreateCommand())
@@ -1167,6 +1167,9 @@ namespace CRM_V5_API.Models.Project
 
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandText = "DD_SP_InsertDASProjectForWeb";
+
+                    cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
+                    cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
 
                     cmd.Parameters.AddWithValue("@DoctorCode", project.CustomerDetail.DoctorCode);
                     cmd.Parameters.AddWithValue("@Name", project.CustomerDetail.Name);
