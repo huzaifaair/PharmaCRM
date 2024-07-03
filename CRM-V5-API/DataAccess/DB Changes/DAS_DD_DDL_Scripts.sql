@@ -18,6 +18,30 @@ BEGIN
 END
 GO
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_Project')
+BEGIN
+CREATE TABLE DAS_DD_Project (
+    ProjectId INT PRIMARY KEY IDENTITY(1,1),
+    TerritoryId VARCHAR(50),
+    SPO_Name VARCHAR(50),
+	CustomerName VARCHAR(50),
+    CustomerCode VARCHAR(50),
+    CustomerSpeciality VARCHAR(50),
+    CustomerCity VARCHAR(50),
+    LastClosingMonth DATETIME,
+    TrackingRequest VARCHAR(50),
+    ProjectDuration INT,	        
+	CreatedBy INT,
+    UserRole VARCHAR(50),	
+    TeamId INT,
+	TeamName VARCHAR(50),
+	RequestCreatedOn DATETIME,
+	ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id),
+	CreatedOn DATETIME
+);
+END
+GO
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjMedical')
 BEGIN
     CREATE TABLE DAS_DD_ProjMedical (
@@ -54,23 +78,6 @@ BEGIN
 );
 END
 
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_Project')
-BEGIN
-CREATE TABLE DAS_DD_Project (
-    ProjectId INT PRIMARY KEY IDENTITY(1,1),
-    TerritoryId VARCHAR(50),
-    SPO_Name VARCHAR(50),
-	CustomerName VARCHAR(50),
-    CustomerCode VARCHAR(50),
-    CustomerSpeciality VARCHAR(50),
-    CustomerCity VARCHAR(50),
-    LastClosingMonth DATETIME,
-    TrackingRequest VARCHAR(50),
-    ProjectDuration INT,	    
-    ProjectStatusId INT FOREIGN KEY REFERENCES DAS_DD_ProjectStatus(Id)
-);
-END
-GO
 
 --added by : Muhammad Shoaib on 18 March 2024 
 
@@ -82,8 +89,6 @@ Id int primary key identity(1,1),
 )
 END
 GO
-
-
 
 -- added by : S.M.Owais on 21 March 2024
 
@@ -124,6 +129,11 @@ CREATE TABLE DAS_DD_DASProject (
 	
 );
 END
+
+
+
+
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVendorQuotation')
 BEGIN
 CREATE TABLE DAS_DD_DASVendorQuotation(
@@ -202,6 +212,15 @@ END
 GO
 
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_FormData')
+BEGIN
+	CREATE TABLE DAS_DD_FormData
+	(
+	Id int primary key identity(1,1),
+	FormName varchar(50)
+	)
+END
+GO
 
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_TransactionLogTAB')
@@ -256,15 +275,6 @@ END
 GO
 
 
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_FormData')
-BEGIN
-	CREATE TABLE DAS_DD_FormData
-	(
-	Id int primary key identity(1,1),
-	FormName varchar(50)
-	)
-END
-GO
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_PaymentMode')
 BEGIN
@@ -327,7 +337,8 @@ CREATE TABLE DAS_DD_InsertUnderperformingComment
 	AddedOn DATETIME NULL,
 	AddedBy VARCHAR(50) NULL,
 	ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),
-	Attachment VARCHAR(MAX) NULL
+	Attachment VARCHAR(MAX) NULL,
+	UserRole VARCHAR(50) NULL
 )
 GO
 

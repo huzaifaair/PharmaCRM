@@ -287,6 +287,33 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetTeamBricksWithoutSharing(string companyid, int teamId, string TerritoryID, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DSGeneral = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetBrickWithMultipleTerritory";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@teamId", teamId),
+                    new SqlParameter("@TerritoryID", TerritoryID)
+                    });
+                GeneralStoredProc.Execute(DSGeneral, "GetTeamBricksWithoutSharing");
+                if (DSGeneral.Tables.Count > 0)
+                {
+                    return DSGeneral.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
         public static DataTable GetTeamTerritoryDSM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -344,6 +371,37 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataSet GetTeamBricksWithoutSharing(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksWithoutSharing";
+                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
 
 
         public static DataTable GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
@@ -376,6 +434,40 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+
+
+
+
+        //public static DataSet GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
+        //{
+        //    using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+        //    {
+        //        if (GeneralStoredProc.Connection == null)
+        //            GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+        //        DataSet GeneralDS = new DataSet();
+        //        GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricksParent";
+        //        //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
+        //        GeneralStoredProc.AddParameterRange(
+        //            new SqlParameter[] {new SqlParameter("@companyid", companyid),
+        //            new SqlParameter("@TeamId", teamId),
+        //            new SqlParameter("@LoginEmpid", LoginEmpid),
+        //            new SqlParameter("@Approvallevel", Approvallevel),
+        //            new SqlParameter("@UserID", UserID),
+        //            new SqlParameter("@LoginUserRole", LoginUserRole),
+        //            new SqlParameter("@SelectedEmployee", SelectedEmployee)
+        //            });
+        //        GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+        //        if (GeneralDS.Tables.Count > 0)
+        //        {
+        //            return GeneralDS;
+        //        }
+        //        else
+        //        {
+        //            return null;
+        //        }
+        //    }
+        //}
 
 
 
@@ -630,6 +722,21 @@ namespace CRM_V5_API.Models.Modules.Master
             public string SPOId { get; set; }
             public string SPOName { get; set; }
         }
+        public class TeamBricksWithoutSharingModel
+        {
+            public string? BrickID { get; set; }
+            public string? Territories { get; set; }
+            public int CountBrickID { get; set; }
+        }
+
+        public class TeamBricksWithoutTerritoryModel
+        {
+            public string? BrickID { get; set; }
+            public string? BrickName { get; set; }
+            public string? DistributorName { get; set; }
+            public int CountBrickID { get; set; }
+        }
+
         public class TeamDSMModel
         {
             public string? CompCode { get; set; }
