@@ -1645,6 +1645,8 @@ public class Constants
         return _localizer[key];
     }
 
+    public const string DateFormat = "MMM-yyyy";
+
 
 }
 
