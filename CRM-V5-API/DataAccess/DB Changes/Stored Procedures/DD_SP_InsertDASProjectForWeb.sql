@@ -8,7 +8,7 @@ GO
 -- Create the stored procedure
 CREATE PROCEDURE dbo.DD_SP_InsertDASProjectForWeb
     @AcademicSpeciality NVARCHAR(100),
-    @PlannedExecutionDate VARCHAR(100),
+    @PlannedExecutionDate DATE,
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
@@ -26,7 +26,7 @@ BEGIN
 	SET NOCOUNT ON;
 
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
-        AcademicSpeciality, MonthYear , Honorarium, NoofMonths, MonthlyInstallments,
+        AcademicSpeciality, PlannedExecutionDate , Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
         ProjectStatusId, DsDuration 
     )

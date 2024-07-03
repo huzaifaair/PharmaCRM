@@ -14,8 +14,7 @@ INNER JOIN SS_Team as T On T.TeamId = P.TeamId
 INNER JOIN tblTerritoryMasterNew as TM On TM.TerritoryId = P.TerritoryId
 INNER JOIN tblDistrictMasterNew as D On D.DistrictId = TM.DistrictId
 INNER JOIN tblregionmasternew as R On R.TeamId = P.TeamId AND R.RegionID = D.RegionId
-LEFT JOIN tblTerritorySPODetailNew as TE On TE.TerritoryID = P.TerritoryId
-LEFT JOIN vEmployeeAll as E On E.EmpCode = TE.SPOEmpCode
+LEFT JOIN vEmployeeAll as E On E.EmpId = PT.EmployeeId
 Where FK_DAS_DD_ProjectId = @ProjectId 
 Group by T.Name, D.DistrictName, TM.TerritoryName,E.Name,R.RegionName
 END
