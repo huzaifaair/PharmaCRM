@@ -8,6 +8,8 @@ using Pipelines.Sockets.Unofficial.Arenas;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Product;
 using static CRM_V5_API.Models.Reports.ReportsComponent;
+using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
+using Microsoft.IdentityModel.Tokens;
 
 namespace CRM_V5_API.Models.Reports
 {
@@ -71,7 +73,8 @@ namespace CRM_V5_API.Models.Reports
                         }
                     }
                 }
-                return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
+                var response = FilteredResponseList(individualDAS, reportRequest);
+                return response.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
             }
             catch (Exception ex)
             {
@@ -80,6 +83,43 @@ namespace CRM_V5_API.Models.Reports
             }
         }
 
+        private List<IndividualDASReportResponse> FilteredResponseList(List<IndividualDASReportResponse> responses, IndividualDASReportRequest filter)
+        {
+            var query = responses.AsQueryable();
+            if (!String.IsNullOrEmpty(filter.DASID))
+            {
+                query = query.Where(r => r.DASId == Convert.ToInt16(filter.DASID));
+            }
+            if (!string.IsNullOrEmpty(filter.TeamId))
+            {
+                query = query.Where(r => r.Team == filter.TeamId);
+            }
+            if (!string.IsNullOrEmpty(filter.TerritoryId))
+            {
+                query = query.Where(r => r.Territory == filter.TerritoryId);
+            }
+            if (!string.IsNullOrEmpty(filter.Doctor))
+            {
+                query = query.Where(r => r.CustomerName == filter.Doctor);
+            }
+            if (!String.IsNullOrEmpty(filter.Amount))
+            {
+                if (filter.HonorariumAmount == ((int)HonorariumAmount.Greater_than).ToString())
+                {
+                    query = query.Where(r => r.Honorarium >= Convert.ToInt16(filter.Amount));
+                }
+                else if (filter.HonorariumAmount == ((int)HonorariumAmount.Less_than).ToString())
+                {
+                    query = query.Where(r => r.Honorarium <= Convert.ToInt16(filter.Amount));
+                }
+            }
+            if (filter.TrackingStartDate.HasValue && filter.TrackingEndDate.HasValue)
+            {
+                query = query.Where(r => r.TrackingRequestDate.HasValue && (r.TrackingRequestDate.Value >= filter.TrackingStartDate.Value && r.TrackingRequestDate.Value <= filter.TrackingEndDate.Value));
+            }
+
+            return query.ToList();
+        }
 
         public List<IndividualDASReportResponse> IndividualDASReports(int DASId)
         {
@@ -129,13 +169,14 @@ namespace CRM_V5_API.Models.Reports
                         }
                     }
                 }
-                foreach (var model in individualDAS) {
 
+                foreach (var model in individualDAS) {
+                    model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
                     model.TeamDetails = getTeams(model.ProjectId);
                     model.ChemistDetails = getMedical(model.ProjectId);
                     model.ProductDetailsCombined = getMatricsValue(model.ProjectId);
                     model.ProductDetailsIndividual = ProductDataIndividual(model.ProjectId);
-                    model.PastSales = GetPastSales(Convert.ToInt16(model.TeamId)); //InitializeDummyDataPastSales();
+                    model.PastSales = GetPastSales(Convert.ToInt16(model.TeamId));
                     model.monthSummary = new Monthsummany
                     {
                         Month1 = model.PastSales.Sales.Sum(p => p.Month1),
@@ -434,6 +475,40 @@ namespace CRM_V5_API.Models.Reports
             }
         }
 
+        public decimal getBusinessReceivedToDate(int projectId)
+        {
+            try
+            {
+                decimal rate = 0;
+                string _sp = "DAS_DD_GetTotalRateByProjectId";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                        con.Open();
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                rate = (decimal)reader["TotalRate"];
+                            }
+                        }
+                    }
+                }
+                return rate;
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports: getMedical in Reports Component" + ex.Message);
+                return 0;
+            }
+        }
 
 
         public async Task<List<ConsolidatedDASResponse>> ConsolidatedDasAsanalysisReport(ConsolidatedDASRequest reportRequest)
@@ -573,6 +648,7 @@ namespace CRM_V5_API.Models.Reports
             public decimal Honorarium { get; set; }
             public bool IsSingleTeam { get; set; }
             public decimal PlannedBusiness { get; set; }
+            public decimal BusinessReceivedToDate { get; set; }
             public decimal HonorariumRatio { get; set; }
             public DateTime? TrackingRequestDate { get; set; }
             public int MonthsPassed { get; set; }
