@@ -53,6 +53,20 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
         }
 
         [Service.Authorize]
+        [HttpGet("openDasByTeam")]
+        public IActionResult openDasByTeam()
+        {
+            var component = new DashboardComponent(_configuration);
+            var userData = _tokenService.GetUserData();
+            int teamId = userData.TeamId;
+            var openDas = component.GetOpenDasDetailsByTeamId(teamId);
+            return Ok(new
+            {
+                openDas = openDas,
+            });
+        }
+
+        [Service.Authorize]
         [HttpGet("GetCount")]
         public IActionResult GetCount(int modules, int type)
         {

@@ -11,11 +11,15 @@ AS
 BEGIN
     BEGIN TRY        
         BEGIN
-            SELECT COUNT(*) AS PendingDAS
+            SELECT 'PendingDAS' AS DashboardType,
+                COUNT(*) AS Count
             FROM DAS_DD_DASProject
-            WHERE ProjectStatusId = @Status;        
+            WHERE ProjectStatusId = @Status
             
-			SELECT COUNT(*) AS PendingProject
+            UNION ALL
+            
+            SELECT 'PendingProject' AS DashboardType,
+                COUNT(*) AS Count
             FROM DAS_DD_Project
             WHERE ProjectStatusId = @Status;
         END        

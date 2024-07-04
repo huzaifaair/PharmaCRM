@@ -11,8 +11,8 @@ AS
 BEGIN
 	SELECT pr.ProjectId, pr.TeamId, t.Name AS TeamName, pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality,		
 	pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn, cm.Id, cm.Comment, cm.AddedBy,
-	emp1.Name AS AddedByName, cm.AddedOn, cm.Attachment, rcm.Id AS ReplyId, rcm.Comment AS ReplyComment, 
-	rcm.AddedBy AS ReplyAddedby, rcm.AddedOn AS ReplyAddedOn, emp2.Name AS ReplyAddedByName	
+	emp1.Name AS Name, cm.AddedOn, cm.Attachment, rcm.Id AS ReplyId, rcm.Comment AS ReplyComment, 
+	rcm.AddedBy AS ReplyAddedby, rcm.AddedOn AS ReplyAddedOn, emp2.Name AS ReplyAddedBy	
 	FROM DAS_DD_Project pr
 	LEFT JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
 	LEFT JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
@@ -29,7 +29,10 @@ BEGIN
 		WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
 		GROUP BY pr.ProjectId
 		HAVING COUNT(team.FK_TeamId) = 1
-	);
+	)
+	ORDER BY cm.AddedOn DESC,
+	rcm.AddedOn DESC
+
 END
 GO
 
