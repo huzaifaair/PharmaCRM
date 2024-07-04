@@ -136,6 +136,43 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
+        public static string GenerateDASID(string teamName, int year)
+        {
+            string lastDasCode = getLastDasCode();
+            int newSequenceNumber = 1;
+
+            if (!string.IsNullOrEmpty(lastDasCode))
+            {
+                string[] parts = lastDasCode.Split('-');
+                if (parts.Length == 3 && int.TryParse(parts[2], out int lastSequenceNumber))
+                {
+                    newSequenceNumber = lastSequenceNumber + 1;
+                }
+            }
+
+            string dasID = $"{teamName}-{year}-{newSequenceNumber:D4}";
+
+            return dasID;
+        }
+        public static string getLastDasCode()
+        {
+            var DasCode = string.Empty;
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "select top(1) * from das_dd_dasProject order by DASId desc";
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        DasCode = reader.TryGetValue<string>("DASCode");
+                    }
+                }
+            }
+            return DasCode;
+        }
         public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
         {
             GET_DAS_DD_DAS_BY_ID das = new GET_DAS_DD_DAS_BY_ID();
