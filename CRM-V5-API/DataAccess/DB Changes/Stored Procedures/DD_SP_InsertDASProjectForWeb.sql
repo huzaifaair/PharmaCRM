@@ -6,9 +6,15 @@ END
 GO
 
 -- Create the stored procedure
-CREATE PROCEDURE dbo.DD_SP_InsertDASProjectForWeb
+CREATE PROCEDURE [dbo].[DD_SP_InsertDASProjectForWeb]
+	@TerritoryId VARCHAR(100),
+	@SPO_Name VARCHAR(100),
+	@DoctorCode VARCHAR(100),
+	@Name VARCHAR(100),
+	@Speciality VARCHAR(100),
+	@City VARCHAR(100),
     @AcademicSpeciality NVARCHAR(100),
-    @PlannedExecutionDate DATE,
+    @PlannedExecutionDate VARCHAR(100),
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
@@ -20,24 +26,26 @@ CREATE PROCEDURE dbo.DD_SP_InsertDASProjectForWeb
     @ProjectId INT,
     @ProjectStatusId INT,
     @DsDuration NVARCHAR(7),
+	@DasCode VARCHAR(50),
     @DASId INT OUTPUT
 AS
 BEGIN
 	SET NOCOUNT ON;
 
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
-        AcademicSpeciality, PlannedExecutionDate , Honorarium, NoofMonths, MonthlyInstallments,
+        TerritoryId,SPO_Name, CustomerCode,CustomerName,CustomerSpeciality,CustomerCity, AcademicSpeciality, PlannedExecutionDate , Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
-        ProjectStatusId, DsDuration 
+        ProjectStatusId, DsDuration, DASCode 
     )
     VALUES (
-        @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
+        @TerritoryId,@SPO_Name, @DoctorCode,@Name,@Speciality,@City, @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
         @PaymentMode, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @ProjectId,
-        @ProjectStatusId, @DsDuration 
+        @ProjectStatusId, @DsDuration, @DasCode
     );
     SET @DASId = SCOPE_IDENTITY();
 END
 GO
+
 
 
 

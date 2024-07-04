@@ -60,6 +60,7 @@ namespace CRM_V5_API.Models.DAS
                 {
                     request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
                 }
+                var DasCode = GenerateDASID(request.TeamName, DateTime.Now.Year);
 
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
@@ -109,7 +110,9 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
+                cmd.Parameters.AddWithValue("@DasCode", DasCode);
 
+               
                 SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
                 dasIdParam.Direction = ParameterDirection.Output;
                 cmd.Parameters.Add(dasIdParam);
@@ -132,6 +135,8 @@ namespace CRM_V5_API.Models.DAS
                 var teamName = ProjectComponent.getTeamName(request.TeamId);
                 request.TeamName = teamName;
 
+
+
                 return request;
             }
         }
@@ -149,11 +154,36 @@ namespace CRM_V5_API.Models.DAS
                     newSequenceNumber = lastSequenceNumber + 1;
                 }
             }
-
+            
             string dasID = $"{teamName}-{year}-{newSequenceNumber:D4}";
 
             return dasID;
         }
+
+        public bool cronJob_CheckAndSkipRequest()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "DD_SP_CronJob_CheckAndSkipRequest";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                try
+                {
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                    return false;
+                }
+            }
+        }
+
         public static string getLastDasCode()
         {
             var DasCode = string.Empty;
@@ -173,6 +203,8 @@ namespace CRM_V5_API.Models.DAS
             }
             return DasCode;
         }
+
+
         public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
         {
             GET_DAS_DD_DAS_BY_ID das = new GET_DAS_DD_DAS_BY_ID();

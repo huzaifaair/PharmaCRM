@@ -15,6 +15,7 @@
         RejectByTH = 12,
         RejectByTD = 13,
         Approved = 3,
+        Skip = 14
     }
 
     public enum enDASStatus
