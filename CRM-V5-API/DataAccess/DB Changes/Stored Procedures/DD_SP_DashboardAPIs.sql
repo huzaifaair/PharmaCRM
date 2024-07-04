@@ -5,28 +5,20 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE DD_SP_DashboardAPIs
-    @Type INT,
+CREATE PROCEDURE [dbo].[DD_SP_DashboardAPIs]
     @Status INT
 AS
 BEGIN
-    BEGIN TRY
-        IF (@Type = 1)
+    BEGIN TRY        
         BEGIN
             SELECT COUNT(*) AS PendingDAS
             FROM DAS_DD_DASProject
-            WHERE ProjectStatusId = @Status;
-        END
-        ELSE IF (@Type = 2)
-        BEGIN
-            SELECT COUNT(*) AS PendingProject
+            WHERE ProjectStatusId = @Status;        
+            
+			SELECT COUNT(*) AS PendingProject
             FROM DAS_DD_Project
             WHERE ProjectStatusId = @Status;
-        END
-        ELSE
-        BEGIN
-            RAISERROR('Invalid Type parameter value. Accepted values are 1 and 2.', 16, 1);
-        END
+        END        
     END TRY
     BEGIN CATCH
         DECLARE @ErrorMessage NVARCHAR(4000);
@@ -42,3 +34,5 @@ BEGIN
     END CATCH
 END
 GO
+
+

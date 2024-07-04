@@ -23,37 +23,41 @@ namespace CRM_V5_API.Models.DashboardAPIs
             dataService.BeginProcess(connectionString);
         }
 
-        public int GetCountOfDashboardAPIs(int type, int status)
+        public DashboardAPIResult GetCountOfDashboardAPIs(int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            int count = 0;
+            DashboardAPIResult result = new DashboardAPIResult();
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string countQuery = "DD_SP_DashboardAPIs";
                 using (SqlCommand cmd = new SqlCommand(countQuery, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Type", type);
                     cmd.Parameters.AddWithValue("@Status", status);
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read())
+                        while (reader.Read())
                         {
-                            if (type == (int)enDashboard.DAS)
+                            string dashboardType = reader.GetString(reader.GetOrdinal("DashboardType"));
+                            int count = reader.GetInt32(reader.GetOrdinal("Count"));
+
+                            if (dashboardType == "PendingDAS")
                             {
-                                count = reader.TryGetValue<int>("PendingDAS");
+                                result.PendingDAS = count;
                             }
-                            else if (type == (int)enDashboard.Projects)
+                            else if (dashboardType == "PendingProject")
                             {
-                                count = reader.TryGetValue<int>("PendingProject");
+                                result.PendingProject = count;
                             }
                         }
                     }
                 }
             }
-            return count;
+            return result;
         }
+
 
 
 
@@ -206,4 +210,11 @@ namespace CRM_V5_API.Models.DashboardAPIs
         public int Duration { get; set; }
 
     }
+
+    public class DashboardAPIResult
+    {
+        public int PendingDAS { get; set; }
+        public int PendingProject { get; set; }
+    }
+
 }
