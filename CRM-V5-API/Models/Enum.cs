@@ -254,6 +254,22 @@
         RequestTBD = 4,
     }
 
+    public enum enDASProgress_Reports
+    {
+        OnTrack = 1,
+        OffTrack = 2
+    }
+    public enum enDASOutcome_Reports
+    {
+        Successfull = 1,
+        Failed = 2
+    }
+    public enum enDASStatus_Reports
+    {
+        Running = 1,
+        Completed = 2,
+    }
+
 
 
 }

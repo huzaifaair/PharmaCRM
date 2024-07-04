@@ -68,6 +68,26 @@ namespace CRM_V5_API.Controllers.Reports
                 return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
             }
         }
+
+        [HttpGet("GetCombinedDASReport")]
+        public IActionResult GetCombinedDASReport(int DASId)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new ReportsComponent(_configuration, _logger).CombinedDASReports(DASId);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+        }
         #endregion
 
         #region Report 02
