@@ -11,6 +11,7 @@ using CRM_V5_API.Service;
 using CRM_V5_API.App_Start;
 using System.Drawing;
 using System.Net;
+using static CRM_V5_API.Models.Modules.Master.BrickShareComponent;
 
 
 namespace CRM_V5_API.Controllers.Modules.Master
@@ -63,6 +64,50 @@ namespace CRM_V5_API.Controllers.Modules.Master
             else
                 return Ok(TeamDSMModelList);
         }
+
+
+        [HttpGet("GetSalesTarget/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedFY}")]
+        public IActionResult GetSalesTarget(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedFY)
+        {
+            DataTable Territories = SalesTargetComponent.GetSalesTarget(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<SalesTargetModel> TeamTerritoriesList = new List<SalesTargetModel>();
+            if (Territories.Rows.Count > 0)
+            {
+                for (int i = 0; i < Territories.Rows.Count; i++)
+                {
+                    SalesTargetModel TeamTerritories = new SalesTargetModel();
+                    TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Comcode"]);
+                    TeamTerritories.TeamId = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                    TeamTerritories.Name = Convert.ToString(Territories.Rows[i]["Name"]);
+                    TeamTerritories.RegionId = Convert.ToString(Territories.Rows[i]["RegionId"]);
+                    TeamTerritories.RegionName = Convert.ToString(Territories.Rows[i]["RegionName"]);
+                    TeamTerritories.DistrictId = Convert.ToString(Territories.Rows[i]["DistrictId"]);
+                    TeamTerritories.DistrictName = Convert.ToString(Territories.Rows[i]["DistrictName"]);
+                    TeamTerritories.TerritoryId = Convert.ToString(Territories.Rows[i]["TerritoryId"]);
+                    TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
+                    TeamTerritories.AlreadyUploaded = Convert.ToString(Territories.Rows[i]["AlreadyUploaded"]);
+                    TeamTerritories.UserEmpName = Convert.ToString(Territories.Rows[i]["UserEmpName"]);
+                    TeamTerritories.EntDate = Convert.ToString(Territories.Rows[i]["EntDate"]);
+                    TeamTerritoriesList.Add(TeamTerritories);
+
+                }
+
+                if (TeamTerritoriesList.Count > 0)
+                {
+
+                    return Ok(TeamTerritoriesList);
+                }
+                else
+                {
+                    return Ok(TeamTerritoriesList);
+                }
+
+            }
+            else
+                return Ok(TeamTerritoriesList);
+
+        }
+
 
 
 
@@ -1068,6 +1113,24 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
+        public class SalesTargetModel
+        {
+            public string? Compcode { get; set; }
+            public string? TeamId { get; set; }
+            public string? Name { get; set; }
+            public string? RegionId { get; set; }
+            public string? RegionName { get; set; }
+            public string? DistrictId { get; set; }
+            public string? DistrictName { get; set; }
+            public string? TerritoryId { get; set; }
+            public string? TerritoryName { get; set; }
+            public string? AlreadyUploaded { get; set; }
+            public string? UserEmpName { get; set; }
+            public string? EntDate { get; set; }
+        }
+
+
 
     }
+
 }
