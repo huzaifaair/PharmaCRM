@@ -17,6 +17,9 @@ using CRM_V5_API.Controllers.Lookup;
 using Newtonsoft.Json;
 using static CRM_V5_API.Models.General.GeneralComponent;
 using CRM_V5_API.Models.General;
+using System.Reflection.Emit;
+using System.Net.Http.Headers;
+using System.Text.Json.Nodes;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -75,9 +78,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
         [HttpGet("GetIncentiveProcessData/{compCode}/{MonthYear}/{FiscalYearCode}/{Quarter}")]
         public IActionResult GetIncentiveProcessData(string compCode, string MonthYear, string FiscalYearCode, int Quarter)
         {
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
-            DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, connectionString);
 
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+            DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
+            
             List<IncentiveProcessMonthDataForGraph> incentiveProcessMonthList = new List<IncentiveProcessMonthDataForGraph>();
 
             List<IncentiveProcessMonthTeamCountModel> IncentiveProcessMonthTeamCountList = new List<IncentiveProcessMonthTeamCountModel>();
@@ -146,6 +162,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     }
                 }
 
+                // Excel Report Generation
+                
+
                 return Ok(new { incentiveProcessMonthList, IncentiveProcessMonthTeamCountList, IncentiveProcessMonthTeamWiseEmployeeList});
             }
             else
@@ -155,5 +174,94 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
+
+        //[HttpGet("GetIncentiveProcessDataReport/{compCode}/{MonthYear}/{FiscalYearCode}/{Quarter}")]
+        //public IActionResult GetIncentiveProcessDataReport(string compCode, string MonthYear, string FiscalYearCode, int Quarter)
+        //{
+        //    string connectionString = _configuration.GetConnectionString("ConnectionString");
+        //    DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, connectionString);
+
+        //    if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
+        //    {
+        //        DataTable IncenTiveDT = incentiveProcessData.Tables[0];
+        //        byte[] fileContents = ExcelReportService.GenerateExcelReport(IncenTiveDT);
+
+        //        return File(fileContents, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "IncentiveProcessData.xlsx");
+        //    }
+        //    else
+        //    {
+        //        return NotFound("No data found for the specified parameters.");
+        //    }
+        //}
+
+
+
+
+        [HttpPost("GetIncentiveProcessDataReport")]
+        public IActionResult GetIncentiveProcessDataReport([FromBody] JsonObject json)
+        {
+            try
+            {
+               
+            // Decode the JSON string
+        
+            IncentiveReportData incentiveData = JsonConvert.DeserializeObject<IncentiveReportData>(json.ToString());
+
+                // Extract data from the deserialized object
+                string compCode = incentiveData.compCode;
+                string MonthYear = incentiveData.MonthYear;
+                string FiscalYearCode = incentiveData.FiscalYearCode;
+                int Quarter = incentiveData.Quarter;
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+                //var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+               EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+                Utilities Utilities = new Utilities(_configuration);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+                DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
+                byte[] fileBytes = null;
+
+                if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
+                {
+                    DataTable IncenTiveDT = incentiveProcessData.Tables[0];
+
+                    fileBytes = ExcelReportService.GenerateExcelReport(IncenTiveDT);
+
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "RespondentsReport.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
     }
+
+
 }
