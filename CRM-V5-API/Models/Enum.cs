@@ -15,6 +15,7 @@
         RejectByTH = 12,
         RejectByTD = 13,
         Approved = 3,
+        Skip = 14
     }
 
     public enum enDASStatus
@@ -251,6 +252,22 @@
         RequestInTerritory = 2,
         RequestApproved = 3,
         RequestTBD = 4,
+    }
+
+    public enum enDASProgress_Reports
+    {
+        OnTrack = 1,
+        OffTrack = 2
+    }
+    public enum enDASOutcome_Reports
+    {
+        Successfull = 1,
+        Failed = 2
+    }
+    public enum enDASStatus_Reports
+    {
+        Running = 1,
+        Completed = 2,
     }
 
 

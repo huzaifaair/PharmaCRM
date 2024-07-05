@@ -30,13 +30,96 @@ namespace CRM_V5_API.Controllers.Reports
         }
 
         #region Report 01
-        [HttpPost("GetIndividualDASReport")]
-        public async Task<IActionResult> GetIndividualDASReport([FromBody] IndividualDASReportRequest request)
+        [HttpPost("GetDASReport")]
+        public  IActionResult GetDASReport([FromBody] IndividualDASReportRequest request)
         {
 
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
             {
-                var result = await new ReportsComponent(_configuration, _logger).IndividualDASReports(request);
+                var result = new ReportsComponent(_configuration, _logger).GetDASReports(request);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+        }
+        [HttpGet("GetIndividualDASReport")]
+        public IActionResult GetIndividualDASReport(int DASId)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new ReportsComponent(_configuration, _logger).IndividualDASReports(DASId);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+        }
+
+        [HttpGet("GetCombinedDASReport")]
+        public IActionResult GetCombinedDASReport(int DASId)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var result = new ReportsComponent(_configuration, _logger).CombinedDASReports(DASId);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+        }
+        #endregion
+
+        #region Report 02
+        [HttpPost("GetConsolidatedDasAsanalysisReport")]
+        public async Task<IActionResult> GetConsolidatedDasAsanalysisReport([FromBody] ConsolidatedDASRequest request)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = await new ReportsComponent(_configuration, _logger).ConsolidatedDasAsanalysisReport(request);
+                var response = new
+                {
+                    Result = result,
+                    Message = result != null ? ConstantMessages.FOUND_RECORD : ConstantMessages.NO_RECORD
+                };
+                return Ok(response);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.UNAUTHORIZED_ACCESS);
+            }
+        }
+        #endregion
+
+        #region Report 03
+        [HttpPost("GetDoctorwiseDASReport")]
+        public async Task<IActionResult> GetDoctorwiseDASReport([FromBody] DoctorwiseDASRequest request)
+        {
+
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
+            {
+                var result = await new ReportsComponent(_configuration, _logger).DoctorwiseDASReport(request);
                 var response = new
                 {
                     Result = result,

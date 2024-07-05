@@ -24,26 +24,16 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
 
         [Service.Authorize]
         [HttpGet("PendingAtMyEnd")]
-        public IActionResult PendingAtMyEnd(int type)
+        public IActionResult PendingAtMyEnd()
         {
             var userData = _tokenService.GetUserData();
             var loginRole = userData.UserRole;
             var component = new DashboardComponent(_configuration);
-            var statusId = ProjectComponent.GetProjectStatusIdByPolicy(loginRole);
-            int count = 0;
-            if (type == (int)enDashboard.DAS)
-                count = component.GetCountOfDashboardAPIs(type, statusId);
-            else if (type == (int)enDashboard.Projects)
-                count = component.GetCountOfDashboardAPIs(type, statusId);
-            else if (type == (int)enDashboard.DASConsentForm)
-                count = 0;
-            else if (type == (int)enDashboard.DASProofOfReceipt)
-                count = 0;
-            else if (type == (int)enDashboard.DASUnderPerforming)
-                count = 0;
+            var statusId = ProjectComponent.GetProjectStatusIdByPolicy(loginRole);           
+            var count = component.GetCountOfDashboardAPIs(statusId);                  
             return Ok(new
             {
-                count = count
+                count = count,
             });
         }
 
@@ -56,6 +46,20 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             var userData = _tokenService.GetUserData();
             int EmpId = userData.EmployeeId;
             var openDas = component.GetOpenDasDetails(EmpId);
+            return Ok(new
+            {
+                openDas = openDas,
+            });
+        }
+
+        [Service.Authorize]
+        [HttpGet("openDasByTeam")]
+        public IActionResult openDasByTeam()
+        {
+            var component = new DashboardComponent(_configuration);
+            var userData = _tokenService.GetUserData();
+            int teamId = userData.TeamId;
+            var openDas = component.GetOpenDasDetailsByTeamId(teamId);
             return Ok(new
             {
                 openDas = openDas,

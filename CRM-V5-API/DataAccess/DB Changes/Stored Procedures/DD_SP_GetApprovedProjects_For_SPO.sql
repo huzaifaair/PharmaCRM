@@ -6,22 +6,32 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_GetApprovedProjects_For_SPO
-	@TeamId int
+	@TeamId INT,
+	@ProjectStatusIds VARCHAR(50) = ''
 	As
 	BEGIN
-		select P.ProjectId,p.TerritoryId,tr.TerritoryName, p.SPO_Name,p.CustomerName,p.CustomerSpeciality,p.CustomerSpeciality,p.CustomerCity,p.RequestCreatedOn,p.CreatedBy
-		,prs.ProductID, prs.Product	,prod.ProjectId, prod.Units, prod.Value , cmp.ProductId, cmp.ProductName as CMP_NAME, cmp.Units as CMP_UNITS ,tm.Name,p.ProjectStatusId
-	
+		SELECT ProjectId, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerSpeciality, CustomerCity,
+		   RequestCreatedOn, CreatedBy, ProductID, Product, Units, Value, CMP_NAME, CMP_UNITS, Name, ProjectStatusId
+	FROM (
+		SELECT P.ProjectId, P.TerritoryId, tr.TerritoryName, P.SPO_Name, P.CustomerName, P.CustomerSpeciality,
+			   P.CustomerCity, P.RequestCreatedOn, P.CreatedBy, prs.ProductID, prs.Product, prod.Units, prod.Value,
+			   cmp.ProductName AS CMP_NAME, cmp.Units AS CMP_UNITS, tm.Name, P.ProjectStatusId,
+			   ROW_NUMBER() OVER (PARTITION BY P.ProjectId ORDER BY P.ProjectId) AS row_num
 		FROM DAS_DD_Project P
-		JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-		JOIN DAS_DD_ProjProduct prod ON p.ProjectId = prod.ProjectId
-		JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-		JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-
-		WHERE p.ProjectStatusId = 3  AND t.FK_TeamId = @TeamId AND p.UserRole = 'spo' 
-		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+		LEFT JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+		LEFT JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
+		LEFT JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+		LEFT JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+		LEFT JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
+		LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+		WHERE P.ProjectStatusId = 3
+		  AND P.TeamId = @TeamId
+		  AND (P.UserRole = 'dsm' OR P.UserRole = 'spo')
+		  AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId)
+	) AS subquery
+	WHERE row_num = 1;
 
 	END
 GO
+
+

@@ -372,5 +372,25 @@ public class DASController : ControllerBase
         }
     }
 
+
+
+    [HttpGet("CronJob_CheckAndSkipRequest")]
+    public IActionResult CronJob_CheckAndSkipRequest()
+    {
+        DASComponent dasComponent = new DASComponent(_configuration);
+
+        bool IsRun = dasComponent.cronJob_CheckAndSkipRequest();
+        if (IsRun)
+        {
+            return Ok();
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+
+
     #endregion
 }

@@ -6,12 +6,12 @@ END
 GO
 
 --added by : Muhammad Shoaib On 21 May 2024
-Create Procedure DD_SP_InsertUnderperformingCommentWithAttachment
+Create Procedure [dbo].[DD_SP_InsertUnderperformingCommentWithAttachment]
 @Comment VARCHAR(50), 
 @AddedBy VARCHAR(50), 
 @UserRole VARCHAR(50),
 @ProjectId INT,
-@attachment VARCHAR(50)
+@attachment VARCHAR(MAX)
 AS
 BEGIN
 	BEGIN TRANSACTION

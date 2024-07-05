@@ -5,6 +5,7 @@ BEGIN
 END
 GO
 CREATE PROCEDURE DD_SP_GetIndividualDASReports
+	@DASId INT
 AS
 BEGIN
 WITH DateParsed AS (
@@ -13,6 +14,7 @@ WITH DateParsed AS (
     P.ProjectId,
     P.IsDASClosed AS IsDasClosed,
     (select Name from SS_Team Where TeamId = DP.TeamId) as Team,
+    DP.TeamId as TeamId,
     DP.CustomerName,
     (SELECT Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy,
     (SELECT Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) AS SPO,
@@ -38,20 +40,20 @@ WITH DateParsed AS (
         END AS TrackingRequestDate
  FROM DAS_DD_DASProject AS P 
     LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-    WHERE P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE Status = 3 AND FormId = 2)
-)
+    WHERE P.DASId =@DASId 
+	)
 SELECT *,
     DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) AS MonthsPassed,
-    CASE 
-        WHEN P.DasDuration > 0 THEN 
-            ROUND(DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) * 100.0 / P.DasDuration, 2)
-        ELSE 
-            NULL 
-    END AS DurationPassedPercentage
+   CASE 
+		WHEN P.DasDuration > 0 THEN 
+		  CAST(FLOOR(DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) * 100.0 / P.DasDuration) AS DECIMAL(10, 0))
+		ELSE 
+			NULL
+	END AS DurationPassedPercentage
 FROM DateParsed as P
 GROUP BY 
     DASId, IsDasClosed, Team, CustomerName, CreatedBy, SPO, Territory, City, Region, District, DasApprovedDate,
-    TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate,P.ProjectId
+    TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate,P.ProjectId, TeamId
 
 END
 GO
