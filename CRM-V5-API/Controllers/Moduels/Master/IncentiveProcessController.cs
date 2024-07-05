@@ -76,6 +76,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
         public IActionResult GetIncentiveProcessData(string compCode, string MonthYear, string FiscalYearCode, int Quarter)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+
+
+
+
             DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, connectionString);
 
             List<IncentiveProcessMonthDataForGraph> incentiveProcessMonthList = new List<IncentiveProcessMonthDataForGraph>();
