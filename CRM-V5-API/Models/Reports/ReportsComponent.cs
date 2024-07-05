@@ -48,26 +48,39 @@ namespace CRM_V5_API.Models.Reports
                             {
                                 IndividualDASReportResponse model = new IndividualDASReportResponse();
                                 model.DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0;
+                                model.DASCode = reader["DASCode"].ToString();
                                 model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
                                 model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
                                 model.Team = reader["Team"].ToString();
                                 model.CustomerName = reader["CustomerName"].ToString();
                                 model.CreatedBy = reader["CreatedBy"].ToString();
                                 model.SPO = reader["SPO"].ToString();
+                                model.TerritoryId = reader[name: "TerritoryId"].ToString();
                                 model.Territory = reader[name: "Territory"].ToString();
+                                model.CityId = reader["CityId"].ToString();
                                 model.City = reader["City"].ToString();
+                                model.RegionId = reader["RegionId"].ToString();
                                 model.Region = reader["Region"].ToString();
+                                model.DistrictId = reader["DistrictId"].ToString();
                                 model.District = reader["District"].ToString();
                                 model.DasApprovedDate = reader["DasApprovedDate"] != DBNull.Value ? (DateTime?)reader["DasApprovedDate"] : null;
                                 model.TrackingStartedFrom = reader["TrackingStartedFrom"].ToString();
                                 model.DasDuration = reader["DasDuration"] != DBNull.Value ? (decimal)reader["DasDuration"] : 0;
                                 model.Honorarium = reader["Honorarium"] != DBNull.Value ? (decimal)reader["Honorarium"] : 0;
                                 model.IsSingleTeam = reader["IsSingleTeam"] != DBNull.Value ? (bool)reader["IsSingleTeam"] : false;
-                                model.PlannedBusiness = reader["PlannedBusiness"] != DBNull.Value ? (decimal)reader["PlannedBusiness"] : 0;
-                                model.HonorariumRatio = reader["HonorariumRatio"] != DBNull.Value ? (decimal)reader["HonorariumRatio"] : 0;
                                 model.TrackingRequestDate = reader["TrackingRequestDate"] != DBNull.Value ? (DateTime?)reader["TrackingRequestDate"] : null;
                                 model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
                                 model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
+
+                                model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
+                                int deviationThreshold = 5; //need to change from policy once available
+                                var currentDate = DateTime.Now;
+
+                                int monthsDifference = Math.Abs((currentDate.Year - model.TrackingRequestDate.GetValueOrDefault().Year) * 12 + currentDate.Month - model.TrackingRequestDate.GetValueOrDefault().Month);
+                                string dasProgress = Math.Abs(model.BusinessReceivedToDate - monthsDifference) <= deviationThreshold ? enDASProgress_Reports.OnTrack.ToString() : enDASProgress_Reports.OffTrack.ToString();
+                                string dasOutcome = Math.Abs(model.BusinessReceivedToDate - monthsDifference) <= deviationThreshold ? enDASOutcome_Reports.Successfull.ToString() : enDASOutcome_Reports.Failed.ToString();
+                                model.DASProgress = dasProgress;
+                                model.DASOutcome = dasOutcome;
                                 individualDAS.Add(model);
                             }
                         }
@@ -101,6 +114,34 @@ namespace CRM_V5_API.Models.Reports
             if (!string.IsNullOrEmpty(filter.Doctor))
             {
                 query = query.Where(r => r.CustomerName == filter.Doctor);
+            }
+            if (!string.IsNullOrEmpty(filter.Region))
+            {
+                query = query.Where(r => r.Region == filter.Region);
+            }
+            if (!string.IsNullOrEmpty(filter.District))
+            {
+                query = query.Where(r => r.District == filter.District);
+            }
+            if (!string.IsNullOrEmpty(filter.DASType))
+            {
+                query = query.Where(r => r.DASType == filter.DASType);
+            }
+            if (!string.IsNullOrEmpty(filter.DASDuration))
+            {
+                query = query.Where(r => r.DASDuration == filter.DASDuration);
+            }
+            if (!string.IsNullOrEmpty(filter.DASProgress))
+            {
+                query = query.Where(r => r.DASProgress == filter.DASProgress);
+            }
+            if (!string.IsNullOrEmpty(filter.DASStatus))
+            {
+                query = query.Where(r => r.DASStatus == filter.DASStatus);
+            }
+            if (!string.IsNullOrEmpty(filter.DASOutcome))
+            {
+                query = query.Where(r => r.DASOutcome == filter.DASOutcome);
             }
             if (!String.IsNullOrEmpty(filter.Amount))
             {
@@ -164,6 +205,15 @@ namespace CRM_V5_API.Models.Reports
                                 model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
                                 model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
 
+                                model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
+                                int deviationThreshold = 5; //need to change from policy once available
+                                var currentDate = DateTime.Now;
+
+                                int monthsDifference = Math.Abs((currentDate.Year - model.TrackingRequestDate.GetValueOrDefault().Year) * 12 + currentDate.Month - model.TrackingRequestDate.GetValueOrDefault().Month);
+                                string dasProgress = Math.Abs(model.BusinessReceivedToDate - monthsDifference) <= deviationThreshold ? enDASProgress_Reports.OnTrack.ToString() : enDASProgress_Reports.OffTrack.ToString();
+                                string dasOutcome = Math.Abs(model.BusinessReceivedToDate - monthsDifference) <= deviationThreshold ? enDASOutcome_Reports.Successfull.ToString() : enDASOutcome_Reports.Failed.ToString();
+                                model.DASProgress = dasProgress;
+                                model.DASOutcome = dasOutcome;
                                 individualDAS.Add(model);
                             }
                         }
@@ -172,7 +222,6 @@ namespace CRM_V5_API.Models.Reports
 
                 foreach (var model in individualDAS) {
                     model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
-                    model.TeamDetails = getTeams(model.ProjectId);
                     model.ChemistDetails = getMedical(model.ProjectId);
                     model.ProductDetailsCombined = getMatricsValue(model.ProjectId);
                     model.ProductDetailsIndividual = ProductDataIndividual(model.ProjectId);
@@ -187,6 +236,102 @@ namespace CRM_V5_API.Models.Reports
                         Month6 = model.PastSales.Sales.Sum(p => p.Month6),
                         Total = model.PastSales.Sales.Sum(p => p.Total),
                     };
+                }
+                return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports in Reports Component" + ex.Message);
+                return null;
+            }
+        }
+
+        public List<CombinedDASReportResponse> CombinedDASReports(int DASId)
+        {
+            try
+            {
+                List<CombinedDASReportResponse> individualDAS = new List<CombinedDASReportResponse>();
+                string _sp = "DD_SP_GetIndividualDASReports";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        con.Open();
+                        cmd.Parameters.AddWithValue("@DASId", DASId);
+                        cmd.ExecuteNonQuery();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                CombinedDASReportResponse model = new CombinedDASReportResponse();
+                                model.DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0;
+                                model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
+                                model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
+                                model.Team = reader["Team"].ToString();
+                                model.TeamId = reader["TeamId"].ToString();
+                                model.CustomerName = reader["CustomerName"].ToString();
+                                model.CreatedBy = reader["CreatedBy"].ToString();
+                                model.SPO = reader["SPO"].ToString();
+                                model.Territory = reader[name: "Territory"].ToString();
+                                model.City = reader["City"].ToString();
+                                model.Region = reader["Region"].ToString();
+                                model.District = reader["District"].ToString();
+                                model.DasApprovedDate = reader["DasApprovedDate"] != DBNull.Value ? (DateTime?)reader["DasApprovedDate"] : null;
+                                model.TrackingStartedFrom = reader["TrackingStartedFrom"].ToString();
+                                model.DasDuration = reader["DasDuration"] != DBNull.Value ? (decimal)reader["DasDuration"] : 0;
+                                model.Honorarium = reader["Honorarium"] != DBNull.Value ? (decimal)reader["Honorarium"] : 0;
+                                model.IsSingleTeam = reader["IsSingleTeam"] != DBNull.Value ? (bool)reader["IsSingleTeam"] : false;
+                                model.PlannedBusiness = reader["PlannedBusiness"] != DBNull.Value ? (decimal)reader["PlannedBusiness"] : 0;
+                                model.HonorariumRatio = reader["HonorariumRatio"] != DBNull.Value ? (decimal)reader["HonorariumRatio"] : 0;
+                                model.TrackingRequestDate = reader["TrackingRequestDate"] != DBNull.Value ? (DateTime?)reader["TrackingRequestDate"] : null;
+                                model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
+                                model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
+                                model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
+                                int deviationThreshold = 5; //need to change from policy once available
+                                var currentDate = DateTime.Now;
+
+                                int monthsDifference = Math.Abs((currentDate.Year - model.TrackingRequestDate.GetValueOrDefault().Year) * 12 + currentDate.Month - model.TrackingRequestDate.GetValueOrDefault().Month);
+                                string dasProgress = Math.Abs(model.BusinessReceivedToDate - monthsDifference) <= deviationThreshold ? enDASProgress_Reports.OnTrack.ToString() : enDASProgress_Reports.OffTrack.ToString();
+                                string dasOutcome = Math.Abs(model.BusinessReceivedToDate - monthsDifference) <= deviationThreshold ? enDASOutcome_Reports.Successfull.ToString() : enDASOutcome_Reports.Failed.ToString();
+                                model.DASProgress = dasProgress;
+                                model.DASOutcome = dasOutcome;
+                                individualDAS.Add(model);
+                            }
+                        }
+                    }
+                }
+
+                foreach (var model in individualDAS)
+                {
+                    model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
+                    model.TeamDetails = getTeams(model.ProjectId);
+                    model.ChemistDetails = getMedical(model.ProjectId);
+                    model.ProductDetailsCombined = getMatricsValue(model.ProjectId);
+                    model.Details = new CombinedTeamDetails
+                    {
+                        ProductDetailsIndividual = ProductDataIndividual(model.ProjectId),
+                        PastSales = new List<ProductsMonthsSummary>(),// GetPastSales(Convert.ToInt16(model.TeamId)),
+                        monthSummary = new Monthsummany()
+                    };
+
+                    foreach (var team in model.TeamDetails)
+                    {
+                        model.Details.TeamName = team.Team;
+                        var pastSales = GetPastSales(team.TeamId);
+                        model.Details.PastSales.Add(pastSales);
+                        model.Details.monthSummary = new Monthsummany
+                        {
+                            Month1 = pastSales.Sales.Sum(p => p.Month1),
+                            Month2 = pastSales.Sales.Sum(p => p.Month2),
+                            Month3 = pastSales.Sales.Sum(p => p.Month3),
+                            Month4 = pastSales.Sales.Sum(p => p.Month4),
+                            Month5 = pastSales.Sales.Sum(p => p.Month5),
+                            Month6 = pastSales.Sales.Sum(p => p.Month6),
+                            Total = pastSales.Sales.Sum(p => p.Total)
+                        };
+                    }
                 }
                 return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
             }
@@ -257,6 +402,7 @@ namespace CRM_V5_API.Models.Reports
                             while (reader.Read())
                             {
                                 TeamDetails model = new TeamDetails();
+                                model.TeamId = (int)reader["TeamId"];
                                 model.Team = reader["TeamName"].ToString();
                                 model.Region = reader["RegionName"].ToString();
                                 model.District = reader["DistrictName"].ToString();
@@ -567,6 +713,7 @@ namespace CRM_V5_API.Models.Reports
         }
         public class TeamDetails {
 
+            public int TeamId { get; set; }
             public string Team { get; set; }
             public string District { get; set; }
             public string Region { get; set; }
@@ -631,6 +778,7 @@ namespace CRM_V5_API.Models.Reports
         public class IndividualDASReportResponse
         {
             public int DASId { get; set; }
+            public string DASCode { get; set; }
             public int ProjectId { get; set; }
             public bool IsDasClosed { get; set; }
             public string TeamId { get; set; }
@@ -638,9 +786,13 @@ namespace CRM_V5_API.Models.Reports
             public string CustomerName { get; set; }
             public string CreatedBy { get; set; }
             public string SPO { get; set; }
+            public string TerritoryId { get; set; }
             public string Territory { get; set; }
+            public string CityId { get; set; }
             public string City { get; set; }
+            public string RegionId { get; set; }
             public string Region { get; set; }
+            public string DistrictId { get; set; }
             public string District { get; set; }
             public DateTime? DasApprovedDate { get; set; }
             public string TrackingStartedFrom { get; set; }
@@ -653,7 +805,11 @@ namespace CRM_V5_API.Models.Reports
             public DateTime? TrackingRequestDate { get; set; }
             public int MonthsPassed { get; set; }
             public decimal? DurationPassedPercentage { get; set; }
-            public List<TeamDetails> TeamDetails { get; set; }
+            public string DASType { get; set; } = null;
+            public string DASDuration { get; set; } = null;
+            public string DASStatus { get; set; } = null;
+            public string DASProgress { get; set; } = null;
+            public string DASOutcome { get; set; } = null;
             public List<ChemistDetails> ChemistDetails { get; set; }
             public List<Matrics> ProductDetailsCombined { get; set; }
             public List<ProductsList> ProductDetailsIndividual { get; set; }
@@ -662,6 +818,54 @@ namespace CRM_V5_API.Models.Reports
 
         }
 
+        public class CombinedDASReportResponse
+        {
+            public int DASId { get; set; }
+            public string DASCode { get; set; }
+            public int ProjectId { get; set; }
+            public bool IsDasClosed { get; set; }
+            public string TeamId { get; set; }
+            public string Team { get; set; }
+            public string CustomerName { get; set; }
+            public string CreatedBy { get; set; }
+            public string SPO { get; set; }
+            public string TerritoryId { get; set; }
+            public string Territory { get; set; }
+            public string CityId { get; set; }
+            public string City { get; set; }
+            public string RegionId { get; set; }
+            public string Region { get; set; }
+            public string DistrictId { get; set; }
+            public string District { get; set; }
+            public DateTime? DasApprovedDate { get; set; }
+            public string TrackingStartedFrom { get; set; }
+            public decimal DasDuration { get; set; }
+            public decimal Honorarium { get; set; }
+            public bool IsSingleTeam { get; set; }
+            public decimal PlannedBusiness { get; set; }
+            public decimal BusinessReceivedToDate { get; set; }
+            public decimal HonorariumRatio { get; set; }
+            public DateTime? TrackingRequestDate { get; set; }
+            public int MonthsPassed { get; set; }
+            public decimal? DurationPassedPercentage { get; set; }
+            public string DASType { get; set; } = null;
+            public string DASDuration { get; set; } = null;
+            public string DASStatus { get; set; } = null;
+            public string DASProgress { get; set; } = null;
+            public string DASOutcome { get; set; } = null;
+            public List<TeamDetails> TeamDetails { get; set; }
+            public List<ChemistDetails> ChemistDetails { get; set; }
+            public List<Matrics> ProductDetailsCombined { get; set; }
+            public CombinedTeamDetails Details { get; set; }
+
+        }
+
+        public class CombinedTeamDetails {
+            public string TeamName { get; set; }
+            public List<ProductsList> ProductDetailsIndividual { get; set; }
+            public List<ProductsMonthsSummary> PastSales { get; set; }
+            public Monthsummany monthSummary { get; set; }
+        }
         public class ProductData
         {
             public string ProductID { get; set; }
