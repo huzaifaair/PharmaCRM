@@ -145,5 +145,21 @@ namespace CRM_V5_API.Controllers.POR
             return Ok(uploodRefusedPORData);
         }
 
+
+        [HttpGet("uploadedPOR")]
+        [Service.Authorize]
+        public IActionResult uploadedPOR(int type)
+        {
+            _logger.LogInformation("In pendingPORSingleInstallment");
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
+
+            var user = _tokenService.GetUserData();
+            var role = user.UserRole;
+
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+            var uploodRefusedPORData = porComponent.UploodPOR(policies.Settings, role.ToUpper(), type);
+            return Ok(uploodRefusedPORData);
+        }
+
     }
 }

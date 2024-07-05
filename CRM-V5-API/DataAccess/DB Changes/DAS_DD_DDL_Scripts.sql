@@ -143,6 +143,8 @@ CREATE TABLE DAS_DD_DASVendorQuotation(
     [FilePath] NVARCHAR(max),
     [IsRecommended] bit,
     DASId INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+	LastSavedBy varchar(50) , 
+	LastSavedOn datetime 
 );
 
 END

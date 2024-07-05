@@ -65,7 +65,10 @@ namespace CRM_V5_API.Models.ConsentForm
                             pendingConsentData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             pendingConsentData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
                             pendingConsentData.TitleOfAccount = reader.TryGetValue<string>("TitleofAccount");
-                            
+
+                            // Convert datetime fields
+                            pendingConsentData.DASApprovedOnFormatted = DateHelper.FormatDate(pendingConsentData.DASApprovedOn);
+
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
                                 int beneficiaryValue = reader.GetOrdinal("Beneficiary");
@@ -113,7 +116,6 @@ namespace CRM_V5_API.Models.ConsentForm
             return ConsentData;
         }
 
-
         public ConsentForm InsertConsentForm(ConsentForm request, int type, int empId, string empRole, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -126,9 +128,9 @@ namespace CRM_V5_API.Models.ConsentForm
                     insertQuery = "DD_SP_InsertConsentUpload";
                     SqlCommand cmd = new SqlCommand(insertQuery, con);
                     cmd.CommandType = CommandType.StoredProcedure;
-                    var file = FileHelper.SaveImage(request.uploadConsent);
+                    //var file = FileHelper.SaveImage(request.uploadConsent);
 
-                    cmd.Parameters.AddWithValue("@Upload", file);
+                    cmd.Parameters.AddWithValue("@Upload", request.uploadConsent);
                     cmd.Parameters.AddWithValue("@DasId", request.DasId);
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
@@ -592,6 +594,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public string? Beneficiary { get; set; }
         public string? PaymentMode { get; set; }
         public string? TitleOfAccount { get; set; }
+        public string DASApprovedOnFormatted { get; set; }
     }
 
 

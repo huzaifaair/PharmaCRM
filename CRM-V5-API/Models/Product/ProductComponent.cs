@@ -82,7 +82,7 @@ namespace CRM_V5_API.Models.Product
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@productId", ProductId);
-
+                    cmd.CommandTimeout = 0;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())

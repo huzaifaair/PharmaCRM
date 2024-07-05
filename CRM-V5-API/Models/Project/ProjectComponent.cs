@@ -23,6 +23,7 @@ using System.Text.Json;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
 using Microsoft.AspNetCore.Http;
 using System.Globalization;
+using Org.BouncyCastle.Crypto;
 
 
 
@@ -575,13 +576,16 @@ namespace CRM_V5_API.Models.Project
                 }
             }
         }
-        public List<ProjectDetails> GetProjectList(int teamId, string roleUser, int status)
+        public List<ProjectDetails> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = string.Empty;
             roleUser = roleUser.ToLower();
+
+            string idsString = string.Join(",", ids);
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -709,7 +713,148 @@ namespace CRM_V5_API.Models.Project
 
             return projectDetails;
         }
+        public List<ProjectDetails> GetProjectListByStatusList(int teamId, string roleUser, int status, List<int> ids)
+        {
+            List<ProjectDetails> projectDetails = new List<ProjectDetails>();
+            ProductComponent pc = new ProductComponent(_configuration);
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string query = string.Empty;
+            roleUser = roleUser.ToLower();
 
+            string idsString = string.Join(",", ids);
+
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+
+                if (status == (int)enStatusList.PendingAtMyTerritories)
+                {
+                    if (roleUser == "spo")
+                    {
+                        query = "DD_SP_GetPendingProjectsInMyTerritories";
+                    }
+                    else if (roleUser == "dsm")
+                    {
+                        query = "DD_SP_GetPendingProjectsInMyTerritories_For_DSM";
+                    }
+                    else if (roleUser == "sm")
+                    {
+                        query = "DD_SP_GetPendingProjectsInMyTerritories_For_SM";
+                    }
+                }
+                else if (status == (int)enStatusList.Approved)
+                {
+                    if (roleUser == "spo")
+                    {
+                        query = "DD_SP_GetApprovedProjects_For_SPO";
+                    }
+                    else if (roleUser == "dsm")
+                    {
+                        query = "DD_SP_GetApprovedProjects_For_DSM";
+                    }
+                    else if (roleUser == "sm")
+                    {
+                        query = "DD_SP_GetApprovedProjects_For_SM";
+                    }
+                }
+                else if (status == (int)enStatusList.Rejected)
+                {
+                    if (roleUser == "spo")
+                    {
+                        query = "DD_SP_GetRejectProjects_For_SPO";
+                    }
+                    else if (roleUser == "dsm")
+                    {
+                        query = "DD_SP_GetRejectProjects_For_DSM";
+                    }
+                    else if (roleUser == "sm")
+                    {
+                        query = "DD_SP_GetRejectProjects_For_SM";
+                    }
+                }
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    if (status == (int)enStatusList.Approved || status == (int)enStatusList.Rejected)
+                    {
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                    }                    
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
+                            ProjectDetails project = projectDetails.FirstOrDefault(p => p.ProjectId == projectId);
+                            if (project == null)
+                            {
+                                project = new ProjectDetails
+                                {
+                                    ProjectId = projectId,
+                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                    SPO_Name = reader.TryGetValue<string>("SPO_Name"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    RequestCreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    TeamName = reader.TryGetValue<string>("Name"),
+
+                                    ProductLists = new List<ProjectList>(),
+                                    SumOfProducts = new SumOfProducts()
+                                };
+                                projectDetails.Add(project);
+                            }
+
+                            string productId = reader.TryGetValue<string>("ProductId");
+                            ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
+
+                            if (product == null)
+                            {
+                                product = new ProjectList
+                                {
+                                    ProductId = reader.TryGetValue<string>("ProductID"),
+                                    ProductName = reader.TryGetValue<string>("Product"),
+                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
+                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    CompetitorProducts = new List<CompititorList>(),
+                                };
+                                project.ProductLists.Add(product);
+                            }
+
+                            product.CompetitorProducts.Add(new CompititorList
+                            {
+                                Name = reader.TryGetValue<string>("CMP_NAME"),
+                                Units = reader.TryGetValue<decimal>("CMP_UNITS")
+                            });
+
+                            foreach (var existingProject in projectDetails)
+                            {
+                                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
+                                {
+                                    foreach (var products in existingProject.ProductLists)
+                                    {
+                                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+
+                                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+
+                                        existingProject.SumOfProducts.UpdateWithProduct(products);
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
+
+            return projectDetails;
+        }
         public static int GetProjectStatusIdByPolicy(string role)
         {
             role = role.ToLower();
@@ -836,6 +981,7 @@ namespace CRM_V5_API.Models.Project
                 statusIds.Add((int)enProjectStatus.PendingAtBUH);
                 statusIds.Add((int)enProjectStatus.PendingAtTH);
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
+                statusIds.Add((int)enProjectStatus.Approved);
             }
             else if(role == enApproverAuthority.sm.ToString().ToLower())
             {
@@ -843,21 +989,25 @@ namespace CRM_V5_API.Models.Project
                 statusIds.Add((int)enProjectStatus.PendingAtBUH);
                 statusIds.Add((int)enProjectStatus.PendingAtTH);
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
+                statusIds.Add((int)enProjectStatus.Approved);
             }
             else if (role == enApproverAuthority.pm.ToString().ToLower())
             {
                 statusIds.Add((int)enProjectStatus.PendingAtBUH);
                 statusIds.Add((int)enProjectStatus.PendingAtTH);
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
+                statusIds.Add((int)enProjectStatus.Approved);
             }
             else if (role == enApproverAuthority.buh.ToString().ToLower())
             {                
                 statusIds.Add((int)enProjectStatus.PendingAtTH);
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
+                statusIds.Add((int)enProjectStatus.Approved);
             }
             else if (role == enApproverAuthority.th.ToString().ToLower())
             {
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
+                statusIds.Add((int)enProjectStatus.Approved);
             }
             else if (role == enApproverAuthority.td.ToString().ToLower())
             {

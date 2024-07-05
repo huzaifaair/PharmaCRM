@@ -483,7 +483,7 @@ namespace CRM_V5_API.Models.DAS
         {
             foreach (Quotation quotation in quotations)
             {
-                var file = FileHelper.SaveImageWeb(quotation.File);
+                //var file = FileHelper.SaveImageWeb(quotation.File);
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
@@ -494,7 +494,7 @@ namespace CRM_V5_API.Models.DAS
                         cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
                         cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
                         cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
-                        cmd.Parameters.AddWithValue("@FilePath", file);
+                        cmd.Parameters.AddWithValue("@FilePath", quotation.File);
                         cmd.Parameters.AddWithValue("@DASId", id);
 
                         cmd.ExecuteNonQuery();

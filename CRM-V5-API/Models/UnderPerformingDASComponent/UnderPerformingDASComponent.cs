@@ -101,11 +101,12 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
-                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),                                    
+                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
-                                    Comments = new List<CommentList>()
-                                };
+                                    Comments = new List<CommentList>()                                     
+                            };
                                 underperformind_data.Add(data);
                             }
 
@@ -119,11 +120,18 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Id = commentId,
                                     Comment = reader.TryGetValue<string>("Comment"),
                                     AddedBy = reader.TryGetValue<string>("Name"),
-                                    AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
                                     EmployeeId = reader.TryGetValue<int>("AddedBy"),
                                     Attachment = FileHelper.ImageToBase64ForApp(attachment),
                                     Replies = new List<ReplyList>()
                                 };
+
+                                // Handle nullable AddedOn date
+                                if (reader["AddedOn"] != DBNull.Value)
+                                {
+                                    comment.AddedOn = reader.GetDateTime(reader.GetOrdinal("AddedOn"));
+                                    comment.FormattedAddedOn = DateHelper.FormatDate(comment.AddedOn);
+                                }
+
                                 data.Comments.Add(comment);
                             }
 
@@ -135,10 +143,16 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Id = replyCommentId,
                                     Comment = reader.TryGetValue<string>("ReplyComment"),
                                     AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
-                                    AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn"),
                                     EmployeeId = reader.TryGetValue<int>("ReplyAddedby")
-
                                 };
+
+                                // Handle nullable ReplyAddedOn date
+                                if (reader["ReplyAddedOn"] != DBNull.Value)
+                                {
+                                    reply.AddedOn = reader.GetDateTime(reader.GetOrdinal("ReplyAddedOn"));
+                                    reply.FormattedAddedOn = DateHelper.FormatDate(reply.AddedOn);
+                                }
+
                                 comment.Replies.Add(reply);
                             }
                         }
@@ -184,9 +198,10 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
                                     TeamShare = string.Empty,
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
-                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),                                    
+                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
@@ -208,6 +223,14 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Attachment = FileHelper.ImageToBase64ForApp(attachment),
                                     Replies = new List<ReplyList>()
                                 };
+
+                                // Handle nullable AddedOn date
+                                if (reader["AddedOn"] != DBNull.Value)
+                                {
+                                    comment.AddedOn = reader.GetDateTime(reader.GetOrdinal("AddedOn"));
+                                    comment.FormattedAddedOn = DateHelper.FormatDate(comment.AddedOn);
+                                }
+
                                 singleTeamdata.Comments.Add(comment);
                             }
 
@@ -219,9 +242,16 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Id = replyCommentId,
                                     Comment = reader.TryGetValue<string>("ReplyComment"),
                                     AddedBy = reader.TryGetValue<string>("ReplyAddedByName"),
-                                    AddedOn = reader.TryGetValue<DateTime>("ReplyAddedOn"),
                                     EmployeeId = reader.TryGetValue<int>("ReplyCommentEmpId")
                                 };
+
+                                // Handle nullable ReplyAddedOn date
+                                if (reader["ReplyAddedOn"] != DBNull.Value)
+                                {
+                                    reply.AddedOn = reader.GetDateTime(reader.GetOrdinal("ReplyAddedOn"));
+                                    reply.FormattedAddedOn = DateHelper.FormatDate(reply.AddedOn);
+                                }
+
                                 comment.Replies.Add(reply);
                             }
                         }
@@ -309,14 +339,14 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                         string insertQuery = "DD_SP_InsertUnderperformingCommentWithAttachment";
                         using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
                         {
-                            var file = FileHelper.SaveImage(request.Attachment);
+                           // var file = FileHelper.SaveImage(request.Attachment);
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@Comment", request.Comment);
                             cmd.Parameters.AddWithValue("@AddedBy", empId);
                             cmd.Parameters.AddWithValue("@UserRole", userRole);
                             cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
-                            cmd.Parameters.AddWithValue("@attachment", file);
+                            cmd.Parameters.AddWithValue("@attachment", request.Attachment);
 
                             cmd.ExecuteNonQuery();
                         }
@@ -496,6 +526,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public decimal SalesAchieved { get; set; }
         public string TeamShare { get; set; }
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
+        public string FormattedCreatedOn { get; set; }
     }
 
     public class CommentList
@@ -505,8 +536,9 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public string AddedBy { get; set; }
         public DateTime AddedOn { get; set; }
         public int EmployeeId { get; set; }
-        public string Attachment { get; set; }
+        public string Attachment { get; set; }        
         public List<ReplyList> Replies { get; set; } = new List<ReplyList>();
+        public string FormattedAddedOn { get; set; }
 
     }
     public class ReplyList
@@ -516,6 +548,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public string AddedBy { get; set; }
         public DateTime AddedOn { get; set; }
         public int EmployeeId { get; set; }
+        public string FormattedAddedOn { get; set; }
     }
 
     public class InsertComment
