@@ -21,6 +21,8 @@ using System.Security.Principal;
 using System.Drawing;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
 using System.Transactions;
+using CRM_V5_API.ExceptionHandler;
+using CRM_V5_API.Service;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -28,20 +30,18 @@ namespace CRM_V5_API.Models.Security
     {
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
-        //static readonly DataServices dataService = new DataServices(_configuration);
-
+        //static readonly DataServices dataService = new DataServices(_configuration);       
         public LoginComponent(IConfiguration configuration)
         {
             //_configuration = configuration;
             string connectionString = configuration.GetConnectionString("ConnectionString");
             dataService = new DataServices(_configuration);
-            dataService.BeginProcess(connectionString);
+            dataService.BeginProcess(connectionString);            
         }
 
         public static void Initialize(IConfiguration configuration)
         {
             var LoginComponent = new LoginComponent(configuration);
-
             var ConnectionString = LoginComponent._configuration.GetConnectionString("ConnectionString");
             var auditTrailConnectionString = LoginComponent._configuration.GetConnectionString("vCurioAuditTrailConnectionString");
 
@@ -284,11 +284,6 @@ namespace CRM_V5_API.Models.Security
                 return string.Empty;
             }
         }
-
-
-
-
-
         public SecurityUserData GetSecurityUserData(string userId)
         {
             string connectionString = _configuration.GetConnectionString("SecurityConnectionString");
@@ -327,11 +322,6 @@ namespace CRM_V5_API.Models.Security
 
             return securityUserData;
         }
-
-
-
-
-
         public DataTable GetFormMenuItemsWithOutRights(string companyId)
         {
             if (string.IsNullOrEmpty(companyId))
@@ -356,8 +346,6 @@ namespace CRM_V5_API.Models.Security
                 }
             }
         }
-
-
         public string GetPrefix(string _TerminalId)
         {
             string _Prefix = String.Empty;
@@ -369,8 +357,6 @@ namespace CRM_V5_API.Models.Security
             }
             return _Prefix;
         }
-
-
         public DataSet GetAllCompanies()
         {
 
@@ -379,7 +365,6 @@ namespace CRM_V5_API.Models.Security
             string str = objdataservice.ExecuteSecurityReader("select ccode as [Id],CompanyName as [Name] from EXTERNAL_SECURITY_COMPANYMANAGEMENT where delflag = 'N' order by CompanyName", ref ds);
             return ds;
         }
-
         public void InsertUniqueId(string userId, string IP)
         {
             try
@@ -430,8 +415,6 @@ namespace CRM_V5_API.Models.Security
 
             return _redirectLink;
         }
-
-
         public DataTable GetMenuData(string applicationCode, string paramLoginUserId, string cCode, string loginCulture, IConfiguration configuration)
         {
             DataSet ds = new DataSet();
@@ -450,8 +433,6 @@ namespace CRM_V5_API.Models.Security
             }
             return ds.Tables.Count > 0 ? ds.Tables[0] : new DataTable();
         }
-
-
 
         public static bool GetUserData(string _UserId, string _CompanyId, out string _strEmpId, out string _strPGid, out string _strEmpName, out string _strEmpIdRole)
         {
@@ -803,11 +784,6 @@ namespace CRM_V5_API.Models.Security
 
             return hasPermission;
         }
-
-
-
-
-
         public bool CheckPermission(string formId, string permission, string prefix, String clientIP)
         {
             if (string.IsNullOrEmpty(formId))
@@ -1330,9 +1306,13 @@ namespace CRM_V5_API.Models.Security
 
         public DASMobileLogin AuthenticateUserForMobileLogin(string username, string password)
         {
-
+            LogHelper.Info("In AuthenticateUserForMobileLogin Method");
             string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
             string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            LogHelper.Info("security connectionString : " + SecurityconnectionString);
+            LogHelper.Info("pharmaCRM ConnectionString : " + connectionString);
+            
             DASMobileLogin securityUserData = new DASMobileLogin();
             password = SoftronicCrypto.Encrypt(password, password, username.ToLower());
 
@@ -1393,12 +1373,9 @@ namespace CRM_V5_API.Models.Security
                         }
                         closingMonthReader.Close();
                     }
-
                     ProductComponent pc = new ProductComponent(_configuration);
                     var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
                     securityUserData.DesignationId = designationId ?? string.Empty;
-
-
                 }
                 else if (string.IsNullOrEmpty(securityUserData.UserName) && string.IsNullOrEmpty(securityUserData.Password))
                 {

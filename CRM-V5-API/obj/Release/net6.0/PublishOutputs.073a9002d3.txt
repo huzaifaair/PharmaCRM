@@ -10,12 +10,15 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Blobs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Common.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\BouncyCastle.Cryptography.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\ExcelDataReader.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\ExcelDataReader.DataSet.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\FirebaseAdmin.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Google.Api.Gax.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Google.Api.Gax.Rest.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Google.Apis.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Google.Apis.Auth.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Google.Apis.Core.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\log4net.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\MailKit.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Net.Http.Formatting.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\System.Web.Http.dll
