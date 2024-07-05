@@ -14,6 +14,7 @@ using System.Net;
 using static CRM_V5_API.Models.Modules.Master.BrickShareComponent;
 
 
+
 namespace CRM_V5_API.Controllers.Modules.Master
 {
     [Produces("application/json")]
@@ -187,6 +188,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 if (ds != null && ds.Tables.Count != 0)
                 {
 
+                    if (ds.Tables[0].Columns.Count == 0)
+                    {
+                        return "No data found in excel sheet or problem in reading excel file";// Request.CreateResponse(HttpStatusCode.OK, "No data found in excel sheet or problem in reading excel file");
+                    }
+                    if (ds.Tables[0].Columns.Count != 25)
+                    {
+                        return "Format of Excel sheet columns is not correct";// Request.CreateResponse(HttpStatusCode.OK, "No data found in excel sheet or problem in reading excel file");
+                    }
+
                     ds.Tables[0].AsEnumerable().CopyToDataTable<DataRow>(dtProfileBasic, LoadOption.OverwriteChanges);
                     dtProfileBasic.Rows.RemoveAt(0);
                 }
@@ -251,7 +261,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         }
                         else
                         {
-                            return "No";// Request.CreateResponse(HttpStatusCode.OK, CheckSuccess);
+                            return "Failed";// Request.CreateResponse(HttpStatusCode.OK, CheckSuccess);
                         }
 
                         //string spResult = string.Empty;
