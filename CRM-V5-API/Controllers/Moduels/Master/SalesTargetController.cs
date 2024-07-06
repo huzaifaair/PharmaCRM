@@ -110,6 +110,61 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
+        [HttpGet("GetSalesTargetSample/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedFY}")]
+        public IActionResult GetSalesTargetSample(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedFY)
+        {
+            DataTable Territories = SalesTargetComponent.GetSalesTargetSample (companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<SalesTargetExcelModel> TeamTerritoriesList = new List<SalesTargetExcelModel>();
+            if (Territories.Rows.Count > 0)
+            {
+                for (int i = 0; i < Territories.Rows.Count; i++)
+                {
+                    SalesTargetExcelModel TeamTerritories = new SalesTargetExcelModel();
+                    TeamTerritories.FiscalYearFromDate = Convert.ToString(Territories.Rows[i]["FiscalYearFromDate"]);
+                    TeamTerritories.FiscalYearToDate = Convert.ToString(Territories.Rows[i]["FiscalYearToDate"]);
+                    TeamTerritories.Team = Convert.ToString(Territories.Rows[i]["Team"]);
+                    TeamTerritories.RegionId = Convert.ToString(Territories.Rows[i]["RegionId"]);
+                    TeamTerritories.RegionName = Convert.ToString(Territories.Rows[i]["RegionName"]);
+                    TeamTerritories.DistrictId = Convert.ToString(Territories.Rows[i]["DistrictId"]);
+                    TeamTerritories.DistrictName = Convert.ToString(Territories.Rows[i]["DistrictName"]);
+                    TeamTerritories.TerritoryId = Convert.ToString(Territories.Rows[i]["TerritoryId"]);
+                    TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
+                    TeamTerritories.SalesType = Convert.ToString(Territories.Rows[i]["SalesType"]);
+                    TeamTerritories.ProductId = Convert.ToString(Territories.Rows[i]["ProductId"]);
+                    TeamTerritories.Product = Convert.ToString(Territories.Rows[i]["Product"]);
+                    TeamTerritories.Rate = Convert.ToString(Territories.Rows[i]["Rate"]);
+                    TeamTerritories.Jul = Convert.ToString(Territories.Rows[i]["Jul"]);
+                    TeamTerritories.Aug = Convert.ToString(Territories.Rows[i]["Aug"]);
+                    TeamTerritories.Sep = Convert.ToString(Territories.Rows[i]["Sep"]);
+                    TeamTerritories.Oct = Convert.ToString(Territories.Rows[i]["Oct"]);
+                    TeamTerritories.Nov = Convert.ToString(Territories.Rows[i]["Nov"]);
+                    TeamTerritories.Dec = Convert.ToString(Territories.Rows[i]["Dec"]);
+                    TeamTerritories.Jan = Convert.ToString(Territories.Rows[i]["Jan"]);
+                    TeamTerritories.Feb = Convert.ToString(Territories.Rows[i]["Feb"]);
+                    TeamTerritories.Mar = Convert.ToString(Territories.Rows[i]["Mar"]);
+                    TeamTerritories.Apr = Convert.ToString(Territories.Rows[i]["Apr"]);
+                    TeamTerritories.May = Convert.ToString(Territories.Rows[i]["May"]);
+                    TeamTerritories.Jun = Convert.ToString(Territories.Rows[i]["Jun"]);
+                    TeamTerritoriesList.Add(TeamTerritories);
+
+                }
+
+                if (TeamTerritoriesList.Count > 0)
+                {
+
+                    return Ok(TeamTerritoriesList);
+                }
+                else
+                {
+                    return Ok(TeamTerritoriesList);
+                }
+
+            }
+            else
+                return Ok(TeamTerritoriesList);
+
+        }
+
 
 
         [HttpPost("ImportExcel")]
@@ -1139,6 +1194,34 @@ namespace CRM_V5_API.Controllers.Modules.Master
             public string? EntDate { get; set; }
         }
 
+        public class SalesTargetExcelModel
+        {
+            public string? FiscalYearFromDate { get; set; }
+            public string? FiscalYearToDate { get; set; }
+            public string? Team { get; set; }
+            public string? RegionId { get; set; }
+            public string? RegionName { get; set; }
+            public string? DistrictId { get; set; }
+            public string? DistrictName { get; set; }
+            public string? TerritoryId { get; set; }
+            public string? TerritoryName { get; set; }
+            public string? SalesType { get; set; }
+            public string? ProductId { get; set; }
+            public string? Product { get; set; }
+            public string? Rate { get; set; }
+            public string? Jul { get; set; }
+            public string? Aug { get; set; }
+            public string? Sep { get; set; }
+            public string? Oct { get; set; }
+            public string? Nov { get; set; }
+            public string? Dec { get; set; }
+            public string? Jan { get; set; }
+            public string? Feb { get; set; }
+            public string? Mar { get; set; }
+            public string? Apr { get; set; }
+            public string? May { get; set; }
+            public string? Jun { get; set; }
+        }
 
 
     }
