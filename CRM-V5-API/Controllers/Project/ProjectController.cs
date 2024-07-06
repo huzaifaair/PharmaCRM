@@ -11,6 +11,7 @@ using CRM_V5_API.NotificationService;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using System.Numerics;
 using CRM_V5_API.Models.Policies;
+using Org.BouncyCastle.Crypto;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -204,13 +205,22 @@ namespace CRM_V5_API.Controllers.Project
         public IActionResult GetProjects(int status)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
-            var data = _tokenService.GetUserData();
-            if (data != null)
+            var userData = _tokenService.GetUserData();
+            if (userData != null)
             {
-                var teamId = data.TeamId;
-                var roleUser = data.UserRole;
+                List<int> ids = new List<int>();
+                var teamId = userData.TeamId;
+                var roleUser = userData.UserRole;
+                if (status == (int)enStatusList.Approved)
+                {
+                    ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);
+                }
+                else if (status == (int)enStatusList.Rejected)
+                {
+                    ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
+                }
 
-                var GetProjects = PC.GetProjectList(teamId, roleUser, status);
+                var GetProjects = PC.GetProjectList(teamId, roleUser, status, ids);
 
                 if (GetProjects != null)
                 {
@@ -229,42 +239,6 @@ namespace CRM_V5_API.Controllers.Project
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
-
-
-        [HttpGet("GetApprovedRejectProject")]
-        [Service.Authorize]
-        public IActionResult GetApprovedRejectProject(int status)
-        {
-            ProjectComponent PC = new ProjectComponent(_configuration);
-            var data = _tokenService.GetUserData();
-            if (data != null)
-            {
-                var teamId = data.TeamId;
-                var roleUser = data.UserRole;
-                var ids = ProjectComponent.GetAcceptStatusIdByRole(roleUser);                
-                var GetProjects = PC.GetApprovedRejectProjectList(teamId, status);
-
-                if (GetProjects != null)
-                {
-                    return Ok(new
-                    {
-                        rejectProjectList = GetProjects
-                    });
-                }
-                else
-                {
-                    return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
-                }
-            }
-            else
-            {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
-            }
-        }
-
-
-
-
 
         [HttpPost("ApprovedRejectProject")]
         [Service.Authorize]
@@ -371,13 +345,12 @@ namespace CRM_V5_API.Controllers.Project
 
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    var createdBy = DasData.CreatedBy;
-                    var UserRole = PC.GetRoleByEmpId(createdBy);
+                    var UserRole = PC.GetRoleByEmpId(DasData.CreatedBy);
                     UserRole = PC.GetInitials(UserRole);
 
                     if (UserRole != null)
                     {
-                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, createdBy);
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, DasData.CreatedBy);
 
                         if (DASCreationForWeb != null)
                         {
@@ -439,6 +412,50 @@ namespace CRM_V5_API.Controllers.Project
             }
 
 
+        }
+
+
+
+
+        [HttpGet("GetProjectsByStatuses")]
+        [Service.Authorize]
+        public IActionResult GetProjectsByStatuses(int status)
+        {
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var userData = _tokenService.GetUserData();
+            if (userData != null)
+            {
+                List<int> ids = new List<int>();
+                var teamId = userData.TeamId;
+                var roleUser = userData.UserRole;
+
+                if (status == (int)enStatusList.Approved)
+                {
+                    ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);
+                }
+                else if (status == (int)enStatusList.Rejected)
+                {
+                    ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
+                }
+                
+                var GetProjects = PC.GetProjectListByStatusList(teamId, roleUser, status, ids);
+
+                if (GetProjects != null)
+                {
+                    return Ok(new
+                    {
+                        rejectProjectList = GetProjects
+                    });
+                }
+                else
+                {
+                    return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
+                }
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+            }
         }
     }
 }

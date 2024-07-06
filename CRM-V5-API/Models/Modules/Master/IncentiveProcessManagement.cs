@@ -8,7 +8,17 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models.Modules.Setup;
+using OfficeOpenXml;
 using Softronic.ERP.DbCommon;
+using OfficeOpenXml.Style;
+using System.IO;
+using System.Drawing;
+using System;
+using System.IO;
+using System.Net.Mime;
+using System.Net.Http.Headers;
+using static StackExchange.Redis.Role;
+using Microsoft.AspNetCore.Mvc;
 
 
 
@@ -16,6 +26,7 @@ namespace CRM_V5_API.Models.Modules.Master
 {
     public class IncentiveProcessManagement
     {
+
         public static DataTable GetIncentiveProcessMonth(string companyid, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -39,8 +50,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataSet GetIncentiveProcessData(string companyid, string MonthYear, string FiscalYearCode, int Quarter, string ConnectionString)
+        public static DataSet GetIncentiveProcessData(string companyid, string MonthYear, string FiscalYearCode, int Quarter,string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP , string ConnectionString)
         {
+            
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
                 if (GeneralStoredProc.Connection == null)
@@ -53,7 +65,13 @@ namespace CRM_V5_API.Models.Modules.Master
                         new SqlParameter("@compCode", companyid),
                         new SqlParameter("@MonthYear", MonthYear),
                         new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                        new SqlParameter("@Quarter", Quarter)
+                        new SqlParameter("@Quarter", Quarter),
+                        new SqlParameter("@EntUser", EntUser),
+                        new SqlParameter("@EntUserEmpID", EntUserEmpID),
+                        new SqlParameter("@EntUserEmpName", EntUserEmpName),
+                        new SqlParameter("@EntTerm", EntTerm),
+                        new SqlParameter("@EntTermIP", EntTermIP)
+
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
                 if (GeneralDataSet.Tables.Count > 0)
@@ -65,10 +83,254 @@ namespace CRM_V5_API.Models.Modules.Master
                     return null;
                 }
             }
+
+
         }
 
 
-        
+        public class ExcelReportService
+        {
+            public static byte[] GenerateExcelReport(DataTable IncenTiveDT)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable table = IncenTiveDT;
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRow = table.Rows.Count;
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumn = table.Columns.Count;
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Incentive Process Data");
+
+                    DataTable dtHeader = GetReportHeader(ws);
+                    DataTable dtReportData = IncenTiveDT;
+
+                    // Apply formatting
+                    AddDetailData(ws, dtReportData, dtHeader.Rows.Count);
+                    
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+            
+        }
+
+        //public DataTable ManipulateReportColsAndAddNetTotal(DataTable dtReportData)
+        //{
+        //    //add total
+        //    DataRow TotalRow = dtReportData.NewRow();
+
+        //    TotalRow[2] = "Total:";
+
+        //    TotalRow["Gross Cost"] = dtReportData.Compute("SUM([Gross Cost])", "");
+        //    TotalRow["Net Cost"] = dtReportData.Compute("SUM([Net Cost])", "");
+        //    TotalRow["Agency Commission"] = dtReportData.Compute("SUM([Agency Commission])", "");
+        //    TotalRow["GSTon Agency Commission"] = dtReportData.Compute("SUM([GSTon Agency Commission])", "");
+        //    TotalRow["Total Payable"] = dtReportData.Compute("SUM([Total Payable])", "");
+
+        //    dtReportData.Rows.Add(TotalRow);
+
+        //    return dtReportData;
+        //}
+
+        public static class ExcelReportStylev2
+    {
+    
+
+        public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+
+                rng.Style.Font.Bold = true;
+                rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                rng.Style.Font.Color.SetColor(Color.White);
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                rng.Style.Font.Size = (8);
+                rng.Style.Font.Name = "Calibri";
+
+                rng.AutoFitColumns(15);
+                rng.Style.WrapText = true;
+            }
+        }
+
+        public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+                rng.Style.Font.Bold = false;
+                //rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                //rng.Style.Fill.BackgroundColor.SetColor(Color.White);
+                rng.Style.Font.Color.SetColor(Color.Black);
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                rng.Style.Font.Size = 8;
+                rng.Style.Font.Name = "Calibri";
+            }
+
+
+        }
+
+
+
+
+    }
+
+       
+
+        private static DataTable GetReportHeader(ExcelWorksheet ws)
+    {
+        DataTable dtHeader = new DataTable();
+        DataTable dtHeaderData = new DataTable();
+        dtHeaderData.Columns.Add("EstimateNo", typeof(string));
+        string labelCol = "F";
+        string ValueCol = "G";
+        //setReportInfoSection(ws, labelCol, ValueCol);
+
+        return dtHeader;
+    }
+
+
+
+        public static void AddDetailData(ExcelWorksheet worksheet, DataTable IncenTiveDT, int dtheaderRowCount)
+        {
+            var excludedColumns = new List<string> { "TeamID", "TeamName", "Role" }; // List of columns to exclude from month merging
+
+            var uniqueMonths = IncenTiveDT.Columns.Cast<DataColumn>()
+                .Where(c => !excludedColumns.Contains(c.ColumnName)) // Exclude specified columns
+                .Select(c => new {
+                    Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
+                    FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
+                    Index = c.Ordinal
+                })
+                .GroupBy(x => x.Month)
+                .Select(g => new { Month = g.Key, FullMonth = g.First().FullDate, StartIndex = g.First().Index, EndIndex = g.Last().Index })
+                .ToList();
+
+            int headerRowCount = 1; // Number of rows for headers
+            int dataStartRow = headerRowCount + 1;
+
+            // Merge cells for month-year headers
+            foreach (var month in uniqueMonths)
+            {
+                if (!string.IsNullOrEmpty(month.FullMonth))
+                {
+
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1, headerRowCount, month.EndIndex + 1].Merge = true;
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Value = month.FullMonth;
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Bold = true;
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.White);
+
+                    // Set thin border for merged header cells
+                    using (ExcelRange rng = worksheet.Cells[headerRowCount, month.StartIndex + 1, headerRowCount, month.EndIndex + 1])
+                    {
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+            }
+
+            using (ExcelRange rng = worksheet.Cells[headerRowCount + 1, 1, dataStartRow + IncenTiveDT.Rows.Count - 1, IncenTiveDT.Columns.Count])
+            {
+                rng.Style.Numberformat.Format = "#,##0.00";
+            }
+
+            DataTable dtHeader = GetReportHeader(worksheet);
+            DataTable dtReportData = IncenTiveDT;
+            int headerRowPosition = dtHeader.Rows.Count + 3;
+            ExcelReportStylev2.ReportDataHeader(worksheet, dtHeader.Rows.Count + 2, 1, dtHeader.Rows.Count + 2, IncenTiveDT.Columns.Count); // Editing
+            worksheet.View.FreezePanes(headerRowPosition + 1, 1);
+            ExcelReportStylev2.ReportData(worksheet, dtHeader.Rows.Count + 3, 1, dtHeader.Rows.Count + 3 + dtReportData.Rows.Count, IncenTiveDT.Columns.Count);
+
+            int cntHeaderRows = dtHeader.Rows.Count;
+            int cntReportDataRows = dtReportData.Rows.Count;
+
+            using (ExcelRange rng = worksheet.Cells[cntHeaderRows + 5, 5, cntHeaderRows + 5 + cntReportDataRows, dtReportData.Columns.Count])
+            {
+                rng.Style.Numberformat.Format = "#,##0.00";
+            }
+
+            // Render header
+            int colPos = 1;
+            worksheet.Cells[dtheaderRowCount + 2, 3, dtheaderRowCount + 2, IncenTiveDT.Columns.Count].AutoFilter = true;
+            for (int i = 0; i < IncenTiveDT.Columns.Count; i++)
+            {
+                string columnName = IncenTiveDT.Columns[i].ColumnName;
+
+                // Remove date from column name
+                if (columnName.Length >= 8 && DateTime.TryParseExact(columnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out _))
+                {
+                    columnName = columnName.Substring(8);
+                }
+
+                worksheet.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
+                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                colPos++;
+            }
+
+            // Render data rows
+            int rowPos = dtheaderRowCount + 3;
+            for (int i = 0; i < IncenTiveDT.Rows.Count; i++)
+            {
+                int col = 1;
+                for (int j = 0; j < IncenTiveDT.Columns.Count; j++)
+                {
+                    worksheet.Cells[rowPos, col].Value = IncenTiveDT.Rows[i][IncenTiveDT.Columns[j].ColumnName];
+                    worksheet.Cells[rowPos, col].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    worksheet.Cells[rowPos, col].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    worksheet.Cells[rowPos, col].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    worksheet.Cells[rowPos, col].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    col++;
+                }
+                rowPos++;
+            }
+        }
+
+
+
+        public class GrandTotal
+    {
+        public static Color BackgroundColor { get; set; }
+        public static int FontSize { get; set; }
+        public static Color FontColor { get; set; }
+        public static string FontFamily { get; set; }
+        public static bool IsBold { get; set; }
+        public static bool IsWrap { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleBottom { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleTop { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleLeft { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleRight { get; set; }
+        public static ExcelVerticalAlignment VerticalAlignment { get; set; }
+    }
+
+
+
+
+
+    }
+
+ 
+
+
+
+
+
 
         public class IncentiveProcessMonthModel
         {
@@ -100,10 +362,6 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal IncentiveAmount { get; set; }
             
         }
-
-
-
-
         public class IncentiveProcessMonthTeamWiseEmployeeModel
         {
             public int ID { get; set; }
@@ -118,10 +376,13 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal IncentiveAmount { get; set; }
 
         }
-
-        
-
-
+        public class IncentiveReportData
+    {
+        public string compCode { get; set; }
+        public string MonthYear { get; set; }
+        public string FiscalYearCode { get; set; }
+        public int Quarter { get; set; }
     }
-    
+
 }
+    

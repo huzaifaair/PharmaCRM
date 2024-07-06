@@ -16,7 +16,7 @@ BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY
 			DECLARE @constId INT
-			INSERT INTO DAS_DD_InsertConsentPolicy(UploadConsent, DAS_ID, UploadedOn) VALUES(@Upload, @DasId, GETDATE())
+			INSERT INTO DAS_DD_InsertConsentPolicy(UploadConsent, DAS_ID, UploadedOn,IsRefused) VALUES(@Upload, @DasId, GETDATE(),0)
 
 			 SET @constId = SCOPE_IDENTITY();
 

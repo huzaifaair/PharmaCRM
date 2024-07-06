@@ -124,7 +124,8 @@ CREATE TABLE DAS_DD_DASProject (
     ClosedOn DATETIME NULL,
     ClosedBy INT NULL,
 	UserRole VARCHAR(50) NULL,
-	DsDuration VARCHAR(50) NULL
+	DsDuration VARCHAR(50) NULL,
+	DASCode VARCHAR(100)
 	
 );
 END
@@ -142,15 +143,19 @@ CREATE TABLE DAS_DD_DASVendorQuotation(
     [FilePath] NVARCHAR(max),
     [IsRecommended] bit,
     DASId INT FOREIGN KEY REFERENCES DAS_DD_DASProject(DASId),
+	LastSavedBy varchar(50) , 
+	LastSavedOn datetime 
 );
 
 END
+
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_AcademicService')
 BEGIN
 CREATE TABLE DAS_DD_AcademicService(
-    Id int primary key,
-    [Description] varchar(20),
-    [ApprovedBy] int,
+    Id INT PRIMARY KEY IDENTITY,
+    [Description] VARCHAR(20),
+    [ApprovedBy] INT,
     [ApprovedOn] DATETIME,
     Code VARCHAR(10)
 );

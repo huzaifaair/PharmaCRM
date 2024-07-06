@@ -15,6 +15,7 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Models.POR;
+using Microsoft.Extensions.Configuration.UserSecrets;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -167,7 +168,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 }
                 else if (type == (int)enConsent.recieved)
                 {
-                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);                    
                     return Ok(RecConsentData);
                 }
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);

@@ -42,24 +42,46 @@ namespace CRM_V5_API.Models.VendorQuotations
                 string showAllDasquery = string.Empty;
                 if (enType == (int)enUnderApprovalProcess.showAll)
                 {
-                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject P LEFT JOIN DAS_DD_Project " +
-                                        "DP ON DP.ProjectId = P.ProjectId LEFT JOIN DAS_DD_DASVendorQuotation V ON V.DASId = P.DASId";
+                    showAllDasquery = "SELECT P.DASId, P.DASCode, emp.Name AS CreatedBy, P.CreatedOn, trans.DataEntryDateTime, trans.EmpId, trans.EmpRole, P.Honorarium, " +
+                                      "P.TitleofAccount, V.Amount, V.Vendorname, V.LastSavedBy, V.LastSavedOn " +
+                                      "FROM DAS_DD_DASProject P " +
+                                      "LEFT JOIN DAS_DD_Project DP ON DP.ProjectId = P.ProjectId " +
+                                      "LEFT JOIN DAS_DD_DASVendorQuotation V ON V.DASId = P.DASId " +
+                                      "LEFT JOIN vEmployeeAll emp ON DP.CreatedBy = emp.EmpId " +
+                                      "LEFT JOIN DAS_DD_TransactionLogTAB trans ON P.DASId = trans.Code";
+
                 }
                 else if (enType == (int)enUnderApprovalProcess.quotation)
                 {
-                    showAllDasquery = "SELECT P.DASId, DP.CreatedBy, P.CreatedOn, P.Honorarium, P.TitleofAccount, V.Amount, V.Vendorname FROM DAS_DD_DASProject AS P " +
-                                        "LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId " +
-                                        "LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId WHERE  P.ProjectStatusId IN (1,2,4,5,6,7) AND V.DASId IS NULL;";
+                    showAllDasquery = @"SELECTP.DASId,P.DASCode,emp.Name AS CreatedBy,P.CreatedOn,trans.DataEntryDateTime,trans.EmpId,trans.EmpRole,P.Honorarium,P.TitleofAccount,V.Amount,V.Vendorname,v.LastSavedBy,v.LastSavedOn
+                                        FROM DAS_DD_DASProject AS P
+                                        LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+                                        LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId
+                                        LEFT JOIN vEmployeeAll AS emp ON P.CreatedBy = emp.EmpId
+                                        LEFT JOIN DAS_DD_TransactionLogTAB AS trans ON P.DASId = trans.Code
+                                        WHERE P.ProjectStatusId IN (1, 2, 4, 5, 6, 7) AND V.DASId IS NULL;";
                 }
                 else if (enType == (int)enUnderApprovalProcess.finalApprovedBy)
                 {
-                    showAllDasquery = "select ds.DASId,ds.CreatedBy,ds.createdon,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount from DAS_DD_DASProject ds " +
-                                        "JOIN DAS_DD_DASVendorQuotation vn on ds.DASId = vn.DASId JOIN DAS_DD_Project pr on pr.ProjectId = ds.ProjectId where ds.ProjectStatusId = 3";
+                    showAllDasquery = "SELECT ds.DASId, emp.Name AS CreatedBy, ds.CreatedOn, trans.DataEntryDateTime, trans.EmpId, trans.EmpRole, ds.Honorarium, " +
+                                      "ds.TitleofAccount, vn.Vendorname, vn.Amount, vn.LastSavedBy, vn.LastSavedOn " +
+                                      "FROM DAS_DD_DASProject ds " +
+                                      "LEFT JOIN DAS_DD_DASVendorQuotation vn ON ds.DASId = vn.DASId " +
+                                      "LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId " +
+                                      "LEFT JOIN vEmployeeAll emp ON ds.CreatedBy = emp.EmpId " +
+                                      "LEFT JOIN DAS_DD_TransactionLogTAB trans ON ds.DASId = trans.Code " +
+                                      "WHERE ds.ProjectStatusId = 3";
                 }
                 else if (enType == (int)enUnderApprovalProcess.showAllApproved)
                 {
-                    showAllDasquery = "select ds.DASId,ds.CreatedBy,ds.createdon,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount from DAS_DD_DASProject ds " +
-                                        "JOIN DAS_DD_DASVendorQuotation vn on ds.DASId = vn.DASId JOIN DAS_DD_Project pr on pr.ProjectId = ds.ProjectId where ds.ProjectStatusId != 1";
+                    showAllDasquery = @"SELECT ds.DASId,ds.DASCode,emp.Name AS CreatedBy,ds.CreatedOn,
+                                        trans.DataEntryDateTime,trans.EmpId,trans.EmpRole,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount,vn.LastSavedBy,vn.LastSavedOn
+                                        FROM  DAS_DD_DASProject ds
+                                        LEFT JOIN DAS_DD_DASVendorQuotation vn ON ds.DASId = vn.DASId
+                                        LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId
+                                        LEFT JOIN vEmployeeAll emp ON ds.CreatedBy = emp.EmpId
+                                        LEFT JOIN DAS_DD_TransactionLogTAB trans ON ds.DASId = trans.Code
+                                        WHERE ds.ProjectStatusId != 1";
                 }
 
                 using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
@@ -70,13 +92,46 @@ namespace CRM_V5_API.Models.VendorQuotations
                         {
                             vendorQuotationUnderApproval quotationData = new vendorQuotationUnderApproval();
                             quotationData.DASID = reader.TryGetValue<int>("DASId");
+                            quotationData.DasCode = reader.TryGetValue<string>("DASCode");
                             quotationData.DASCreatedBy = reader.TryGetValue<string>("CreatedBy");
-                            quotationData.DASCreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
+
+                            // Handle nullable DateTime properties
+                            if (!reader.IsDBNull(reader.GetOrdinal("CreatedOn")))
+                            {
+                                quotationData.DASCreatedOn = reader.GetDateTime(reader.GetOrdinal("CreatedOn"));
+                                quotationData.DASCreatedOnFormatted = DateHelper.FormatDate(quotationData.DASCreatedOn);
+                            }
+                            else
+                            {                                
+                                quotationData.DASCreatedOnFormatted = "-";
+                            }
+
+                            if (!reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")))
+                            {
+                                quotationData.FinalApprovalOn = reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime"));
+                                quotationData.FinalApprovalOnFormatted = DateHelper.FormatDate(quotationData.FinalApprovalOn);
+                            }
+                            else
+                            {                                
+                                quotationData.FinalApprovalOnFormatted = "-";
+                            }
+
                             quotationData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             quotationData.Cheque = reader.TryGetValue<string>("TitleofAccount");
                             quotationData.PreferredVendor = reader.TryGetValue<string>("Vendorname");
                             quotationData.LowestPrice = reader.TryGetValue<decimal>("Amount");
+                            quotationData.QuotationLastModifiedBy = reader.TryGetValue<string>("LastSavedBy");
 
+                            // Handle nullable DateTime property
+                            if (!reader.IsDBNull(reader.GetOrdinal("LastSavedOn")))
+                            {
+                                quotationData.QuotationLastModifiedOn = reader.GetDateTime(reader.GetOrdinal("LastSavedOn"));
+                                quotationData.QuotationLastModifiedOnFormatted = DateHelper.FormatDate(quotationData.QuotationLastModifiedOn);
+                            }
+                            else
+                            {
+                                quotationData.QuotationLastModifiedOnFormatted = "-";
+                            }
                             vendorQuotation.Add(quotationData);
                         }
 
@@ -319,6 +374,7 @@ namespace CRM_V5_API.Models.VendorQuotations
     public class vendorQuotationUnderApproval
     {
         public int DASID { get; set; }
+        public string DasCode { get; set; }
         public decimal HonorariumAmount { get; set; }
         public string DASCreatedBy { get; set; }
         public DateTime DASCreatedOn { get; set; }
@@ -332,6 +388,9 @@ namespace CRM_V5_API.Models.VendorQuotations
         public string QuotationLastModifiedBy { get; set; }
         public string ChequeNameLastEditBy { get; set; }
         public DateTime ChequeNameLastEditedOn { get; set; }
+        public string DASCreatedOnFormatted { get; set; }
+        public string FinalApprovalOnFormatted { get; set; }
+        public string QuotationLastModifiedOnFormatted { get; set; }
     }
     public class UpdateChequeRequestModel{
         public int Id { get; set; }
