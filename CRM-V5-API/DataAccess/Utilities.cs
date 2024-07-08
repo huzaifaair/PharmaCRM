@@ -20,8 +20,9 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 using System.Net.Mail;
-//using OfficeOpenXml;
-//using OfficeOpenXml.Style;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using System.Drawing;
 
 
 
@@ -1797,6 +1798,138 @@ public class Utilities
     #endregion
 
 
+    public static void GetExcelReportStyle()
+    {
+
+
+        GrandTotal.BackgroundColor = Color.FromArgb(31, 78, 120);
+        GrandTotal.FontColor = Color.White;
+        GrandTotal.FontSize = 8;
+        GrandTotal.FontFamily = GetFontForExcel();
+        GrandTotal.IsBold = true;
+        GrandTotal.IsWrap = true;
+        GrandTotal.ExcelBorderStyleBottom = ExcelBorderStyle.Thin;
+        GrandTotal.ExcelBorderStyleTop = ExcelBorderStyle.Thin;
+        GrandTotal.ExcelBorderStyleLeft = ExcelBorderStyle.Thin;
+        GrandTotal.ExcelBorderStyleRight = ExcelBorderStyle.Thin;
+        GrandTotal.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+
+    }
+    public static string GetFontForExcel()
+    {
+        return "Calibri";
+    }
+
+    public static class ExcelReportStylev2
+    {
+
+        public static void ReportTitle(ExcelWorksheet ws)
+        {
+
+            using (ExcelRange rng = ws.Cells[1, 1, 1, 5])
+            {
+                rng.Merge = true;
+                rng.Style.Font.Bold = true;
+                rng.Style.Font.Size = 8;
+                rng.Style.Font.Color.SetColor(Color.Black);
+                rng.Style.Font.Name = "Calibri";
+                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+            }
+
+        }
+
+        public static void ReportHeaderPanelBackground(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+                rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(211, 211, 211));
+            }
+        }
+
+        public static void ReportLabel(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+                rng.Style.Font.Bold = false;
+                rng.Style.Font.Size = 8;
+                rng.Style.Font.Name = "Calibri";
+                rng.Style.Font.Color.SetColor(Color.Black);
+                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+            }
+        }
+
+        public static void ReportValue(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+                rng.Style.Font.Bold = true;
+                rng.Style.Font.Size = 8;
+                rng.Style.Font.Name = "Calibri";
+                rng.Style.Font.Color.SetColor(Color.Black);
+                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+            }
+        }
+
+
+        public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+
+                rng.Style.Font.Bold = true;
+                rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                rng.Style.Font.Color.SetColor(Color.White);
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                rng.Style.Font.Size = (8);
+                rng.Style.Font.Name = "Calibri";
+
+                rng.AutoFitColumns(15);
+                rng.Style.WrapText = true;
+            }
+        }
+
+        public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+        {
+            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+            {
+                rng.Style.Font.Bold = false;
+                //rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                //rng.Style.Fill.BackgroundColor.SetColor(Color.White);
+                rng.Style.Font.Color.SetColor(Color.Black);
+                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                rng.Style.Font.Size = 8;
+                rng.Style.Font.Name = "Calibri";
+            }
+
+
+        }
+
+    }
+
+    public class GrandTotal
+    {
+        public static Color BackgroundColor { get; set; }
+        public static int FontSize { get; set; }
+        public static Color FontColor { get; set; }
+        public static string FontFamily { get; set; }
+        public static bool IsBold { get; set; }
+        public static bool IsWrap { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleBottom { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleTop { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleLeft { get; set; }
+        public static ExcelBorderStyle ExcelBorderStyleRight { get; set; }
+        public static ExcelVerticalAlignment VerticalAlignment { get; set; }
+    }
 
 
 
