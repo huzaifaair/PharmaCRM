@@ -19,13 +19,13 @@ BEGIN
 			MAX(trans.DataEntryDateTime) AS DataEntryDateTime,     das.TitleofAccount,    das.Beneficiary,    das.PaymentMode
 		FROM 
 			DAS_DD_DASProject das
-		INNER JOIN 
+		LEFT JOIN 
 			SS_Team t ON das.TeamId = t.TeamId
-		INNER JOIN 
+		LEFT JOIN 
 			tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-		INNER JOIN 
+		LEFT JOIN 
 			DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code And trans.Status = 3 aNd trans.FormId = 2
-		INNER JOIN 
+		LEFT JOIN 
 			vEmployeeAll em ON trans.EmpId = em.EmpId
 		WHERE 
 			das.ProjectStatusId = 3 

@@ -72,7 +72,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpPost("InsertComment")]
         [Service.Authorize]
-        public async Task<IActionResult> InsertComment([FromBody] InsertComment request, bool IsAttach)
+        public async Task<IActionResult> InsertComment([FromBody] InsertComment request, bool IsAttach, int type)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             ProjectComponent PC = new ProjectComponent(_configuration);
@@ -99,7 +99,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     var Name = notification.getNameByEmpId(user.EmployeeId);
                     templateKey = enNotificationLabel.UnderperformingDASUpdate;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment};
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId };
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId, type = type };
 
                     var responsiblePerson = cfc.getRole(policies.Settings);
                     var userRole = PC.getRolesByCharacters(responsiblePerson);
@@ -121,6 +121,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
                     return Ok(new
                     {
+                        type = type,
                         insertRequest = insertRequest,
                         successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS,
                         NotificationStatus = ConstantMessages.NOTIFICATION_STATUS,
@@ -133,7 +134,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     var Name = notification.getNameByEmpId(user.EmployeeId);
                     templateKey = enNotificationLabel.UnderperformingDASUpdate;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment };
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId };
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId, type = type};
 
                     var responsiblePerson = cfc.getRole(policies.Settings);
                     var userRole = PC.getRolesByCharacters(responsiblePerson);
@@ -154,6 +155,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     }
                     return Ok(new
                     {
+                        type = type,
                         insertRequest = insertRequest,
                         successMessage = ConstantMessages.CREATE_UNDER_PERFORMING_SUCCESS,
                         NotificationStatus = notificationStatus,

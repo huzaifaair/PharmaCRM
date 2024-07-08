@@ -10,7 +10,7 @@ CREATE PROCEDURE DD_SP_GetProofOfReceiptData
 @ProofType INT 
 AS
 BEGIN
-    -- Add debugging message
+      -- Add debugging message
     PRINT 'ProofType: ' + CAST(@ProofType AS VARCHAR(10));
 
     IF @ProofType = 1
@@ -20,21 +20,21 @@ BEGIN
             das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
         FROM 
             DAS_DD_DASProject das
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
-        INNER JOIN 
+        LEFT JOIN 
             SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
+        LEFT JOIN 
             tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
+        LEFT JOIN 
             SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
+        LEFT JOIN 
             SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
         WHERE 
             das.ProjectStatusId = 3;
@@ -47,21 +47,21 @@ BEGIN
 			trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
         FROM 
             DAS_DD_DASProject das
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
-        INNER JOIN 
+        LEFT JOIN 
             SS_TEAM tm ON das.TeamId = tm.TeamId 
-        INNER JOIN 
+        LEFT JOIN 
             tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_Project p ON das.ProjectId = p.ProjectId
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        INNER JOIN 
+        LEFT JOIN 
             SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        INNER JOIN 
+        LEFT JOIN 
             SS_Brick br ON ret.BrickID = br.BrickID 
-        INNER JOIN 
+        LEFT JOIN 
             DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
         WHERE
             das.ProjectStatusId = 3 

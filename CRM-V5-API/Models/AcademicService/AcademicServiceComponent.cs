@@ -71,6 +71,8 @@ namespace CRM_V5_API.Models.AcademicService
                             academicService.Description = reader.TryGetValue<string>("Description");
                             academicService.ApprovedBy = reader.TryGetValue<string>("Name");
                             academicService.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
+                            academicService.FormattedApprovedOn = DateHelper.FormatDate(academicService.ApprovedOn);
+
                             academicServiceList.Add(academicService);
                         }
                     }
@@ -130,6 +132,7 @@ namespace CRM_V5_API.Models.AcademicService
                         academicService.Description  = reader.TryGetValue<string>("Description");
                         academicService.ApprovedBy = reader.TryGetValue<string>("ApprovedBy");
                         academicService.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
+                        academicService.FormattedApprovedOn = DateHelper.FormatDate(academicService.ApprovedOn);
                     }
                 }
             }
@@ -173,5 +176,6 @@ namespace CRM_V5_API.Models.AcademicService
         public string Description { get; set; } = string.Empty;
         public string ApprovedBy { get; set; } = string.Empty;
         public DateTime ApprovedOn { get; set; }
+        public string FormattedApprovedOn { get; set; }
     }
 }

@@ -131,6 +131,31 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return "Failed";
             }
         }
+
+        //added by DD Team:
+        [Service.Authorize]
+        [HttpPost("UploadFileForApp")]
+        public async Task<string> UploadFileForApp(IFormFile file)
+        {
+            try
+            {
+                Utilities Utilities = new Utilities(_configuration);
+                if (file != null && file.Length > 0)
+                {
+                    string UniqueFileName = Utilities.UploadtoDrive(file, "", "", Constants.IncentivePolicy, false, "001");
+                    return UniqueFileName;
+                }
+                else
+                {
+                    return "No file uploaded";
+                }
+            }
+            catch (Exception ex)
+            {
+                return "Failed";
+            }
+        }
+
         [HttpGet("GetIncentivePolicyDataBrandGroup/{companyId}/{FiscalYearCode}/{TeamID}/{ID}")]
         public IActionResult GetIncentivePolicyDataBrandGroup(string companyId, string FiscalYearCode, string TeamID,int ID)
         {

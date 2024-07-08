@@ -20,7 +20,7 @@ CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories_For_DSM
 		JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
 		LEFT JOIN  DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
 
-		WHERE p.ProjectStatusId IN(1,2,4,5,6,7)and t.FK_TeamId = @TeamId and (p.CreatedBy = 'spo' OR p.CreatedBy ='dsm')
+		WHERE p.ProjectStatusId IN(1,2,4,5,6,7)and t.FK_TeamId = @TeamId and (p.UserRole = 'spo' OR p.UserRole ='dsm')
 		AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
 
 	END

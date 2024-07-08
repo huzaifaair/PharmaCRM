@@ -1150,7 +1150,7 @@ namespace CRM_V5_API.Controllers.Security
             catch (Exception ex)
             {
                 LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
-                response = StatusCode(500, new { message = "An error occurred while processing your request." });
+                response = StatusCode(404, new { message = "Invalid Username." });
                 return response;
             }
         }
