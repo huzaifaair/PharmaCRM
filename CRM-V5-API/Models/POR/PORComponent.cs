@@ -279,7 +279,6 @@ namespace CRM_V5_API.Models.POR
                                 {
                                     DateList dateList = new DateList
                                     {
-                                        UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedOn")),
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
                                     };
                                     existingData.ProofUploaded.Add(dateList);
@@ -299,8 +298,7 @@ namespace CRM_V5_API.Models.POR
                                     City = reader.TryGetValue<string>("CustomerCity"),
                                     Brick = reader.TryGetValue<string>("Brick"),
                                     HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
-                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),
-                                    UploadedOn = reader.TryGetValue<DateTime>("UploadedOn"),
+                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),                                    
                                     Message = "Digital Signature of the doctor",
                                     Image = FileHelper.ImageToBase64ForApp(reader.TryGetValue<string>("Proof")),
                                     ProofUploaded = new List<DateList>()
@@ -309,8 +307,7 @@ namespace CRM_V5_API.Models.POR
                                 if (reader["UploadedOn"] != DBNull.Value)
                                 {
                                     DateList dateList = new DateList
-                                    {
-                                        UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedOn")),
+                                    {                                        
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
                                     };
                                     newData.ProofUploaded.Add(dateList);
@@ -474,8 +471,7 @@ namespace CRM_V5_API.Models.POR
         }
     }
     public class DateList
-    {
-        public DateTime UploadedDate { get; set; }
+    {       
         public string UploadedDateFormatted { get; set; }
     }
 

@@ -1758,6 +1758,11 @@ namespace CRM_V5_API.Models.Project
         public string CustomerCode { get; set; } = "123456798";
         public string Speciality { get; set; } = "Orthopedic";
         public string City { get; set; } = "Karachi";
+        public decimal Latitude { get; set; }
+        public decimal Longitude { get; set; }
+        public string Address1 { get; set; }
+        public string Address2 { get; set; }
+        public decimal Distance { get; set; } 
     }
 
     public class DASTeamDetailsRequest

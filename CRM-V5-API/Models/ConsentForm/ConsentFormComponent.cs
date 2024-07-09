@@ -270,7 +270,6 @@ namespace CRM_V5_API.Models.ConsentForm
                             {
                                 DateList dateList = new DateList
                                 {
-                                    UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedDate")),
                                     UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")))
                                 };
                                 refusedData.ConsentReceived.Add(dateList);
@@ -623,7 +622,6 @@ namespace CRM_V5_API.Models.ConsentForm
 
     public class DateList
     {
-        public DateTime UploadedDate { get; set; }
         public string UploadedDateFormatted { get; set; }
     }
 

@@ -162,10 +162,10 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             return underperformind_data;
         }
 
-        public List<UNDERPERFORMING_DAS_SINGLE> GetMultipleUnderperformingDAS()
+        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS()
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
-            List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
+            List<UNDERPERFORMING_DAS_Multiple> underperformind_data = new List<UNDERPERFORMING_DAS_Multiple>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -183,11 +183,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
 
                             if (singleTeamdata == null)
                             {
-                                singleTeamdata = new UNDERPERFORMING_DAS_SINGLE
+                                singleTeamdata = new UNDERPERFORMING_DAS_Multiple
                                 {
                                     ProjectID = projectId,
-                                    TeamId = reader.TryGetValue<int>("TeamId"),
-                                    TeamName = reader.TryGetValue<string>("TeamName"),
+                                    TeamId = reader.TryGetValue<string>("TeamIds"),
+                                    TeamName = reader.TryGetValue<string>("TeamNames"),
                                     TerritoryId = reader.TryGetValue<int>("TerritoryId"),
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                                     CurrentSPO = reader.TryGetValue<string>("SPO_Name"),
@@ -510,6 +510,28 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
     {
         public int ProjectID { get; set; }
         public int TeamId { get; set; }
+        public string TeamName { get; set; }
+        public int TerritoryId { get; set; }
+        public string TerritoryName { get; set; }
+        public string CurrentSPO { get; set; }
+        public string CustomerCode { get; set; }
+        public string CustomerName { get; set; }
+        public string Speciality { get; set; }
+        public string City { get; set; }
+        public decimal Honorarium { get; set; }
+        public string AcademicService { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public decimal TotalSalesTarget { get; set; }
+        public string DurationPassed { get; set; }
+        public decimal SalesAchieved { get; set; }
+        public string TeamShare { get; set; }
+        public List<CommentList> Comments { get; set; } = new List<CommentList>();
+        public string FormattedCreatedOn { get; set; }
+    }
+    public class UNDERPERFORMING_DAS_Multiple
+    {
+        public int ProjectID { get; set; }
+        public string TeamId { get; set; }
         public string TeamName { get; set; }
         public int TerritoryId { get; set; }
         public string TerritoryName { get; set; }

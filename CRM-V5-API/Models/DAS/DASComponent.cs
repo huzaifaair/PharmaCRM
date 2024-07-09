@@ -21,6 +21,7 @@ using CRM_V5_API.Models.VendorQuotations;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+using CRM_V5_API.NotificationService;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -37,7 +38,7 @@ namespace CRM_V5_API.Models.DAS
             dataService.BeginProcess(connectionString);
         }
 
-        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role, int empId)
+        public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role, int empId, int TeamId)
         {
             string storedProcedureName = "DD_SP_InsertDASProject";
             int dasId = 0;
@@ -60,7 +61,10 @@ namespace CRM_V5_API.Models.DAS
                 {
                     request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
                 }
-                var DasCode = GenerateDASID(request.TeamName, DateTime.Now.Year);
+                var teamName = ProjectComponent.getTeamName(TeamId);
+                request.TeamName = teamName;
+
+                var DasCode = GenerateDASID(teamName, DateTime.Now.Year);
 
                 cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
@@ -77,7 +81,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@Honorarium", request.Honorarium);
                 cmd.Parameters.AddWithValue("@NoofMonths", request.NoofMonths);
                 cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
-                cmd.Parameters.AddWithValue("@TeamId", request.TeamId);
+                cmd.Parameters.AddWithValue("@TeamId", TeamId);
 
                 if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
                 {
@@ -132,11 +136,7 @@ namespace CRM_V5_API.Models.DAS
 
                 var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
                 request.TerritoryName = territoryName;
-                var teamName = ProjectComponent.getTeamName(request.TeamId);
-                request.TeamName = teamName;
-
-
-
+                
                 return request;
             }
         }
