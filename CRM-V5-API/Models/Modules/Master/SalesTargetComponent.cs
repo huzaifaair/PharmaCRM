@@ -29,6 +29,36 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
+
+        public static DataTable GetTeams(string companyid, string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamsDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeams_TargetForm";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@selectedEmployee", selectedEmployee),
+                    new SqlParameter("@Type", Type),
+                    new SqlParameter("@LoginEmpID", LoginEmpID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                ObjStoredProc.Execute(TeamsDataSet, "Teams");
+                if (TeamsDataSet.Tables.Count > 0)
+                {
+                    return TeamsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
         public static DataTable GetPM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
