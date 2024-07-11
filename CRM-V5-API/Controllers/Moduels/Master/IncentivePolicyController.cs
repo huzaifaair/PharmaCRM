@@ -16,6 +16,8 @@ using CRM_V5_API.Models.Modules.Personal;
 using CRM_V5_API.Controllers.Lookup;
 using Newtonsoft.Json;
 using static CRM_V5_API.Models.General.GeneralComponent;
+using Microsoft.WindowsAzure.Storage.File.Protocol;
+using CRM_V5_API.Service;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -102,6 +104,56 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
+        //Added By : DD Team
+        [Service.Authorize]
+        [HttpGet("ValidateFileForApp")]
+        public IActionResult ValidateFileForApp(string FileNameWithPath, int FileSize)
+        {
+            string Response = string.Empty;
+            if (!string.IsNullOrEmpty(FileNameWithPath))
+            {
+                List<ValidationStatus> ObjLiValidationStatus;
+                String fileExtension = Path.GetExtension(FileNameWithPath).ToLower();
+                String[] allowedExtensions = { ".doc", ".docx", ".pdf", ".xlsx", ".xls", ".txt", ".jpg", ".png", ".ppt", ".pptx", ".jpeg" };
+                bool IsValidExtension = false;
+
+                for (int i = 0; i < allowedExtensions.Length; i++)
+                {
+                    if (fileExtension == allowedExtensions[i])
+                        IsValidExtension = true;
+                }
+
+                if (IsValidExtension)
+                {
+                    if (FileSize > 5242880)
+                    {
+                        Response = "File size exceeded the limit of 5MB";
+                        return Ok(Response);
+                    }
+                    else
+                    {
+                        Response = "Success";
+                        return Ok(new
+                        {
+                            reponse = Response,
+                            FileNameWithPath = FileNameWithPath
+                        });
+                    }
+                }
+                else
+                {
+                    Response = "Only documents of the following extensions can be attached: .jpg, .docx, .doc, .pdf, .ppt, .pptx, .xlsx, .xls, .png, .txt.";
+                    return StatusCode(400, Response);
+                }
+            }
+            else
+            {
+                Response = "File Not Found.";
+                return StatusCode((int)HttpStatusCode.PreconditionFailed, Response);
+            }
+        }
+
+
         [HttpPost("UploadFile")]
         public async Task<string> UploadFile()
         {
@@ -135,24 +187,27 @@ namespace CRM_V5_API.Controllers.Modules.Master
         //added by DD Team:
         [Service.Authorize]
         [HttpPost("UploadFileForApp")]
-        public async Task<string> UploadFileForApp(IFormFile file)
+        public async Task<IActionResult> UploadFileForApp(IFormFile file)
         {
             try
             {
-                Utilities Utilities = new Utilities(_configuration);
+                LogHelper.Info("In UploadFileForApp");
                 if (file != null && file.Length > 0)
                 {
-                    string UniqueFileName = Utilities.UploadtoDrive(file, "", "", Constants.IncentivePolicy, false, "001");
-                    return UniqueFileName;
+                    Utilities utilities = new Utilities(_configuration);
+                    string uniqueFileName = await Task.Run(() => utilities.UploadtoDriveForApp(file, "", "", Constants.IncentivePolicy, false, "001"));
+                    LogHelper.Info("uniqueFileName : " + uniqueFileName);
+                    return Ok(uniqueFileName); 
                 }
                 else
                 {
-                    return "No file uploaded";
+                    return BadRequest("No file uploaded");
                 }
             }
             catch (Exception ex)
             {
-                return "Failed";
+                Console.WriteLine($"Exception occurred: {ex.Message}");
+                return StatusCode(StatusCodes.Status500InternalServerError, "Failed to upload file");
             }
         }
 
@@ -489,6 +544,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return NotFound(new APIResponse { StatusCode = 100, Message = "Insufficient data tables found" });
             }
         }
+
         [HttpPost("RetriveUploadedFile")]
         public IActionResult RetriveUploadedFile(string FileNameWithPath)
         {
@@ -517,6 +573,40 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
             }
         }
+
+        //Added By : DD Team
+        [Service.Authorize]
+        [HttpPost("RetriveUploadedFileForApp")]
+        public IActionResult RetriveUploadedFileForApp(string FileNameWithPath)
+        {
+            try
+            {
+                string fileName = Path.GetFileName(FileNameWithPath);
+
+                string filePath = FileNameWithPath;
+                byte[] fileBytes = System.IO.File.ReadAllBytes(filePath);
+
+                HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(fileBytes)
+                };
+                response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+                response.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment");
+                response.Content.Headers.ContentLength = fileBytes.Length;
+
+                return new FileStreamResult(new MemoryStream(fileBytes), "application/octet-stream")
+                {
+                    FileDownloadName = fileName
+                };
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
+            }
+        }
+
+
+
         [HttpPost("TeamLookupSearch")]
         public async Task<ActionResult<List<object>>> TeamLookupSearch([FromBody] object value, string FiscalYearCode, int employeeType, string TeamID, string EmpId = "")
         {

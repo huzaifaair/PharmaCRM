@@ -39,13 +39,12 @@ public class DASController : ControllerBase
         var data = _tokenService.GetUserData();
         var userRole = data.UserRole;
         var teamId = data.TeamId;
-        var empId = data.EmployeeId;
-        request.TeamId = teamId;
+        var empId = data.EmployeeId;        
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
         
-        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId);
+        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
 
         templateKey = enNotificationLabel.NewDASRequest;
         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };

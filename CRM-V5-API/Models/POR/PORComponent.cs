@@ -177,7 +177,7 @@ namespace CRM_V5_API.Models.POR
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
             string query = string.Empty;
-
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -209,7 +209,20 @@ namespace CRM_V5_API.Models.POR
                             if (type == (int)enPORType.UploadPOR)
                             {
                                 pendingData.Image = reader.TryGetValue<string>("Proof");
-                                pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
+
+                                pendingData.ImageUrl = pendingData.Image;
+
+                                if (!string.IsNullOrEmpty(pendingData.ImageUrl))
+                                {
+                                    if (pendingData.ImageUrl.Length > 2 && pendingData.ImageUrl[1] == ':')
+                                    {
+                                        pendingData.ImageUrl = pendingData.ImageUrl.Substring(2);
+                                    }
+                                    pendingData.ImageUrl = pendingData.ImageUrl.Replace("\\", "/");
+                                }
+                                pendingData.ImageUrl = baseUrl + pendingData.ImageUrl;
+
+                                //pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
                             }
                             else if (type == (int)enPORType.RefusedPOR)
                             {
@@ -257,6 +270,7 @@ namespace CRM_V5_API.Models.POR
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
             string query = string.Empty;
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -279,7 +293,6 @@ namespace CRM_V5_API.Models.POR
                                 {
                                     DateList dateList = new DateList
                                     {
-                                        UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedOn")),
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
                                     };
                                     existingData.ProofUploaded.Add(dateList);
@@ -299,18 +312,29 @@ namespace CRM_V5_API.Models.POR
                                     City = reader.TryGetValue<string>("CustomerCity"),
                                     Brick = reader.TryGetValue<string>("Brick"),
                                     HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
-                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),
-                                    UploadedOn = reader.TryGetValue<DateTime>("UploadedOn"),
+                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),                                    
                                     Message = "Digital Signature of the doctor",
-                                    Image = FileHelper.ImageToBase64ForApp(reader.TryGetValue<string>("Proof")),
+                                    Image = reader.TryGetValue<string>("Proof"),
                                     ProofUploaded = new List<DateList>()
                                 };
-                                
+
+                                newData.ImageUrl = newData.Image;
+
+                                if (!string.IsNullOrEmpty(newData.ImageUrl))
+                                {
+                                    if (newData.ImageUrl.Length > 2 && newData.ImageUrl[1] == ':')
+                                    {
+                                        newData.ImageUrl = newData.ImageUrl.Substring(2);
+                                    }
+                                    newData.ImageUrl = newData.ImageUrl.Replace("\\", "/");
+                                }
+                                newData.ImageUrl = baseUrl + newData.ImageUrl;
+
+
                                 if (reader["UploadedOn"] != DBNull.Value)
                                 {
                                     DateList dateList = new DateList
-                                    {
-                                        UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedOn")),
+                                    {                                        
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
                                     };
                                     newData.ProofUploaded.Add(dateList);
@@ -466,6 +490,7 @@ namespace CRM_V5_API.Models.POR
         public DateTime UploadedOn { get; set; }
         public string Message { get; set; }
         public string Image { get; set; }
+        public string ImageUrl { get; set; }
         public string Refusal { get; set; }
         public List<DateList> ProofUploaded { get; set; }
         public UploadedPORData()
@@ -474,8 +499,7 @@ namespace CRM_V5_API.Models.POR
         }
     }
     public class DateList
-    {
-        public DateTime UploadedDate { get; set; }
+    {       
         public string UploadedDateFormatted { get; set; }
     }
 

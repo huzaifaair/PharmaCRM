@@ -234,7 +234,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<ConsentFormPolicyData> consentData = new List<ConsentFormPolicyData>();
-
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -262,18 +262,27 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
 
                             refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
-                            refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
+
+                            refusedData.ImageUrl = refusedData.UploadConsent;
+
+                            if (!string.IsNullOrEmpty(refusedData.ImageUrl))
+                            {
+                                if (refusedData.ImageUrl.Length > 2 && refusedData.ImageUrl[1] == ':')
+                                {
+                                    refusedData.ImageUrl = refusedData.ImageUrl.Substring(2);
+                                }
+                                refusedData.ImageUrl = refusedData.ImageUrl.Replace("\\", "/");
+                            }
+                            refusedData.ImageUrl = baseUrl + refusedData.ImageUrl;
+
+
+                            //refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
 
                             refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
 
                             if (reader["UploadedDate"] != DBNull.Value)
                             {
-                                DateList dateList = new DateList
-                                {
-                                    UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedDate")),
-                                    UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")))
-                                };
-                                refusedData.ConsentReceived.Add(dateList);
+                                refusedData.dasDateFormat = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
                             }
 
                             consentData.Add(refusedData);
@@ -611,21 +620,11 @@ namespace CRM_V5_API.Models.ConsentForm
         public decimal HonorariumAmount { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public string UploadConsent { get; set; }
+        public string ImageUrl { get; set; }
         public string Refusual { get; set; }
         public string AcknowledgedBy { get; set; }       
-        public DateTime ConsentRefusedOn { get; set; }
-        public List<DateList> ConsentReceived { get; set; }
-        public ConsentFormPolicyData()
-        {
-            ConsentReceived = new List<DateList>();
-        }
+        public DateTime ConsentRefusedOn { get; set; }      
+        public string dasDateFormat { get; set; }
     }
-
-    public class DateList
-    {
-        public DateTime UploadedDate { get; set; }
-        public string UploadedDateFormatted { get; set; }
-    }
-
 
 }
