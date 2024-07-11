@@ -341,10 +341,13 @@ namespace CRM_V5_API.Models.DAS
                             {
                                 item.Quotations = quotation.Select(x => new Quotation
                                 {
+                                    Id = x.Id,
                                     Vendorname = x.VenderName,
                                     Amount = x.QuotationRPs,
                                     File = x.Attacthments,
-                                    IsRecommended = x.IsRecommended
+                                    IsRecommended = x.IsRecommended,
+                                    FileUrl = x.fileUrl
+
                                 }).ToList();
                             }
                         }
@@ -1203,6 +1206,8 @@ namespace CRM_V5_API.Models.DAS
         public int DasId { get; set; }
         public string LastSavedBy { get; set; }
         public DateTime LastSavedOn { get; set; }
+        public string FileUrl { get; set; }
+
     }
     public class ApprovedOrRejectForWeb
     {

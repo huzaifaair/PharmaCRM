@@ -209,7 +209,7 @@ namespace CRM_V5_API.Models.POR
                             if (type == (int)enPORType.UploadPOR)
                             {
                                 pendingData.Image = reader.TryGetValue<string>("Proof");
-                                pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
+                                //pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
                             }
                             else if (type == (int)enPORType.RefusedPOR)
                             {
@@ -300,7 +300,7 @@ namespace CRM_V5_API.Models.POR
                                     HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
                                     DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),                                    
                                     Message = "Digital Signature of the doctor",
-                                    Image = FileHelper.ImageToBase64ForApp(reader.TryGetValue<string>("Proof")),
+                                    Image = reader.TryGetValue<string>("Proof"),
                                     ProofUploaded = new List<DateList>()
                                 };
                                 

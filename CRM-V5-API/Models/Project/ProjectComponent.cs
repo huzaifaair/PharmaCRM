@@ -321,90 +321,85 @@ namespace CRM_V5_API.Models.Project
 
         public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId)
         {
-            List<ProjectDetails> projectDetails = new List<ProjectDetails>();
+            string connectionString = _configuration.GetConnectionString("connectionString");
             ProductComponent pc = new ProductComponent(_configuration);
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            DataTable pendingProjectsTable = new DataTable();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
-
                 using (SqlCommand cmd = new SqlCommand("DD_SP_GetPendingProjectsAtMyEnd", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
+
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        while (reader.Read())
-                        {
-                            int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
-
-                            ProjectDetails project = projectDetails.FirstOrDefault(p => p.ProjectId == projectId);
-
-                            if (project == null)
-                            {
-                                project = new ProjectDetails
-                                {
-                                    ProjectId = projectId,
-                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
-                                    SPO_Name = reader.TryGetValue<string>("SPO_Name"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
-                                    RequestCreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
-                                    TeamName = reader.TryGetValue<string>("Name"),
-                                    ProductLists = new List<ProjectList>(),
-                                    SumOfProducts = new SumOfProducts()
-                                };
-                                projectDetails.Add(project);
-                            }
-
-                            string productId = reader.TryGetValue<string>("ProductId");
-                            ProjectList product = project.ProductLists.FirstOrDefault(p => p.ProductId == productId);
-
-                            if (product == null)
-                            {
-                                product = new ProjectList
-                                {
-                                    ProductId = reader.TryGetValue<string>("ProductId"),
-                                    ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
-                                    CompetitorProducts = new List<CompititorList>(),
-                                };
-                                project.ProductLists.Add(product);
-                            }
-
-                            product.CompetitorProducts.Add(new CompititorList
-                            {
-                                Name = reader.TryGetValue<string>("CP_NAME"),
-                                Units = reader.TryGetValue<decimal>("Units")
-                            });
-
-                            foreach (var existingProject in projectDetails)
-                            {
-                                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
-                                {
-                                    foreach (var products in existingProject.ProductLists)
-                                    {
-                                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
-
-                                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
-                                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
-                                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
-                                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
-
-                                        existingProject.SumOfProducts.UpdateWithProduct(products);
-                                    }
-                                }
-                            }
-
-                        }
+                        // Load the data into the DataTable
+                        pendingProjectsTable.Load(reader);
                     }
                 }
-
-                return projectDetails;
             }
+            List<ProjectDetails> projectDetailsList = new List<ProjectDetails>();
+            foreach (DataRow row in pendingProjectsTable.Rows)
+            {
+                ProjectDetails projectDetails = new ProjectDetails
+                {
+                    ProjectId = Convert.ToInt32(row["ProjectId"]),
+                    TerritoryName = row["TerritoryName"] as string,
+                    SPO_Name = row["SPO_Name"] as string,
+                    CustomerName = row["CustomerName"] as string,
+                    Speciality = row["CustomerSpeciality"] as string,
+                    City = row["CustomerCity"] as string,
+                    RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
+                    TeamName = row["Name"] as string,
+                    ProductLists = new List<ProjectList>(),
+                    SumOfProducts = new SumOfProducts()
+                };
+                string productId = row["ProductId"] as string;
+                ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
+
+                if (product == null)
+                {
+                    product = new ProjectList
+                    {
+                        ProductId = row.Field<string>("ProductId"),
+                        ProductName = row.Field<string>("Product"),
+                        NextSixMnthRate = row.Field<decimal>("Value"),
+                        NextMnthUnit = row.Field<decimal?>("Pr_Units") ?? 0, 
+                        CompetitorProducts = new List<CompititorList>(),
+                    };
+                    projectDetails.ProductLists.Add(product);
+                }
+
+                product.CompetitorProducts.Add(new CompititorList
+                {
+                    Name = row.Field<string>("CP_NAME"),
+                    Units = row.Field<decimal?>("CP_Units") ?? 0 
+                });
+
+                projectDetailsList.Add(projectDetails);
+            }
+
+            // Update SumOfProducts for each project
+            foreach (var existingProject in projectDetailsList)
+            {
+                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
+                {
+                    foreach (var products in existingProject.ProductLists)
+                    {
+                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+
+                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+
+                        existingProject.SumOfProducts.UpdateWithProduct(products);
+                    }
+                }
+            }
+            return projectDetailsList;
         }
 
         public ProjectDetails GetProjectById(int ProjectId)

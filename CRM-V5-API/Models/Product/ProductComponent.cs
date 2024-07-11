@@ -67,15 +67,14 @@ namespace CRM_V5_API.Models.Product
                 return null;
             }
         }
-
         public Product GetUnitsAndRate(string ProductId)
         {
+            List<Product> productList = new List<Product>();
+            DataTable productDataTable = new DataTable();
             Product prod = new Product();
-
             try
             {
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
-                List<Product> productList = new List<Product>();
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
@@ -87,42 +86,39 @@ namespace CRM_V5_API.Models.Product
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@productId", ProductId);
 
-                        // Set a reasonable command timeout (in seconds)
-                        cmd.CommandTimeout = 60;
-
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                         {
-                            while (reader.Read())
-                            {
-                                Product productData = new Product();
-                                productData.Units = reader.TryGetValue<decimal>("Units");
-                                productData.Rate = reader.TryGetValue<decimal>("Rate");
-                                productData.Months = reader.TryGetValue<int>("Month");
-                                productData.Year = reader.TryGetValue<int>("Year");
-                                productData.ProductId = reader.TryGetValue<string>("ProductID");
-                                productData.ProductName = reader.TryGetValue<string>("Product");
-
-                                productList.Add(productData);
-                            }
-                        }
-                        // Process data after reading from reader
-                        if (productList.Any())
-                        {
-                            prod.ProductId = productList[0].ProductId;
-                            prod.ProductName = productList[0].ProductName;
-                            prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units;
-                            prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate;
-                            prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
-                            prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
+                            da.Fill(productDataTable); 
                         }
                     }
+                }
+                foreach (DataRow row in productDataTable.Rows)
+                {
+                    Product productData = new Product
+                    {
+                        Units = row.Field<decimal>("Units"),
+                        Rate = row.Field<decimal>("Rate"),
+                        Months = row.Field<int>("Month"),
+                        Year = row.Field<int>("Year"),
+                        ProductId = row.Field<string>("ProductID"),
+                        ProductName = row.Field<string>("Product")
+                    };
+                    productList.Add(productData);
+                }
+
+                if (productList.Any())
+                {
+                    prod.ProductId = productList[0].ProductId;
+                    prod.ProductName = productList[0].ProductName;
+                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
+                    prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
+                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
                 }
             }
             catch (Exception ex)
             {
-                // Handle or log the exception
                 Console.WriteLine($"Exception occurred: {ex.Message}");
-                // Optionally rethrow or handle differently based on your application's needs
                 throw;
             }
 
@@ -135,7 +131,7 @@ namespace CRM_V5_API.Models.Product
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
             };
-        }
+        }      
 
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {
