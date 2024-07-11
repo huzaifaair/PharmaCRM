@@ -69,6 +69,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS()
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -105,8 +106,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
                                     DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
-                                    Comments = new List<CommentList>()                                     
-                            };
+                                    Comments = new List<CommentList>()
+                                };
                                 underperformind_data.Add(data);
                             }
 
@@ -121,9 +122,22 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Comment = reader.TryGetValue<string>("Comment"),
                                     AddedBy = reader.TryGetValue<string>("Name"),
                                     EmployeeId = reader.TryGetValue<int>("AddedBy"),
-                                    Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    Attachment = reader.TryGetValue<string>("Attachment"),
+                                    //Attachment = FileHelper.ImageToBase64ForApp(attachment),
                                     Replies = new List<ReplyList>()
                                 };
+
+                                comment.ImageUrl = comment.Attachment;
+
+                                if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                {
+                                    if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                    {
+                                        comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                    }
+                                    comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                }
+                                comment.ImageUrl = baseUrl + comment.ImageUrl;
 
                                 // Handle nullable AddedOn date
                                 if (reader["AddedOn"] != DBNull.Value)
@@ -166,7 +180,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<UNDERPERFORMING_DAS_Multiple> underperformind_data = new List<UNDERPERFORMING_DAS_Multiple>();
-
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "DD_SP_GETMULTIUNDERPERFORMING";
@@ -220,9 +234,24 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     AddedBy = reader.TryGetValue<string>("Name"),
                                     AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
                                     EmployeeId = reader.TryGetValue<int>("AddedBy"),
-                                    Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    //Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    Attachment = reader.TryGetValue<string>("Attachment"),
                                     Replies = new List<ReplyList>()
                                 };
+
+                                comment.ImageUrl = comment.Attachment;
+
+                                if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                {
+                                    if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                    {
+                                        comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                    }
+                                    comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                }
+                                comment.ImageUrl = baseUrl + comment.ImageUrl;
+
+
 
                                 // Handle nullable AddedOn date
                                 if (reader["AddedOn"] != DBNull.Value)
@@ -339,7 +368,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                         string insertQuery = "DD_SP_InsertUnderperformingCommentWithAttachment";
                         using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
                         {
-                           // var file = FileHelper.SaveImage(request.Attachment);
+                            // var file = FileHelper.SaveImage(request.Attachment);
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@Comment", request.Comment);
@@ -558,7 +587,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public string AddedBy { get; set; }
         public DateTime AddedOn { get; set; }
         public int EmployeeId { get; set; }
-        public string Attachment { get; set; }        
+        public string Attachment { get; set; }
+        public string ImageUrl { get; set; }
         public List<ReplyList> Replies { get; set; } = new List<ReplyList>();
         public string FormattedAddedOn { get; set; }
 
