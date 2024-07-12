@@ -331,6 +331,10 @@ namespace CRM_V5_API.Models.DAS
                             das.IBAN = reader.TryGetValue<string>("IBAN");
                             das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
                             das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
+                            das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
+                            das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
+                            das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
+
                             dasList.Add(das);
 
                         }
@@ -376,6 +380,7 @@ namespace CRM_V5_API.Models.DAS
                             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
                             das.DasId = reader.TryGetValue<int>("DASId");
                             das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
+                            das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                             //das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
                             das.TeamId = reader.TryGetValue<string>("TeamName");
                             das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
@@ -408,6 +413,11 @@ namespace CRM_V5_API.Models.DAS
                             das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
                             das.Vendorname = reader.TryGetValue<string>("Vendorname");
                             das.Amount = reader.TryGetValue<decimal>("Amount");
+
+
+                            das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
+                            das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
+
 
                             das.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
                             dasList.Add(das);
@@ -1004,8 +1014,7 @@ namespace CRM_V5_API.Models.DAS
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT p.projectId FROM DAS_DD_Project p WHERE p.ProjectStatusId = 3 AND p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId);";
-
+                string _sp = "SELECT p.projectId, p.ProjectDuration FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
 
@@ -1016,6 +1025,7 @@ namespace CRM_V5_API.Models.DAS
                 {
                     Get_ProjectIds projectId = new Get_ProjectIds();
                     projectId.ProjectId = reader.TryGetValue<int>("ProjectId");
+                    projectId.Duration = reader.TryGetValue<int>("ProjectDuration");
                     projectIds.Add(projectId);
                 }
                 reader.Close();
@@ -1095,6 +1105,10 @@ namespace CRM_V5_API.Models.DAS
         public decimal Amount { get; set; }
         public bool IsRecommended { get; set; }
         public string File { get; set; }
+        public string FormattedCreatedOn { get; set; }
+        public string FormattedStartTrackingFrom { get; set; }
+        public string FormattedApprovedOn { get; set; }
+
     }
 
     public class GET_DAS_DD_DAS_BY_ID
@@ -1136,6 +1150,9 @@ namespace CRM_V5_API.Models.DAS
         public DateTime StartTrackingFrom { get; set; }
         public DateTime ApprovedOn { get; set; }
         public List<Quotation> Quotations { get; set; }
+        public string FormattedStartTrackingFrom{ get; set; }
+        public string FormattedCreatedOn { get; set; }
+        public string FormattedApprovedOn { get; set; }
     }
 
     public class GET_DAS_DD_FilterDAS

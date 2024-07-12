@@ -101,13 +101,14 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     City = reader.TryGetValue<string>("CustomerCity"),
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
-                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
-                                    FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
+                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),                                    
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
                                     DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
+
+                                data.FormattedCreatedOn = DateHelper.FormatDate(data.CreatedOn);
                                 underperformind_data.Add(data);
                             }
 
@@ -212,13 +213,14 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
-                                    FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
+                                    //FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
                                     TeamShare = string.Empty,
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
                                     DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
+                                singleTeamdata.FormattedCreatedOn = DateHelper.FormatDate(singleTeamdata.CreatedOn);
                                 underperformind_data.Add(singleTeamdata);
                             }
 

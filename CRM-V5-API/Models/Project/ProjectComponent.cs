@@ -356,6 +356,7 @@ namespace CRM_V5_API.Models.Project
                     ProductLists = new List<ProjectList>(),
                     SumOfProducts = new SumOfProducts()
                 };
+                projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
                 string productId = row["ProductId"] as string;
                 ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
 
@@ -658,6 +659,7 @@ namespace CRM_V5_API.Models.Project
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
+                                project.FormattedCreatedOn = DateHelper.FormatDate(project.RequestCreatedOn);
                                 projectDetails.Add(project);
                             }
 
@@ -800,6 +802,7 @@ namespace CRM_V5_API.Models.Project
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
+                                project.FormattedCreatedOn = DateHelper.FormatDate(project.RequestCreatedOn);
                                 projectDetails.Add(project);
                             }
 
@@ -913,6 +916,7 @@ namespace CRM_V5_API.Models.Project
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
+                                project.FormattedCreatedOn = DateHelper.FormatDate(project.RequestCreatedOn);
                                 projectDetails.Add(project);
                             }
 
@@ -1597,6 +1601,7 @@ namespace CRM_V5_API.Models.Project
         public int CreatedBy { get; set; }
         public List<ProjectList> ProductLists { get; set; } = new List<ProjectList>();
         public SumOfProducts SumOfProducts { get; set; }
+        public string FormattedCreatedOn { get; set; }
     }
 
     public class SumOfProducts
