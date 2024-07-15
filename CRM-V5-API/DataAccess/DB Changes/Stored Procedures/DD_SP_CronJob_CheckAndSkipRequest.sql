@@ -8,19 +8,7 @@ GO
 CREATE PROCEDURE DD_SP_CronJob_CheckAndSkipRequest
 AS
 BEGIN 
-    PRINT 'Start : DD_SP_CronJob_CheckAndSkipRequest'
-
-    IF OBJECT_ID('tempdb..#TempRoleData') IS NOT NULL  
-        DROP TABLE #TempRoleData
-
-    IF OBJECT_ID('tempdb..#EscalationPolicy') IS NOT NULL  
-        DROP TABLE #EscalationPolicy
-
-    IF OBJECT_ID('tempdb..#CombinedPolicyDetail') IS NOT NULL  
-        DROP TABLE #CombinedPolicyDetail
-
-    IF OBJECT_ID('tempdb..#DataSummary') IS NOT NULL  
-        DROP TABLE #DataSummary
+   PRINT 'Start : DD_SP_CronJob_CheckAndSkipRequest'
 
     -- Declare Variables
     DECLARE @json NVARCHAR(MAX);
@@ -32,6 +20,11 @@ BEGIN
     DECLARE @pair_Escalation NVARCHAR(MAX);
     DECLARE @key_Escalation NVARCHAR(MAX);
     DECLARE @value_Escalation NVARCHAR(MAX);
+	DECLARE @ID INT
+	DECLARE @CreatedTime DATETIME
+	DECLARE @LastUpdatedTime DATETIME
+	DECLARE @EscalationKey VARCHAR(15)
+	DECLARE @EscalationValue INT
 
     -- Creating temp tables to store data
     CREATE TABLE #TempRoleData (
@@ -62,7 +55,7 @@ BEGIN
     );  
 
     -- Query to get DAS and save into temp table
-    INSERT INTO #DataSummary
+    INSERT INTO #DataSummary (Id, CreatedTime, UserRole, TeamId, Status_, LastUpdatedTime)
     SELECT 
         pro.DASId, 
         pro.CreatedOn, 
@@ -161,21 +154,10 @@ BEGIN
         #EscalationPolicy;
 
     SELECT * FROM #CombinedPolicyDetail;
-		-- Declaring variables for checking 
-	DECLARE @ID INT
-	DECLARE @CreatedTime DATETIME
-	DECLARE @LastUpdatedTime DATETIME
-	DECLARE @EscalationKey VARCHAR(15)
-	DECLARE @EscalationValue INT
-
+	
 	PRINT 'Start : running the loop for DAS '
 	WHILE EXISTS (SELECT * FROM #DataSummary WHERE IsProcessed = 0)
 	BEGIN
-
-
-    PRINT 'Start : running the loop for DAS '
-    WHILE EXISTS (SELECT * FROM #DataSummary WHERE IsProcessed = 0)
-    BEGIN
         -- Select the next row to process
         SELECT TOP 1 @ID = Id, @CreatedTime= CreatedTime, @LastUpdatedTime = LastUpdatedTime 
         FROM #DataSummary WHERE IsProcessed = 0 ORDER BY ID;
@@ -238,7 +220,19 @@ BEGIN
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
         END
     END
-    
+
+    IF OBJECT_ID('tempdb..#TempRoleData') IS NOT NULL  
+        DROP TABLE #TempRoleData;
+
+    IF OBJECT_ID('tempdb..#EscalationPolicy') IS NOT NULL  
+        DROP TABLE #EscalationPolicy;
+
+    IF OBJECT_ID('tempdb..#CombinedPolicyDetail') IS NOT NULL  
+        DROP TABLE #CombinedPolicyDetail;
+
+    IF OBJECT_ID('tempdb..#DataSummary') IS NOT NULL  
+        DROP TABLE #DataSummary;
+
     PRINT 'End : DD_SP_CronJob_CheckAndSkipRequest'
 END
-END
+GO
