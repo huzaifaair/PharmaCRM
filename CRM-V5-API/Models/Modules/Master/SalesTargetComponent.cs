@@ -155,7 +155,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public string InsertSalesTarget(DataTable dt, string ConnectionString)
+        public string InsertSalesTarget(DataTable dt,string EntUserId,string EntFormId,string UserEmpId,string UserEmpName,string UserEmpCode,string  EntTerminal,string EntTerminalIP, string ConnectionString)
         {
             //UserInfo objuser = Utilities.GetCurrentUserMap();
             string strTranStatus = String.Empty;
@@ -177,15 +177,13 @@ namespace CRM_V5_API.Models.Modules.Master
                     command.Parameters.Clear();
                     command.Parameters.Add("@ExcelReportDataST", SqlDbType.Structured).Value = dt;
                     //command.Parameters.Add("@CompanyId", SqlDbType.Int).Value = company_id;
-                    //command.Parameters.Add("@UserEmpId", SqlDbType.Int).Value = objuser.UserEmpId;
-                    //command.Parameters.Add("@EntOperation", SqlDbType.NVarChar).Value = "Insert";
-                    //command.Parameters.Add("@UserEmpCode", SqlDbType.NVarChar).Value = objuser.UserEmpCode;
-                    //command.Parameters.Add("@EntTerminalIP", SqlDbType.NVarChar).Value = Utilities.getTerminalIP();
-                    //command.Parameters.Add("@EntTerminal", SqlDbType.NVarChar).Value = Utilities.getTerminalId();
-                    //command.Parameters.Add("@UserEmpName", SqlDbType.NVarChar).Value = objuser.UserEmpName;
-                    //command.Parameters.Add("@FormId", SqlDbType.NVarChar).Value = Constants.ImportProfileBasicGeneralSetup;//"ImportProfileBasicGeneralSetup";
-                    //command.Parameters.Add("@UserId", SqlDbType.NVarChar).Value = Utilities.GetUserid();
-                    //command.Parameters.Add("@ApplicationId", SqlDbType.NVarChar).Value = "HCMS";
+                    command.Parameters.Add("@EntUserId", SqlDbType.NVarChar).Value = EntUserId;
+                    command.Parameters.Add("@EntFormId", SqlDbType.NVarChar).Value = EntFormId;
+                    command.Parameters.Add("@UserEmpId", SqlDbType.NVarChar).Value = UserEmpId;
+                    command.Parameters.Add("@UserEmpName", SqlDbType.NVarChar).Value = UserEmpName;
+                    command.Parameters.Add("@UserEmpCode", SqlDbType.NVarChar).Value = UserEmpCode;
+                    command.Parameters.Add("@EntTerminal", SqlDbType.NVarChar).Value = EntTerminal;
+                    command.Parameters.Add("@EntTerminalIP", SqlDbType.NVarChar).Value = EntTerminalIP;
                     //// command.Parameters.Add("@Excelsheet", SqlDbType.Image).Value = ExcelSheet;
                     //command.Parameters.Add("@FileName", SqlDbType.NVarChar).Value = fileName;
 
