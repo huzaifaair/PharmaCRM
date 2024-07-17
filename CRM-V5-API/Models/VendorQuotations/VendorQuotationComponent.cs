@@ -252,10 +252,9 @@ namespace CRM_V5_API.Models.VendorQuotations
 
         public List<VendorQuotation> GetVendorQuotationsByDasIdForApp(int? dasId)
         {
-
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<VendorQuotation> vendorQuotations = new List<VendorQuotation>();
-
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "SELECT * FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
@@ -275,16 +274,28 @@ namespace CRM_V5_API.Models.VendorQuotations
                     vendor.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
                     vendor.DasId = reader.TryGetValue<int>("DASId");
 
+                    vendor.fileUrl = vendor.Attacthments;
+                    
+                    if (!string.IsNullOrEmpty(vendor.fileUrl))
+                    {
+                        if (vendor.fileUrl.Length > 2 && vendor.fileUrl[1] == ':')
+                        {
+                            vendor.fileUrl = vendor.fileUrl.Substring(2);
+                        }
+                        vendor.fileUrl = vendor.fileUrl.Replace("\\", "/");
+                    }
+                    vendor.fileUrl = baseUrl + vendor.fileUrl;
+
                     vendorQuotations.Add(vendor);
                 }
 
-                foreach (var vendor in vendorQuotations)
-                {
-                    if (!string.IsNullOrEmpty(vendor.Attacthments))
-                    {
-                        vendor.Attacthments = FileHelper.ImageToBase64ForApp(vendor.Attacthments);
-                    }
-                }
+                //foreach (var vendor in vendorQuotations)
+                //{
+                //    if (!string.IsNullOrEmpty(vendor.Attacthments))
+                //    {
+                //        vendor.Attacthments = FileHelper.ImageToBase64ForApp(vendor.Attacthments);
+                //    }
+                //}
             }
             return vendorQuotations;
         }
@@ -369,6 +380,7 @@ namespace CRM_V5_API.Models.VendorQuotations
         public int DasId { get; set; }
         public string LastSavedBy { get; set; }
         public DateTime LastSavedOn { get; set; }
+        public string fileUrl { get; set; }
     }
 
     public class vendorQuotationUnderApproval

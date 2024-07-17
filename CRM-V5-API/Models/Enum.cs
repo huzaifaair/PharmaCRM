@@ -211,7 +211,9 @@
         ProofofReceiptRequired = 16,
         ProofofReceiptUploaded = 17,
         ProofofReceiptRefusedbyDoctor = 18,
-        ProofofReceiptDelegatedforDAS_DAS_ID = 19 
+        ProofofReceiptDelegatedforDAS_DAS_ID = 19,
+        UnderperformingAdded_single = 20,
+        UnderperformingAdded_multiple = 21
     }
 
     public enum enDeviceType

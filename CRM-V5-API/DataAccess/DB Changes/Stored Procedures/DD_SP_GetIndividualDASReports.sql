@@ -37,7 +37,7 @@ WITH DateParsed AS (
                 TRY_CAST(CONCAT(SUBSTRING(DP.TrackingRequest, 4, 4), '-', SUBSTRING(DP.TrackingRequest, 1, 2), '-01') AS DATE)
             ELSE
                 TRY_CAST(CONCAT(SUBSTRING(DP.TrackingRequest, 1, 4), '-', SUBSTRING(DP.TrackingRequest, 6, LEN(DP.TrackingRequest)), '-01') AS DATE)
-        END AS TrackingRequestDate
+    END AS TrackingRequestDate
  FROM DAS_DD_DASProject AS P 
     LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
     WHERE P.DASId =@DASId 

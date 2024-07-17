@@ -10,32 +10,30 @@ CREATE PROCEDURE DD_SP_GetProofOfReceiptData
 @ProofType INT 
 AS
 BEGIN
-      -- Add debugging message
+    -- Add debugging message
     PRINT 'ProofType: ' + CAST(@ProofType AS VARCHAR(10));
 
     IF @ProofType = 1
     BEGIN
         PRINT 'Executing ProofType 1 Query';
         SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium, trans.DataEntryDateTime, por.uploadedOn, por.UploadConsent AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        LEFT JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
-        LEFT JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        LEFT JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        LEFT JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-        LEFT JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        LEFT JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        LEFT JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        LEFT JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
+            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 			
+			das.Honorarium, por.uploadedOn, por.UploadConsent AS Proof,
+			(SELECT TOP 1 trans.DataEntryDateTime 
+			FROM DAS_DD_TransactionLogTAB trans
+			WHERE trans.Code = das.DASId and  trans.FormId = 5
+			ORDER BY trans.DataEntryDateTime DESC) AS DataEntryDateTime,
+		
+			(SELECT TOP 1 B.Brick
+				 FROM DAS_DD_ProjMedical AS PM
+				 LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+				 LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID     
+			WHERE PM.ProjectId = p.ProjectId ) AS Brick 
+        FROM  DAS_DD_DASProject das
+        LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
+        LEFT JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
+        LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+        LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId 
         WHERE 
             das.ProjectStatusId = 3;
     END
@@ -43,29 +41,28 @@ BEGIN
     BEGIN
         PRINT 'Executing ProofType 2 Query';
         SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, br.Brick, das.Honorarium,
-			trans.DataEntryDateTime, por.uploadedOn, por.Refusal AS Proof
-        FROM 
-            DAS_DD_DASProject das
-        LEFT JOIN 
-            DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
-        LEFT JOIN 
-            SS_TEAM tm ON das.TeamId = tm.TeamId 
-        LEFT JOIN 
-            tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-        LEFT JOIN 
-            DAS_DD_Project p ON das.ProjectId = p.ProjectId
-        LEFT JOIN 
-            DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-        LEFT JOIN 
-            SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-        LEFT JOIN 
-            SS_Brick br ON ret.BrickID = br.BrickID 
-        LEFT JOIN 
-            DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
+            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 
+			das.Honorarium, por.uploadedOn, por.Refusal AS Proof,
+		
+		(SELECT TOP 1 trans.DataEntryDateTime 
+		FROM DAS_DD_TransactionLogTAB trans
+		WHERE trans.Code = das.DASId and  trans.FormId = 5
+		ORDER BY trans.DataEntryDateTime DESC) AS DataEntryDateTime,
+		
+		(SELECT TOP 1 B.Brick
+			 FROM DAS_DD_ProjMedical AS PM
+			 LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+			 LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID     
+		WHERE PM.ProjectId = p.ProjectId ) AS Brick 
+        FROM DAS_DD_DASProject das
+        LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
+        LEFT JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
+        LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+        LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId      
         WHERE
             das.ProjectStatusId = 3 
 
     END
 END
-GO;
+GO
+

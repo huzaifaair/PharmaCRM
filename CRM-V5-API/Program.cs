@@ -20,6 +20,7 @@ using CRM_V5_API.ExceptionHandler;
 using FirebaseAdmin;
 using Google.Apis.Auth.OAuth2;
 using CRM_V5_API.NotificationService;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -172,6 +173,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+
 // Use CORS middleware (before both UseAuthorization and UseHttpsRedirection)
 app.UseCors("AllowSpecificOrigin");
 
@@ -182,6 +184,22 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 app.UseGlobalExceptionHandlerMiddleware();
+app.UseStaticFiles();
+
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+            Path.Combine("D:\\Attachment\\001\\incentivepolicy", "images")),
+    RequestPath = "/Attachment/001/incentivepolicy/images"
+});
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+                Path.Combine("D:\\Attachment\\001\\incentivepolicy", "documents")),
+    RequestPath = "/Attachment/001/incentivepolicy/documents"
+});
 
 // Create histogram for measuring the duration of HTTP requests
 var httpRequestDuration = Metrics.CreateHistogram(
