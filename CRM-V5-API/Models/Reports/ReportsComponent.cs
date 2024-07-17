@@ -937,7 +937,7 @@ namespace CRM_V5_API.Models.Reports
             List<DoctorwiseDASResponse> reportData = new List<DoctorwiseDASResponse>();
             try
             {
-                int doctorCode = 550;
+                int doctorCode = reportRequest.Doctor;
                 var successfullDAS = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful);
                 var deviationThreshold = getDeviationThreshold(successfullDAS.Settings);
 
