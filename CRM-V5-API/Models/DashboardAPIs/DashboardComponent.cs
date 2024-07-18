@@ -23,37 +23,41 @@ namespace CRM_V5_API.Models.DashboardAPIs
             dataService.BeginProcess(connectionString);
         }
 
-        public int GetCountOfDashboardAPIs(int type, int status)
+        public DashboardAPIResult GetCountOfDashboardAPIs(int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            int count = 0;
+            DashboardAPIResult result = new DashboardAPIResult();
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string countQuery = "DD_SP_DashboardAPIs";
                 using (SqlCommand cmd = new SqlCommand(countQuery, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Type", type);
                     cmd.Parameters.AddWithValue("@Status", status);
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read())
+                        while (reader.Read())
                         {
-                            if (type == (int)enDashboard.DAS)
+                            string dashboardType = reader.GetString(reader.GetOrdinal("DashboardType"));
+                            int count = reader.GetInt32(reader.GetOrdinal("Count"));
+
+                            if (dashboardType == "PendingDAS")
                             {
-                                count = reader.TryGetValue<int>("PendingDAS");
+                                result.PendingDAS = count;
                             }
-                            else if (type == (int)enDashboard.Projects)
+                            else if (dashboardType == "PendingProject")
                             {
-                                count = reader.TryGetValue<int>("PendingProject");
+                                result.PendingProject = count;
                             }
                         }
                     }
                 }
             }
-            return count;
+            return result;
         }
+
 
 
 
@@ -104,6 +108,55 @@ namespace CRM_V5_API.Models.DashboardAPIs
             }
             return openDas;
         }
+
+        public List<GetOpenDAS> GetOpenDasDetailsByTeamId(int TeamId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            List<GetOpenDAS> openDas = new List<GetOpenDAS>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "DD_SP_GetOpenDASByTeam";
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    con.Open();
+                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int projectId = reader.TryGetValue<int>("ProjectId");
+                            var data = openDas.FirstOrDefault(p => p.ProjectId == projectId);
+                            if (data == null)
+                            {
+                                int durationPassedDays = reader.TryGetValue<int>("DurationPassedDays");
+                                int durationRemainingDays = reader.TryGetValue<int>("DurationRemainingDays");
+                                data = new GetOpenDAS
+                                {
+                                    ProjectId = projectId,
+                                    DAS_ID = reader.TryGetValue<int>("DASId"),
+                                    Region = reader.TryGetValue<string>("RegionName"),
+                                    District = reader.TryGetValue<string>("DistrictName"),
+                                    Territory = reader.TryGetValue<string>("TerritoryName"),
+                                    Doctor = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
+                                    SalesTarget = reader.TryGetValue<decimal>("SalesTarget"),
+                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieve"),
+                                    DurationPassed = FormatDuration(durationPassedDays),
+                                    DurationRemaining = FormatDuration(durationRemainingDays),
+                                    CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
+                                    Duration = reader.TryGetValue<int>("ProjectDuration"),
+                                };
+                                openDas.Add(data);
+                            }
+                        }
+                    }
+                }
+            }
+            return openDas;
+        }
+
         private string FormatDuration(int totalDays)
         {
             int months = totalDays / 30;
@@ -206,4 +259,11 @@ namespace CRM_V5_API.Models.DashboardAPIs
         public int Duration { get; set; }
 
     }
+
+    public class DashboardAPIResult
+    {
+        public int PendingDAS { get; set; }
+        public int PendingProject { get; set; }
+    }
+
 }

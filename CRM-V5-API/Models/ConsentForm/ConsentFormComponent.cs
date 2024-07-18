@@ -5,7 +5,9 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.NotificationService;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.VisualBasic;
 using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
@@ -63,7 +65,10 @@ namespace CRM_V5_API.Models.ConsentForm
                             pendingConsentData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             pendingConsentData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
                             pendingConsentData.TitleOfAccount = reader.TryGetValue<string>("TitleofAccount");
-                            
+
+                            // Convert datetime fields
+                            pendingConsentData.DASApprovedOnFormatted = DateHelper.FormatDate(pendingConsentData.DASApprovedOn);
+
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
                                 int beneficiaryValue = reader.GetOrdinal("Beneficiary");
@@ -111,7 +116,6 @@ namespace CRM_V5_API.Models.ConsentForm
             return ConsentData;
         }
 
-
         public ConsentForm InsertConsentForm(ConsentForm request, int type, int empId, string empRole, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -124,9 +128,9 @@ namespace CRM_V5_API.Models.ConsentForm
                     insertQuery = "DD_SP_InsertConsentUpload";
                     SqlCommand cmd = new SqlCommand(insertQuery, con);
                     cmd.CommandType = CommandType.StoredProcedure;
-                    var file = FileHelper.SaveImage(request.uploadConsent);
+                    //var file = FileHelper.SaveImage(request.uploadConsent);
 
-                    cmd.Parameters.AddWithValue("@Upload", file);
+                    cmd.Parameters.AddWithValue("@Upload", request.uploadConsent);
                     cmd.Parameters.AddWithValue("@DasId", request.DasId);
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
@@ -229,7 +233,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public List<ConsentFormPolicyData> GetReceivedConsentPolicy(int type)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            List<ConsentFormPolicyData> ConsentData = new List<ConsentFormPolicyData>();
+            List<ConsentFormPolicyData> consentData = new List<ConsentFormPolicyData>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -258,19 +262,26 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
 
                             refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
-
                             refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
 
-
                             refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
-                            refusedData.ConsentReceived = null;
-                            
-                            ConsentData.Add(refusedData);
+
+                            if (reader["UploadedDate"] != DBNull.Value)
+                            {
+                                DateList dateList = new DateList
+                                {
+                                    UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedDate")),
+                                    UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")))
+                                };
+                                refusedData.ConsentReceived.Add(dateList);
+                            }
+
+                            consentData.Add(refusedData);
                         }
                     }
                 }
             }
-            return ConsentData;
+            return consentData;
         }
 
         public List<string> GetAllRoles()
@@ -583,6 +594,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public string? Beneficiary { get; set; }
         public string? PaymentMode { get; set; }
         public string? TitleOfAccount { get; set; }
+        public string DASApprovedOnFormatted { get; set; }
     }
 
 
@@ -600,10 +612,20 @@ namespace CRM_V5_API.Models.ConsentForm
         public DateTime DASApprovedOn { get; set; }
         public string UploadConsent { get; set; }
         public string Refusual { get; set; }
-        public string AcknowledgedBy { get; set; }
-        public string ConsentReceived { get; set; }
+        public string AcknowledgedBy { get; set; }       
         public DateTime ConsentRefusedOn { get; set; }
-
+        public List<DateList> ConsentReceived { get; set; }
+        public ConsentFormPolicyData()
+        {
+            ConsentReceived = new List<DateList>();
+        }
     }
+
+    public class DateList
+    {
+        public DateTime UploadedDate { get; set; }
+        public string UploadedDateFormatted { get; set; }
+    }
+
 
 }

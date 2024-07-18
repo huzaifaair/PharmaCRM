@@ -31,6 +31,7 @@ CREATE PROCEDURE DD_SP_InsertDASProject
     @CreatedOn DATETIME,
     @ProjectId INT,
 	@TeamId INT ,
+	@DasCode VARCHAR(100),
     @DASID INT OUTPUT
 AS
 BEGIN
@@ -38,11 +39,11 @@ BEGIN
 
     INSERT INTO DAS_DD_DASProject (
         TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, PendingCount, ApprovedCount, AcademicSpeciality, PlannedExecutionDate, 
-        Honorarium, NoofMonths, MonthlyInstallments, Beneficiary, PaymentMode, Bankname, IBAN, TitleofAccount, CreatedBy, ProjectStatusId, CreatedOn, ProjectId, TeamId, UserRole
+        Honorarium, NoofMonths, MonthlyInstallments, Beneficiary, PaymentMode, Bankname, IBAN, TitleofAccount, CreatedBy, ProjectStatusId, CreatedOn, ProjectId, TeamId, UserRole,DASCode
     )
     VALUES (
         @TerritoryId, @SPO_Name, @DoctorName, @DoctorCode, @DoctorSpeciality, @DoctorCity, @PendingCount, @ApprovedCount, @AcademicSpeciality, @PlannedExecutionDate, 
-        @Honorarium, @NoofMonths, @MonthlyInstallments, @Beneficiary, @PaymentMode, @Bankname, @IBAN, @TitleofAccount, @CreatedBy, @ProjectStatusId, @CreatedOn, @ProjectId, @TeamId,@UserRole
+        @Honorarium, @NoofMonths, @MonthlyInstallments, @Beneficiary, @PaymentMode, @Bankname, @IBAN, @TitleofAccount, @CreatedBy, @ProjectStatusId, @CreatedOn, @ProjectId, @TeamId,@UserRole,@DasCode
     );
 
     SET @DASID = SCOPE_IDENTITY();

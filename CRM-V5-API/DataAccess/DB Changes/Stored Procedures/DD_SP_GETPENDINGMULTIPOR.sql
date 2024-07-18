@@ -20,13 +20,13 @@ BEGIN
         trans.DataEntryDateTime,         das.NoofMonths,         p.ProjectId
     FROM 
         DAS_DD_DASProject das
-    INNER JOIN   DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
-    INNER JOIN   SS_TEAM tm ON das.TeamId = tm.TeamId
-    INNER JOIN   tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
-    INNER JOIN   DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-    INNER JOIN   DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-    INNER JOIN   SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-    INNER JOIN   SS_Brick br ON ret.BrickID = br.BrickID 
+    LEFT JOIN   DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
+    LEFT JOIN   SS_TEAM tm ON das.TeamId = tm.TeamId
+    LEFT JOIN   tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
+    LEFT JOIN   DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+    LEFT JOIN   DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
+    LEFT JOIN   SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
+    LEFT JOIN   SS_Brick br ON ret.BrickID = br.BrickID 
     WHERE 
         das.ProjectStatusId = 3 
         AND das.NoofMonths > 1 		

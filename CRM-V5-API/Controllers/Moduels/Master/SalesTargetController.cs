@@ -11,6 +11,10 @@ using CRM_V5_API.Service;
 using CRM_V5_API.App_Start;
 using System.Drawing;
 using System.Net;
+using static CRM_V5_API.Models.Modules.Master.BrickShareComponent;
+using CRM_V5_API.Models.General;
+using static CRM_V5_API.Models.General.GeneralComponent;
+
 
 
 namespace CRM_V5_API.Controllers.Modules.Master
@@ -30,6 +34,71 @@ namespace CRM_V5_API.Controllers.Modules.Master
             _httpContextAccessor = httpContextAccessor;
         }
 
+
+        [HttpGet("GetTeams/{companyId}/{selectedEmployee}/{Type}/{LoginEmpID?}/{LoginUserRole?}")]
+        public IActionResult GetTeams(string companyId, string selectedEmployee, int Type, int LoginEmpID = 0, string LoginUserRole = "")
+        {
+
+            DataTable Teams = SalesTargetComponent.GetTeams(companyId, selectedEmployee, Type, LoginEmpID, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            if (Type == 4 || Type == 5 || Type == 6)
+            {
+                List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                        ObjTeam.id = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        ObjTeam.itemName = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(ObjTeam);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+            else
+            {
+                List<TeamModel> TeamList = new List<TeamModel>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        TeamModel Team = new TeamModel();
+                        Team.TeamId = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        Team.Name = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(Team);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+
+
+        }
 
 
         [Microsoft.AspNetCore.Mvc.HttpGet("GetPM/{companyId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}")]
@@ -65,6 +134,106 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
+        [HttpGet("GetSalesTarget/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedFY}")]
+        public IActionResult GetSalesTarget(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedFY)
+        {
+            DataTable Territories = SalesTargetComponent.GetSalesTarget(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<SalesTargetModel> TeamTerritoriesList = new List<SalesTargetModel>();
+            if (Territories.Rows.Count > 0)
+            {
+                for (int i = 0; i < Territories.Rows.Count; i++)
+                {
+                    SalesTargetModel TeamTerritories = new SalesTargetModel();
+                    TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Comcode"]);
+                    TeamTerritories.TeamId = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                    TeamTerritories.Name = Convert.ToString(Territories.Rows[i]["Name"]);
+                    TeamTerritories.RegionId = Convert.ToString(Territories.Rows[i]["RegionId"]);
+                    TeamTerritories.RegionName = Convert.ToString(Territories.Rows[i]["RegionName"]);
+                    TeamTerritories.DistrictId = Convert.ToString(Territories.Rows[i]["DistrictId"]);
+                    TeamTerritories.DistrictName = Convert.ToString(Territories.Rows[i]["DistrictName"]);
+                    TeamTerritories.TerritoryId = Convert.ToString(Territories.Rows[i]["TerritoryId"]);
+                    TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
+                    TeamTerritories.AlreadyUploaded = Convert.ToString(Territories.Rows[i]["AlreadyUploaded"]);
+                    TeamTerritories.UserEmpName = Convert.ToString(Territories.Rows[i]["UserEmpName"]);
+                    TeamTerritories.EntDate = Convert.ToString(Territories.Rows[i]["EntDate"]);
+                    //TeamTerritories.LastData = Convert.ToString(Territories.Rows[i]["LastData"]);
+                    TeamTerritoriesList.Add(TeamTerritories);
+
+                }
+
+                if (TeamTerritoriesList.Count > 0)
+                {
+
+                    return Ok(TeamTerritoriesList);
+                }
+                else
+                {
+                    return Ok(TeamTerritoriesList);
+                }
+
+            }
+            else
+                return Ok(TeamTerritoriesList);
+
+        }
+
+
+        [HttpGet("GetSalesTargetSample/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedFY}")]
+        public IActionResult GetSalesTargetSample(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedFY)
+        {
+            DataTable Territories = SalesTargetComponent.GetSalesTargetSample (companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<SalesTargetExcelModel> TeamTerritoriesList = new List<SalesTargetExcelModel>();
+            if (Territories.Rows.Count > 0)
+            {
+                for (int i = 0; i < Territories.Rows.Count; i++)
+                {
+                    SalesTargetExcelModel TeamTerritories = new SalesTargetExcelModel();
+                    TeamTerritories.FiscalYearFromDate = Convert.ToString(Territories.Rows[i]["FiscalYearFromDate"]);
+                    TeamTerritories.FiscalYearToDate = Convert.ToString(Territories.Rows[i]["FiscalYearToDate"]);
+                    TeamTerritories.Team = Convert.ToString(Territories.Rows[i]["Team"]);
+                    TeamTerritories.RegionId = Convert.ToString(Territories.Rows[i]["RegionId"]);
+                    TeamTerritories.RegionName = Convert.ToString(Territories.Rows[i]["RegionName"]);
+                    TeamTerritories.DistrictId = Convert.ToString(Territories.Rows[i]["DistrictId"]);
+                    TeamTerritories.DistrictName = Convert.ToString(Territories.Rows[i]["DistrictName"]);
+                    TeamTerritories.TerritoryId = Convert.ToString(Territories.Rows[i]["TerritoryId"]);
+                    TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
+                    TeamTerritories.SalesType = Convert.ToString(Territories.Rows[i]["SalesType"]);
+                    TeamTerritories.ProductId = Convert.ToString(Territories.Rows[i]["ProductId"]);
+                    TeamTerritories.Product = Convert.ToString(Territories.Rows[i]["Product"]);
+                    TeamTerritories.Rate = Convert.ToString(Territories.Rows[i]["Rate"]);
+                    TeamTerritories.Jul = Convert.ToString(Territories.Rows[i]["Jul"]);
+                    TeamTerritories.Aug = Convert.ToString(Territories.Rows[i]["Aug"]);
+                    TeamTerritories.Sep = Convert.ToString(Territories.Rows[i]["Sep"]);
+                    TeamTerritories.Oct = Convert.ToString(Territories.Rows[i]["Oct"]);
+                    TeamTerritories.Nov = Convert.ToString(Territories.Rows[i]["Nov"]);
+                    TeamTerritories.Dec = Convert.ToString(Territories.Rows[i]["Dec"]);
+                    TeamTerritories.Jan = Convert.ToString(Territories.Rows[i]["Jan"]);
+                    TeamTerritories.Feb = Convert.ToString(Territories.Rows[i]["Feb"]);
+                    TeamTerritories.Mar = Convert.ToString(Territories.Rows[i]["Mar"]);
+                    TeamTerritories.Apr = Convert.ToString(Territories.Rows[i]["Apr"]);
+                    TeamTerritories.May = Convert.ToString(Territories.Rows[i]["May"]);
+                    TeamTerritories.Jun = Convert.ToString(Territories.Rows[i]["Jun"]);
+                    TeamTerritoriesList.Add(TeamTerritories);
+
+                }
+
+                if (TeamTerritoriesList.Count > 0)
+                {
+
+                    return Ok(TeamTerritoriesList);
+                }
+                else
+                {
+                    return Ok(TeamTerritoriesList);
+                }
+
+            }
+            else
+                return Ok(TeamTerritoriesList);
+
+        }
+
+
 
         [HttpPost("ImportExcel")]
         public async Task<string>  ImportExcel()
@@ -81,6 +250,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 var postedFile = files.FirstOrDefault();
 
 
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+                EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+
+
                 //var isExcelGeneral = httpRequest["isExcelGeneral"];
                 IExcelDataReader excelReader;
                // string IsOnlyCultureEdition = Convert.ToString(Utilities.GetScalarData("select dbo.Fn_CheckIsOnlyCultureEdition(" + Utilities.GetCompanyId() + ")")) == "0" ? "Y" : "N";
@@ -94,6 +279,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
 
                 //return null ;
+                //chnange for testing
 
                 DataTable dtProfileBasic = new DataTable();
 
@@ -141,6 +327,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 if (ds != null && ds.Tables.Count != 0)
                 {
+
+                    if (ds.Tables[0].Columns.Count == 0)
+                    {
+                        return "No data found in excel sheet or problem in reading excel file";// Request.CreateResponse(HttpStatusCode.OK, "No data found in excel sheet or problem in reading excel file");
+                    }
+                    if (ds.Tables[0].Columns.Count != 25)
+                    {
+                        return "Format of Excel sheet columns is not correct";// Request.CreateResponse(HttpStatusCode.OK, "No data found in excel sheet or problem in reading excel file");
+                    }
 
                     ds.Tables[0].AsEnumerable().CopyToDataTable<DataRow>(dtProfileBasic, LoadOption.OverwriteChanges);
                     dtProfileBasic.Rows.RemoveAt(0);
@@ -196,7 +391,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     {
 
                         int insertedcount = 0;
-                        CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic, _configuration.GetConnectionString("ConnectionString").ToString());
+                        CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic,EntUser, "salestargetsupload", EntUserEmpID ,EntUserEmpName ,EntUserCode,EntTerm,EntTermIP    , _configuration.GetConnectionString("ConnectionString").ToString());
                         if (CheckSuccess.Equals("Success"))
                         {
                             //result result1 = new result();
@@ -206,7 +401,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         }
                         else
                         {
-                            return "No";// Request.CreateResponse(HttpStatusCode.OK, CheckSuccess);
+                            return "Failed";// Request.CreateResponse(HttpStatusCode.OK, CheckSuccess);
                         }
 
                         //string spResult = string.Empty;
@@ -1068,6 +1263,53 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
+        public class SalesTargetModel
+        {
+            public string? Compcode { get; set; }
+            public string? TeamId { get; set; }
+            public string? Name { get; set; }
+            public string? RegionId { get; set; }
+            public string? RegionName { get; set; }
+            public string? DistrictId { get; set; }
+            public string? DistrictName { get; set; }
+            public string? TerritoryId { get; set; }
+            public string? TerritoryName { get; set; }
+            public string? AlreadyUploaded { get; set; }
+            public string? UserEmpName { get; set; }
+            public string? EntDate { get; set; }
+           // public string? LastData { get; set; }
+        }
+
+        public class SalesTargetExcelModel
+        {
+            public string? FiscalYearFromDate { get; set; }
+            public string? FiscalYearToDate { get; set; }
+            public string? Team { get; set; }
+            public string? RegionId { get; set; }
+            public string? RegionName { get; set; }
+            public string? DistrictId { get; set; }
+            public string? DistrictName { get; set; }
+            public string? TerritoryId { get; set; }
+            public string? TerritoryName { get; set; }
+            public string? SalesType { get; set; }
+            public string? ProductId { get; set; }
+            public string? Product { get; set; }
+            public string? Rate { get; set; }
+            public string? Jul { get; set; }
+            public string? Aug { get; set; }
+            public string? Sep { get; set; }
+            public string? Oct { get; set; }
+            public string? Nov { get; set; }
+            public string? Dec { get; set; }
+            public string? Jan { get; set; }
+            public string? Feb { get; set; }
+            public string? Mar { get; set; }
+            public string? Apr { get; set; }
+            public string? May { get; set; }
+            public string? Jun { get; set; }
+        }
+
 
     }
+
 }
