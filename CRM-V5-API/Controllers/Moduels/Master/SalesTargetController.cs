@@ -156,6 +156,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.AlreadyUploaded = Convert.ToString(Territories.Rows[i]["AlreadyUploaded"]);
                     TeamTerritories.UserEmpName = Convert.ToString(Territories.Rows[i]["UserEmpName"]);
                     TeamTerritories.EntDate = Convert.ToString(Territories.Rows[i]["EntDate"]);
+                    //TeamTerritories.LastData = Convert.ToString(Territories.Rows[i]["LastData"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -247,6 +248,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 var formCollection = await httpRequest.ReadFormAsync();
                 var files = formCollection.Files;
                 var postedFile = files.FirstOrDefault();
+
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+                EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
 
 
                 //var isExcelGeneral = httpRequest["isExcelGeneral"];
@@ -374,7 +391,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     {
 
                         int insertedcount = 0;
-                        CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic, _configuration.GetConnectionString("ConnectionString").ToString());
+                        CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic,EntUser, "salestargetsupload", EntUserEmpID ,EntUserEmpName ,EntUserCode,EntTerm,EntTermIP    , _configuration.GetConnectionString("ConnectionString").ToString());
                         if (CheckSuccess.Equals("Success"))
                         {
                             //result result1 = new result();
@@ -1260,6 +1277,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             public string? AlreadyUploaded { get; set; }
             public string? UserEmpName { get; set; }
             public string? EntDate { get; set; }
+           // public string? LastData { get; set; }
         }
 
         public class SalesTargetExcelModel
