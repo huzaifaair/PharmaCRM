@@ -169,20 +169,25 @@ namespace CRM_V5_API.Models.DAS
             {
                 SqlCommand cmd = new SqlCommand(query, connection);
                 cmd.CommandType = CommandType.StoredProcedure;
-
                 try
                 {
                     connection.Open();
                     cmd.ExecuteNonQuery();
                     return true;
                 }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"SQL Error: {ex.Message}");
+                    return false;
+                }
                 catch (Exception ex)
                 {
-                    Console.WriteLine(ex.Message);
+                    Console.WriteLine($"Error: {ex.Message}");
                     return false;
                 }
             }
         }
+
 
         public static string getLastDasCode()
         {
