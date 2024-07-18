@@ -4,11 +4,24 @@ BEGIN
     DROP PROCEDURE dbo.DD_SP_CronJob_CheckAndSkipRequest
 END
 GO
+USE [PharmaCRM]
+GO
 
-CREATE PROCEDURE DD_SP_CronJob_CheckAndSkipRequest
+/****** Object:  StoredProcedure [dbo].[DD_SP_CronJob_CheckAndSkipRequest]    Script Date: 18-Jul-24 11:45:32 AM ******/
+DROP PROCEDURE [dbo].[DD_SP_CronJob_CheckAndSkipRequest]
+GO
+
+/****** Object:  StoredProcedure [dbo].[DD_SP_CronJob_CheckAndSkipRequest]    Script Date: 18-Jul-24 11:45:32 AM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[DD_SP_CronJob_CheckAndSkipRequest]
 AS
 BEGIN 
-   PRINT 'Start : DD_SP_CronJob_CheckAndSkipRequest'
+    PRINT 'Start : DD_SP_CronJob_CheckAndSkipRequest'
 
     -- Declare Variables
     DECLARE @json NVARCHAR(MAX);
@@ -20,11 +33,12 @@ BEGIN
     DECLARE @pair_Escalation NVARCHAR(MAX);
     DECLARE @key_Escalation NVARCHAR(MAX);
     DECLARE @value_Escalation NVARCHAR(MAX);
-	DECLARE @ID INT
-	DECLARE @CreatedTime DATETIME
-	DECLARE @LastUpdatedTime DATETIME
-	DECLARE @EscalationKey VARCHAR(15)
-	DECLARE @EscalationValue INT
+    DECLARE @ID INT;
+    DECLARE @CreatedTime DATETIME;
+    DECLARE @LastUpdatedTime DATETIME;
+    DECLARE @EscalationKey VARCHAR(15);
+    DECLARE @EscalationValue INT;
+    DECLARE @SkippedProjects TABLE (Id INT);
 
     -- Creating temp tables to store data
     CREATE TABLE #TempRoleData (
@@ -155,9 +169,9 @@ BEGIN
 
     SELECT * FROM #CombinedPolicyDetail;
 	
-	PRINT 'Start : running the loop for DAS '
-	WHILE EXISTS (SELECT * FROM #DataSummary WHERE IsProcessed = 0)
-	BEGIN
+    PRINT 'Start : running the loop for DAS '
+    WHILE EXISTS (SELECT * FROM #DataSummary WHERE IsProcessed = 0)
+    BEGIN
         -- Select the next row to process
         SELECT TOP 1 @ID = Id, @CreatedTime= CreatedTime, @LastUpdatedTime = LastUpdatedTime 
         FROM #DataSummary WHERE IsProcessed = 0 ORDER BY ID;
@@ -172,6 +186,7 @@ BEGIN
             PRINT 'Skipping project where pending with DSM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
@@ -182,6 +197,7 @@ BEGIN
             PRINT 'Skipping project where pending with SM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
@@ -192,6 +208,7 @@ BEGIN
             PRINT 'Skipping project where pending with PM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
@@ -202,6 +219,7 @@ BEGIN
             PRINT 'Skipping project where pending with BUH exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1 FROM #CombinedPolicyDetail WHERE AuthKey = 'TH' AND AuthValue = 1
@@ -210,6 +228,7 @@ BEGIN
             PRINT 'Skipping project where pending with TH.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1 FROM #CombinedPolicyDetail WHERE AuthKey = 'TD' AND AuthValue = 1
@@ -218,8 +237,12 @@ BEGIN
             PRINT 'Skipping project where pending with TD';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            INSERT INTO @SkippedProjects VALUES (@ID);
         END
     END
+
+    -- Return the list of skipped project IDs
+    SELECT * FROM @SkippedProjects;
 
     IF OBJECT_ID('tempdb..#TempRoleData') IS NOT NULL  
         DROP TABLE #TempRoleData;
