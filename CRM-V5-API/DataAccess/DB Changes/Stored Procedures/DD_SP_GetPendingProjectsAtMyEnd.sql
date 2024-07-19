@@ -19,7 +19,7 @@ AS
 			FROM DAS_DD_Project AS P
 			LEFT JOIN DAS_DD_ProjProduct Pr ON P.ProjectId = Pr.ProjectId
 			LEFT JOIN DAS_DD_ProjTeams Prt ON P.ProjectId = Prt.FK_DAS_DD_ProjectId
-			LEFT JOIN DAS_DD_CompetitorProduct cp ON cp.ProductId = Pr.ProductId AND cp.ProjectId = Pr.ProjectId
+			LEFT JOIN DAS_DD_CompetitorProduct cp ON cp.projectId = p.ProjectId
 			LEFT JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
 			LEFT JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
 			LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 

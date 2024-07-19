@@ -24,7 +24,7 @@ BEGIN
 		LEFT JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
 		LEFT JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
 		LEFT JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-		LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+		LEFT JOIN DAS_DD_CompetitorProduct cmp ON cmp.projectId = p.ProjectId
 		WHERE P.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
 		  AND P.TeamId = @TeamId
 		  AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId)

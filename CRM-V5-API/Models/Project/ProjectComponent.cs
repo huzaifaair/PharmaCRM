@@ -678,11 +678,11 @@ namespace CRM_V5_API.Models.Project
                     projectDetails.ProductLists.Add(product);
                 }
 
-                //product.CompetitorProducts.Add(new CompititorList
-                //{
-                //    Name = row.Field<string>("CMP_NAME"),
-                //    Units = row.Field<decimal?>("CMP_UNITS") ?? 0
-                //});
+                product.CompetitorProducts.Add(new CompititorList
+                {
+                    Name = row.Field<string>("CMP_NAME"),
+                    Units = row.Field<decimal?>("CMP_UNITS") ?? 0
+                });
 
                 projectDetailsList.Add(projectDetails);
             }

@@ -23,7 +23,7 @@ CREATE PROCEDURE DD_SP_GetApprovedProjects_For_SPO
 		LEFT JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
 		LEFT JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
 		LEFT JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-		LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+		LEFT JOIN DAS_DD_CompetitorProduct cmp ON cmp.projectId = p.ProjectId
 		WHERE P.ProjectStatusId = 3
 		  AND P.TeamId = @TeamId
 		  AND (P.UserRole = 'dsm' OR P.UserRole = 'spo')
