@@ -21,8 +21,8 @@ GO
 CREATE PROCEDURE [dbo].[DD_SP_CronJob_CheckAndSkipRequest]
 AS
 BEGIN 
-    PRINT 'Start : DD_SP_CronJob_CheckAndSkipRequest'
-
+    
+	PRINT 'Start : DD_SP_CronJob_CheckAndSkipRequest'
     -- Declare Variables
     DECLARE @json NVARCHAR(MAX);
     DECLARE @startIndex INT;
@@ -38,7 +38,6 @@ BEGIN
     DECLARE @LastUpdatedTime DATETIME;
     DECLARE @EscalationKey VARCHAR(15);
     DECLARE @EscalationValue INT;
-    DECLARE @SkippedProjects TABLE (Id INT);
 
     -- Creating temp tables to store data
     CREATE TABLE #TempRoleData (
@@ -54,7 +53,6 @@ BEGIN
     CREATE TABLE #CombinedPolicyDetail(  
         AuthKey VARCHAR(MAX) NULL,  
         AuthValue VARCHAR(MAX) NULL,
-        EscalationKey VARCHAR(MAX) NULL,  
         EscalationValue VARCHAR(MAX) NULL	
     );  
 
@@ -70,8 +68,7 @@ BEGIN
 
     -- Query to get DAS and save into temp table
     INSERT INTO #DataSummary (Id, CreatedTime, UserRole, TeamId, Status_, LastUpdatedTime)
-    SELECT 
-        pro.DASId, 
+    SELECT pro.DASId, 
         pro.CreatedOn, 
         pro.UserRole, 
         pro.TeamId, 
@@ -79,7 +76,7 @@ BEGIN
         (SELECT TOP 1 DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = pro.ProjectId) AS LastUpdatedTime
 		FROM DAS_DD_DASProject pro
 		JOIN DAS_DD_ProjectStatus status ON pro.ProjectStatusId = status.Id
-		JOIN DAS_DD_TransactionLogTAB logs ON pro.ProjectId = logs.Code;
+		WHERE pro.ProjectStatusId != 3 AND Pro.TeamId > 0 
 
     PRINT 'DATA SAVED INTO #DataSummary: Successfully'
 
@@ -116,6 +113,7 @@ BEGIN
         -- Remove processed object from the roleArray
         SET @roleArray = SUBSTRING(@roleArray, @objectEndIndex + 1, LEN(@roleArray) - @objectEndIndex);
     END;
+	SELECT * FROM #TempRoleData;
 
     PRINT 'Start : Fetching Escalation Policy '
 
@@ -141,85 +139,92 @@ BEGIN
         SET @key_Escalation = LTRIM(RTRIM(SUBSTRING(@pair_Escalation, 1, @colonPos_Escalation - 1)));
         SET @value_Escalation = LTRIM(RTRIM(SUBSTRING(@pair_Escalation, @colonPos_Escalation + 1, LEN(@pair_Escalation) - @colonPos_Escalation)));
 
+		SET @key_Escalation= LTRIM(RTRIM(REPLACE(REPLACE(REPLACE(REPLACE(@key_Escalation, CHAR(10), CHAR(32)),CHAR(13), CHAR(32)),CHAR(160), CHAR(32)),CHAR(9),CHAR(32))));
+
         -- Insert key-value pair into the table
         INSERT INTO #EscalationPolicy(Key_, Value_) VALUES (@key_Escalation, @value_Escalation);
 
         SET @pos__Escalation = @endPos_Escalation + 1;
         PRINT 'End : successfully data save into #EscalationPolicy table'
     END;
+
     SELECT * FROM #EscalationPolicy;
 
     PRINT 'Save both policies into #CombinedPolicyDetail table'
-    INSERT INTO #CombinedPolicyDetail
-    SELECT 
-        Role AS AuthKey, 
-        RoleVal AS AuthValue, 
-        NULL AS EscalationKey, 
-        NULL AS EscalationValue
-    FROM 
-        #TempRoleData
-    UNION ALL
-    SELECT 
-        NULL AS AuthKey, 
-        NULL AS AuthValue, 
-        Key_ AS EscalationKey, 
-        Value_ AS EscalationValue
-    FROM 
-        #EscalationPolicy;
 
-    SELECT * FROM #CombinedPolicyDetail;
+    -- Insert combined policy details
+	PRINT 'Start :Insert combined policy details '
 	
+	INSERT INTO #CombinedPolicyDetail (AuthKey, AuthValue, EscalationValue)
+	
+	SELECT ap.Role AS AuthKey, ap.RoleVal AS AuthValue, ep.Value_ AS EscalationValue
+    FROM #TempRoleData ap
+    INNER JOIN #EscalationPolicy ep ON ep.Key_ = ap.Role;
+	
+
     PRINT 'Start : running the loop for DAS '
     WHILE EXISTS (SELECT * FROM #DataSummary WHERE IsProcessed = 0)
     BEGIN
         -- Select the next row to process
         SELECT TOP 1 @ID = Id, @CreatedTime= CreatedTime, @LastUpdatedTime = LastUpdatedTime 
         FROM #DataSummary WHERE IsProcessed = 0 ORDER BY ID;
+		
+			/*UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+			
+			select 'Start : running the loop for DAS 123.. '			
+			
+			SELECT AuthKey, AuthValue, EscalationValue FROM #CombinedPolicyDetail
+			WHERE AuthKey = 'SM' AND AuthValue = 1 AND DATEDIFF(HOUR, @CreatedTime, GETDATE()) >= EscalationValue
+
+			select 'End : running the loop for DAS 123.. '
+
+			SELECT TOP 1 Id, CreatedTime, LastUpdatedTime FROM #DataSummary WHERE  ID = @ID;
+			*/
 
         -- Check and skip projects based on conditions
         IF EXISTS (
             SELECT 1
             FROM #CombinedPolicyDetail
-            WHERE AuthKey = 'DSM' AND AuthValue = 1 AND EscalationKey = 'DSM' AND DATEDIFF(HOUR, @CreatedTime, GETDATE()) >= EscalationValue
+            WHERE AuthKey = 'DSM' AND AuthValue = 1  AND DATEDIFF(HOUR, @CreatedTime, GETDATE()) >= EscalationValue
         )
         BEGIN
             PRINT 'Skipping project where pending with DSM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            INSERT INTO @SkippedProjects VALUES (@ID);
+            --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
             FROM #CombinedPolicyDetail
-            WHERE AuthKey = 'SM' AND AuthValue = 1 AND EscalationKey = 'SM' AND DATEDIFF(HOUR, @LastUpdatedTime, GETDATE()) >= EscalationValue
+            WHERE AuthKey = 'SM' AND AuthValue = 1  AND DATEDIFF(HOUR, @LastUpdatedTime, GETDATE()) >= EscalationValue
         )
         BEGIN
             PRINT 'Skipping project where pending with SM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            INSERT INTO @SkippedProjects VALUES (@ID);
+            --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
             FROM #CombinedPolicyDetail
-            WHERE AuthKey = 'PM' AND AuthValue = 1 AND EscalationKey = 'PM' AND DATEDIFF(HOUR, @LastUpdatedTime, GETDATE()) >= EscalationValue
+            WHERE AuthKey = 'PM' AND AuthValue = 1  AND DATEDIFF(HOUR, @LastUpdatedTime, GETDATE()) >= EscalationValue
         )
         BEGIN
             PRINT 'Skipping project where pending with PM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            INSERT INTO @SkippedProjects VALUES (@ID);
+            --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
             FROM #CombinedPolicyDetail
-            WHERE AuthKey = 'BUH' AND AuthValue = 1 AND EscalationKey = 'BUH' AND DATEDIFF(HOUR, @LastUpdatedTime, GETDATE()) >= EscalationValue
+            WHERE AuthKey = 'BUH' AND AuthValue = 1  AND DATEDIFF(HOUR, @LastUpdatedTime, GETDATE()) >= EscalationValue
         )
         BEGIN
             PRINT 'Skipping project where pending with BUH exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            INSERT INTO @SkippedProjects VALUES (@ID);
+            --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1 FROM #CombinedPolicyDetail WHERE AuthKey = 'TH' AND AuthValue = 1
@@ -228,7 +233,7 @@ BEGIN
             PRINT 'Skipping project where pending with TH.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            INSERT INTO @SkippedProjects VALUES (@ID);
+            --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1 FROM #CombinedPolicyDetail WHERE AuthKey = 'TD' AND AuthValue = 1
@@ -237,14 +242,16 @@ BEGIN
             PRINT 'Skipping project where pending with TD';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            INSERT INTO @SkippedProjects VALUES (@ID);
+            --INSERT INTO @SkippedProjects VALUES (@ID);
         END
+
     END
 
     -- Return the list of skipped project IDs
-    SELECT * FROM @SkippedProjects;
-
-    IF OBJECT_ID('tempdb..#TempRoleData') IS NOT NULL  
+	Select * from #DataSummary
+    --SELECT * FROM @SkippedProjects;
+	
+    /*IF OBJECT_ID('tempdb..#TempRoleData') IS NOT NULL  
         DROP TABLE #TempRoleData;
 
     IF OBJECT_ID('tempdb..#EscalationPolicy') IS NOT NULL  
@@ -255,7 +262,12 @@ BEGIN
 
     IF OBJECT_ID('tempdb..#DataSummary') IS NOT NULL  
         DROP TABLE #DataSummary;
+		*/
 
+		DROP TABLE #TempRoleData;
+		DROP TABLE #EscalationPolicy;
+		DROP TABLE #CombinedPolicyDetail;
+		DROP TABLE #DataSummary;
     PRINT 'End : DD_SP_CronJob_CheckAndSkipRequest'
 END
 GO

@@ -30,7 +30,8 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_SM
 			  AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
 			  AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId)
 		) AS subquery
-		WHERE row_num = 1;
+		WHERE row_num = 1
+		ORDER BY ProjectId DESC;
 
 END
 GO

@@ -10,7 +10,8 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 	@ProjectStatusIds VARCHAR(50) = ''
 	As
 	BEGIN
-				SELECT ProjectId, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerSpeciality, CustomerCity,
+	
+		SELECT ProjectId, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerSpeciality, CustomerCity,
 			   RequestCreatedOn, CreatedBy, ProductID, Product, Units, Value, CMP_NAME, CMP_UNITS, Name, ProjectStatusId
 		FROM (
 			SELECT P.ProjectId, P.TerritoryId, tr.TerritoryName, P.SPO_Name, P.CustomerName, P.CustomerSpeciality,
@@ -29,7 +30,8 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 			  AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
 			  AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId)
 		) AS subquery
-		WHERE row_num = 1;
+		WHERE row_num = 1
+		ORDER BY ProjectId DESC;
 END
 
 GO

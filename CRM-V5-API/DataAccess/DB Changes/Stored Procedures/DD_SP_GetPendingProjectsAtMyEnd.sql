@@ -35,6 +35,8 @@ AS
 		ProjectId, DAS_DD_ProjTeams, ProductID, CP_ID, CP_NAME, CP_Units, TerritoryName, SPO_Name, RequestCreatedOn, CustomerName, CustomerSpeciality, 
 		CustomerCity, Product, Pr_Units, Value, Name
 		FROM ProjectData
-		WHERE row_num = 1;
+		WHERE row_num = 1
+		ORDER BY 
+		ProjectId DESC;
 	END;
 GO
