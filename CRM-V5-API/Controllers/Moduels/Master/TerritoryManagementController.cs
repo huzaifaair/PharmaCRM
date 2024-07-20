@@ -1269,6 +1269,38 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return Ok(TeamBricksWithoutSharingList);
         }
 
+        [HttpGet("GetTeamTerritoryDSMReplica/{companyId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}")]
+        public IActionResult GetTeamTerritoryDSMReplica(string companyId, int LoginEmpid, string LoginUserid, string LoginUserRole)
+
+        {
+            DataTable TeamTerritoryDSM = TerritoryManagementComponent.GetTeamTerritoryDSMReplica(companyId, LoginEmpid, LoginUserid, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<TeamDSMModel> TeamDSMModelList = new List<TeamDSMModel>();
+
+            if (TeamTerritoryDSM.Rows.Count > 0) // Ensure there are at least two tables
+            {
+                for (int i = 0; i < TeamTerritoryDSM.Rows.Count; i++)
+                {
+                    TeamDSMModel TeamDSMModelObj = new TeamDSMModel();
+                    TeamDSMModelObj.CompCode = Convert.ToString(TeamTerritoryDSM.Rows[i]["Compcode"]);
+                    TeamDSMModelObj.EmpCode = Convert.ToString(TeamTerritoryDSM.Rows[i]["EmpCode"]);
+                    TeamDSMModelObj.EmpName = Convert.ToString(TeamTerritoryDSM.Rows[i]["EmpName"]);
+                    TeamDSMModelObj.EmpRole = Convert.ToString(TeamTerritoryDSM.Rows[i]["EmpRole"]);
+                    TeamDSMModelList.Add(TeamDSMModelObj);
+
+                }
+                if (TeamDSMModelList.Count > 0)
+                {
+                    return Ok(TeamDSMModelList);
+                }
+                else
+                {
+                    return NotFound(new APIResponse { StatusCode = 100, Message = "No data found" });
+                }
+            }
+            else
+                return Ok(TeamDSMModelList);
+        }
+
 
 
         //[CheckSecurityRights(Constants.DistrictManagementSetup, Rights.View)]
