@@ -347,7 +347,8 @@ namespace CRM_V5_API.Models.Project
                 ProjectDetails projectDetails = new ProjectDetails
                 {
                     ProjectId = Convert.ToInt32(row["ProjectId"]),
-                    TerritoryName = row["TerritoryName"] as string,
+                    TerritoryId = row.SafeGetValue<int>("TerritoryId"),
+                    TerritoryName = row.SafeGetValue<string>("TerritoryName"),
                     SPO_Name = row["SPO_Name"] as string,
                     CustomerName = row["CustomerName"] as string,
                     Speciality = row["CustomerSpeciality"] as string,
@@ -365,10 +366,10 @@ namespace CRM_V5_API.Models.Project
                 {
                     product = new ProjectList
                     {
-                        ProductId = row.Field<string>("ProductId"),
-                        ProductName = row.Field<string>("Product"),
-                        NextSixMnthRate = row.Field<decimal>("Value"),
-                        NextMnthUnit = row.Field<decimal?>("Pr_Units") ?? 0, 
+                        ProductId = row.SafeGetValue<string>("ProductId"),
+                        ProductName = row.SafeGetValue<string>("Product"),
+                        NextSixMnthRate = row.SafeGetValue<decimal>("Value"),
+                        NextMnthUnit = row.SafeGetValue<decimal?>("Pr_Units") ?? 0, 
                         CompetitorProducts = new List<CompititorList>(),
                     };
                     projectDetails.ProductLists.Add(product);
@@ -376,31 +377,31 @@ namespace CRM_V5_API.Models.Project
 
                 product.CompetitorProducts.Add(new CompititorList
                 {
-                    Name = row.Field<string>("CP_NAME"),
-                    Units = row.Field<decimal?>("CP_Units") ?? 0 
+                    Name = row.SafeGetValue<string>("CP_NAME"),
+                    Units = row.SafeGetValue<decimal?>("CP_Units") ?? 0 
                 });
 
                 projectDetailsList.Add(projectDetails);
             }
 
-            // Update SumOfProducts for each project
+            //Update SumOfProducts for each project
             foreach (var existingProject in projectDetailsList)
-            {
-                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
                 {
-                    foreach (var products in existingProject.ProductLists)
+                    if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
                     {
-                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+                        foreach (var products in existingProject.ProductLists)
+                        {
+                            var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
 
-                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
-                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
-                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
-                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+                            products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                            products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                            products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                            products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
 
-                        existingProject.SumOfProducts.UpdateWithProduct(products);
+                            existingProject.SumOfProducts.UpdateWithProduct(products);
+                        }
                     }
                 }
-            }
             return projectDetailsList;
         }
 
@@ -1589,6 +1590,7 @@ namespace CRM_V5_API.Models.Project
     public class ProjectDetails
     {
         public int ProjectId { get; set; }
+        public int TerritoryId { get; set; }
         public string? TerritoryName { get; set; }
         public string SPO_Name { get; set; }
         public DateTime RequestCreatedOn { get; set; }

@@ -67,6 +67,7 @@ namespace CRM_V5_API.Models.Product
                 return null;
             }
         }
+
         public Product GetUnitsAndRate(string ProductId)
         {
             List<Product> productList = new List<Product>();
@@ -85,10 +86,11 @@ namespace CRM_V5_API.Models.Product
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@productId", ProductId);
+                        cmd.CommandTimeout = 0;
 
                         using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                         {
-                            da.Fill(productDataTable); 
+                            da.Fill(productDataTable);
                         }
                     }
                 }
@@ -96,12 +98,12 @@ namespace CRM_V5_API.Models.Product
                 {
                     Product productData = new Product
                     {
-                        Units = row.Field<decimal>("Units"),
-                        Rate = row.Field<decimal>("Rate"),
-                        Months = row.Field<int>("Month"),
-                        Year = row.Field<int>("Year"),
-                        ProductId = row.Field<string>("ProductID"),
-                        ProductName = row.Field<string>("Product")
+                        Units = row.SafeGetValue<decimal>("Units"),
+                        Rate = row.SafeGetValue<decimal>("Rate"),
+                        Months = row.SafeGetValue<int>("Month"),
+                        Year = row.SafeGetValue<int>("Year"),
+                        ProductId = row.SafeGetValue<string>("ProductID"),
+                        ProductName = row.SafeGetValue<string>("Product")
                     };
                     productList.Add(productData);
                 }
@@ -112,8 +114,8 @@ namespace CRM_V5_API.Models.Product
                     prod.ProductName = productList[0].ProductName;
                     prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
                     prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
-                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
-                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
+                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 2);
+                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 2);
                 }
             }
             catch (Exception ex)
@@ -131,7 +133,8 @@ namespace CRM_V5_API.Models.Product
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
             };
-        }      
+        }
+
 
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {

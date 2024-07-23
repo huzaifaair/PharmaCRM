@@ -315,23 +315,15 @@ namespace CRM_V5_API.Models.DAS
                             das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
 
-                            int paymentModeValue;
-                            if (int.TryParse(reader["PaymentMode"].ToString(), out paymentModeValue))
+                            das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
+                            das.PlannedExecutionDate = DateHelper.FormatDate(reader.TryGetValue<DateTime>("PlannedExecutionDate"));
+                            
+                            if(status == enDASStatus.Pending)
                             {
-                                switch (paymentModeValue)
-                                {
-                                    case 0:
-                                        das.PaymentMode = enPaymentMode.Online.ToString();
-                                        break;
-                                    case 1:
-                                        das.PaymentMode = enPaymentMode.Cheque.ToString();
-                                        break;
-                                    default:
-                                        das.PaymentMode = "";
-                                        break;
-                                }
+                                das.PendingCount = reader.TryGetValue<int>("PendingCount");
+                                das.ApprovedCount = reader.TryGetValue<int>("ApprovedCount");
                             }
-
+                            das.NoOfMonths = reader.TryGetValue<int>("NoofMonths");
                             das.BankName = reader.TryGetValue<string>("Bankname");
                             das.IBAN = reader.TryGetValue<string>("IBAN");
                             das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
@@ -1137,6 +1129,7 @@ namespace CRM_V5_API.Models.DAS
 
     public class GET_DAS_DD_DAS_Get_Pending
     {
+        public int DasId { get; set; }
         public string TerritoryId { get; set; } = string.Empty;
         public string TeamId { get; set; } = string.Empty;
         public string TeamName { get; set; } = string.Empty;
@@ -1148,7 +1141,6 @@ namespace CRM_V5_API.Models.DAS
         public string Beneficiary { get; set; } = string.Empty;
         public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
-        public int DasId { get; set; }
         public string TitleAccount { get; set; }
         public string BankName { get; set; }
         public string IBAN { get; set; }
@@ -1158,6 +1150,10 @@ namespace CRM_V5_API.Models.DAS
         public string FormattedStartTrackingFrom{ get; set; }
         public string FormattedCreatedOn { get; set; }
         public string FormattedApprovedOn { get; set; }
+        public int ApprovedCount { get; set; }
+        public int PendingCount { get; set; }
+        public string PlannedExecutionDate { get; set; }
+        public int NoOfMonths { get; set; }
     }
 
     public class GET_DAS_DD_FilterDAS

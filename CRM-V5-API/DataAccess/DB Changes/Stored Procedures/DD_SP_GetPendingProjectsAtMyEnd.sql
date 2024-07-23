@@ -13,7 +13,7 @@ AS
 		WITH ProjectData AS (
 		SELECT 
 			P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID, cp.ProductId AS CP_ID, cp.ProductName AS CP_NAME, cp.Units AS CP_Units, 
-			tr.TerritoryName, P.SPO_Name, P.RequestCreatedOn, P.CustomerName, P.CustomerSpeciality, P.CustomerCity, 
+			tr.TerritoryId, tr.TerritoryName, P.SPO_Name, P.RequestCreatedOn, P.CustomerName, P.CustomerSpeciality, P.CustomerCity, 
 			SS_Product_Setup.Product, Pr.Units AS Pr_Units, Pr.Value, st.Name,
 			ROW_NUMBER() OVER (PARTITION BY P.ProjectId ORDER BY SS_Product_Setup.FiscalYearToDate DESC) AS row_num
 			FROM DAS_DD_Project AS P
@@ -32,7 +32,7 @@ AS
 			)
 		)
 		SELECT 
-		ProjectId, DAS_DD_ProjTeams, ProductID, CP_ID, CP_NAME, CP_Units, TerritoryName, SPO_Name, RequestCreatedOn, CustomerName, CustomerSpeciality, 
+		ProjectId, DAS_DD_ProjTeams, ProductID, CP_ID, CP_NAME, CP_Units, TerritoryId, TerritoryName, SPO_Name, RequestCreatedOn, CustomerName, CustomerSpeciality, 
 		CustomerCity, Product, Pr_Units, Value, Name
 		FROM ProjectData
 		WHERE row_num = 1
