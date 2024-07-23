@@ -17,7 +17,8 @@ AS
 		MONTH(SS_Vw_Sales.InvoiceDate) as [Month],
 		YEAR(SS_Vw_Sales.InvoiceDate) as [Year],
 		SS_Product_Setup.ProductID,
-		SS_Product_Setup.Product
+		SS_Product_Setup.Product,
+		[3S ProductID]
 		FROM 
 			SS_Vw_Sales
 		 JOIN 
@@ -25,12 +26,13 @@ AS
 		WHERE 
 			 SS_Vw_Sales.InvoiceDate >= DATEADD(MONTH,  - 6,GETDATE()) 
 			AND SS_Vw_Sales.InvoiceDate < DATEADD(MONTH,  0,GETDATE()) 
-			AND [3S ProductID] = @productId
+			--AND [3S ProductID] = @productId
 		GROUP BY 
 		MONTH(SS_Vw_Sales.InvoiceDate), 
 			YEAR(SS_Vw_Sales.InvoiceDate), 
 			SS_Product_Setup.Product,
-			SS_Product_Setup.ProductID
+			SS_Product_Setup.ProductID,
+		[3S ProductID]
 		/*UNION ALL
 		SELECT 
 			0 AS Units,

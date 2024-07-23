@@ -10,7 +10,8 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 	@ProjectStatusIds VARCHAR(50) = ''
 	As
 	BEGIN
-				SELECT ProjectId, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerSpeciality, CustomerCity,
+	
+		SELECT ProjectId, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerSpeciality, CustomerCity,
 			   RequestCreatedOn, CreatedBy, ProductID, Product, Units, Value, CMP_NAME, CMP_UNITS, Name, ProjectStatusId
 		FROM (
 			SELECT P.ProjectId, P.TerritoryId, tr.TerritoryName, P.SPO_Name, P.CustomerName, P.CustomerSpeciality,
@@ -23,13 +24,14 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 			LEFT JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
 			LEFT JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
 			LEFT JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-			LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+			LEFT JOIN DAS_DD_CompetitorProduct cmp ON cmp.projectId = p.ProjectId
 			WHERE P.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
 			  AND P.TeamId = @TeamId
 			  AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
 			  AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId)
 		) AS subquery
-		WHERE row_num = 1;
+		WHERE row_num = 1
+		ORDER BY ProjectId DESC;
 END
 
 GO

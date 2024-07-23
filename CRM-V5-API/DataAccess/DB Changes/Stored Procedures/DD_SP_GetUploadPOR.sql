@@ -1,9 +1,15 @@
+IF OBJECT_ID('dbo.DD_SP_GetUploadPOR', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_GetUploadPOR
+END
+GO
+
 CREATE PROCEDURE DD_SP_GetUploadPOR
 AS
 BEGIN
 
-	SELECT 
-    das.DASId, das.DASCode, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name,
+	SELECT das.DASId, das.DASCode, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name,
     das.CustomerName, das.CustomerCity, das.Honorarium, por.UploadedOn, por.UploadConsent AS Proof, por.UploadedOn ,
     (SELECT TOP 1 trans.DataEntryDateTime 
 		FROM DAS_DD_TransactionLogTAB trans
@@ -21,5 +27,6 @@ BEGIN
 	LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 0
 	WHERE das.ProjectStatusId = 3
 	AND das.NoofMonths > 1
-	AND por.UploadConsent IS NOT NULL;
+	AND por.UploadConsent IS NOT NULL
+	ORDER BY das.DASId DESC;
 END

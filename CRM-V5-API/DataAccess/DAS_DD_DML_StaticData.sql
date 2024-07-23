@@ -335,7 +335,20 @@ VALUES
 );
 GO
 
-
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
+     4,
+    'Project Request Update',
+    '[NOTIFICATION_LABEL] <bold>' + CHAR(13) + CHAR(10) +
+	'The Project Request [PROJECT_ID] for Doctor [DOCTOR] has been Rejected by [ROLE_NAME] -  [TEAM] - [TERRITORY].'
+);
+GO
 
 -- Insert project status values into DAS_DD_ProjectStatus table
 INSERT INTO DAS_DD_ProjectStatus (Status)

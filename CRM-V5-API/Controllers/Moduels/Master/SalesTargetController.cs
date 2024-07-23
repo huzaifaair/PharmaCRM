@@ -12,6 +12,8 @@ using CRM_V5_API.App_Start;
 using System.Drawing;
 using System.Net;
 using static CRM_V5_API.Models.Modules.Master.BrickShareComponent;
+using CRM_V5_API.Models.General;
+using static CRM_V5_API.Models.General.GeneralComponent;
 
 
 
@@ -32,6 +34,71 @@ namespace CRM_V5_API.Controllers.Modules.Master
             _httpContextAccessor = httpContextAccessor;
         }
 
+
+        [HttpGet("GetTeams/{companyId}/{selectedEmployee}/{Type}/{LoginEmpID?}/{LoginUserRole?}")]
+        public IActionResult GetTeams(string companyId, string selectedEmployee, int Type, int LoginEmpID = 0, string LoginUserRole = "")
+        {
+
+            DataTable Teams = SalesTargetComponent.GetTeams(companyId, selectedEmployee, Type, LoginEmpID, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            if (Type == 4 || Type == 5 || Type == 6)
+            {
+                List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                        ObjTeam.id = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        ObjTeam.itemName = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(ObjTeam);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+            else
+            {
+                List<TeamModel> TeamList = new List<TeamModel>();
+                if (Teams.Rows.Count > 0)
+                {
+                    for (int i = 0; i < Teams.Rows.Count; i++)
+                    {
+                        TeamModel Team = new TeamModel();
+                        Team.TeamId = Convert.ToString(Teams.Rows[i]["TeamId"]);
+                        Team.Name = Convert.ToString(Teams.Rows[i]["Name"]);
+                        TeamList.Add(Team);
+
+                    }
+                    if (TeamList.Count > 0)
+
+                        return Ok(TeamList);
+
+
+                    else
+                    {
+                        return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                    }
+
+                }
+                else
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+
+
+        }
 
 
         [Microsoft.AspNetCore.Mvc.HttpGet("GetPM/{companyId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}")]
@@ -89,6 +156,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.AlreadyUploaded = Convert.ToString(Territories.Rows[i]["AlreadyUploaded"]);
                     TeamTerritories.UserEmpName = Convert.ToString(Territories.Rows[i]["UserEmpName"]);
                     TeamTerritories.EntDate = Convert.ToString(Territories.Rows[i]["EntDate"]);
+                    //TeamTerritories.LastData = Convert.ToString(Territories.Rows[i]["LastData"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -182,6 +250,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 var postedFile = files.FirstOrDefault();
 
 
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+                EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+
+
                 //var isExcelGeneral = httpRequest["isExcelGeneral"];
                 IExcelDataReader excelReader;
                // string IsOnlyCultureEdition = Convert.ToString(Utilities.GetScalarData("select dbo.Fn_CheckIsOnlyCultureEdition(" + Utilities.GetCompanyId() + ")")) == "0" ? "Y" : "N";
@@ -195,6 +279,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
 
                 //return null ;
+                //chnange for testing
 
                 DataTable dtProfileBasic = new DataTable();
 
@@ -306,7 +391,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     {
 
                         int insertedcount = 0;
-                        CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic, _configuration.GetConnectionString("ConnectionString").ToString());
+                        CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic,EntUser, "salestargetsupload", EntUserEmpID ,EntUserEmpName ,EntUserCode,EntTerm,EntTermIP    , _configuration.GetConnectionString("ConnectionString").ToString());
                         if (CheckSuccess.Equals("Success"))
                         {
                             //result result1 = new result();
@@ -1192,6 +1277,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             public string? AlreadyUploaded { get; set; }
             public string? UserEmpName { get; set; }
             public string? EntDate { get; set; }
+           // public string? LastData { get; set; }
         }
 
         public class SalesTargetExcelModel

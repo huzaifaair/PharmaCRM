@@ -13,10 +13,8 @@ AS
 BEGIN
     
 	SELECT 
-        das.DASId, das.TeamId, 
-        tm.Name as TeamName, 
-        das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium, 
-        das.NoofMonths, p.ProjectId,
+        das.DASId, das.TeamId,tm.Name as TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 
+		das.Honorarium,  das.NoofMonths, p.ProjectId,
 		(SELECT TOP 1 trans.DataEntryDateTime 
 		 FROM DAS_DD_TransactionLogTAB trans
 		 WHERE trans.Code = das.DASId 
@@ -36,7 +34,7 @@ BEGIN
         das.ProjectStatusId = 3 
         AND das.NoofMonths > 1 		
 		AND das.NoofMonths > ( SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId AND UploadConsent IS NOT NULL)
-
+	ORDER BY das.DASId DESC
 
 
 

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.Storage.Blobs" Version="12.19.1" />
+    <PackageReference Include="Coravel" Version="5.0.4" />
     <PackageReference Include="EPPlus" Version="7.2.0" />
 	<PackageReference Include="ExcelDataReader" Version="3.6.0" />
 	<PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />

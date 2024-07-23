@@ -9,10 +9,8 @@ CREATE PROCEDURE DD_SP_GETPENDINGPOR
 AS
 BEGIN
 
-	SELECT 
-		das.DASId, das.TeamId, tm.Name as TeamName, das.TerritoryId, ter.TerritoryName ,das.SPO_Name, 
-		das.CustomerName,das.CustomerCity,das.Honorarium, trans.DataEntryDateTime,
-		das.NoofMonths,p.ProjectId, 
+	SELECT das.DASId, das.TeamId, tm.Name as TeamName, das.TerritoryId, ter.TerritoryName ,das.SPO_Name, 
+		das.CustomerName,das.CustomerCity,das.Honorarium, trans.DataEntryDateTime, das.NoofMonths,p.ProjectId, 
 		(SELECT TOP 1 trans.DataEntryDateTime 
 		 FROM DAS_DD_TransactionLogTAB trans
 		 WHERE trans.Code = das.DASId 
@@ -30,5 +28,6 @@ BEGIN
 		LEFT JOIN  DAS_DD_Project p ON das.ProjectId = p.ProjectId 		
 	WHERE das.ProjectStatusId = 3  AND das.NoofMonths = 1 
 	AND Not Exists (Select DAS_ID from DAS_DD_InsertProofOfReceipt Where DAS_ID = Das.DASId)
+	ORDER BY das.DASId DESC
 END 
 GO

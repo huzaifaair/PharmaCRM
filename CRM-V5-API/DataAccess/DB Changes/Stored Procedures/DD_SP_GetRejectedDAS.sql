@@ -14,4 +14,5 @@ BEGIN
 	LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
 	LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
 	WHERE team.TeamId = @TeamId AND d.ProjectStatusId IN (8, 9, 10, 11, 12, 13)
+	ORDER BY d.DASId DESC
 END

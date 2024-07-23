@@ -116,27 +116,60 @@ namespace CRM_V5_API.Models.Product
             Product prod = new Product();
             try
             {
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                if(productDataTable == null || productDataTable.Rows.Count == 0)
+                { 
+                    string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                using (SqlConnection con = new SqlConnection(connectionString))
-                {
-                    con.Open();
-                    string GetProductDataSP = "DD_SP_GetRateAndUnits";
-
-                    using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                    using (SqlConnection con = new SqlConnection(connectionString))
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@productId", ProductId);
+                        if(con.State == ConnectionState.Closed)
+                        { 
+                            con.Open();
+                        }
+                        string GetProductDataSP = "DD_SP_GetRateAndUnits";
 
-                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                         {
-                            da.Fill(productDataTable); 
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("@productId", ProductId);
+
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            {
+                                if(da != null)
+                                { 
+                                    da.Fill(productDataTable);
+                                }
+                            }
                         }
                     }
                 }
-                foreach (DataRow row in productDataTable.Rows)
-                {
-                    Product productData = new Product
+                //var query = from DataRow row in productDataTable.Rows
+                //            where row.Field<string>("3S ProductID") == ProductId
+                //                       select row;
+
+                //var query = productDataTable.AsEnumerable().ToList().FindAll(i => i.Field<string>("3S ProductID") == ProductId);
+                //foreach (var item in query)
+                //{
+                //    tempproductDataTable.ImportRow(item);
+                //}
+                //foreach (DataRow row in tempproductDataTable.Rows)
+                //{
+                //    Product productData = new Product
+                //    {
+                //        Units = row.Field<decimal>("Units"),
+                //        Rate = row.Field<decimal>("Rate"),
+                //        Months = row.Field<int>("Month"),
+                //        Year = row.Field<int>("Year"),
+                //        ProductId = row.Field<string>("ProductID"),
+                //        ProductName = row.Field<string>("Product")
+                //    };
+                //    productList.Add(productData);
+                //}
+
+                var query = productDataTable.AsEnumerable()
+                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
+                    .Select(row => new Product
                     {
                         Units = row.Field<decimal>("Units"),
                         Rate = row.Field<decimal>("Rate"),
@@ -144,9 +177,11 @@ namespace CRM_V5_API.Models.Product
                         Year = row.Field<int>("Year"),
                         ProductId = row.Field<string>("ProductID"),
                         ProductName = row.Field<string>("Product")
-                    };
-                    productList.Add(productData);
-                }
+                    })
+                    .ToList();
+
+                // Add filtered and mapped products to productList
+                productList.AddRange(query);
 
                 if (productList.Any())
                 {
@@ -154,8 +189,8 @@ namespace CRM_V5_API.Models.Product
                     prod.ProductName = productList[0].ProductName;
                     prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
                     prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
-                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
-                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
+                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 2);
+                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 2);
                 }
             }
             catch (Exception ex)
@@ -173,7 +208,8 @@ namespace CRM_V5_API.Models.Product
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
             };
-        }      
+        }
+
 
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {

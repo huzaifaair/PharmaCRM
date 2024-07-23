@@ -594,7 +594,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
             List<TeamDistrictTerritoriesModel> filteredList = null;
-            if (Text == "SUBMIT CHANGES FOR APPROVAL")
+            if (Text == "SUBMIT CHANGES FOR APPROVAL" || Text == "SUBMIT CHANGES AND APPROVED")
             {
                 filteredList = TeamDistrictTerritories.Where(item => item.Status == "" && item.Territory != "" && item.ApprovedByBUH == 0).ToList();
             }
@@ -840,7 +840,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
             List<TeamDistrictDSMModel> filteredDSMList = null;
-            if (Text == "SUBMIT CHANGES FOR APPROVAL")
+            if (Text == "SUBMIT CHANGES FOR APPROVAL" || Text == "SUBMIT CHANGES AND APPROVED")
             {
                 filteredDSMList = TeamDistrictDSMs.Where(item => item.Status == "" && item.DSM != "" && item.ApprovedByBUH == 0).ToList();
             }
