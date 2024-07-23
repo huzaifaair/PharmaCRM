@@ -25,30 +25,31 @@ FROM DAS_DD_DASProject AS P
 LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId;
 
 -- Step 3: Create another temp table to store sales data within the date range
-CREATE TABLE #SalesAchieved (
-    DASId INT,
+-- Create temporary table for product associations
+CREATE TABLE #DASProductAccociation (
+    ProjectId INT,
+    ProductId NVARCHAR(50)
+);
+INSERT INTO #DASProductAccociation
+SELECT DP.ProjectId, PP.ProductId
+FROM #ProjectDates DP
+INNER JOIN DAS_DD_ProjProduct PP ON DP.ProjectId = PP.ProjectId
+Group By DP.ProjectId, PP.ProductId;
+
+-- Create temporary table for product sales
+CREATE TABLE #DASAssocitedProductSales (
+    ProjectId INT,
     TotalSalesAchieved DECIMAL(18, 2)
 );
 
--- Step 4: Insert sales data into the temp table
-INSERT INTO #SalesAchieved (DASId, TotalSalesAchieved)
-
-SELECT 
-    PD.DASId,
-    ISNULL(SUM(S.Rate), 0) AS TotalSalesAchieved
-FROM 
-    #ProjectDates PD
-JOIN 
-    DAS_DD_ProjProduct DP ON PD.ProjectId = DP.ProjectId
-JOIN 
-    (
-        SELECT [3S ProductID], Rate
-        FROM SS_Vw_Sales
-        WHERE InvoiceDate >= (SELECT MIN(DasDurationStartDate) FROM #ProjectDates)
-          AND InvoiceDate <= (SELECT MAX(DasDurationEndDate) FROM #ProjectDates)
-    ) S ON S.[3S ProductID] = DP.ProductId
-GROUP BY 
-    PD.DASId;
+-- Insert sales data into the temporary table
+INSERT INTO #DASAssocitedProductSales
+SELECT DP.ProjectId, SUM(S.Rate) AS TotalSalesAchieved
+FROM SS_Vw_Sales S
+INNER JOIN #DASProductAccociation DP ON S.[3S ProductID] = DP.ProductId
+INNER JOIN #ProjectDates DAS ON DP.ProjectId = DAS.ProjectId
+WHERE S.InvoiceDate BETWEEN DAS.DasDurationStartDate AND DAS.DasDurationEndDate
+GROUP BY DP.ProjectId;
 
 
 -- Step 1: Create a temporary table to store product usage details
@@ -78,11 +79,11 @@ LEFT JOIN (
     SELECT
         PD.DASId,
         CASE 
-            WHEN ABS(ISNULL(SA.TotalSalesAchieved, 0) - DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE())) <= @DeviationThreshold THEN 'successful'
+            WHEN ABS(ISNULL(SA.TotalSalesAchieved, 0) - DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE())) <= 5 THEN 'successful'
             ELSE 'unsuccessful'
         END AS Outcome
     FROM #ProjectDates PD
-    LEFT JOIN #SalesAchieved SA ON PD.DASId = SA.DASId
+    LEFT JOIN #DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
     WHERE  GETDATE() < PD.DasDurationEndDate  -- Only consider running DAS
 ) AS D ON D.DASId = DAS.DASId
 GROUP BY 
@@ -104,7 +105,8 @@ FROM
 -- Step 4: Clean up the temporary table
 DROP TABLE #TopProducts;
 DROP TABLE #ProjectDates;
-DROP TABLE #SalesAchieved;
+DROP TABLE #DASProductAccociation;
+DROP TABLE #DASAssocitedProductSales;
 
 
 END

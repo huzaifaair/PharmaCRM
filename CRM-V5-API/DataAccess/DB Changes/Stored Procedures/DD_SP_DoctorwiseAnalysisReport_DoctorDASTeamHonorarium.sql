@@ -1,3 +1,10 @@
+IF OBJECT_ID('dbo.DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium
+END
+GO
+
 -- Create the stored procedure
 CREATE PROCEDURE DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium
     @DoctorCode INT,
