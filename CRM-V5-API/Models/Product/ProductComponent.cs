@@ -68,45 +68,80 @@ namespace CRM_V5_API.Models.Product
             }
         }
 
+        DataTable productDataTable = new DataTable();
+        DataTable tempproductDataTable = new DataTable();
         public Product GetUnitsAndRate(string ProductId)
         {
             List<Product> productList = new List<Product>();
-            DataTable productDataTable = new DataTable();
             Product prod = new Product();
             try
             {
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                if(productDataTable == null || productDataTable.Rows.Count == 0)
+                { 
+                    string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                using (SqlConnection con = new SqlConnection(connectionString))
-                {
-                    con.Open();
-                    string GetProductDataSP = "DD_SP_GetRateAndUnits";
-
-                    using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                    using (SqlConnection con = new SqlConnection(connectionString))
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@productId", ProductId);
-                        cmd.CommandTimeout = 0;
+                        if(con.State == ConnectionState.Closed)
+                        { 
+                            con.Open();
+                        }
+                        string GetProductDataSP = "DD_SP_GetRateAndUnits";
 
-                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                         {
-                            da.Fill(productDataTable);
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("@productId", ProductId);
+
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            {
+                                if(da != null)
+                                { 
+                                    da.Fill(productDataTable);
+                                }
+                            }
                         }
                     }
                 }
-                foreach (DataRow row in productDataTable.Rows)
-                {
-                    Product productData = new Product
+                //var query = from DataRow row in productDataTable.Rows
+                //            where row.Field<string>("3S ProductID") == ProductId
+                //                       select row;
+
+                //var query = productDataTable.AsEnumerable().ToList().FindAll(i => i.Field<string>("3S ProductID") == ProductId);
+                //foreach (var item in query)
+                //{
+                //    tempproductDataTable.ImportRow(item);
+                //}
+                //foreach (DataRow row in tempproductDataTable.Rows)
+                //{
+                //    Product productData = new Product
+                //    {
+                //        Units = row.Field<decimal>("Units"),
+                //        Rate = row.Field<decimal>("Rate"),
+                //        Months = row.Field<int>("Month"),
+                //        Year = row.Field<int>("Year"),
+                //        ProductId = row.Field<string>("ProductID"),
+                //        ProductName = row.Field<string>("Product")
+                //    };
+                //    productList.Add(productData);
+                //}
+
+                var query = productDataTable.AsEnumerable()
+                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
+                    .Select(row => new Product
                     {
-                        Units = row.SafeGetValue<decimal>("Units"),
-                        Rate = row.SafeGetValue<decimal>("Rate"),
-                        Months = row.SafeGetValue<int>("Month"),
-                        Year = row.SafeGetValue<int>("Year"),
-                        ProductId = row.SafeGetValue<string>("ProductID"),
-                        ProductName = row.SafeGetValue<string>("Product")
-                    };
-                    productList.Add(productData);
-                }
+                        Units = row.Field<decimal>("Units"),
+                        Rate = row.Field<decimal>("Rate"),
+                        Months = row.Field<int>("Month"),
+                        Year = row.Field<int>("Year"),
+                        ProductId = row.Field<string>("ProductID"),
+                        ProductName = row.Field<string>("Product")
+                    })
+                    .ToList();
+
+                // Add filtered and mapped products to productList
+                productList.AddRange(query);
 
                 if (productList.Any())
                 {
