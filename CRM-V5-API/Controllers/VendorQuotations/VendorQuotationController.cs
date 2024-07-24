@@ -134,7 +134,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
             VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var venderData = VQC.UpdateAccountTile(request.Id, request.AccountTitle);
+                var venderData = VQC.UpdateAccountTile(request.Id, request.AccountTitle, request.UpdatedBy);
                 if (venderData != null)
                 {
                     return Ok(ConstantMessages.UPDATE_ACCOUNT_SUCCESS);

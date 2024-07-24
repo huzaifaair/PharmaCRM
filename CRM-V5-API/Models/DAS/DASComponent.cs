@@ -671,7 +671,6 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
-
             return dasList;
         }
         public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
@@ -865,7 +864,7 @@ namespace CRM_V5_API.Models.DAS
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<ProductSales> productList = new List<ProductSales>();
-            ProductSales prod = new ProductSales();
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -876,25 +875,28 @@ namespace CRM_V5_API.Models.DAS
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@productId", ProductId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                     {
-                        while (reader.Read())
+                        DataTable dataTable = new DataTable();
+                        adapter.Fill(dataTable);
+
+                        foreach (DataRow row in dataTable.Rows)
                         {
-                            ProductSales productData = new ProductSales();
-                            productData.Units = reader.TryGetValue<decimal>("Units");
-                            productData.Rate = reader.TryGetValue<decimal>("Rate");
-                            productData.Months = reader.TryGetValue<int>("Month");
-                            productData.Year = reader.TryGetValue<int>("Year");
-                            productData.ProductId = ProductId;
+                            ProductSales productData = new ProductSales
+                            {
+                                Units = row.Field<decimal>("Units"),
+                                Rate = row.Field<decimal>("Rate"),
+                                Months = row.Field<int>("Month"),
+                                Year = row.Field<int>("Year"),
+                                ProductId = ProductId
+                            };
                             productList.Add(productData);
                         }
                     }
-
                 }
             }
+
             return productList;
-
-
         }
 
         public List<string> GetBankNames()
