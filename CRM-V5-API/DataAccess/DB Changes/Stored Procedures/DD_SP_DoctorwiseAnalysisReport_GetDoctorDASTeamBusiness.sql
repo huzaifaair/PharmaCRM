@@ -1,8 +1,9 @@
-SET ANSI_NULLS ON
+IF OBJECT_ID('dbo.DD_SP_DoctorwiseAnalysisReport_GetDoctorDASTeamBusiness', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_DoctorwiseAnalysisReport_GetDoctorDASTeamBusiness
+END
 GO
-SET QUOTED_IDENTIFIER ON
-GO
-
 CREATE PROCEDURE DD_SP_DoctorwiseAnalysisReport_GetDoctorDASTeamBusiness 
 	@DoctorCode INT,
     @DASCompletionStatus INT

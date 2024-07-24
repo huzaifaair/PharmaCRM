@@ -25,32 +25,33 @@ SELECT
 FROM DAS_DD_DASProject AS P 
 LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId;
 
--- Step 3: Create another temp table to store sales data within the date range
-CREATE TABLE #SalesAchieved (
-    DASId INT,
+-- Create temporary table for product associations
+CREATE TABLE #DASProductAccociation (
+    ProjectId INT,
+    ProductId NVARCHAR(50)
+);
+INSERT INTO #DASProductAccociation
+SELECT DP.ProjectId, PP.ProductId
+FROM #ProjectDates DP
+INNER JOIN DAS_DD_ProjProduct PP ON DP.ProjectId = PP.ProjectId
+Group By DP.ProjectId, PP.ProductId;
+
+-- Create temporary table for product sales
+CREATE TABLE #DASAssocitedProductSales (
+    ProjectId INT,
     TotalSalesAchieved DECIMAL(18, 2)
 );
 
-  -- Create index on #SalesAchieved
-    CREATE INDEX idx_DASId ON #SalesAchieved (DASId);
--- Step 4: Insert sales data into the temp table
-INSERT INTO #SalesAchieved (DASId, TotalSalesAchieved)
-SELECT 
-    PD.DASId,
-    ISNULL(SUM(S.Rate), 0) AS TotalSalesAchieved
-FROM 
-    #ProjectDates PD
-JOIN 
-    DAS_DD_ProjProduct DP ON PD.ProjectId = DP.ProjectId
-JOIN 
-    (
-        SELECT [3S ProductID], Rate
-        FROM SS_Vw_Sales
-        WHERE InvoiceDate >= (SELECT MIN(DasDurationStartDate) FROM #ProjectDates)
-          AND InvoiceDate <= (SELECT MAX(DasDurationEndDate) FROM #ProjectDates)
-    ) S ON S.[3S ProductID] = DP.ProductId
-GROUP BY 
-    PD.DASId;
+-- Insert sales data into the temporary table
+INSERT INTO #DASAssocitedProductSales
+SELECT DP.ProjectId, SUM(S.Rate) AS TotalSalesAchieved
+FROM SS_Vw_Sales S
+INNER JOIN #DASProductAccociation DP ON S.[3S ProductID] = DP.ProductId
+INNER JOIN #ProjectDates DAS ON DP.ProjectId = DAS.ProjectId
+WHERE (S.InvoiceDate BETWEEN DAS.DasDurationStartDate AND DAS.DasDurationEndDate)
+	
+GROUP BY DP.ProjectId;
+
 
 -- Calculate counts and percentages of completed, successful, and failed DAS
 WITH CompletedDAS AS (
@@ -62,8 +63,7 @@ WITH CompletedDAS AS (
         END AS DASOutcome
     FROM 
         #ProjectDates PD
-    LEFT JOIN 
-        #SalesAchieved SA ON PD.DASId = SA.DASId
+   LEFT JOIN #DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
     WHERE 
         GETDATE() >= PD.DasDurationEndDate -- Only consider completed DAS
 )
@@ -71,14 +71,32 @@ SELECT
      COUNT(*) AS TotalCompletedDAS,
     SUM(CASE WHEN DASOutcome = 'successful' THEN 1 ELSE 0 END) AS SuccessfulDASCount,
     SUM(CASE WHEN DASOutcome = 'unsuccessful' THEN 1 ELSE 0 END) AS UnsuccessfulDASCount,
-    ROUND(SUM(CASE WHEN DASOutcome = 'successful' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS SuccessfulDASPercentage,
-    ROUND(SUM(CASE WHEN DASOutcome = 'unsuccessful' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS UnsuccessfulDASPercentage
+    ROUND(
+        LEAST(
+            SUM(CASE WHEN DASOutcome = 'successful' THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
+            100
+        ),
+        2
+    ) AS SuccessfulDASPercentage,
+    ROUND(
+        LEAST(
+            SUM(CASE WHEN DASOutcome = 'unsuccessful' THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
+            100 - ROUND(
+                LEAST(
+                    SUM(CASE WHEN DASOutcome = 'successful' THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
+                    100
+                ),
+                2
+            )
+        ),
+        2
+    ) AS UnsuccessfulDASPercentage
 FROM
     CompletedDAS;
 
 -- Clean up temp tables
 DROP TABLE #ProjectDates;
-DROP TABLE #SalesAchieved;
-
+DROP TABLE #DASProductAccociation;
+DROP TABLE #DASAssocitedProductSales;
 END
 GO

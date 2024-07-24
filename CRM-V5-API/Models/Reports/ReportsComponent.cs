@@ -14,6 +14,7 @@ using Prometheus;
 using CRM_V5_API.Models.Policies;
 using System.Text.Json;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace CRM_V5_API.Models.Reports
 {
@@ -170,6 +171,9 @@ namespace CRM_V5_API.Models.Reports
         {
             try
             {
+                var successfullDAS = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful);
+                var deviationThreshold = getDeviationThreshold(successfullDAS.Settings);
+
                 List<IndividualDASReportResponse> individualDAS = new List<IndividualDASReportResponse>();
                 string _sp = "DD_SP_GetIndividualDASReports";
                 using (SqlConnection con = new SqlConnection(connectionString))
@@ -208,9 +212,8 @@ namespace CRM_V5_API.Models.Reports
                                 model.TrackingRequestDate = reader["TrackingRequestDate"] != DBNull.Value ? (DateTime?)reader["TrackingRequestDate"] : null;
                                 model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
                                 model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
-
+                                model.TargetAchievement = reader["targetAchievementPercentage"] != DBNull.Value ? (decimal?)reader["targetAchievementPercentage"] : 0;
                                 model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
-                                int deviationThreshold = 5; //need to change from policy once available
                                 var currentDate = DateTime.Now;
 
                                 int monthsDifference = Math.Abs((currentDate.Year - model.TrackingRequestDate.GetValueOrDefault().Year) * 12 + currentDate.Month - model.TrackingRequestDate.GetValueOrDefault().Month);
@@ -488,16 +491,16 @@ namespace CRM_V5_API.Models.Reports
                                 {
                                     ProductId = item.ProductId,
                                     ProductName = item.ProductName,
-                                    Actual = new List<string>(),
-                                    Planned = new List<string>(),
+                                    Actual = new List<decimal>(),
+                                    Planned = new List<decimal>(),
                                     MonthYear = new List<string>()
                                 };
 
                                 while (reader.Read())
                                 {
-                                    string actual = reader["ActualUnits"].ToString();
-                                    string planned = reader["PlannedUnits"].ToString();
-                                    string monthYear = reader["InvoiceMonth"].ToString();
+                                    decimal actual = (decimal)reader["ActualUnits"];
+                                    decimal planned = (decimal)reader["PlannedUnits"];
+                                    string monthYear = reader["InvoiceMonth"].ToString() + "-" + reader["InvoiceYear"].ToString();
 
                                     model.Actual.Add(actual);
                                     model.Planned.Add(planned);
@@ -1256,8 +1259,8 @@ namespace CRM_V5_API.Models.Reports
         {
             public string ProductId { get; set; }
             public string ProductName { get; set; }
-            public List<string> Actual { get; set; }
-            public List<string> Planned { get; set; }
+            public List<decimal> Actual { get; set; }
+            public List<decimal> Planned { get; set; }
             public List<string> MonthYear { get; set; }
 
 
@@ -1333,6 +1336,7 @@ namespace CRM_V5_API.Models.Reports
             public string DASStatus { get; set; } = null;
             public string DASProgress { get; set; } = null;
             public string DASOutcome { get; set; } = null;
+            public decimal? TargetAchievement { get; set; } = 0;
             public List<ChemistDetails> ChemistDetails { get; set; }
             public List<Matrics> ProductDetailsCombined { get; set; }
             public List<ProductsList> ProductDetailsIndividual { get; set; }

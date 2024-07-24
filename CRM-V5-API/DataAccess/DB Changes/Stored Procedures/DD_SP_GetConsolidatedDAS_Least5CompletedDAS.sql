@@ -38,7 +38,7 @@ SELECT
     (SELECT Name FROM vEmployeeAll WHERE EmpId = P.CreatedBy) AS CreatedBy,
     P.UserRole AS CreatedByRole,
     (SELECT Name FROM SS_Team WHERE TeamId = DP.TeamId) AS Team,
-    (SELECT Region FROM SS_Region WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS Region,
+    (SELECT RegionName FROM tblRegionMasterNew WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS Region,
     (SELECT DistrictName FROM tblDistrictMasterNew WHERE DistrictId IN (SELECT DistrictId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS District,
     (SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId) AS Territory,
     DP.CustomerName AS Doctor,
@@ -55,32 +55,33 @@ FROM
 LEFT JOIN 
     DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId;
 
--- Step 3: Create another temp table to store sales data within the date range
-CREATE TABLE #SalesAchieved (
-    DASId INT,
+-- Create temporary table for product associations
+CREATE TABLE #DASProductAccociation (
+    ProjectId INT,
+    ProductId NVARCHAR(50)
+);
+INSERT INTO #DASProductAccociation
+SELECT DP.ProjectId, PP.ProductId
+FROM #ProjectDates DP
+INNER JOIN DAS_DD_ProjProduct PP ON DP.ProjectId = PP.ProjectId
+Group By DP.ProjectId, PP.ProductId;
+
+-- Create temporary table for product sales
+CREATE TABLE #DASAssocitedProductSales (
+    ProjectId INT,
     TotalSalesAchieved DECIMAL(18, 2)
 );
-  -- Create index on #SalesAchieved
-    CREATE INDEX idx_DASId ON #SalesAchieved (DASId);
 
--- Step 4: Insert sales data into the temp table
-INSERT INTO #SalesAchieved (DASId, TotalSalesAchieved)
-SELECT 
-    PD.DASId,
-    ISNULL(SUM(S.Rate), 0) AS TotalSalesAchieved
-FROM 
-    #ProjectDates PD
-JOIN 
-    DAS_DD_ProjProduct DP ON PD.ProjectId = DP.ProjectId
-JOIN 
-    (
-        SELECT [3S ProductID], Rate
-        FROM SS_Vw_Sales
-        WHERE InvoiceDate >= (SELECT MIN(DasDurationStartDate) FROM #ProjectDates)
-          AND InvoiceDate <= (SELECT MAX(DasDurationEndDate) FROM #ProjectDates)
-    ) S ON S.[3S ProductID] = DP.ProductId
-GROUP BY 
-    PD.DASId;
+-- Insert sales data into the temporary table
+INSERT INTO #DASAssocitedProductSales
+SELECT DP.ProjectId, SUM(S.Rate) AS TotalSalesAchieved
+FROM SS_Vw_Sales S
+INNER JOIN #DASProductAccociation DP ON S.[3S ProductID] = DP.ProductId
+INNER JOIN #ProjectDates DAS ON DP.ProjectId = DAS.ProjectId
+WHERE (S.InvoiceDate BETWEEN DAS.DasDurationStartDate AND DAS.DasDurationEndDate)
+	
+GROUP BY DP.ProjectId;
+
 
 -- Step 5: Determine DASProgress and DASOutcome using the input deviation threshold
 SELECT TOP 5
@@ -138,15 +139,14 @@ SELECT TOP 5
 	'completed' AS DASCompletionStatus
 FROM 
     #ProjectDates PD
-LEFT JOIN 
-    #SalesAchieved SA ON PD.DASId = SA.DASId
+LEFT JOIN #DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
 WHERE 
     GETDATE() >= PD.DasDurationEndDate -- Only consider completed DAS
-ORDER BY 
-    SA.TotalSalesAchieved ASC; -- Order by TotalSalesAchieved in ascending order to get least performers -- Order by TotalSalesAchieved to get top successful running DAS
+ORDER BY SA.TotalSalesAchieved ASC; -- Order by TotalSalesAchieved in ascending order to get least performers
 -- Clean up temp tables
 DROP TABLE #ProjectDates;
-DROP TABLE #SalesAchieved;
+DROP TABLE #DASProductAccociation;
+DROP TABLE #DASAssocitedProductSales;
 
 END
 GO

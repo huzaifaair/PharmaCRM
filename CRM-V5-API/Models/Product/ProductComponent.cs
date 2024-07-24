@@ -68,11 +68,51 @@ namespace CRM_V5_API.Models.Product
             }
         }
 
-        DataTable productDataTable = new DataTable();
-        DataTable tempproductDataTable = new DataTable();
+        public List<ProductList> GetAllTeamProducts(List<int> teams)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                List<ProductList> productList = new List<ProductList>();
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    foreach (var teamId in teams)
+                    {
+                        string _sp = "DD_SP_GETTeamsProducts";
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        {
+                            cmd.CommandTimeout = 0;
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.Add(new SqlParameter("@TeamId", SqlDbType.Int) { Value = teamId });
+                            
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    ProductList productData = new ProductList
+                                    {
+                                        ProductId = reader.TryGetValue<string>("ProductID"),
+                                        ProductName = reader.TryGetValue<string>("Product")
+                                    };
+                                    productList.Add(productData);
+                                }
+                            }
+                        }
+                    }
+                }
+                return productList;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception
+                return null;
+            }
+        }
         public Product GetUnitsAndRate(string ProductId)
         {
             List<Product> productList = new List<Product>();
+            DataTable productDataTable = new DataTable();
             Product prod = new Product();
             try
             {
