@@ -29,6 +29,36 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
+
+        public static DataTable GetTeams(string companyid, string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole, string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamsDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeams_TargetForm";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@selectedEmployee", selectedEmployee),
+                    new SqlParameter("@Type", Type),
+                    new SqlParameter("@LoginEmpID", LoginEmpID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    });
+                ObjStoredProc.Execute(TeamsDataSet, "Teams");
+                if (TeamsDataSet.Tables.Count > 0)
+                {
+                    return TeamsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
         public static DataTable GetPM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -91,8 +121,41 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
+        public static DataTable GetSalesTargetSample(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string @FiscalYearFromDate, string @FiscalYearToDate, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
-        public string InsertSalesTarget(DataTable dt, string ConnectionString)
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetSalesTargetData_Sample";
+
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@LoginEmpid", LoginEmpid),
+                    new SqlParameter("@Approvallevel", Approvallevel),
+                    new SqlParameter("@UserID", UserID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmployee", SelectedEmployee),
+                    new SqlParameter("@FiscalYearFromDate", FiscalYearFromDate),
+                    new SqlParameter("@FiscalYearToDate", FiscalYearToDate)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public string InsertSalesTarget(DataTable dt,string EntUserId,string EntFormId,string UserEmpId,string UserEmpName,string UserEmpCode,string  EntTerminal,string EntTerminalIP, string ConnectionString)
         {
             //UserInfo objuser = Utilities.GetCurrentUserMap();
             string strTranStatus = String.Empty;
@@ -114,15 +177,13 @@ namespace CRM_V5_API.Models.Modules.Master
                     command.Parameters.Clear();
                     command.Parameters.Add("@ExcelReportDataST", SqlDbType.Structured).Value = dt;
                     //command.Parameters.Add("@CompanyId", SqlDbType.Int).Value = company_id;
-                    //command.Parameters.Add("@UserEmpId", SqlDbType.Int).Value = objuser.UserEmpId;
-                    //command.Parameters.Add("@EntOperation", SqlDbType.NVarChar).Value = "Insert";
-                    //command.Parameters.Add("@UserEmpCode", SqlDbType.NVarChar).Value = objuser.UserEmpCode;
-                    //command.Parameters.Add("@EntTerminalIP", SqlDbType.NVarChar).Value = Utilities.getTerminalIP();
-                    //command.Parameters.Add("@EntTerminal", SqlDbType.NVarChar).Value = Utilities.getTerminalId();
-                    //command.Parameters.Add("@UserEmpName", SqlDbType.NVarChar).Value = objuser.UserEmpName;
-                    //command.Parameters.Add("@FormId", SqlDbType.NVarChar).Value = Constants.ImportProfileBasicGeneralSetup;//"ImportProfileBasicGeneralSetup";
-                    //command.Parameters.Add("@UserId", SqlDbType.NVarChar).Value = Utilities.GetUserid();
-                    //command.Parameters.Add("@ApplicationId", SqlDbType.NVarChar).Value = "HCMS";
+                    command.Parameters.Add("@EntUserId", SqlDbType.NVarChar).Value = EntUserId;
+                    command.Parameters.Add("@EntFormId", SqlDbType.NVarChar).Value = EntFormId;
+                    command.Parameters.Add("@UserEmpId", SqlDbType.NVarChar).Value = UserEmpId;
+                    command.Parameters.Add("@UserEmpName", SqlDbType.NVarChar).Value = UserEmpName;
+                    command.Parameters.Add("@UserEmpCode", SqlDbType.NVarChar).Value = UserEmpCode;
+                    command.Parameters.Add("@EntTerminal", SqlDbType.NVarChar).Value = EntTerminal;
+                    command.Parameters.Add("@EntTerminalIP", SqlDbType.NVarChar).Value = EntTerminalIP;
                     //// command.Parameters.Add("@Excelsheet", SqlDbType.Image).Value = ExcelSheet;
                     //command.Parameters.Add("@FileName", SqlDbType.NVarChar).Value = fileName;
 

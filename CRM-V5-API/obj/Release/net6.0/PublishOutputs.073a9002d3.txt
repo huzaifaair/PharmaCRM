@@ -10,6 +10,9 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Blobs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Common.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\BouncyCastle.Cryptography.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\EPPlus.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\EPPlus.Interfaces.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\EPPlus.System.Drawing.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\ExcelDataReader.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\ExcelDataReader.DataSet.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\FirebaseAdmin.dll
@@ -29,13 +32,18 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Data.SqlClient.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.EntityFrameworkCore.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.EntityFrameworkCore.Abstractions.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Configuration.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Configuration.Abstractions.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Configuration.Binder.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Configuration.FileExtensions.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Configuration.Json.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.DependencyInjection.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.DependencyInjection.Abstractions.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.DependencyModel.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Diagnostics.Abstractions.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.FileProviders.Abstractions.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.FileProviders.Physical.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.FileSystemGlobbing.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Hosting.Abstractions.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Logging.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Extensions.Logging.Abstractions.dll
@@ -49,6 +57,7 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.IdentityModel.Protocols.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.IdentityModel.Tokens.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.IO.RecyclableMemoryStream.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.OpenApi.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.SqlServer.Server.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Microsoft.Win32.SystemEvents.dll

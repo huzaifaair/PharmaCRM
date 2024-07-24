@@ -20,6 +20,7 @@ using CRM_V5_API.Models.General;
 using System.Reflection.Emit;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
+using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -34,6 +35,55 @@ namespace CRM_V5_API.Controllers.Modules.Master
         public IncentiveProcessController(IConfiguration configuration)
         {
             _configuration = configuration;
+        }
+
+        [HttpGet("GetIncentiveDisbursementData/{compCode}")]
+
+        public IActionResult GetIncentiveDisbursementData(string compCode)
+        {
+            DataSet IncentiveDisbursement = IncentiveProcessManagement.GetIncentiveDisbursementData(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveDisbursementMonthModel> IncentiveDisbursementMonthList = new List<IncentiveDisbursementMonthModel>();
+            List<IncentivePayrollMonthModel> IncentivePayrollMonthLIst = new List<IncentivePayrollMonthModel>();
+            
+            if (IncentiveDisbursement.Tables.Count > 0)
+            {
+                DataTable IncentiveDisbursementMonths=IncentiveDisbursement.Tables[0];
+                for (int i = 0; i < IncentiveDisbursementMonths.Rows.Count; i++)
+                {
+                    IncentiveDisbursementMonthModel ObjIncentiveDisbursementMonth = new IncentiveDisbursementMonthModel();
+                    ObjIncentiveDisbursementMonth.ID = Convert.ToInt32(IncentiveDisbursementMonths.Rows[i]["ID"]);
+                    ObjIncentiveDisbursementMonth.IncentiveMonth = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["IncentiveMonth"]);
+                    ObjIncentiveDisbursementMonth.PayrollMonth = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["PayrollMonth"]);
+                    ObjIncentiveDisbursementMonth.EntUser = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["EntUser"]);
+                    ObjIncentiveDisbursementMonth.EntUserCode = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["EntUserCode"]);
+                    ObjIncentiveDisbursementMonth.EntUserEmpID = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["EntUserEmpID"]);
+                    ObjIncentiveDisbursementMonth.EntUserEmpName = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["EntUserEmpName"]);
+                    ObjIncentiveDisbursementMonth.EntTerm = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["EntTerm"]);
+                    ObjIncentiveDisbursementMonth.EntTermIP = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["EntTermIP"]);
+                    ObjIncentiveDisbursementMonth.UpdUser = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["UpdUser"]);
+                    ObjIncentiveDisbursementMonth.UpdUserCode = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["UpdUserCode"]);
+                    ObjIncentiveDisbursementMonth.UpdUserEmpID = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["UpdUserEmpID"]);
+                    ObjIncentiveDisbursementMonth.UpdUserEmpName = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["UpdUserEmpName"]);
+                    ObjIncentiveDisbursementMonth.UpdTerm = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["UpdTerm"]);
+                    ObjIncentiveDisbursementMonth.UpdTermIP = Convert.ToString(IncentiveDisbursementMonths.Rows[i]["UpdTermIP"]);
+                    IncentiveDisbursementMonthList.Add(ObjIncentiveDisbursementMonth);
+
+                }
+                DataTable IncentivePayrollMonth = IncentiveDisbursement.Tables[1];
+                for (int i = 0; i < IncentivePayrollMonth.Rows.Count; i++)
+                {
+                    IncentivePayrollMonthModel ObjIncentivePayrollMonth = new IncentivePayrollMonthModel();
+                    ObjIncentivePayrollMonth.ID = Convert.ToString(IncentivePayrollMonth.Rows[i]["ID"]);
+                    ObjIncentivePayrollMonth.PayrollMonth = Convert.ToString(IncentivePayrollMonth.Rows[i]["PayrollMonth"]);
+                    IncentivePayrollMonthLIst.Add(ObjIncentivePayrollMonth);
+
+                }
+                
+
+            }
+            return Ok(new { IncentiveDisbursementMonthList, IncentivePayrollMonthLIst });
+
+
         }
 
         [HttpGet("GetIncentiveProcessMonth/{compCode}")]
@@ -73,7 +123,70 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+        [HttpPost("SaveIncentiveDisbursementData")]
+        public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID,string selectedPayrollMonth)
 
+        {
+            APIResponse response = new APIResponse();
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Message = "";
+
+            if (SelectedID == 0)
+            {
+                return BadRequest("No data received.");
+            }
+
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("PayrollMonth", typeof(string));
+            dataTable.Columns.Add("ID", typeof(int));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            
+            DataRow row = dataTable.NewRow();
+            row["Compcode"] = Compcode;
+            row["ID"] = SelectedID;
+            row["PayrollMonth"] = selectedPayrollMonthID;
+            row["EntUser"] = EntUser;
+            row["EntTerm"] = EntTerm;
+            row["EntUserEmpID"] = EntUserEmpID;
+            row["EntTermIP"] = EntTermIP;
+            row["EntUserCode"] = EntUserCode;
+            row["EntUserEmpName"] = EntUserEmpName;
+            dataTable.Rows.Add(row);
+            if (IncentiveProcessManagement.SaveIncentiveDisbursementData(dataTable,_configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            {
+                response.IsValid = true;
+                response.Message = "SuccessFul";
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+
+        }
 
         [HttpGet("GetIncentiveProcessData/{compCode}/{MonthYear}/{FiscalYearCode}/{Quarter}")]
         public IActionResult GetIncentiveProcessData(string compCode, string MonthYear, string FiscalYearCode, int Quarter)
