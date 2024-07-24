@@ -22,6 +22,8 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using CRM_V5_API.NotificationService;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -259,7 +261,7 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, int projectStatus)
+        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, string projectStatus , string UserRole)
         {
             List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
             VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
@@ -290,6 +292,10 @@ namespace CRM_V5_API.Models.DAS
                     else if (status == enDASStatus.Rejected)
                     {
                         cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
+                    else if (status == enDASStatus.Approved)
+                    {
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", projectStatus);
                     }
                     cmd.CommandType = CommandType.StoredProcedure;
                     con.Open();
@@ -987,18 +993,20 @@ namespace CRM_V5_API.Models.DAS
         }
 
 
-        public bool AcceptRejectDAS(int DasId, int status)
+        public bool AcceptRejectDAS(int DasId, int status , int EmpId , string userRole)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string updateQuery = "UPDATE DAS_DD_DASProject SET ProjectStatusId = @ProjectStatusId WHERE DASId =@DASId";
+            string updateQuery = "ApprovedOrReject_DAS_SP_ForMobile";
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(updateQuery, con);
-
+                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.Clear();
                 cmd.Parameters.AddWithValue("@ProjectStatusId", status);
                 cmd.Parameters.AddWithValue("@DASId", DasId);
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                cmd.Parameters.AddWithValue("@EmpRole", userRole);
 
                 con.Open();
                 int rowsAffected = cmd.ExecuteNonQuery();

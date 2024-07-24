@@ -18,6 +18,8 @@ BEGIN
 	INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
 	INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
 	INNER JOIN DAS_DD_DASVendorQuotation v on d.DASId = v.DASId
-	WHERE d.TeamId = @TeamId AND d.ProjectStatusId = @status
+	WHERE 
+	--d.TeamId = @TeamId AND 
+	d.ProjectStatusId = @status
 	ORDER BY d.DASId DESC
 END
