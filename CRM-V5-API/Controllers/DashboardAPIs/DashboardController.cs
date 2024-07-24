@@ -4,6 +4,7 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.POR;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.UnderPerformingDASComponent;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -112,6 +113,9 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
                         count = pendingPORList.Count;
                     }
                 }
+            }
+            else if(modules == 5 && type == 1){
+                count = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
             }
             else
             {
