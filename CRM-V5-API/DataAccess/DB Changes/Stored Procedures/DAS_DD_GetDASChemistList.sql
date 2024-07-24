@@ -64,6 +64,13 @@ BEGIN
             WHERE B.ProjectId = PD.ProjectId
             FOR XML PATH(''), TYPE
         ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Brick,
+        STUFF((
+           SELECT ', ' + P.Product 
+           FROM DAS_DD_ProjProduct AS B
+           INNER JOIN SS_Product_Setup AS P ON B.ProductId = P.ProductID
+           WHERE B.ProjectId = PD.ProjectId
+           FOR XML PATH(''), TYPE
+       ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Products,
         PD.AcademicSpeciality,
         PD.Honorarium,
         PD.Salestarget,

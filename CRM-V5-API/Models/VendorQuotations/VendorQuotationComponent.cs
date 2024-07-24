@@ -53,7 +53,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 }
                 else if (enType == (int)enUnderApprovalProcess.quotation)
                 {
-                    showAllDasquery = @"SELECTP.DASId,P.DASCode,emp.Name AS CreatedBy,P.CreatedOn,trans.DataEntryDateTime,trans.EmpId,trans.EmpRole,P.Honorarium,P.TitleofAccount,V.Amount,V.Vendorname,v.LastSavedBy,v.LastSavedOn
+                    showAllDasquery = @"SELECT P.DASId,P.DASCode,emp.Name AS CreatedBy,P.CreatedOn,trans.DataEntryDateTime,trans.EmpId,trans.EmpRole,P.Honorarium,P.TitleofAccount,V.Amount,V.Vendorname,v.LastSavedBy,v.LastSavedOn
                                         FROM DAS_DD_DASProject AS P
                                         LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
                                         LEFT JOIN DAS_DD_DASVendorQuotation AS V ON V.DASId = P.DASId
