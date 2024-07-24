@@ -24,9 +24,96 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CRM_V5_API.Models.Modules.Master
 {
+
+
+    
+
+
     public class IncentiveProcessManagement
     {
 
+        public static DataSet GetIncentiveDisbursementData(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "GetIncentiveDisbursementData";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveDisbursementData");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static bool SaveIncentiveDisbursementData(DataTable dataTable, string Connectionstring, out string Message)
+        {
+
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SaveIncentiveDisbursementData";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
+                            new SqlParameter("@PayrollMonth", dataTable.Rows[0]["PayrollMonth"]),
+                            new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
+                            new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
+                            new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
+                            new SqlParameter("@EntTerm", dataTable.Rows[0]["EntTerm"]),
+                            new SqlParameter("@EntTermIP", dataTable.Rows[0]["EntTermIP"]),
+                            new SqlParameter("@EntUserCode", dataTable.Rows[0]["EntUserCode"]),
+                            new SqlParameter("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+
+            
+        }
         public static DataTable GetIncentiveProcessMonth(string companyid, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -50,6 +137,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+
+
         public static DataSet GetIncentiveProcessData(string companyid, string MonthYear, string FiscalYearCode, int Quarter,string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP , string ConnectionString)
         {
             
@@ -324,15 +413,39 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
     }
+    public class IncentivePayrollMonthModel
+    {
+        public string ID { get; set; }
+        public string? PayrollMonth { get; set; }
+        
+    }
 
- 
+    public class IncentiveDisbursementMonthModel
+    {
+        public int ID  { get; set; }
+        public string? IncentiveMonth { get; set; }
+        public string? PayrollMonth { get; set; }
+        public string? EntUser { get; set; }
+        public string? EntUserCode { get; set; }
+        public string? EntUserEmpID { get; set; }
+        public string? EntUserEmpName { get; set; }
+        public string? EntTerm { get; set; }
+        public string? EntTermIP { get; set; }
+        
+        public string? UpdUser { get; set; }
+        public string? UpdUserCode { get; set; }
+        public string? UpdUserEmpID { get; set; }
+        public string? UpdUserEmpName { get; set; }
+        public string? UpdTerm { get; set; }
+        public string? UpdTermIP { get; set; }
+
+    }
 
 
 
 
 
-
-        public class IncentiveProcessMonthModel
+    public class IncentiveProcessMonthModel
         {
             public string? IncentiveMonth { get; set; }
             public string? IncentiveMonthValue { get; set; }

@@ -34,27 +34,30 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                 using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+
+                    //cmd.Parameters.AddWithValue("@Param_SaleChannel", requestBody.BrandId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_GroupId", requestBody.BrandId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_TeamId", requestBody.TeamId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_ProductId", requestBody.ProductId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_TerritoryId", requestBody.TerritoryId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_RegionId", requestBody.RegionId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_DistrictId", requestBody.DistrictId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_InvoiceDate_From", DateTime.ParseExact(requestBody.DateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture));
-                    cmd.Parameters.AddWithValue("@Param_InvoiceDate_To", DateTime.ParseExact(requestBody.DateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("@Param_SalesChannel", requestBody.SaleChannel ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Param_InvoiceDate_From", DateTime.ParseExact(requestBody.DateFrom, "dd MMM yyyy", CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("@Param_InvoiceDate_To", DateTime.ParseExact(requestBody.DateTo, "dd MMM yyyy", CultureInfo.InvariantCulture));
 
                     cmd.CommandTimeout = 400;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         
-                        if (reader.Read())
-                        {
+                        /*if (reader.Read())
+                        {*/
                             if (reader.HasRows)
                             {
                                 response.CurrentYearMonthlySales = new List<MonthWiseInfo>();
                                 response.CurrentYearMonthlySales = MapToList<MonthWiseInfo>(reader);
                             }
-                        }
+                        /*}*/
 
                         if (reader.NextResult())
                         {
@@ -269,6 +272,8 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         public string? Name { get; set; }
         public string? BrandId { get; set; }
 
+        public string? TeamId { get; set; }
+
     }
 
     public class FilterRequestBody { 
@@ -305,6 +310,8 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
 
         public string? DateTo { get; set; }
 
+        public string? SaleChannel { get; set; }
+        
         public string? TeamId { get; set; }
 
         public string? BrandId { get; set; }
