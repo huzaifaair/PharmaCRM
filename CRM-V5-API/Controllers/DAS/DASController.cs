@@ -8,6 +8,7 @@ using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 
@@ -148,7 +149,7 @@ public class DASController : ControllerBase
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
 
-        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
+        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus , userData.EmployeeId , userData.UserRole);
         NotificationServiceRequest? notificationModel = null;
         string notificationStatus = "Notification sent successfully";
         
@@ -201,8 +202,8 @@ public class DASController : ControllerBase
         _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
         if (das != null)
             return Ok(das);
         else
@@ -232,8 +233,9 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, projectStatusId);
+        //var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
+        var ids = ProjectComponent.GetAcceptStatusIdByRole(data.UserRole);
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, string.Join(",", ids), data.UserRole);
         if (das != null)
             return Ok(das);
         else
@@ -246,8 +248,8 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId , data.UserRole);
         if (das != null)
             return Ok(das);
         else

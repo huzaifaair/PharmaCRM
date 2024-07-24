@@ -24,6 +24,10 @@ using CRM_V5_API.Models.UnderPerformingDASComponent;
 using Microsoft.AspNetCore.Http;
 using System.Globalization;
 using Org.BouncyCastle.Crypto;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using JsonException = Newtonsoft.Json.JsonException;
+using Google.Api.Gax;
 
 
 
@@ -1090,22 +1094,50 @@ namespace CRM_V5_API.Models.Project
         {
             role = role.ToLower();
 
-            if (role == enApproverAuthority.spo.ToString())
+            string NextRole = GetApprovalAuthorityNextRole(role);
+           
+            if (NextRole == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
-            else if (role == enApproverAuthority.dsm.ToString())
+            else if (NextRole == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.PendingAtSM;
-            else if (role == enApproverAuthority.sm.ToString())
+            else if (NextRole == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
-            else if (role == enApproverAuthority.pm.ToString())
+            else if (NextRole == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (role == enApproverAuthority.buh.ToString())
+            else if (NextRole == enApproverAuthority.th.ToString())
                 return (int)enProjectStatus.PendingAtTH;
-            else if (role == enApproverAuthority.th.ToString())
+            else if (NextRole == enApproverAuthority.td.ToString())
                 return (int)enProjectStatus.PendingAtTD;
-            else if (role == enApproverAuthority.td.ToString())
+            else if (string.IsNullOrEmpty(NextRole))
                 return (int)enProjectStatus.Approved;
             else
                 return 0;
+        }
+        public static string GetApprovalAuthorityNextRole(string UserRole)
+        {
+            PoliciesComponent policies = new PoliciesComponent(_configuration);
+
+            var ApprovedPolicies = policies.GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+
+            var data = JsonConvert.DeserializeObject<RoleData>(ApprovedPolicies.Settings);
+
+            bool nextRolefound = false;
+            // Loop through Role list and add Role to trueRoles if RoleVal is true
+            foreach (var roleInfo in data.Role)
+            {
+                if (roleInfo.RoleVal)
+                {
+                    if (nextRolefound)
+                    {
+                        return roleInfo.Role.ToLower();
+                    }
+                    if (roleInfo.Role.ToLower() == UserRole)
+                    {
+                        nextRolefound = true;
+                    }
+                }
+            }
+            return string.Empty;
         }
         public static int RejectStatusByRole(string role)
         {
@@ -1165,7 +1197,7 @@ namespace CRM_V5_API.Models.Project
         {
             try
             {
-                var roleData = JsonSerializer.Deserialize<ApprovalAuthority>(roleJson);
+                var roleData = System.Text.Json.JsonSerializer.Deserialize<ApprovalAuthority>(roleJson);
                 return roleData?.Role ?? new List<ApprovalAuthorityList>();
             }
             catch (JsonException)
@@ -1178,7 +1210,7 @@ namespace CRM_V5_API.Models.Project
         {
             try
             {
-                var roleData = JsonSerializer.Deserialize<ProjectCreationPolicy>(roleJson);
+                var roleData = System.Text.Json.JsonSerializer.Deserialize<ProjectCreationPolicy>(roleJson);
                 if (roleData != null && !string.IsNullOrWhiteSpace(roleData.Role))
                 {
                     var roles = new List<int>(Array.ConvertAll(roleData.Role.Split(','), int.Parse));
@@ -1782,5 +1814,17 @@ namespace CRM_V5_API.Models.Project
         public string? DASDuration { get; set; }
         public string DASDurationPassed { get; set; }
     }
+    public class RoleData
+    {
+        public int HonorariumAmount { get; set; }
+        public int SalesTarget { get; set; }
+        public string UserRoles { get; set; }
+        public List<RoleInfo> Role { get; set; }
+    }
 
+    public class RoleInfo
+    {
+        public string Role { get; set; }
+        public bool RoleVal { get; set; }
+    }
 }
