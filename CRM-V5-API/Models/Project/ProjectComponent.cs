@@ -28,6 +28,7 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using JsonException = Newtonsoft.Json.JsonException;
 using Google.Api.Gax;
+using CRM_V5_API.Service;
 
 
 
@@ -326,6 +327,7 @@ namespace CRM_V5_API.Models.Project
         public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
+            LogHelper.Info("Connection string : " + connectionString);
             ProductComponent pc = new ProductComponent(_configuration);
             DataTable pendingProjectsTable = new DataTable();
 
@@ -345,6 +347,8 @@ namespace CRM_V5_API.Models.Project
                 }
             }
 
+            LogHelper.Info("pending projects fetch from db successfully : ");
+
             List<ProjectDetails> projectDetailsList = new List<ProjectDetails>();
             foreach (DataRow row in pendingProjectsTable.Rows)
             {
@@ -359,6 +363,7 @@ namespace CRM_V5_API.Models.Project
                     City = row["CustomerCity"] as string,
                     RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
                     TeamName = row["Name"] as string,
+                    SaleShare = row.SafeGetValue<decimal>("SaleShare"),
                     ProductLists = new List<ProjectList>(),
                     SumOfProducts = new SumOfProducts()
                 };
@@ -373,7 +378,7 @@ namespace CRM_V5_API.Models.Project
                         ProductId = row.SafeGetValue<string>("ProductId"),
                         ProductName = row.SafeGetValue<string>("Product"),
                         NextSixMnthRate = row.SafeGetValue<decimal>("Value"),
-                        NextMnthUnit = row.SafeGetValue<decimal?>("Pr_Units") ?? 0, 
+                        NextMnthUnit = row.SafeGetValue<decimal?>("Pr_Units") ?? 0,
                         CompetitorProducts = new List<CompititorList>(),
                     };
                     projectDetails.ProductLists.Add(product);
@@ -382,30 +387,33 @@ namespace CRM_V5_API.Models.Project
                 product.CompetitorProducts.Add(new CompititorList
                 {
                     Name = row.SafeGetValue<string>("CP_NAME"),
-                    Units = row.SafeGetValue<decimal?>("CP_Units") ?? 0 
+                    Units = row.SafeGetValue<decimal?>("CP_Units") ?? 0
                 });
 
                 projectDetailsList.Add(projectDetails);
             }
 
+            LogHelper.Info("pending projects bind successfully : ");
+
             //Update SumOfProducts for each project
             foreach (var existingProject in projectDetailsList)
+            {
+                if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
                 {
-                    if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
+                    foreach (var products in existingProject.ProductLists)
                     {
-                        foreach (var products in existingProject.ProductLists)
-                        {
-                            var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+                       
+                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
 
-                            products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
-                            products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
-                            products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
-                            products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+                        products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                        products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                        products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                        products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
 
-                            existingProject.SumOfProducts.UpdateWithProduct(products);
-                        }
+                        existingProject.SumOfProducts.UpdateWithProduct(products);
                     }
                 }
+            }
             return projectDetailsList;
         }
 
@@ -580,7 +588,7 @@ namespace CRM_V5_API.Models.Project
         }
 
         public List<ProjectDetails> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
-        {            
+        {
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = string.Empty;
@@ -636,7 +644,7 @@ namespace CRM_V5_API.Models.Project
                     else if (roleUser == "sm")
                     {
                         query = "DD_SP_GetRejectProjects_For_SM";
-                    }                  
+                    }
                 }
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -780,7 +788,7 @@ namespace CRM_V5_API.Models.Project
                     if (status == (int)enStatusList.Approved || status == (int)enStatusList.Rejected)
                     {
                         cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
-                    }                    
+                    }
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -879,17 +887,17 @@ namespace CRM_V5_API.Models.Project
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = string.Empty;            
+            string query = string.Empty;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                con.Open();                
+                con.Open();
                 if (status == (int)enStatusList.Approved)
                 {
-                    
+
                 }
                 else if (status == (int)enStatusList.Rejected)
-                {   
-                    
+                {
+
                 }
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -985,7 +993,7 @@ namespace CRM_V5_API.Models.Project
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
                 statusIds.Add((int)enProjectStatus.Approved);
             }
-            else if(role == enApproverAuthority.sm.ToString().ToLower())
+            else if (role == enApproverAuthority.sm.ToString().ToLower())
             {
                 statusIds.Add((int)enProjectStatus.PendingAtPM);
                 statusIds.Add((int)enProjectStatus.PendingAtBUH);
@@ -1001,7 +1009,7 @@ namespace CRM_V5_API.Models.Project
                 statusIds.Add((int)enProjectStatus.Approved);
             }
             else if (role == enApproverAuthority.buh.ToString().ToLower())
-            {                
+            {
                 statusIds.Add((int)enProjectStatus.PendingAtTH);
                 statusIds.Add((int)enProjectStatus.PendingAtTD);
                 statusIds.Add((int)enProjectStatus.Approved);
@@ -1096,7 +1104,7 @@ namespace CRM_V5_API.Models.Project
             role = role.ToLower();
 
             string NextRole = GetApprovalAuthorityNextRole(role);
-           
+
             if (NextRole == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
             else if (NextRole == enApproverAuthority.sm.ToString())
@@ -1634,6 +1642,7 @@ namespace CRM_V5_API.Models.Project
         public List<ProjectList> ProductLists { get; set; } = new List<ProjectList>();
         public SumOfProducts SumOfProducts { get; set; }
         public string FormattedCreatedOn { get; set; }
+        public decimal SaleShare { get; set; }
     }
 
     public class SumOfProducts
@@ -1794,7 +1803,7 @@ namespace CRM_V5_API.Models.Project
         public decimal Longitude { get; set; }
         public string Address1 { get; set; }
         public string Address2 { get; set; }
-        public decimal Distance { get; set; } 
+        public decimal Distance { get; set; }
     }
 
     public class DASTeamDetailsRequest

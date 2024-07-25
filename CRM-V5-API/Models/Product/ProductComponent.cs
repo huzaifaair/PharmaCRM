@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.Service;
 using Org.BouncyCastle.Ocsp;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
@@ -111,13 +112,15 @@ namespace CRM_V5_API.Models.Product
         }
         public Product GetUnitsAndRate(string ProductId)
         {
+
             List<Product> productList = new List<Product>();
             DataTable productDataTable = new DataTable();
             Product prod = new Product();
             try
             {
                 if(productDataTable == null || productDataTable.Rows.Count == 0)
-                { 
+                {
+                    LogHelper.Info("In GetUnitsAndRate");
                     string connectionString = _configuration.GetConnectionString("ConnectionString");
 
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -139,6 +142,7 @@ namespace CRM_V5_API.Models.Product
                                 if(da != null)
                                 { 
                                     da.Fill(productDataTable);
+                                    LogHelper.Info("In GetUnitsAndRate successfully get from dt : ");
                                 }
                             }
                         }
