@@ -101,10 +101,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalAuthority.ApprovalAuthority2 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2"]);
                     ObjIncentiveApprovalAuthority.ApprovalAuthority3 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3"]);
                     ObjIncentiveApprovalAuthority.ApprovalAuthority4 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change1 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change1"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change2 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change2"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change3 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change3"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change4 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change4"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Changed"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority2Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2Changed"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority3Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3Changed"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority4Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4Changed"]);
                     ObjIncentiveApprovalAuthority.LastSavedBy = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedBy"]);
                     ObjIncentiveApprovalAuthority.LastSavedOn = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedOn"]);
                     ObjIncentiveApprovalAuthority.ID = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ID"]);
