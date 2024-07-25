@@ -334,7 +334,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamDistrictTerritoriesReplica(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamDistrictTerritoriesReplica(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel,int SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -348,7 +348,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
+                    
                     });
                 GeneralStoredProc.Execute(GeneralDSD, "TeamRegionDistricts");
                 if (GeneralDSD.Tables.Count > 0)
@@ -363,7 +365,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataTable GetTeamDistrictTerritories(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamDistrictTerritories(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel,int SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -377,7 +379,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(GeneralDSD, "TeamRegionDistricts");
                 if (GeneralDSD.Tables.Count > 0)

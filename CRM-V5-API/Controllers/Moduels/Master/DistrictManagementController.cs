@@ -276,10 +276,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             else
                 return Ok(TeamSMModelList);
         }
-
-
-        [HttpGet("GetTeamDistrictTerritoriesReplica/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamDistrictTerritoriesReplica(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation)
+        [HttpGet("GetTeamDistrictTerritoriesReplica/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamDistrictTerritoriesReplica(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation,int SelectedEmpID)
         {
             //string apiKey = HttpContext.Request.Headers["ApiKey"];
             //string Message = "";
@@ -289,7 +287,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             //    return Unauthorized("Unauthorized access.");
             //}
 
-            DataTable TeamDistrictTerritories = DistrictManagement.GetTeamDistrictTerritoriesReplica(companyId, teamId, DistrictID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamDistrictTerritories = DistrictManagement.GetTeamDistrictTerritoriesReplica(companyId, teamId, DistrictID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistrictTerritoriesModel> TeamDistrictTerritoriesList = new List<DistrictTerritoriesModel>();
             if (TeamDistrictTerritories.Rows.Count > 0)
             {
@@ -357,8 +355,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        [HttpGet("GetTeamDistrictTerritories/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation)
+        [HttpGet("GetTeamDistrictTerritories/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamDistrictTerritories(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation,int SelectedEmpID)
         {
             //string apiKey = HttpContext.Request.Headers["ApiKey"];
             //string Message = "";
@@ -368,7 +366,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             //    return Unauthorized("Unauthorized access.");
             //}
 
-            DataTable TeamDistrictTerritories = DistrictManagement.GetTeamDistrictTerritories(companyId, teamId, DistrictID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamDistrictTerritories = DistrictManagement.GetTeamDistrictTerritories(companyId, teamId, DistrictID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistrictTerritoriesModel> TeamDistrictTerritoriesList = new List<DistrictTerritoriesModel>();
             if (TeamDistrictTerritories.Rows.Count > 0)
             {

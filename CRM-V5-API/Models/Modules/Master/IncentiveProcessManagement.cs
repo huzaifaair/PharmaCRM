@@ -129,32 +129,35 @@ namespace CRM_V5_API.Models.Modules.Master
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
-                    objStoredProc.ProcedureName = "SaveIncentiveDisbursementData";
+                    objStoredProc.ProcedureName = "SaveIncentiveApprovalAuthority";
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
                         new SqlParameter[]
                         {
-
                             new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
+                            new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
+
+                            new SqlParameter("@ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]),
+                            new SqlParameter("@SuperviseDays", dataTable.Rows[0]["SuperviseDays"]),
+
                             new SqlParameter("@ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]),
                             new SqlParameter("@ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]),
                             new SqlParameter("@ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]),
                             new SqlParameter("@ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]),
+
                             new SqlParameter("@ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]),
                             new SqlParameter("@ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]),
                             new SqlParameter("@ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]),
                             new SqlParameter("@ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]),
-                            new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
-                            new SqlParameter("@ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]),
-                            new SqlParameter("@SuperviseDays", dataTable.Rows[0]["SuperviseDays"]),
+                            
                             new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
-                            new SqlParameter("@EntUserCode", dataTable.Rows[0]["EntUserCode"]),
                             new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
                             new SqlParameter("@EntTerm", dataTable.Rows[0]["EntTerm"]),
                             new SqlParameter("@EntTermIP", dataTable.Rows[0]["EntTermIP"]),
                             new SqlParameter("@EntUserCode", dataTable.Rows[0]["EntUserCode"]),
                             new SqlParameter("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]),
+
                             new SqlParameter("@Message", SqlDbType.NVarChar,1000)
                          }
                     );
@@ -206,7 +209,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetIncentiveApprovalAuthorityData(int ID, string ConnectionString)
+        public static DataTable GetIncentiveApprovalAuthorityData(int loginCompanyID, string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -216,7 +219,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet TeamTerritories = new DataSet();
                 billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentiveApprovalAuthority";
                 billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@ID", ID)
+                    new SqlParameter[] {new SqlParameter("@Compcode", loginCompanyID)
                     });
                 billsStoredProc.Execute(TeamTerritories, "IncentiveApprovalAuthority");
                 if (TeamTerritories.Tables.Count > 0)
@@ -562,21 +565,23 @@ namespace CRM_V5_API.Models.Modules.Master
        {
         public string? Compcode { get; set; }
         public int ID { get; set; }
-        public int ApprovedbyDays { get; set; }
 
+        public int ApprovedbyDays { get; set; }
         public int SuperviseDays { get; set; }
 
-        public string? ApprovalAuthority1 { get; set; }
+        public int ApprovalAuthority1 { get; set; }
+        public int ApprovalAuthority2 { get; set; }
+        public int ApprovalAuthority3 { get; set; }
+        public int ApprovalAuthority4 { get; set; }
 
-        public string? ApprovalAuthority2 { get; set; }
-        public string? ApprovalAuthority3 { get; set; }
-        public string? ApprovalAuthority4 { get; set; }
-        public string? ApprovalAuthority1Changed { get; set; }
-        public string? ApprovalAuthority2Changed { get; set; }
-        public string? ApprovalAuthority3Changed { get; set; }
-        public string? ApprovalAuthority4Changed { get; set; }
+        public int ApprovalAuthority1Changed { get; set; }
+        public int ApprovalAuthority2Changed { get; set; }
+        public int ApprovalAuthority3Changed { get; set; }
+        public int ApprovalAuthority4Changed { get; set; }
+
         public string? LastSavedBy { get; set; }
         public string? LastSavedOn { get; set; }
+
       }
     public class IncentiveProcessMonthTeamCountModel
         {
