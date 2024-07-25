@@ -158,7 +158,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestAtMyEnd()
+        public async Task<IActionResult> PendingRequestAtMyEnd()
         {
             LogHelper.Info("In PendingRequestAtMyEnd ");
             ProjectComponent PC = new ProjectComponent(_configuration);
@@ -167,8 +167,8 @@ namespace CRM_V5_API.Controllers.Project
             if (data != null)
             {
                 var role = data.UserRole;
-                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);
-                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId);
+                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);               
+                var pendingProjects = await PC.GetPendingProjectAtMyEnd(projectStatusId);
                 LogHelper.Info("Successfully execute Pending Request At My End : ");
                 if (pendingProjects != null)
                 {
