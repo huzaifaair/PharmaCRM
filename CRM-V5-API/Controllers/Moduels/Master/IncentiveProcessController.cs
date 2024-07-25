@@ -170,6 +170,94 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+        [HttpPost("SaveIncentiveApprovalAuthority")]
+        public IActionResult SaveIncentiveApprovalAuthority([FromBody] List<IncentiveApprovalAuthorityModel> IncentiveApprovalAuthorityList)
+
+        {
+            APIResponse response = new APIResponse();
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Message = "";
+
+            if (IncentiveApprovalAuthorityList == null || IncentiveApprovalAuthorityList.Count == 0)
+            {
+                return BadRequest("No data received.");
+            }
+
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority2", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority3", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority4", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1Change1", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1Change2", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1Change3", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1Change4", typeof(string));
+            dataTable.Columns.Add("ID", typeof(int));
+            dataTable.Columns.Add("ApprovedbyDays", typeof(int));
+            dataTable.Columns.Add("SuperviseDays", typeof(int));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+
+
+            foreach (var IncentiveApprovalAuthority in IncentiveApprovalAuthorityList)
+            {
+                DataRow row = dataTable.NewRow();
+                row["Compcode"] = Compcode;
+                row["ApprovalAuthority1"] = IncentiveApprovalAuthority.ApprovalAuthority1;
+                row["ApprovalAuthority2"] = IncentiveApprovalAuthority.ApprovalAuthority2;
+                row["ApprovalAuthority3"] = IncentiveApprovalAuthority.ApprovalAuthority3;
+                row["ApprovalAuthority4"] = IncentiveApprovalAuthority.ApprovalAuthority4;
+
+                row["ApprovalAuthority1Changed"] = IncentiveApprovalAuthority.ApprovalAuthority1Changed;
+                row["ApprovalAuthority2Changed"] = IncentiveApprovalAuthority.ApprovalAuthority2Changed;
+                row["ApprovalAuthority3Changed"] = IncentiveApprovalAuthority.ApprovalAuthority3Changed;
+                row["ApprovalAuthority4Changed"] = IncentiveApprovalAuthority.ApprovalAuthority4Changed;
+                row["ID"] = IncentiveApprovalAuthority.ID;
+                row["ApprovedbyDays"] = IncentiveApprovalAuthority.ApprovedbyDays;
+                row["SuperviseDays"] = IncentiveApprovalAuthority.SuperviseDays;
+                row["EntUser"] = EntUser;
+                row["EntUserCode"] = EntUserCode;
+                row["EntTerm"] = EntTerm;
+                row["EntUserEmpID"] = EntUserEmpID;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUserCode"] = EntUserCode;
+                row["EntUserEmpName"] = EntUserEmpName;
+                dataTable.Rows.Add(row);
+            }
+            if (IncentiveProcessManagement.SaveIncentiveApprovalAuthorityData(dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            {
+                response.IsValid = true;
+                response.Message = Message;
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+
+        }
         [HttpPost("SaveIncentiveDisbursementData")]
         public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID,string selectedPayrollMonth)
 
