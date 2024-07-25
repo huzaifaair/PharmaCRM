@@ -51,6 +51,18 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             {
                                 result.PendingProject = count;
                             }
+                            else if (dashboardType == "PendingUnderperforming")
+                            {
+                                result.PendingUnderperforming = count;
+                            }
+                            else if (dashboardType == "PendingPOR")
+                            {
+                                result.PendingPOR = count;
+                            }
+                            else if (dashboardType == "PendingConsent")
+                            {
+                                result.PendingConsent = count;
+                            }
                         }
                     }
                 }
@@ -252,18 +264,19 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return count;
         }
 
-        public DashboardAPIResult GetCountOfDashboardByTeam(int status)
+        public DashboardAPIResult GetCountOfDashboardByTeam(int status , int TeamId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DashboardAPIResult result = new DashboardAPIResult();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string countQuery = "DD_SP_DashboardAPIs";
+                string countQuery = "DD_SP_DashboardCountTeam";
                 using (SqlCommand cmd = new SqlCommand(countQuery, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@Status", status);
+                    cmd.Parameters.AddWithValue("@TeamId", TeamId); 
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
