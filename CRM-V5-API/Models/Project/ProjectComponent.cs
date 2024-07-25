@@ -134,6 +134,30 @@ namespace CRM_V5_API.Models.Project
 
             return project;
         }
+        public static string GetEmployeeName(int empId)
+        {
+            string name = string.Empty;
+
+            string connectionString = _configuration.GetConnectionString("connectionString");
+
+            string query = "select Name from vEmployeeAll where EmpId = @EmpId";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                connection.Open();
+                cmd.Parameters.AddWithValue("@EmpId", empId);
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        name = reader.TryGetValue<string>("Name");
+                    }
+                }
+            }
+
+            return name;
+        }
         public void SaveProjectProducts(SqlConnection con, int projectId, List<ProjProd> products)
         {
             foreach (var product in products)
