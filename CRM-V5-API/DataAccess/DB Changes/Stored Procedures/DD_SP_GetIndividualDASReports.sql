@@ -27,7 +27,7 @@ WITH DateParsed AS (
     P.MonthlyInstallments as DasDuration,
 	P.Honorarium,
 	 CASE 
-        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = P.ProjectId) = 1 THEN CAST(1 AS BIT)
+        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = P.ProjectId) = 0 THEN CAST(1 AS BIT)
         ELSE CAST(0 AS BIT)
     END AS IsSingleTeam,
 	((Select SUM(Value) from DAS_DD_ProjProduct Where ProjectId = P.ProjectId) * P.MonthlyInstallments) as PlannedBusiness,

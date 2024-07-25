@@ -46,9 +46,10 @@ namespace CRM_V5_API.Models.Reports
                 {
                     using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
+                        cmd.CommandTimeout = 0;
                         cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@DeviationThreshold", deviationThreshold);
                         con.Open();
-                        cmd.ExecuteNonQuery();
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
@@ -58,11 +59,11 @@ namespace CRM_V5_API.Models.Reports
                                 model.DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0;
                                 model.DASCode = reader["DASCode"].ToString();
                                 model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
-                                model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
+                                model.TeamId = reader["TeamId"].ToString();
                                 model.Team = reader["Team"].ToString();
+                                model.CustomerCode = reader["CustomerCode"].ToString();
                                 model.CustomerName = reader["CustomerName"].ToString();
                                 model.CreatedBy = reader["CreatedBy"].ToString();
-                                model.SPO = reader["SPO"].ToString();
                                 model.TerritoryId = reader[name: "TerritoryId"].ToString();
                                 model.Territory = reader[name: "Territory"].ToString();
                                 model.CityId = reader["CityId"].ToString();
@@ -72,14 +73,12 @@ namespace CRM_V5_API.Models.Reports
                                 model.DistrictId = reader["DistrictId"].ToString();
                                 model.District = reader["District"].ToString();
                                 model.DasApprovedDate = reader["DasApprovedDate"] != DBNull.Value ? (DateTime?)reader["DasApprovedDate"] : null;
-                                model.TrackingStartedFrom = reader["TrackingStartedFrom"].ToString();
                                 model.DasDuration = reader["DasDuration"] != DBNull.Value ? (decimal)reader["DasDuration"] : 0;
                                 model.Honorarium = reader["Honorarium"] != DBNull.Value ? (decimal)reader["Honorarium"] : 0;
                                 model.IsSingleTeam = reader["IsSingleTeam"] != DBNull.Value ? (bool)reader["IsSingleTeam"] : false;
-                                model.TrackingRequestDate = reader["TrackingRequestDate"] != DBNull.Value ? (DateTime?)reader["TrackingRequestDate"] : null;
-                                model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
-                                model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
-
+                                model.TrackingRequestDate = reader["TrackingStartedFrom"] != DBNull.Value ? (DateTime?)reader["TrackingStartedFrom"] : null;
+                                model.DASStatus = reader["DASCompletionStatus"].ToString();
+                                model.SharedTeams = reader["SharedTeams"].ToString();
                                 model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
                                 var currentDate = DateTime.Now;
 
@@ -256,6 +255,9 @@ namespace CRM_V5_API.Models.Reports
         {
             try
             {
+                var successfullDAS = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful);
+                var deviationThreshold = getDeviationThreshold(successfullDAS.Settings);
+
                 List<CombinedDASReportResponse> individualDAS = new List<CombinedDASReportResponse>();
                 string _sp = "DD_SP_GetIndividualDASReports";
                 using (SqlConnection con = new SqlConnection(connectionString))
@@ -295,7 +297,6 @@ namespace CRM_V5_API.Models.Reports
                                 model.MonthsPassed = reader["MonthsPassed"] != DBNull.Value ? (int)reader["MonthsPassed"] : 0;
                                 model.DurationPassedPercentage = reader["DurationPassedPercentage"] != DBNull.Value ? (decimal?)reader["DurationPassedPercentage"] : 0;
                                 model.BusinessReceivedToDate = getBusinessReceivedToDate(model.ProjectId);
-                                int deviationThreshold = 5; //need to change from policy once available
                                 var currentDate = DateTime.Now;
 
                                 int monthsDifference = Math.Abs((currentDate.Year - model.TrackingRequestDate.GetValueOrDefault().Year) * 12 + currentDate.Month - model.TrackingRequestDate.GetValueOrDefault().Month);
@@ -315,19 +316,12 @@ namespace CRM_V5_API.Models.Reports
                     model.TeamDetails = getTeams(model.ProjectId);
                     model.ChemistDetails = getMedical(model.ProjectId);
                     model.ProductDetailsCombined = getMatricsValue(model.ProjectId);
-                    model.Details = new CombinedTeamDetails
-                    {
-                        ProductDetailsIndividual = ProductDataIndividual(model.ProjectId),
-                        PastSales = new List<ProductsMonthsSummary>(),// GetPastSales(Convert.ToInt16(model.TeamId)),
-                        monthSummary = new Monthsummany()
-                    };
+                    model.Details = new List<CombinedTeamDetails>();
 
                     foreach (var team in model.TeamDetails)
                     {
-                        model.Details.TeamName = team.Team;
                         var pastSales = GetPastSales(team.TeamId);
-                        model.Details.PastSales.Add(pastSales);
-                        model.Details.monthSummary = new Monthsummany
+                        var monthSummary = new Monthsummany
                         {
                             Month1 = pastSales.Sales.Sum(p => p.Month1),
                             Month2 = pastSales.Sales.Sum(p => p.Month2),
@@ -337,6 +331,16 @@ namespace CRM_V5_API.Models.Reports
                             Month6 = pastSales.Sales.Sum(p => p.Month6),
                             Total = pastSales.Sales.Sum(p => p.Total)
                         };
+
+                        var teamDetails = new CombinedTeamDetails
+                        {
+                            TeamName = team.Team,
+                            ProductDetailsIndividual = ProductDataIndividual(model.ProjectId),
+                            PastSales = new List<ProductsMonthsSummary> { pastSales },
+                            MonthSummary = monthSummary
+                        };
+
+                        model.Details.Add(teamDetails);
                     }
                 }
                 return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
@@ -1309,6 +1313,7 @@ namespace CRM_V5_API.Models.Reports
             public bool IsDasClosed { get; set; }
             public string TeamId { get; set; }
             public string Team { get; set; }
+            public string CustomerCode { get; set; }
             public string CustomerName { get; set; }
             public string CreatedBy { get; set; }
             public string SPO { get; set; }
@@ -1337,6 +1342,7 @@ namespace CRM_V5_API.Models.Reports
             public string DASProgress { get; set; } = null;
             public string DASOutcome { get; set; } = null;
             public decimal? TargetAchievement { get; set; } = 0;
+            public string SharedTeams { get; set; } = string.Empty;
             public List<ChemistDetails> ChemistDetails { get; set; }
             public List<Matrics> ProductDetailsCombined { get; set; }
             public List<ProductsList> ProductDetailsIndividual { get; set; }
@@ -1383,7 +1389,7 @@ namespace CRM_V5_API.Models.Reports
             public List<TeamDetails> TeamDetails { get; set; }
             public List<ChemistDetails> ChemistDetails { get; set; }
             public List<Matrics> ProductDetailsCombined { get; set; }
-            public CombinedTeamDetails Details { get; set; }
+            public List<CombinedTeamDetails> Details { get; set; }
 
         }
 
@@ -1391,7 +1397,7 @@ namespace CRM_V5_API.Models.Reports
             public string TeamName { get; set; }
             public List<ProductsList> ProductDetailsIndividual { get; set; }
             public List<ProductsMonthsSummary> PastSales { get; set; }
-            public Monthsummany monthSummary { get; set; }
+            public Monthsummany MonthSummary { get; set; }
         }
         public class ProductData
         {

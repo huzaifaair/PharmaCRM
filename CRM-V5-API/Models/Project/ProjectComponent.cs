@@ -1328,7 +1328,7 @@ namespace CRM_V5_API.Models.Project
                     SaveProjectProducts(con, project.ProjectId, project.Products);
                 }
 
-                if (project.SharedTeams.Count() > 0)
+                if (project.SharedTeams != null)
                 {
                     string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
                     using (SqlConnection con1 = new SqlConnection(connectionString1))
@@ -1750,7 +1750,7 @@ namespace CRM_V5_API.Models.Project
         public Benificiary Benificiaries { get; set; }
         public List<ProjectMedicalStore> MedicalStores { get; set; }
         public List<ProjProd> Products { get; set; }
-        public List<ProjectTeam> SharedTeams { get; set; }
+        public List<ProjectTeam>? SharedTeams { get; set; }
         public DateTime? RequestCreatedOn { get; set; }
         public int ProjectStatusId { get; set; }
         public int ProjectId { get; set; }
