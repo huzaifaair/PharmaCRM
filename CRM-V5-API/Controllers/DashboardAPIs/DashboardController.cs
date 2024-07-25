@@ -47,9 +47,10 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
         {
             var userData = _tokenService.GetUserData();
             var loginRole = userData.UserRole;
+            int TeamId = userData.TeamId;
             var component = new DashboardComponent(_configuration);
             var statusId = ProjectComponent.GetProjectStatusIdByPolicy(loginRole);
-            var count = component.GetCountOfDashboardByTeam(statusId);
+            var count = component.GetCountOfDashboardByTeam(statusId , TeamId);
             return Ok(new
             {
                 count = count,
