@@ -137,6 +137,29 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataTable GetIncentiveApprovalAuthorityData(int ID, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamTerritories = new DataSet();
+                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentiveApprovalAuthority";
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@ID", ID)
+                    });
+                billsStoredProc.Execute(TeamTerritories, "IncentiveApprovalAuthority");
+                if (TeamTerritories.Tables.Count > 0)
+                {
+                    return TeamTerritories.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
 
 
         public static DataSet GetIncentiveProcessData(string companyid, string MonthYear, string FiscalYearCode, int Quarter,string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP , string ConnectionString)
@@ -466,7 +489,27 @@ namespace CRM_V5_API.Models.Modules.Master
                 DynamicColumns = new Dictionary<string, object>();
             }
         }
-        public class IncentiveProcessMonthTeamCountModel
+       public class IncentiveApprovalAuthorityModel
+       {
+        public string? Compcode { get; set; }
+        public int ID { get; set; }
+        public int ApprovedbyDays { get; set; }
+
+        public int SuperviseDays { get; set; }
+
+        public string? ApprovalAuthority1 { get; set; }
+
+        public string? ApprovalAuthority2 { get; set; }
+        public string? ApprovalAuthority3 { get; set; }
+        public string? ApprovalAuthority4 { get; set; }
+        public string? ApprovalAuthority1Change1 { get; set; }
+        public string? ApprovalAuthority1Change2 { get; set; }
+        public string? ApprovalAuthority1Change3 { get; set; }
+        public string? ApprovalAuthority1Change4 { get; set; }
+        public string? LastSavedBy { get; set; }
+        public string? LastSavedOn { get; set; }
+      }
+    public class IncentiveProcessMonthTeamCountModel
         {
             public int ID { get; set; }
             public string? TeamID { get; set; }

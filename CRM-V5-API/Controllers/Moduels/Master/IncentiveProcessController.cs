@@ -85,6 +85,53 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+        [HttpGet("GetIncentiveApprovalAuthorityData/{ID}")]
+
+        public IActionResult GetIncentiveApprovalAuthorityData(int ID)
+        {
+            DataTable IncentiveApprovalAuthority = IncentiveProcessManagement.GetIncentiveApprovalAuthorityData(ID, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveApprovalAuthorityModel> IncentiveApprovalAuthorityList = new List<IncentiveApprovalAuthorityModel>();
+            if (IncentiveApprovalAuthority.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveApprovalAuthority.Rows.Count; i++)
+                {
+                    IncentiveApprovalAuthorityModel ObjIncentiveApprovalAuthority = new IncentiveApprovalAuthorityModel();
+                    ObjIncentiveApprovalAuthority.Compcode = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["Compcode"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority2 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority3 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority4 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change1 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change1"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change2 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change2"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change3 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change3"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Change4 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Change4"]);
+                    ObjIncentiveApprovalAuthority.LastSavedBy = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedBy"]);
+                    ObjIncentiveApprovalAuthority.LastSavedOn = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedOn"]);
+                    ObjIncentiveApprovalAuthority.ID = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ID"]);
+                    ObjIncentiveApprovalAuthority.ApprovedbyDays = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovedbyDays"]);
+                    ObjIncentiveApprovalAuthority.SuperviseDays = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["SuperviseDays"]);
+                    IncentiveApprovalAuthorityList.Add(ObjIncentiveApprovalAuthority);
+
+                }
+                if (IncentiveApprovalAuthorityList.Count > 0)
+
+                    return Ok(IncentiveApprovalAuthorityList);
+
+
+                else
+                {
+                    return Ok(IncentiveApprovalAuthorityList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveApprovalAuthorityList);
+
+
+        }
+        
 
         [HttpGet("GetIncentiveProcessMonth/{compCode}")]
 
