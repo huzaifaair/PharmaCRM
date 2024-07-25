@@ -85,31 +85,37 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        [HttpGet("GetIncentiveApprovalAuthorityData/{ID}")]
+        [HttpGet("GetIncentiveApprovalAuthorityData/{loginCompanyID}")]
 
-        public IActionResult GetIncentiveApprovalAuthorityData(int ID)
+        public IActionResult GetIncentiveApprovalAuthorityData(int loginCompanyID)
         {
-            DataTable IncentiveApprovalAuthority = IncentiveProcessManagement.GetIncentiveApprovalAuthorityData(ID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable IncentiveApprovalAuthority = IncentiveProcessManagement.GetIncentiveApprovalAuthorityData(loginCompanyID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveApprovalAuthorityModel> IncentiveApprovalAuthorityList = new List<IncentiveApprovalAuthorityModel>();
             if (IncentiveApprovalAuthority.Rows.Count > 0)
             {
                 for (int i = 0; i < IncentiveApprovalAuthority.Rows.Count; i++)
                 {
                     IncentiveApprovalAuthorityModel ObjIncentiveApprovalAuthority = new IncentiveApprovalAuthorityModel();
+
                     ObjIncentiveApprovalAuthority.Compcode = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["Compcode"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority1 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority2 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority3 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority4 = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Changed"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority2Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2Changed"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority3Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3Changed"]);
-                    ObjIncentiveApprovalAuthority.ApprovalAuthority4Changed = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4Changed"]);
-                    ObjIncentiveApprovalAuthority.LastSavedBy = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedBy"]);
-                    ObjIncentiveApprovalAuthority.LastSavedOn = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedOn"]);
                     ObjIncentiveApprovalAuthority.ID = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ID"]);
+
                     ObjIncentiveApprovalAuthority.ApprovedbyDays = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovedbyDays"]);
                     ObjIncentiveApprovalAuthority.SuperviseDays = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["SuperviseDays"]);
+
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1 = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority2 = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority3 = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority4 = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4"]);
+
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority1Changed = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority1Changed"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority2Changed = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority2Changed"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority3Changed = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority3Changed"]);
+                    ObjIncentiveApprovalAuthority.ApprovalAuthority4Changed = Convert.ToInt32(IncentiveApprovalAuthority.Rows[i]["ApprovalAuthority4Changed"]);
+
+                    ObjIncentiveApprovalAuthority.LastSavedBy = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedBy"]);
+                    ObjIncentiveApprovalAuthority.LastSavedOn = Convert.ToString(IncentiveApprovalAuthority.Rows[i]["LastSavedOn"]);
+
                     IncentiveApprovalAuthorityList.Add(ObjIncentiveApprovalAuthority);
 
                 }
@@ -171,14 +177,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
         [HttpPost("SaveIncentiveApprovalAuthority")]
-        public IActionResult SaveIncentiveApprovalAuthority([FromBody] List<IncentiveApprovalAuthorityModel> IncentiveApprovalAuthorityList)
+        public IActionResult SaveIncentiveApprovalAuthority([FromBody] IncentiveApprovalAuthorityModel IncentiveApprovalAuthorityList)
 
         {
             APIResponse response = new APIResponse();
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
             string Message = "";
 
-            if (IncentiveApprovalAuthorityList == null || IncentiveApprovalAuthorityList.Count == 0)
+            if (IncentiveApprovalAuthorityList == null)
             {
                 return BadRequest("No data received.");
             }
@@ -205,10 +211,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("ApprovalAuthority2", typeof(string));
             dataTable.Columns.Add("ApprovalAuthority3", typeof(string));
             dataTable.Columns.Add("ApprovalAuthority4", typeof(string));
-            dataTable.Columns.Add("ApprovalAuthority1Change1", typeof(string));
-            dataTable.Columns.Add("ApprovalAuthority1Change2", typeof(string));
-            dataTable.Columns.Add("ApprovalAuthority1Change3", typeof(string));
-            dataTable.Columns.Add("ApprovalAuthority1Change4", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1Changed", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority2Changed", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority3Changed", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority4Changed", typeof(string));
             dataTable.Columns.Add("ID", typeof(int));
             dataTable.Columns.Add("ApprovedbyDays", typeof(int));
             dataTable.Columns.Add("SuperviseDays", typeof(int));
@@ -220,31 +226,35 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("EntUserEmpName", typeof(string));
 
 
-            foreach (var IncentiveApprovalAuthority in IncentiveApprovalAuthorityList)
-            {
-                DataRow row = dataTable.NewRow();
-                row["Compcode"] = Compcode;
-                row["ApprovalAuthority1"] = IncentiveApprovalAuthority.ApprovalAuthority1;
-                row["ApprovalAuthority2"] = IncentiveApprovalAuthority.ApprovalAuthority2;
-                row["ApprovalAuthority3"] = IncentiveApprovalAuthority.ApprovalAuthority3;
-                row["ApprovalAuthority4"] = IncentiveApprovalAuthority.ApprovalAuthority4;
+            IncentiveApprovalAuthorityModel IncentiveApprovalAuthority = IncentiveApprovalAuthorityList; // Assuming IncentiveApprovalAuthorityList is now a single object
 
-                row["ApprovalAuthority1Changed"] = IncentiveApprovalAuthority.ApprovalAuthority1Changed;
-                row["ApprovalAuthority2Changed"] = IncentiveApprovalAuthority.ApprovalAuthority2Changed;
-                row["ApprovalAuthority3Changed"] = IncentiveApprovalAuthority.ApprovalAuthority3Changed;
-                row["ApprovalAuthority4Changed"] = IncentiveApprovalAuthority.ApprovalAuthority4Changed;
-                row["ID"] = IncentiveApprovalAuthority.ID;
-                row["ApprovedbyDays"] = IncentiveApprovalAuthority.ApprovedbyDays;
-                row["SuperviseDays"] = IncentiveApprovalAuthority.SuperviseDays;
-                row["EntUser"] = EntUser;
-                row["EntUserCode"] = EntUserCode;
-                row["EntTerm"] = EntTerm;
-                row["EntUserEmpID"] = EntUserEmpID;
-                row["EntTermIP"] = EntTermIP;
-                row["EntUserCode"] = EntUserCode;
-                row["EntUserEmpName"] = EntUserEmpName;
-                dataTable.Rows.Add(row);
-            }
+            DataRow row = dataTable.NewRow();
+
+            row["Compcode"] = Compcode;
+            row["ID"] = IncentiveApprovalAuthority.ID;
+
+            row["ApprovedbyDays"] = IncentiveApprovalAuthority.ApprovedbyDays;
+            row["SuperviseDays"] = IncentiveApprovalAuthority.SuperviseDays;
+
+            row["ApprovalAuthority1"] = IncentiveApprovalAuthority.ApprovalAuthority1;
+            row["ApprovalAuthority2"] = IncentiveApprovalAuthority.ApprovalAuthority2;
+            row["ApprovalAuthority3"] = IncentiveApprovalAuthority.ApprovalAuthority3;
+            row["ApprovalAuthority4"] = IncentiveApprovalAuthority.ApprovalAuthority4;
+
+            row["ApprovalAuthority1Changed"] = IncentiveApprovalAuthority.ApprovalAuthority1Changed;
+            row["ApprovalAuthority2Changed"] = IncentiveApprovalAuthority.ApprovalAuthority2Changed;
+            row["ApprovalAuthority3Changed"] = IncentiveApprovalAuthority.ApprovalAuthority3Changed;
+            row["ApprovalAuthority4Changed"] = IncentiveApprovalAuthority.ApprovalAuthority4Changed;
+            
+            row["EntUser"] = EntUser;
+            row["EntTerm"] = EntTerm;
+            row["EntUserEmpID"] = EntUserEmpID;
+            row["EntTermIP"] = EntTermIP;
+            row["EntUserCode"] = EntUserCode;
+            row["EntUserEmpName"] = EntUserEmpName;
+
+            dataTable.Rows.Add(row);
+
             if (IncentiveProcessManagement.SaveIncentiveApprovalAuthorityData(dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
             {
                 response.IsValid = true;
