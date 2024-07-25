@@ -50,7 +50,7 @@ public class DASController : ControllerBase
         var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
 
         templateKey = enNotificationLabel.NewDASRequest;
-        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
+        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId) , TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
         redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
 
         var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
@@ -133,7 +133,7 @@ public class DASController : ControllerBase
         if (IsApproved)
         {
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnApproval;
-            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId), TEAM = dasData.TeamName };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
             projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
@@ -142,7 +142,7 @@ public class DASController : ControllerBase
         else
         {
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnRejection;
-            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId) , TEAM = dasData.TeamName  };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
             projectStatus = ProjectComponent.RejectStatusByRole(UserRole);

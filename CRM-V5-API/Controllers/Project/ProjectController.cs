@@ -60,13 +60,13 @@ namespace CRM_V5_API.Controllers.Project
                         if (createProject.Teams.Count > 0)
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
-                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId) , TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
                         else
                         {
                             templateKey = enNotificationLabel.NewProjectRequest;
-                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
 
@@ -280,9 +280,10 @@ namespace CRM_V5_API.Controllers.Project
                     ROLE_NAME = userRole.ToUpper(),
                     TEAM = projectData.TeamName,
                     TERRITORY = projectData.TerritoryName,
-                    DOCTOR = projectData.CustomerName
+                    DOCTOR = projectData.CustomerName,
+                    PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId)
                 };
-                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId };
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId ,  };
 
                 projectStatus = ProjectComponent.ApprovedStatusByRole(userRole);
                 ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
