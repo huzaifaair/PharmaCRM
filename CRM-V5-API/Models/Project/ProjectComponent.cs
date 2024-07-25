@@ -323,7 +323,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public List<ProjectDetails> GetPendingProjectAtMyEnd(int projectStatusId)
+        public async Task<List<ProjectDetails>> GetPendingProjectAtMyEnd(int projectStatusId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             ProductComponent pc = new ProductComponent(_configuration);
@@ -395,7 +395,7 @@ namespace CRM_V5_API.Models.Project
                     {
                         foreach (var products in existingProject.ProductLists)
                         {
-                            var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+                            var UnitsandRate = await pc.GetUnitsAndRateAsync(products.ProductId);
 
                             products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
                             products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
