@@ -740,7 +740,7 @@ namespace CRM_V5_API.Models.Reports
                 DAS.CompletedDASReport = await getDASStatus(deviationThreshold, reportRequest); //for pie chart completed
                 DAS.RunningDASReport = await getDASProgress(deviationThreshold, reportRequest);  //for pie chart running
                 DAS.CompletedDasCount = DAS.CompletedDASReport != null ? DAS.CompletedDASReport.TotalCompletedDAS: 0;
-                DAS.RunningDasCount = DAS.CompletedDASReport != null ? DAS.RunningDASReport.TotalRunningDAS: 0;
+                DAS.RunningDasCount = DAS.RunningDASReport != null ? DAS.RunningDASReport.TotalRunningDAS: 0;
                 DAS.TotalDas = DAS.CompletedDasCount + DAS.RunningDasCount;
                 DAS.CompletedDasDate = DateTime.Now.Date;
                 DAS.TotalProductsCount = DAS.TopTenProducts != null? DAS.TopTenProducts.ProductId.Count(): 0;
@@ -1047,8 +1047,8 @@ namespace CRM_V5_API.Models.Reports
                                 model.LastDASType = (bool)reader["IsSingleTeam"] == true? "Single Team": "Multiple Team";
                                 model.LastDASTeam = reader["TeamName"].ToString();
                                 model.LastDAS = reader["DASOutcome"].ToString();
-                                model.DateStart = (DateTime?)reader["DasDurationStartDate"];
-                                model.DateEnd = (DateTime?)reader["DasDurationEndDate"];
+                                model.DateStart = reader["DasDurationStartDate"] != DBNull.Value ? ((DateTimeOffset)reader["DasDurationStartDate"]).DateTime : (DateTime?)null;
+                                model.DateEnd = reader["DasDurationEndDate"] != DBNull.Value ? ((DateTimeOffset)reader["DasDurationEndDate"]).DateTime : (DateTime?)null; ;
                                 model.PlannedBusiness = (decimal)reader["PlannedBusiness"];
                                 model.BusinessReceived = reader.IsDBNull(reader.GetOrdinal("Sales")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Sales"));
                                 model.TotalHonorarium = (decimal)reader["Honorarium"];
@@ -1171,7 +1171,7 @@ namespace CRM_V5_API.Models.Reports
                             model.Speciality = reader["CustomerSpeciality"].ToString();
                             model.LastDASCompletion = reader["DasDurationEndDate"].ToString();
                             model.LastDASType = (bool)reader["IsSingleTeam"] == true ? "Single Team" : "Multiple Team";
-                            model.LastDASTeam = reader["Team"].ToString();
+                            model.LastDASTeam = reader["TeamName"].ToString();
                             model.LastDAS = reader["DASOutcome"].ToString();
                             model.PlannedBusiness = (decimal)reader["PlannedBusiness"];
                             model.BusinessReceived = reader.IsDBNull(reader.GetOrdinal("Sales")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Sales"));
