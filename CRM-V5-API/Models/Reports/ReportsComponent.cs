@@ -1024,9 +1024,9 @@ namespace CRM_V5_API.Models.Reports
                         
                         con.Open();
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            while (reader.Read())
+                            while (await reader.ReadAsync())
                             {
                                 DoctorwiseDASResponse model = new DoctorwiseDASResponse();
                                 model.DASID = (int)reader["DASId"];
@@ -1060,8 +1060,8 @@ namespace CRM_V5_API.Models.Reports
                     }
                 }
                 var response = reportData.FirstOrDefault();
-                response.Completed = businessMatricsCompleted(reportData,doctorCode);
-                response.Running = businessMatricsRunning(doctorCode);
+                response.Completed = await businessMatricsCompleted(reportData,doctorCode);
+                response.Running = await businessMatricsRunning(doctorCode);
                 response.DrilldownSummary = await DoctorwiseDrilldown(deviationThreshold, doctorCode);
 
                 return response;
@@ -1126,7 +1126,7 @@ namespace CRM_V5_API.Models.Reports
             return Summary;
         }
 
-        public BusinessMatrics businessMatricsCompleted(List<DoctorwiseDASResponse> reportData, int doctorCode) {
+        public async Task<BusinessMatrics> businessMatricsCompleted(List<DoctorwiseDASResponse> reportData, int doctorCode) {
 
             var response = new BusinessMatrics();
             response.TotalDAS = reportData.Select(x => x.DASID).Count();
@@ -1135,12 +1135,13 @@ namespace CRM_V5_API.Models.Reports
             response.TotalHonorarium = reportData.Select(x => x.TotalHonorarium).Sum();
             response.HonorariumRatio = reportData.Select(x => x.HonorariumRatio).Sum();
             response.TargetAchievent = reportData.Select(x => x.TargetAchievent).Sum().GetValueOrDefault();
-            response.TeamwiseBusiness = TeawiseBusiness(doctorCode, enDASStatus_Reports.Completed);
-            response.TeamwiseHonorarium = TeawiseHonorarium(doctorCode, enDASStatus_Reports.Completed);
-            response.plannedVsActualBusiness = Sales(doctorCode, enDASStatus_Reports.Completed);
-            return response;
+            response.TeamwiseBusiness = await TeawiseBusiness(doctorCode, enDASStatus_Reports.Completed);
+            response.TeamwiseHonorarium = await TeawiseHonorarium(doctorCode, enDASStatus_Reports.Completed);
+            response.plannedVsActualBusiness = await Sales(doctorCode, enDASStatus_Reports.Completed);
+            var result = response;
+            return result;
         }
-        public BusinessMatrics businessMatricsRunning(int doctorCode) {
+        public async Task<BusinessMatrics> businessMatricsRunning(int doctorCode) {
             BusinessMatrics response = new BusinessMatrics();
             List<DoctorwiseDASResponse> reportData = new List<DoctorwiseDASResponse>();
             var successfullDAS = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful);
@@ -1160,9 +1161,9 @@ namespace CRM_V5_API.Models.Reports
 
                     con.Open();
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
-                        while (reader.Read())
+                        while (await reader.ReadAsync())
                         {
                             DoctorwiseDASResponse model = new DoctorwiseDASResponse();
                             model.DASID = (int)reader["DASId"];
@@ -1189,104 +1190,131 @@ namespace CRM_V5_API.Models.Reports
             response.TotalHonorarium = reportData.Select(x => x.TotalHonorarium).Sum();
             response.HonorariumRatio = reportData.Select(x => x.HonorariumRatio).Sum();
             response.TargetAchievent = reportData.Select(x => x.TargetAchievent).Sum().GetValueOrDefault();
-            response.TeamwiseBusiness = TeawiseBusiness(doctorCode,enDASStatus_Reports.Running);
-            response.TeamwiseHonorarium = TeawiseHonorarium(doctorCode,enDASStatus_Reports.Running);
-            response.plannedVsActualBusiness = Sales(doctorCode, enDASStatus_Reports.Running);
+            response.TeamwiseBusiness = await TeawiseBusiness(doctorCode,enDASStatus_Reports.Running);
+            response.TeamwiseHonorarium = await TeawiseHonorarium(doctorCode,enDASStatus_Reports.Running);
+            response.plannedVsActualBusiness = await Sales(doctorCode, enDASStatus_Reports.Running);
             return response;
         }
 
-        public List<PlannedVsActual> Sales(int doctorCode, enDASStatus_Reports status_Reports) {
-            List<PlannedVsActual> team = new List<PlannedVsActual>();
-            string _sp = "DD_SP_DoctorwiseAnalysisReport_GetDoctorDASSales";
-            using (SqlConnection con = new SqlConnection(connectionString))
+        public async Task<List<PlannedVsActual>> Sales(int doctorCode, enDASStatus_Reports status_Reports) {
+            try
             {
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                List<PlannedVsActual> team = new List<PlannedVsActual>();
+                string _sp = "DD_SP_DoctorwiseAnalysisReport_GetDoctorDASSales";
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    cmd.CommandTimeout = 0;
-
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
-                    cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
-
-                    con.Open();
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
-                        while (reader.Read())
+                        cmd.CommandTimeout = 0;
+
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
+                        cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
+
+                        con.Open();
+
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            PlannedVsActual model = new PlannedVsActual();
-                            model.Month = reader["Month"].ToString();
-                            model.Month = reader["Year"].ToString();
-                            model.Actual = reader.IsDBNull(reader.GetOrdinal("Actual")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Actual"));
-                            model.Planned = reader.IsDBNull(reader.GetOrdinal("Planned")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Planned"));
-                            team.Add(model);
+                            while (await reader.ReadAsync())
+                            {
+                                PlannedVsActual model = new PlannedVsActual();
+                                model.Month = reader["Month"].ToString();
+                                model.Month = reader["Year"].ToString();
+                                model.Actual = reader.IsDBNull(reader.GetOrdinal("Actual")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Actual"));
+                                model.Planned = reader.IsDBNull(reader.GetOrdinal("Planned")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Planned"));
+                                team.Add(model);
+                            }
                         }
                     }
                 }
+                return team;
             }
-            return team;
+            catch (Exception)
+            {
+
+                throw;
+            }
+         
         }
-        public List<TeamwiseHonorarium> TeawiseHonorarium(int doctorCode, enDASStatus_Reports status_Reports)
+        public async  Task<List<TeamwiseHonorarium>> TeawiseHonorarium(int doctorCode, enDASStatus_Reports status_Reports)
         {
-            List <TeamwiseHonorarium>  team = new List<TeamwiseHonorarium> ();
-            string _sp = "DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium";
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                List<TeamwiseHonorarium> team = new List<TeamwiseHonorarium>();
+                string _sp = "DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium";
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    cmd.CommandTimeout = 0;
-
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
-                    cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
-
-                    con.Open();
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
-                        while (reader.Read())
+                        cmd.CommandTimeout = 0;
+
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
+                        cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
+
+                        con.Open();
+
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            TeamwiseHonorarium model = new TeamwiseHonorarium();
-                            model.Team = reader["TeamName"].ToString();
-                            model.Amount = reader.IsDBNull(reader.GetOrdinal("TotalHonorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TotalHonorarium"));
-                            model.PlannedPercentage = reader.IsDBNull(reader.GetOrdinal("HonorariumPercentage")) ? 0 : reader.GetDecimal(reader.GetOrdinal("HonorariumPercentage"));
-                            team.Add(model);
+                            while (await reader.ReadAsync())
+                            {
+                                TeamwiseHonorarium model = new TeamwiseHonorarium();
+                                model.Team = reader["TeamName"].ToString();
+                                model.Amount = reader.IsDBNull(reader.GetOrdinal("TotalHonorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TotalHonorarium"));
+                                model.PlannedPercentage = reader.IsDBNull(reader.GetOrdinal("HonorariumPercentage")) ? 0 : reader.GetDecimal(reader.GetOrdinal("HonorariumPercentage"));
+                                team.Add(model);
+                            }
                         }
                     }
                 }
+                return team;
             }
-            return team;
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+          
         }
-        public List<TeamwiseBusiness> TeawiseBusiness(int doctorCode, enDASStatus_Reports status_Reports)
+        public async Task<List<TeamwiseBusiness>> TeawiseBusiness(int doctorCode, enDASStatus_Reports status_Reports)
         {
-            List<TeamwiseBusiness> team = new List<TeamwiseBusiness>();
-            string _sp = "DD_SP_DoctorwiseAnalysisReport_GetDoctorDASTeamBusiness";
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                List<TeamwiseBusiness> team = new List<TeamwiseBusiness>();
+                string _sp = "DD_SP_DoctorwiseAnalysisReport_GetDoctorDASTeamBusiness";
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    cmd.CommandTimeout = 0;
-
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
-                    cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
-
-                    con.Open();
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
-                        while (reader.Read())
+                        cmd.CommandTimeout = 0;
+
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
+                        cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
+
+                        con.Open();
+
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            TeamwiseBusiness model = new TeamwiseBusiness();
-                            model.Team = reader["TeamName"].ToString();
-                            model.Amount = reader.IsDBNull(reader.GetOrdinal("TeamTotalBusiness")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TeamTotalBusiness"));
-                            model.PlannedPercentage = reader.IsDBNull(reader.GetOrdinal("BusinessPercentage")) ? 0 : reader.GetDecimal(reader.GetOrdinal("BusinessPercentage"));
-                            team.Add(model);
+                            while (await reader.ReadAsync())
+                            {
+                                TeamwiseBusiness model = new TeamwiseBusiness();
+                                model.Team = reader["TeamName"].ToString();
+                                model.Amount = reader.IsDBNull(reader.GetOrdinal("TeamTotalBusiness")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TeamTotalBusiness"));
+                                model.PlannedPercentage = reader.IsDBNull(reader.GetOrdinal("BusinessPercentage")) ? 0 : reader.GetDecimal(reader.GetOrdinal("BusinessPercentage"));
+                                team.Add(model);
+                            }
                         }
                     }
                 }
+                return team;
             }
-            return team;
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+           
         }
 
 
