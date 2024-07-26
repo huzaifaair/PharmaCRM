@@ -153,7 +153,7 @@ IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo
 BEGIN
 CREATE TABLE DAS_DD_AcademicService(
     Id INT PRIMARY KEY IDENTITY,
-    [Description] VARCHAR(20),
+    [Description] VARCHAR(MAX),
     [ApprovedBy] INT,
     [ApprovedOn] DATETIME,
     Code VARCHAR(10)
