@@ -130,7 +130,7 @@ namespace CRM_V5_API.Models.DAS
                     dasId = Convert.ToInt32(dasIdParam.Value);
                 }
 
-                if (request.Quotations.Count > 0)
+                if (request.Quotations != null)
                     SaveQuotations(request.Quotations, dasId);
 
                 ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
@@ -495,28 +495,25 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public void SaveQuotations(List<Quotation> quotations, int id)
+        public void SaveQuotations(Quotation quotations, int id)
         {
-            foreach (Quotation quotation in quotations)
+            //var file = FileHelper.SaveImageWeb(quotation.File);
+            using (SqlConnection con = new SqlConnection(connectionString))
             {
-                //var file = FileHelper.SaveImageWeb(quotation.File);
-                using (SqlConnection con = new SqlConnection(connectionString))
+                con.Open();
+                using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
                 {
-                    con.Open();
-                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
-                        cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
-                        cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
-                        cmd.Parameters.AddWithValue("@FilePath", quotation.File);
-                        cmd.Parameters.AddWithValue("@DASId", id);
+                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
+                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
+                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
+                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("@DASId", id);
 
-                        cmd.ExecuteNonQuery();
-                    }
-                    con.Close();
+                    cmd.ExecuteNonQuery();
                 }
+                con.Close();
             }
         }
 
@@ -973,12 +970,10 @@ namespace CRM_V5_API.Models.DAS
                         }
                     }
 
-                    if (editRequest.Quotations.Count() > 0)
+                    if (editRequest.Quotations!=null)
                         SaveQuotations(editRequest.Quotations, DasId);
 
-
                     cmd.ExecuteNonQuery();
-
 
                     transaction.Commit();
                     editRequest.DasId = DasId;
@@ -1079,7 +1074,7 @@ namespace CRM_V5_API.Models.DAS
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
-        public List<Quotation> Quotations { get; set; }
+        public Quotation Quotations { get; set; }
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
         public int DasId { get; set; }
@@ -1296,7 +1291,7 @@ namespace CRM_V5_API.Models.DAS
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
-        public List<Quotation> Quotations { get; set; }
+        public Quotation Quotations { get; set; }
 
     }
     public class Get_ProjectIds

@@ -276,7 +276,7 @@ public class DASController : ControllerBase
 
     [HttpPost("CreateQuotation")]
     [Service.Authorize]
-    public IActionResult CreateQuotation(int dasId, [FromBody] List<Quotation> request)
+    public IActionResult CreateQuotation(int dasId, [FromBody] Quotation request)
     {
         if (request != null)
         {
