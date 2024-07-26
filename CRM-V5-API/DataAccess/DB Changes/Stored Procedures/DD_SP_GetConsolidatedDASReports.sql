@@ -4,7 +4,19 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE DD_SP_GetConsolidatedDASReports
-	@DeviationThreshold INT
+	@DeviationThreshold INT,
+    @TrackingStartDate DATETIMEOFFSET = NULL,
+    @TrackingEndDate DATETIMEOFFSET = NULL,
+    @TeamId NVARCHAR(MAX) = NULL,
+    @Region NVARCHAR(255) = NULL,
+    @District NVARCHAR(255) = NULL,
+    @TerritoryId NVARCHAR(255) = NULL,
+    @ProductIds NVARCHAR(MAX) = NULL,
+    @DASType NVARCHAR(255) = NULL,
+    @DASDuration NVARCHAR(255) = NULL,
+    @Doctor NVARCHAR(255) = NULL,
+    @HonorariumAmount NVARCHAR(255) = NULL,
+    @Amount DECIMAL(18, 2) = NULL
 AS
 BEGIN
 
@@ -31,34 +43,69 @@ CREATE TABLE #DASDetails (
 );
 
 -- Step 2: Insert data into the temp table
-INSERT INTO #DASDetails
-SELECT 
-    P.DASId,
-    P.DASCode,
-    DP.ProjectId,
-    (SELECT Name FROM vEmployeeAll WHERE EmpId = P.CreatedBy) AS CreatedBy,
-    P.UserRole AS CreatedByRole,
-    (SELECT Name FROM SS_Team WHERE TeamId = DP.TeamId) AS Team,
-    (SELECT RegionName FROM tblRegionMasterNew WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS Region,
-    (SELECT DistrictName FROM tblDistrictMasterNew WHERE DistrictId IN (SELECT DistrictId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS District,
-    (SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId) AS Territory,
-    DP.CustomerName AS Doctor,
-    DP.CustomerSpeciality AS Speciality,
-    P.Honorarium,
-    CASE 
-    WHEN ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium > 100 
-        THEN 100
-    ELSE ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium
-    END AS HonorariumRatio,
-    FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'), 'MMM-yyyy') AS DasDurationStart,
-    FORMAT(DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')), 'MMM-yyyy') AS DasDurationEnd,
-    TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') AS DasDurationStartDate,
-    DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')) AS DasDurationEndDate,
-    (SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) AS SalesTarget
-FROM 
-    DAS_DD_DASProject AS P 
-LEFT JOIN 
-    DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId;
+DECLARE @SQL NVARCHAR(MAX);
+    SET @SQL = '
+    INSERT INTO #DASDetails
+    SELECT 
+        P.DASId,
+        P.DASCode,
+        DP.ProjectId,
+        (SELECT Name FROM vEmployeeAll WHERE EmpId = P.CreatedBy) AS CreatedBy,
+        P.UserRole AS CreatedByRole,
+        (SELECT Name FROM SS_Team WHERE TeamId = DP.TeamId) AS Team,
+        (SELECT RegionName FROM tblRegionMasterNew WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS Region,
+        (SELECT DistrictName FROM tblDistrictMasterNew WHERE DistrictId IN (SELECT DistrictId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS District,
+        (SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId) AS Territory,
+        DP.CustomerName AS Doctor,
+        DP.CustomerSpeciality AS Speciality,
+        P.Honorarium,
+        CASE 
+        WHEN ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium > 100 
+            THEN 100
+        ELSE ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium
+        END AS HonorariumRatio,
+        FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US''), ''MMM-yyyy'') AS DasDurationStart,
+        FORMAT(DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'')), ''MMM-yyyy'') AS DasDurationEnd,
+        TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'') AS DasDurationStartDate,
+        DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'')) AS DasDurationEndDate,
+        (SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) AS SalesTarget
+    FROM 
+        DAS_DD_DASProject AS P 
+    LEFT JOIN 
+        DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+    WHERE 1=1 ';
+
+    IF @TrackingStartDate IS NOT NULL
+        SET @SQL = @SQL + ' AND TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'') >= @TrackingStartDate';
+    IF @TrackingEndDate IS NOT NULL
+        SET @SQL = @SQL + ' AND TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'') <= @TrackingEndDate';
+    IF @TeamId IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.TeamId = @TeamId';
+    IF @Region IS NOT NULL
+        SET @SQL = @SQL + ' AND (SELECT RegionName FROM tblRegionMasterNew WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) = @Region';
+    IF @District IS NOT NULL
+        SET @SQL = @SQL + ' AND (SELECT DistrictName FROM tblDistrictMasterNew WHERE DistrictId IN (SELECT DistrictId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) = @District';
+    IF @TerritoryId IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.TerritoryId = @TerritoryId';
+    IF @ProductIds IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.ProjectId IN (SELECT ProjectId FROM DAS_DD_ProjProduct WHERE ProductId IN (' + @ProductIds + '))';
+    IF @DASType IS NOT NULL
+        SET @SQL = @SQL + ' AND P.DASType = @DASType';
+    IF @DASDuration IS NOT NULL
+        SET @SQL = @SQL + ' AND FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US''), ''MMM-yyyy'') = @DASDuration';
+    IF @Doctor IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.CustomerCode = @Doctor';
+    IF @HonorariumAmount IS NOT NULL
+    BEGIN
+        IF @HonorariumAmount = 'Greater Than'
+            SET @SQL = @SQL + ' AND P.Honorarium > @Amount';
+        ELSE IF @HonorariumAmount = 'Less Than'
+            SET @SQL = @SQL + ' AND P.Honorarium < @Amount';
+    END
+
+    EXEC sp_executesql @SQL,
+        N'@TrackingStartDate DATETIMEOFFSET, @TrackingEndDate DATETIMEOFFSET, @TeamId NVARCHAR(MAX), @Region NVARCHAR(255), @District NVARCHAR(255), @TerritoryId NVARCHAR(255), @ProductIds NVARCHAR(MAX), @DASType NVARCHAR(255), @DASDuration NVARCHAR(255), @Doctor NVARCHAR(255), @HonorariumAmount NVARCHAR(255), @Amount DECIMAL(18, 2)',
+        @TrackingStartDate, @TrackingEndDate, @TeamId, @Region, @District, @TerritoryId, @ProductIds, @DASType, @DASDuration, @Doctor, @HonorariumAmount, @Amount;
 
 -- Create temporary table for product associations
 CREATE TABLE #DASProductAccociation (

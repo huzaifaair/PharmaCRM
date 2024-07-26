@@ -678,7 +678,23 @@ namespace CRM_V5_API.Models.Reports
                     {
                         cmd.CommandTimeout = 0;
                         cmd.CommandType = CommandType.StoredProcedure;
+                        // Add parameters
                         cmd.Parameters.AddWithValue("@DeviationThreshold", deviationThreshold);
+                        if (reportRequest != null) { 
+                        cmd.Parameters.AddWithValue("@TrackingStartDate", reportRequest.TrackingStartDate ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TrackingEndDate", reportRequest.TrackingEndDate ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TeamId", reportRequest.TeamId ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Region", reportRequest.Region ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@District", reportRequest.District ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TerritoryId", reportRequest.TerritoryId ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@ProductIds", reportRequest.ProductIds != null ? string.Join(",", reportRequest.ProductIds) : (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@DASType", reportRequest.DASType ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@DASDuration", reportRequest.DASDuration ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Doctor", reportRequest.Doctor ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@HonorariumAmount", reportRequest.HonorariumAmount ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Amount", reportRequest.Amount ?? (object)DBNull.Value);
+                        }
+
                         con.Open();
 
                         using (SqlDataReader reader =await cmd.ExecuteReaderAsync())
@@ -719,10 +735,10 @@ namespace CRM_V5_API.Models.Reports
                 DAS.Summary = Summary;
                 DAS.DeviationThreshold = deviationThreshold;
                 DAS.TopTenProducts = await getTop10Products(deviationThreshold);
-                DAS.LeastPerformingCompletedDAS = await getDASSummary(deviationThreshold, enDASStatus_Reports.Completed);
-                DAS.TopPerformingRunningDAS = await getDASSummary(deviationThreshold, enDASStatus_Reports.Running);
-                DAS.CompletedDASReport = await getDASStatus(deviationThreshold); //for pie chart completed
-                DAS.RunningDASReport = await getDASProgress(deviationThreshold);  //for pie chart running
+                DAS.LeastPerformingCompletedDAS = await getDASSummary(deviationThreshold, enDASStatus_Reports.Completed, reportRequest);
+                DAS.TopPerformingRunningDAS = await getDASSummary(deviationThreshold, enDASStatus_Reports.Running,reportRequest);
+                DAS.CompletedDASReport = await getDASStatus(deviationThreshold, reportRequest); //for pie chart completed
+                DAS.RunningDASReport = await getDASProgress(deviationThreshold, reportRequest);  //for pie chart running
                 DAS.CompletedDasCount = DAS.CompletedDASReport != null ? DAS.CompletedDASReport.TotalCompletedDAS: 0;
                 DAS.RunningDasCount = DAS.CompletedDASReport != null ? DAS.RunningDASReport.TotalRunningDAS: 0;
                 DAS.TotalDas = DAS.CompletedDasCount + DAS.RunningDasCount;
@@ -792,7 +808,7 @@ namespace CRM_V5_API.Models.Reports
                 return null;
             }
         }
-        public async Task<List<DASPerformanceSummary>> getDASSummary(int daviationThreshould, enDASStatus_Reports summaryType) {
+        public async Task<List<DASPerformanceSummary>> getDASSummary(int daviationThreshould, enDASStatus_Reports summaryType, ConsolidatedDASRequest reportRequest) {
 
             List<DASPerformanceSummary> summary = new List<DASPerformanceSummary>();
             string _sp = string.Empty;
@@ -811,6 +827,22 @@ namespace CRM_V5_API.Models.Reports
                     cmd.CommandTimeout = 0;
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DeviationThreshold", daviationThreshould);
+
+                    if (reportRequest != null)
+                    {
+                        cmd.Parameters.AddWithValue("@TrackingStartDate", reportRequest.TrackingStartDate ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TrackingEndDate", reportRequest.TrackingEndDate ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TeamId", reportRequest.TeamId ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Region", reportRequest.Region ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@District", reportRequest.District ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TerritoryId", reportRequest.TerritoryId ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@ProductIds", reportRequest.ProductIds != null ? string.Join(",", reportRequest.ProductIds) : (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@DASType", reportRequest.DASType ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@DASDuration", reportRequest.DASDuration ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Doctor", reportRequest.Doctor ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@HonorariumAmount", reportRequest.HonorariumAmount ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Amount", reportRequest.Amount ?? (object)DBNull.Value);
+                    }
                     con.Open();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
@@ -843,7 +875,7 @@ namespace CRM_V5_API.Models.Reports
 
             return summary;
         }
-        public async Task<DAS_StatusSummary> getDASProgress(int daviationThreshould)
+        public async Task<DAS_StatusSummary> getDASProgress(int daviationThreshould, ConsolidatedDASRequest reportRequest)
         {
             try
             {
@@ -856,6 +888,21 @@ namespace CRM_V5_API.Models.Reports
                         cmd.CommandTimeout = 0;
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@DeviationThreshold", daviationThreshould);
+                        if (reportRequest != null)
+                        {
+                            cmd.Parameters.AddWithValue("@TrackingStartDate", reportRequest.TrackingStartDate ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TrackingEndDate", reportRequest.TrackingEndDate ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TeamId", reportRequest.TeamId ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Region", reportRequest.Region ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@District", reportRequest.District ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TerritoryId", reportRequest.TerritoryId ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@ProductIds", reportRequest.ProductIds != null ? string.Join(",", reportRequest.ProductIds) : (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@DASType", reportRequest.DASType ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@DASDuration", reportRequest.DASDuration ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Doctor", reportRequest.Doctor ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@HonorariumAmount", reportRequest.HonorariumAmount ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Amount", reportRequest.Amount ?? (object)DBNull.Value);
+                        }
                         con.Open();
 
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
@@ -883,7 +930,7 @@ namespace CRM_V5_API.Models.Reports
                 return null;
             }
         }
-        public async Task<DAS_OutcomeSummary> getDASStatus(int daviationThreshould)
+        public async Task<DAS_OutcomeSummary> getDASStatus(int daviationThreshould, ConsolidatedDASRequest reportRequest)
         {
             try
             {
@@ -896,6 +943,21 @@ namespace CRM_V5_API.Models.Reports
                         cmd.CommandTimeout = 0;
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@DeviationThreshold", daviationThreshould);
+                        if (reportRequest != null)
+                        {
+                            cmd.Parameters.AddWithValue("@TrackingStartDate", reportRequest.TrackingStartDate ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TrackingEndDate", reportRequest.TrackingEndDate ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TeamId", reportRequest.TeamId ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Region", reportRequest.Region ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@District", reportRequest.District ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TerritoryId", reportRequest.TerritoryId ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@ProductIds", reportRequest.ProductIds != null ? string.Join(",", reportRequest.ProductIds) : (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@DASType", reportRequest.DASType ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@DASDuration", reportRequest.DASDuration ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Doctor", reportRequest.Doctor ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@HonorariumAmount", reportRequest.HonorariumAmount ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Amount", reportRequest.Amount ?? (object)DBNull.Value);
+                        }
                         con.Open();
 
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
@@ -959,7 +1021,7 @@ namespace CRM_V5_API.Models.Reports
                         cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
                         cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.Completed);
                         cmd.Parameters.AddWithValue("@DeviationThreshold", deviationThreshold);
-
+                        
                         con.Open();
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
@@ -968,13 +1030,25 @@ namespace CRM_V5_API.Models.Reports
                             {
                                 DoctorwiseDASResponse model = new DoctorwiseDASResponse();
                                 model.DASID = (int)reader["DASId"];
+                                model.TeamId = reader["TeamId"].ToString();
+                                model.Team = reader["TeamName"].ToString();
                                 model.DoctorID = reader["CustomerCode"].ToString();
                                 model.DoctorName = reader["CustomerName"].ToString();
                                 model.Speciality = reader["CustomerSpeciality"].ToString();
+                                model.TerritoryId = reader[name: "TerritoryId"].ToString();
+                                model.Territory = reader[name: "Territory"].ToString();
+                                model.CityId = reader["CityId"].ToString();
+                                model.City = reader["City"].ToString();
+                                model.RegionId = reader["RegionId"].ToString();
+                                model.Region = reader["Region"].ToString();
+                                model.DistrictId = reader["DistrictId"].ToString();
+                                model.District = reader["District"].ToString();
                                 model.LastDASCompletion = reader["DasDurationEndDate"].ToString();
                                 model.LastDASType = (bool)reader["IsSingleTeam"] == true? "Single Team": "Multiple Team";
-                                model.LastDASTeam = reader["Team"].ToString();
+                                model.LastDASTeam = reader["TeamName"].ToString();
                                 model.LastDAS = reader["DASOutcome"].ToString();
+                                model.DateStart = (DateTime?)reader["DasDurationStartDate"];
+                                model.DateEnd = (DateTime?)reader["DasDurationEndDate"];
                                 model.PlannedBusiness = (decimal)reader["PlannedBusiness"];
                                 model.BusinessReceived = reader.IsDBNull(reader.GetOrdinal("Sales")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Sales"));
                                 model.TotalHonorarium = (decimal)reader["Honorarium"];
@@ -1412,7 +1486,7 @@ namespace CRM_V5_API.Models.Reports
         public class ConsolidatedDASRequest {
             public DateTime? TrackingStartDate { get; set; } = null;
             public DateTime? TrackingEndDate { get; set; } = null;
-            public List<int> TeamId { get; set; } = null;
+            public int? TeamId { get; set; } = null;
             public string Region { get; set; } = null;
             public string District { get; set; } = null;
             public string TerritoryId { get; set; } = null;
@@ -1421,7 +1495,7 @@ namespace CRM_V5_API.Models.Reports
             public string DASDuration { get; set; } = null;
             public string Doctor { get; set; } = null;
             public string HonorariumAmount { get; set; } = null;
-            public string Amount { get; set; } = null;
+            public int? Amount { get; set; } = null;
         }
 
         public class ConsolidatedDASResponse {
@@ -1557,10 +1631,10 @@ namespace CRM_V5_API.Models.Reports
             public string DASProgress { get; set; } = string.Empty;
             public string DASOutcome { get; set; } = string.Empty;
             public string HonorariumAmount { get; set; } = string.Empty;
-            public string Amount { get; set; } = string.Empty;
+            public int? Amount { get; set; } = null;
             public DateTime? TrackingStartDate { get; set; } = null;
             public DateTime? TrackingEndDate { get; set; } = null;
-            public List<int> TeamId { get; set; } = null;
+            public int? TeamId { get; set; } = null;
             public string Region { get; set; } = string.Empty;
             public string District { get; set; } = string.Empty;
             public string TerritoryId { get; set; } = string.Empty;
@@ -1572,10 +1646,20 @@ namespace CRM_V5_API.Models.Reports
             public int DASID { get; set; } 
             public string DoctorID { get; set; } = string.Empty;
             public string DoctorName { get; set; } = string.Empty;
+            public string TeamId { get; set; }
+            public string Team { get; set; }
+            public string TerritoryId { get; set; }
+            public string Territory { get; set; }
+            public string CityId { get; set; }
+            public string City { get; set; }
+            public string RegionId { get; set; }
+            public string Region { get; set; }
+            public string DistrictId { get; set; }
+            public string District { get; set; }
             public string Speciality { get; set; } = string.Empty;
             public string Class { get; set; } = string.Empty;
-            public DateTime DateStart { get; set; }//date range
-            public DateTime DateEnd { get; set; } //date range
+            public DateTime? DateStart { get; set; }//date range
+            public DateTime? DateEnd { get; set; } //date range
             public DateTime EnlistedDate { get; set; }
             public string LastDAS { get; set; } = string.Empty;
             public string LastDASCompletion { get; set; } = string.Empty;

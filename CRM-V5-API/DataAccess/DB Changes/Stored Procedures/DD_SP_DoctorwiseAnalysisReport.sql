@@ -15,10 +15,19 @@ BEGIN
 CREATE TABLE #DoctorwiseResults (
     DASId INT,
     ProjectId INT,
+    TeamId INT,
     TeamName NVARCHAR(MAX),
     CustomerCode INT,
     CustomerName NVARCHAR(MAX),
     CustomerSpeciality NVARCHAR(MAX),
+    TerritoryId INT,
+    Territory NVARCHAR(MAX),
+    CityId INT,
+    City NVARCHAR(MAX),
+    RegionId INT,
+    Region NVARCHAR(MAX),
+    DistrictId INT,
+    District NVARCHAR(MAX),
     PlannedBusiness DECIMAL(18, 2),
     Honorarium DECIMAL(18, 2),
     HonorariumRatio DECIMAL(18, 2),
@@ -31,10 +40,19 @@ Insert into #DoctorwiseResults
 SELECT 
         P.DASId,
         P.ProjectId,
-        DP.TeamName,
-		P.CustomerCode,
-		P.CustomerName,
+        DP.TeamId, 
+        (select Name from SS_Team Where TeamId = DP.TeamId) as TeamName,
+        P.CustomerCode,
+        P.CustomerName,
 		P.CustomerSpeciality,
+        P.TerritoryId,
+	    (select TerritoryName from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) as Territory,
+	    (Select CityID from SS_City Where RegionId IN( select RegionId from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId)) as CityId,
+	    (Select City from SS_City Where RegionId IN( select RegionId from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId)) as City,
+	    (select RegionId from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) as RegionId,
+	    (select RegionName from tblRegionMasterNew Where RegionId IN( select RegionId from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId)) as Region,
+	    (select DistrictId from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) as DistrictId,
+	    (select DistrictName from tblDistrictMasterNew Where DistrictId IN (select DistrictId from tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId)) as District,
         ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) AS PlannedBusiness,
         P.Honorarium,
         (((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium) AS HonorariumRatio,
@@ -52,7 +70,7 @@ SELECT
             (@DASCompletionStatus = 2 AND GETDATE() >= DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))) --completed
         )
     GROUP BY 
-        DP.TeamName,P.DASId, P.MonthlyInstallments, P.Honorarium, DP.TrackingRequest, P.NoofMonths, P.ProjectId, P.CreatedOn,P.CustomerCode,P.CustomerName,P.CustomerSpeciality
+        DP.TeamId,P.TerritoryId,P.DASId, P.MonthlyInstallments, P.Honorarium, DP.TrackingRequest, P.NoofMonths, P.ProjectId, P.CreatedOn,P.CustomerCode,P.CustomerName,P.CustomerSpeciality
 
 -- Create temporary table for product associations
 CREATE TABLE #DoctorAssocitedDASProduct (
@@ -107,7 +125,7 @@ SELECT
         ELSE 0
     END AS targetAchievementPercentage,
      CASE 
-    WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = P.ProjectId) = 1 THEN CAST(0 AS BIT)
+    WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = P.ProjectId) = 0 THEN CAST(0 AS BIT)
     ELSE CAST(1 AS BIT)
 	END AS IsSingleTeam
 FROM #DoctorwiseResults P
