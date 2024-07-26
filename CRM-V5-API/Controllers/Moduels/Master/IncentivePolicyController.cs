@@ -118,7 +118,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 if (postedFile != null && postedFile.Length > 0)
                 {
-                    string UniqueFileName = Utilities.UploadtoDrive(postedFile, Utilities.GetApplicationId(), Utilities.GetApplicationId(), Constants.IncentivePolicy, false, Compcode);
+                    string UniqueFileName = Utilities.UploadtoDrive(postedFile, Utilities.GetApplicationId(), Utilities.GetApplicationId(), Constants.IncentivePolicyManagementSetups, false, Compcode);
                     return UniqueFileName;
                 }
                 else
@@ -142,7 +142,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 Utilities Utilities = new Utilities(_configuration);
                 if (file != null && file.Length > 0)
                 {
-                    string UniqueFileName = Utilities.UploadtoDrive(file, "", "", Constants.IncentivePolicy, false, "001");
+                    string UniqueFileName = Utilities.UploadtoDrive(file, "", "", Constants.IncentivePolicyManagementSetups, false, "001");
                     return UniqueFileName;
                 }
                 else
