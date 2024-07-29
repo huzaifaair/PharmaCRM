@@ -1019,11 +1019,23 @@ namespace CRM_V5_API.Models.Reports
 
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
-                        cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.Completed);
+                        cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.Running);
                         cmd.Parameters.AddWithValue("@DeviationThreshold", deviationThreshold);
-                        
-                        con.Open();
+                        if (reportRequest != null)
+                        {
+                            cmd.Parameters.AddWithValue("@HonorariumAmount", reportRequest.HonorariumAmount ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Amount", reportRequest.Amount ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TrackingStartDate", reportRequest.TrackingStartDate ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TrackingEndDate", reportRequest.TrackingEndDate ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TeamId", reportRequest.TeamId ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Region", reportRequest.Region ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@District", reportRequest.District ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@TerritoryId", reportRequest.TerritoryId ?? (object)DBNull.Value);
+                            cmd.Parameters.AddWithValue("@ProductIds", reportRequest.ProductIds != null ? string.Join(",", reportRequest.ProductIds) : (object)DBNull.Value);
+                        }
 
+                        con.Open();
+                        cmd.ExecuteNonQuery();
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
                             while (await reader.ReadAsync())
@@ -1060,9 +1072,11 @@ namespace CRM_V5_API.Models.Reports
                     }
                 }
                 var response = reportData.FirstOrDefault();
-                response.Completed = await businessMatricsCompleted(reportData,doctorCode);
-                response.Running = await businessMatricsRunning(doctorCode);
-                response.DrilldownSummary = await DoctorwiseDrilldown(deviationThreshold, doctorCode);
+                if (response != null) { 
+                    response.Completed = await businessMatricsCompleted(reportData,doctorCode);
+                    response.Running = await businessMatricsRunning(doctorCode);
+                    response.DrilldownSummary = await DoctorwiseDrilldown(deviationThreshold, doctorCode);
+                }
 
                 return response;
             }
@@ -1130,7 +1144,7 @@ namespace CRM_V5_API.Models.Reports
 
             var response = new BusinessMatrics();
             response.TotalDAS = reportData.Select(x => x.DASID).Count();
-            response.PlannedBusiness = reportData.Select(x => x.PlannedBusiness).Sum();
+            response.PlannedBusiness = reportData.Select(x => x.PlannedBusiness.Value).Sum();
             response.BusinessReceived = reportData.Select(x => x.BusinessReceived).Sum();
             response.TotalHonorarium = reportData.Select(x => x.TotalHonorarium).Sum();
             response.HonorariumRatio = reportData.Select(x => x.HonorariumRatio).Sum();
@@ -1174,10 +1188,10 @@ namespace CRM_V5_API.Models.Reports
                             model.LastDASType = (bool)reader["IsSingleTeam"] == true ? "Single Team" : "Multiple Team";
                             model.LastDASTeam = reader["TeamName"].ToString();
                             model.LastDAS = reader["DASOutcome"].ToString();
-                            model.PlannedBusiness = (decimal)reader["PlannedBusiness"];
+                            model.PlannedBusiness = reader["PlannedBusiness"] != DBNull.Value ? (decimal)reader["PlannedBusiness"] : 0 ;
                             model.BusinessReceived = reader.IsDBNull(reader.GetOrdinal("Sales")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Sales"));
-                            model.TotalHonorarium = (decimal)reader["Honorarium"];
-                            model.HonorariumRatio = (decimal)reader["HonorariumRatio"];
+                            model.TotalHonorarium = reader["Honorarium"] != DBNull.Value ? (decimal)reader["Honorarium"] : 0;
+                            model.HonorariumRatio = reader["HonorariumRatio"] != DBNull.Value ? (decimal)reader["HonorariumRatio"] : 0;
                             model.TargetAchievent = reader.IsDBNull(reader.GetOrdinal("targetAchievementPercentage")) ? 0 : reader.GetDecimal(reader.GetOrdinal("targetAchievementPercentage"));
                             reportData.Add(model);
                         }
@@ -1185,7 +1199,7 @@ namespace CRM_V5_API.Models.Reports
                 }
             }
             response.TotalDAS = reportData.Select(x => x.DASID).Count();
-            response.PlannedBusiness = reportData.Select(x => x.PlannedBusiness).Sum();
+            response.PlannedBusiness = reportData.Select(x => x.PlannedBusiness.Value).Sum();
             response.BusinessReceived = reportData.Select(x => x.BusinessReceived).Sum();
             response.TotalHonorarium = reportData.Select(x => x.TotalHonorarium).Sum();
             response.HonorariumRatio = reportData.Select(x => x.HonorariumRatio).Sum();
@@ -1693,7 +1707,7 @@ namespace CRM_V5_API.Models.Reports
             public string LastDASCompletion { get; set; } = string.Empty;
             public string LastDASType { get; set; } = string.Empty;
             public string LastDASTeam { get; set; } = string.Empty;
-            public decimal PlannedBusiness { get; set; }
+            public decimal? PlannedBusiness { get; set; }
             public decimal? BusinessReceived { get; set; }
             public DateTime BusinessReceivedToDate { get; set; }
             public decimal TotalHonorarium { get; set; }
