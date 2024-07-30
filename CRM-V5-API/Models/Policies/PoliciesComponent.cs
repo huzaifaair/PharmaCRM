@@ -261,8 +261,7 @@ namespace CRM_V5_API.Models.Policies
         public string GetEmployeebyCode(string EmpCode)
         {
             string storedProcedureName = "DD_SP_GetEmployeeFromEMPCODE";
-            DataTable dt = new DataTable();
-
+            DataTable dt = new DataTable();            
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();

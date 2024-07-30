@@ -41,17 +41,13 @@ BEGIN
         DATEPART(YEAR, fs.InvoiceDate) AS InvoiceYear,
         FORMAT(fs.InvoiceDate, 'MMM') AS InvoiceMonth,
         SUM(fs.Units) AS ActualUnits,
-        pd.Packs as PlannedUnits,
-        DATEDIFF(month, pd.RequestCreatedOnDate, pd.CurrentDate) AS DurationInMonths
+        SUM(pd.Packs) as PlannedUnits
     FROM FilteredSales AS fs
     INNER JOIN #ProductsDetails AS pd 
         ON fs.[3S ProductID] = pd.ProductId
     GROUP BY 
         DATEPART(YEAR, fs.InvoiceDate),
-        FORMAT(fs.InvoiceDate, 'MMM'),
-        pd.RequestCreatedOnDate, 
-        pd.CurrentDate,
-        pd.Packs
+        FORMAT(fs.InvoiceDate, 'MMM')
     ORDER BY 
         InvoiceYear, 
         InvoiceMonth;

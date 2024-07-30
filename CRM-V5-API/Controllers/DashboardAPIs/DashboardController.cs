@@ -37,6 +37,21 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             });
         }
 
+        [Service.Authorize]
+        [HttpGet("PendingByTeam")]
+        public IActionResult PendingByTeam()
+        {
+            var userData = _tokenService.GetUserData();
+            var loginRole = userData.UserRole;
+            var component = new DashboardComponent(_configuration);
+            var statusId = ProjectComponent.GetProjectStatusIdByPolicy(loginRole);
+            var count = component.GetCountOfDashboardByTeam(statusId);
+            return Ok(new
+            {
+                count = count,
+            });
+        }
+
 
         [Service.Authorize]
         [HttpGet("openDas")]
@@ -75,6 +90,7 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             int status = ProjectComponent.GetProjectStatusIdByPolicy(userData.UserRole);
             int teamId = userData.TeamId;
             List<int> ids = new List<int>();
+
             if (type == (int)enCountStatusListing.RequestApproved)
             {
                 ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);

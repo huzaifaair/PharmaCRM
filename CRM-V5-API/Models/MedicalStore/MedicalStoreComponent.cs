@@ -103,6 +103,82 @@ namespace CRM_V5_API.Models.MedicalStore
             return doctorDetailsList;
         }
 
+
+        public List<CustomerDetail> GetCustomersForApp(decimal latitude, decimal longitude)
+        {
+            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            decimal radius = Convert.ToDecimal(_configuration.GetSection("CorsSettings:DistanceRadius").Value);
+            List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
+
+            string GetDoctorDetails = "SELECT d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
+                                      "FROM Doctors d INNER JOIN DoctorSpeciality ds ON d.DoctorId = ds.DoctorId " +
+                                      "INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId " +
+                                      "INNER JOIN tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID;";
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    CustomerDetail doctorData = new CustomerDetail
+                    {
+                        CustomerCode = reader.TryGetValue<string>("DoctorCode"),
+                        CustomerName = reader.TryGetValue<string>("FirstName"),
+                        City = reader.TryGetValue<string>("City"),
+                        Speciality = reader.TryGetValue<string>("SpecialiityName"),
+                        Latitude = reader.TryGetValue<decimal>("Latitude"),
+                        Longitude = reader.TryGetValue<decimal>("Longitude")
+                    };
+                    doctorDetailsList.Add(doctorData);
+
+                    foreach (var d in doctorDetailsList)
+                    {
+                        doctorData.Distance = GetDistance(latitude, longitude, doctorData.Latitude, doctorData.Longitude);
+                        if (doctorData.Distance <= radius)
+                            doctorDetailsList.Add(doctorData);
+                    }
+                }
+            }
+            var nearestDoctors = doctorDetailsList.OrderBy(d => d.Distance).Take(5).ToList();
+            return nearestDoctors;
+        }
+
+        public decimal GetDistance(decimal lat1, decimal lon1, decimal lat2, decimal lon2)
+        {
+            var radlat1 = Math.PI * (double)lat1 / 180;
+            var radlat2 = Math.PI * (double)lat2 / 180;
+            var radlon1 = Math.PI * (double)lon1 / 180;
+            var radlon2 = Math.PI * (double)lon2 / 180;
+            var theta = lon1 - lon2;
+            var radtheta = Math.PI * (double)theta / 180;
+            var dist = Math.Sin(radlat1) * Math.Sin(radlat2) + Math.Cos(radlat1) * Math.Cos(radlat2) * Math.Cos(radtheta);
+            dist = Math.Acos(dist);
+            dist = dist * 180 / Math.PI;
+            dist = dist * 60 * 1.1515;
+            var distance = Convert.ToDecimal(dist);
+            return distance;
+        }
+
+        private double CalculateDistance(double lat1, double lon1, double lat2, double lon2, double radius)
+        {
+            const double R = 6371; // Radius of the Earth in km
+            double lat = ToRadians(lat2 - lat1);
+            double lon = ToRadians(lon2 - lon1);
+            double a = Math.Sin(lat / 2) * Math.Sin(lat / 2) +
+                       Math.Cos(ToRadians(lat1)) * Math.Cos(ToRadians(lat2)) *
+                       Math.Sin(lon / 2) * Math.Sin(lon / 2);
+            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+            return R * c; // Distance in km
+        }
+
+        private double ToRadians(double angle)
+        {
+            return angle * (Math.PI / 180);
+        }
+
         public List<CustomerDetailForWeb> GetDoctorDetailForDasApp()
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
