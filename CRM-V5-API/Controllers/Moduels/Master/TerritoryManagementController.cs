@@ -395,6 +395,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
                         TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
                         TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                        TeamTerritories.Empid = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Empid"]);
                         TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                         TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
                         TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
