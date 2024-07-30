@@ -293,7 +293,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesBricksReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamTerritoriesBricksReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -308,7 +308,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 TeamTerritoriesBricksStoredProc.Execute(TeamTerritoriesBricks, "TeamTerritoriesBricks");
                 if (TeamTerritoriesBricks.Tables.Count > 0)
@@ -322,7 +323,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
         
-        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int @SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -337,7 +338,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 TeamTerritoriesBricksStoredProc.Execute(TeamTerritoriesBricks, "TeamTerritoriesBricks");
                 if (TeamTerritoriesBricks.Tables.Count > 0)
@@ -350,7 +352,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOsReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOsReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -365,7 +367,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
                 if (TeamTerritoriesSPOs.Tables.Count > 0)
@@ -379,7 +382,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
         
-        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -394,7 +397,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
                 if (TeamTerritoriesSPOs.Tables.Count > 0)
@@ -1131,6 +1135,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? ApprovedByBUHUser { get; set; }
             public string? ApprovedByBUHUserCode { get; set; }
             public string? LastSavedDate { get; set; }
+            public int Empid { get; set; }
         }
 
 
@@ -1206,6 +1211,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? ApprovedByBUHUser { get; set; }
             public string? ApprovedByBUHUserCode { get; set; }
             public string? LastSavedDate { get; set; }
+            public int Empid { get; set; }
         }
 
 
@@ -1258,6 +1264,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? Active { get; set; }
             public string? Status { get; set; }
+            public int Empid { get; set; }
 
 
 
@@ -1318,6 +1325,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? Active { get; set; }
             public string? Status { get; set; }
+            public int Empid { get; set; }
 
 
 
