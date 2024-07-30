@@ -51,6 +51,18 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             {
                                 result.PendingProject = count;
                             }
+                            else if (dashboardType == "PendingUnderperforming")
+                            {
+                                result.PendingUnderperforming = count;
+                            }
+                            else if (dashboardType == "PendingPOR")
+                            {
+                                result.PendingPOR = count;
+                            }
+                            else if (dashboardType == "PendingConsent")
+                            {
+                                result.PendingConsent = count;
+                            }
                         }
                     }
                 }
@@ -87,8 +99,8 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                 {
                                     ProjectId = projectId,
                                     DAS_ID = reader.TryGetValue<int>("DASId"),
-                                    Region = reader.TryGetValue<string>("RegionName"),
-                                    District = reader.TryGetValue<string>("DistrictName"),
+                                    Region = reader.TryGetValue<string>("Region"),
+                                    District = reader.TryGetValue<string>("District"),
                                     Territory = reader.TryGetValue<string>("TerritoryName"),
                                     Doctor = reader.TryGetValue<string>("CustomerName"),
                                     Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
@@ -96,7 +108,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                     SalesTarget = reader.TryGetValue<decimal>("SalesTarget"),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieve"),
                                     DurationPassed = FormatDuration(durationPassedDays),
-                                    DurationRemaining = FormatDuration(durationRemainingDays),
+                                    DurationRemaining = RemainingFormatDuration(durationRemainingDays),
                                     CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
                                     Duration = reader.TryGetValue<int>("ProjectDuration"),
                                 };
@@ -135,8 +147,8 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                 {
                                     ProjectId = projectId,
                                     DAS_ID = reader.TryGetValue<int>("DASId"),
-                                    Region = reader.TryGetValue<string>("RegionName"),
-                                    District = reader.TryGetValue<string>("DistrictName"),
+                                    Region = reader.TryGetValue<string>("Region"),
+                                    District = reader.TryGetValue<string>("District"),
                                     Territory = reader.TryGetValue<string>("TerritoryName"),
                                     Doctor = reader.TryGetValue<string>("CustomerName"),
                                     Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
@@ -144,7 +156,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                     SalesTarget = reader.TryGetValue<decimal>("SalesTarget"),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieve"),
                                     DurationPassed = FormatDuration(durationPassedDays),
-                                    DurationRemaining = FormatDuration(durationRemainingDays),
+                                    DurationRemaining = RemainingFormatDuration(durationRemainingDays),
                                     CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
                                     Duration = reader.TryGetValue<int>("ProjectDuration"),
                                 };
@@ -163,6 +175,22 @@ namespace CRM_V5_API.Models.DashboardAPIs
             int days = totalDays % 30;
             return $"{months} months {days} days";
         }
+
+        private string RemainingFormatDuration(int totalDays)
+        {
+            if (totalDays < 0)
+            {
+                return "0 days";
+            }
+
+            int days = totalDays % 30;
+            if (days < 0)
+            {
+                days = 0;
+            }
+            return $"{days} days";
+        }
+
         public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -236,6 +264,53 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return count;
         }
 
+        public DashboardAPIResult GetCountOfDashboardByTeam(int status , int TeamId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            DashboardAPIResult result = new DashboardAPIResult();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string countQuery = "DD_SP_DashboardCountTeam";
+                using (SqlCommand cmd = new SqlCommand(countQuery, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Status", status);
+                    cmd.Parameters.AddWithValue("@TeamId", TeamId); 
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string dashboardType = reader.GetString(reader.GetOrdinal("DashboardType"));
+                            int count = reader.GetInt32(reader.GetOrdinal("Count"));
+
+                            if (dashboardType == "PendingDAS")
+                            {
+                                result.PendingDAS = count;
+                            }
+                            else if (dashboardType == "PendingProject")
+                            {
+                                result.PendingProject = count;
+                            }
+                            else if (dashboardType == "PendingConsent")
+                            {
+                                result.PendingConsent = count;
+                            }
+                            else if (dashboardType == "PendingPOR")
+                            {
+                                result.PendingPOR = count;
+                            }
+                            else if (dashboardType == "PendingUnderperforming")
+                            {
+                                result.PendingUnderperforming = count;
+                            }
+                        }
+                    }
+                }
+            }
+            return result;
+        }
 
 
 
@@ -264,6 +339,9 @@ namespace CRM_V5_API.Models.DashboardAPIs
     {
         public int PendingDAS { get; set; }
         public int PendingProject { get; set; }
+        public int PendingConsent { get; set; }
+        public int PendingPOR { get; set; }
+        public int PendingUnderperforming { get; set; }
     }
 
 }

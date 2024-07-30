@@ -35,7 +35,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
 
         [HttpGet("GetMedicalStoreForApp")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public IActionResult GetMedicalStoreForApp()
         {
             _logger.LogInformation("In GetMedicalStore For App ");
@@ -49,7 +49,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
         [HttpGet("GetCustomerDetailsForApp")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public IActionResult GetCustomerDetailsForApp()
         {
             _logger.LogInformation("In GetCustomerDetails For App ");
@@ -66,7 +66,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
         }
 
         [HttpGet("GetDoctorDetailForApp")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public IActionResult GetDoctorDetailForApp()
         {
             _logger.LogInformation("In GetDoctorDetailForApp");
@@ -81,6 +81,26 @@ namespace CRM_V5_API.Controllers.MedicalStore
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
+
+
+        [HttpGet("GetCustomers")]
+        [Service.Authorize]
+        public IActionResult GetCustomers([FromQuery] decimal latitude, [FromQuery] decimal longitude)
+        {
+            _logger.LogInformation("In GetCustomers For App ");
+            MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
+            var teamlist = MSC.GetCustomersForApp(latitude, longitude);
+            if (teamlist != null)
+            {
+                return Ok(teamlist);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+            }
+        }
+
+
 
         #endregion 
 

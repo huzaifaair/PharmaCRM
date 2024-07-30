@@ -161,7 +161,27 @@ namespace CRM_V5_API.Controllers.Product
             }
         }
 
-
+        [HttpPost("GetTeamProductsForWeb")]
+        public IActionResult GetTeamProductsForWeb([FromBody]List<int> request)
+        {
+            ProductComponent pc = new ProductComponent(_configuration);
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var productData = pc.GetAllTeamProducts(request);
+                if (productData != null)
+                {
+                    return Ok(productData);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
+                }
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
 
 
 

@@ -2204,7 +2204,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpGet("GetTerritoryByEmployeeId/{EmpId}")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public IActionResult GetTerritoryByEmployeeId(string EmpId)
         {
             try
@@ -2235,7 +2235,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpGet("GetSPOByTerritoryId/{TerritoryId}")]
-        [Service.AuthorizeAttribute]
+        [Service.Authorize]
         public IActionResult GetSPOByTerritoryId(string TerritoryId)
         {
             try

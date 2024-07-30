@@ -20,9 +20,9 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 using System.Net.Mail;
-using OfficeOpenXml;
-using OfficeOpenXml.Style;
-using System.Drawing;
+using CRM_V5_API.Service;
+//using OfficeOpenXml;
+//using OfficeOpenXml.Style;
 
 
 
@@ -172,6 +172,60 @@ public class Utilities
 
         return Result;
     }
+
+    public string UploadtoDriveForApp(IFormFile htp, string strID, string strModuleID, string strFormIDParam, bool NameAsIs, string Compcode)
+    {
+        LogHelper.Info("In UploadtoDriveForApp");
+        string result = string.Empty;
+        try
+        {
+            ContentType contentType;
+            string chkDotinExt = string.Empty;
+            string strIsCloudDeployment = _configuration["CorsSettings:IsCloudDeployment"].ToString().ToLower();
+            string strFileName = Path.GetFileNameWithoutExtension(htp.FileName);
+            string strFileExt = !string.IsNullOrEmpty(Path.GetExtension(htp.FileName)) ? Path.GetExtension(htp.FileName) : ".jpg";
+
+            if (strFileExt[0].Equals('.'))
+                chkDotinExt = strFileExt.Substring(1);
+
+            bool videoExists = FormatNames.GetAllVideoFormats().Any(a => a.Equals(chkDotinExt));
+            bool imgExists = FormatNames.GetAllImgFormats().Any(a => a.Equals(chkDotinExt));
+            bool docExists = FormatNames.GetAllDocFormats().Any(a => a.Equals(chkDotinExt));
+
+            if (!strFileExt[0].Equals('.'))
+                strFileExt = "." + strFileExt;
+
+            contentType = videoExists ? ContentType.Video : imgExists ? ContentType.Image : ContentType.Document;
+
+            if (strIsCloudDeployment.Trim().ToUpper().Equals("NO"))
+            {
+                result = UploadtoPremisis(htp, strID.ToLower(), strModuleID.ToLower(),
+                                        strFormIDParam.ToLower(), contentType, strFileName.ToLower(),
+                                        strFileExt.ToLower(), NameAsIs, Compcode);
+            }
+            else if (strIsCloudDeployment.Trim().ToUpper().Equals("YES"))
+            {
+                result = UploadToAzure(htp, strID.ToLower(), strModuleID.ToLower(),
+                                       strFormIDParam.ToLower(), contentType, strFileName.ToLower(),
+                                       strFileExt.ToLower(), NameAsIs, Compcode);
+            }
+
+            if (!string.IsNullOrEmpty(result))
+            {
+                string baseDirectory = _configuration["CorsSettings:AttachmentsPathForDD"];
+                result = Path.Combine(baseDirectory, result);
+                LogHelper.Info("Combine Path : " + result);
+            }
+        }
+        catch (Exception ex)
+        {
+            result = string.Empty;
+        }
+
+        return result;
+    }
+
+
     public string GetBlobSasUri(string blobName, string policyName = null)
     {
         string strCloudURLSAS = _configuration["blobUrl"].ToLower();
@@ -1798,139 +1852,11 @@ public class Utilities
     #endregion
 
 
-    public static void GetExcelReportStyle()
+
+
+    public class FileRequest
     {
-
-
-        GrandTotal.BackgroundColor = Color.FromArgb(31, 78, 120);
-        GrandTotal.FontColor = Color.White;
-        GrandTotal.FontSize = 8;
-        GrandTotal.FontFamily = GetFontForExcel();
-        GrandTotal.IsBold = true;
-        GrandTotal.IsWrap = true;
-        GrandTotal.ExcelBorderStyleBottom = ExcelBorderStyle.Thin;
-        GrandTotal.ExcelBorderStyleTop = ExcelBorderStyle.Thin;
-        GrandTotal.ExcelBorderStyleLeft = ExcelBorderStyle.Thin;
-        GrandTotal.ExcelBorderStyleRight = ExcelBorderStyle.Thin;
-        GrandTotal.VerticalAlignment = ExcelVerticalAlignment.Center;
-
-
+        public string FileNameWithPath { get; set; }
     }
-    public static string GetFontForExcel()
-    {
-        return "Calibri";
-    }
-
-    public static class ExcelReportStylev2
-    {
-
-        public static void ReportTitle(ExcelWorksheet ws)
-        {
-
-            using (ExcelRange rng = ws.Cells[1, 1, 1, 5])
-            {
-                rng.Merge = true;
-                rng.Style.Font.Bold = true;
-                rng.Style.Font.Size = 8;
-                rng.Style.Font.Color.SetColor(Color.Black);
-                rng.Style.Font.Name = "Calibri";
-                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-            }
-
-        }
-
-        public static void ReportHeaderPanelBackground(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-        {
-
-            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-            {
-                rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(211, 211, 211));
-            }
-        }
-
-        public static void ReportLabel(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-        {
-
-            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-            {
-                rng.Style.Font.Bold = false;
-                rng.Style.Font.Size = 8;
-                rng.Style.Font.Name = "Calibri";
-                rng.Style.Font.Color.SetColor(Color.Black);
-                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-            }
-        }
-
-        public static void ReportValue(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-        {
-
-            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-            {
-                rng.Style.Font.Bold = true;
-                rng.Style.Font.Size = 8;
-                rng.Style.Font.Name = "Calibri";
-                rng.Style.Font.Color.SetColor(Color.Black);
-                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-            }
-        }
-
-
-        public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-        {
-            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-            {
-
-                rng.Style.Font.Bold = true;
-                rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                rng.Style.Font.Color.SetColor(Color.White);
-                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                rng.Style.Font.Size = (8);
-                rng.Style.Font.Name = "Calibri";
-
-                rng.AutoFitColumns(15);
-                rng.Style.WrapText = true;
-            }
-        }
-
-        public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-        {
-            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-            {
-                rng.Style.Font.Bold = false;
-                //rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                //rng.Style.Fill.BackgroundColor.SetColor(Color.White);
-                rng.Style.Font.Color.SetColor(Color.Black);
-                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                rng.Style.Font.Size = 8;
-                rng.Style.Font.Name = "Calibri";
-            }
-
-
-        }
-
-    }
-
-    public class GrandTotal
-    {
-        public static Color BackgroundColor { get; set; }
-        public static int FontSize { get; set; }
-        public static Color FontColor { get; set; }
-        public static string FontFamily { get; set; }
-        public static bool IsBold { get; set; }
-        public static bool IsWrap { get; set; }
-        public static ExcelBorderStyle ExcelBorderStyleBottom { get; set; }
-        public static ExcelBorderStyle ExcelBorderStyleTop { get; set; }
-        public static ExcelBorderStyle ExcelBorderStyleLeft { get; set; }
-        public static ExcelBorderStyle ExcelBorderStyleRight { get; set; }
-        public static ExcelVerticalAlignment VerticalAlignment { get; set; }
-    }
-
-
 
 }

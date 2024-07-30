@@ -1,0 +1,132 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE DD_SP_GetConsolidatedDAS_DASProgress
+	@DeviationThreshold INT,
+    @TrackingStartDate DATETIMEOFFSET = NULL,
+    @TrackingEndDate DATETIMEOFFSET = NULL,
+    @TeamId NVARCHAR(MAX) = NULL,
+    @Region NVARCHAR(255) = NULL,
+    @District NVARCHAR(255) = NULL,
+    @TerritoryId NVARCHAR(255) = NULL,
+    @ProductIds NVARCHAR(MAX) = NULL,
+    @DASType NVARCHAR(255) = NULL,
+    @DASDuration NVARCHAR(255) = NULL,
+    @Doctor NVARCHAR(255) = NULL,
+    @HonorariumAmount NVARCHAR(255) = NULL,
+	@Amount DECIMAL(18, 2) = NULL
+AS
+BEGIN
+-- Step 1: Create a temp table to store project dates and necessary details
+CREATE TABLE #ProjectDates (
+    DASId INT,
+    ProjectId INT,
+    DasDurationStartDate DATETIMEOFFSET,
+    DasDurationEndDate DATETIMEOFFSET
+);
+
+-- Step 2: Insert data into the temp table
+DECLARE @SQL NVARCHAR(MAX);
+    SET @SQL = '
+    INSERT INTO #ProjectDates
+    SELECT 
+        P.DASId,
+	P.ProjectId,
+    TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'') AS DasDurationStartDate,
+    DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'')) AS DasDurationEndDate
+FROM 
+        DAS_DD_DASProject AS P 
+    LEFT JOIN 
+        DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+    WHERE 1=1 ';
+    IF @TrackingStartDate IS NOT NULL
+        SET @SQL = @SQL + ' AND TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'') >= @TrackingStartDate';
+    IF @TrackingEndDate IS NOT NULL
+        SET @SQL = @SQL + ' AND TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'') <= @TrackingEndDate';
+    IF @TeamId IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.TeamId = @TeamId';
+    IF @Region IS NOT NULL
+        SET @SQL = @SQL + ' AND (SELECT RegionName FROM tblRegionMasterNew WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) = @Region';
+    IF @District IS NOT NULL
+        SET @SQL = @SQL + ' AND (SELECT DistrictName FROM tblDistrictMasterNew WHERE DistrictId IN (SELECT DistrictId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) = @District';
+    IF @TerritoryId IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.TerritoryId = @TerritoryId';
+    IF @ProductIds IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.ProjectId IN (SELECT ProjectId FROM DAS_DD_ProjProduct WHERE ProductId IN (' + @ProductIds + '))';
+    IF @DASType IS NOT NULL
+        SET @SQL = @SQL + ' AND P.DASType = @DASType';
+    IF @DASDuration IS NOT NULL
+        SET @SQL = @SQL + ' AND FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US''), ''MMM-yyyy'') = @DASDuration';
+    IF @Doctor IS NOT NULL
+        SET @SQL = @SQL + ' AND DP.CustomerCode = @Doctor';
+    IF @HonorariumAmount IS NOT NULL
+    BEGIN
+        IF @HonorariumAmount = 'Greater Than'
+            SET @SQL = @SQL + ' AND P.Honorarium > @Amount';
+        ELSE IF @HonorariumAmount = 'Less Than'
+            SET @SQL = @SQL + ' AND P.Honorarium < @Amount';
+    END
+
+    EXEC sp_executesql @SQL,
+        N'@TrackingStartDate DATETIMEOFFSET, @TrackingEndDate DATETIMEOFFSET, @TeamId NVARCHAR(MAX), @Region NVARCHAR(255), @District NVARCHAR(255), @TerritoryId NVARCHAR(255), @ProductIds NVARCHAR(MAX), @DASType NVARCHAR(255), @DASDuration NVARCHAR(255), @Doctor NVARCHAR(255), @HonorariumAmount NVARCHAR(255), @Amount DECIMAL(18, 2)',
+        @TrackingStartDate, @TrackingEndDate, @TeamId, @Region, @District, @TerritoryId, @ProductIds, @DASType, @DASDuration, @Doctor, @HonorariumAmount, @Amount;
+
+-- Create temporary table for product associations
+CREATE TABLE #DASProductAccociation (
+    ProjectId INT,
+    ProductId NVARCHAR(50)
+);
+INSERT INTO #DASProductAccociation
+SELECT DP.ProjectId, PP.ProductId
+FROM #ProjectDates DP
+INNER JOIN DAS_DD_ProjProduct PP ON DP.ProjectId = PP.ProjectId
+Group By DP.ProjectId, PP.ProductId;
+
+-- Create temporary table for product sales
+CREATE TABLE #DASAssocitedProductSales (
+    ProjectId INT,
+    TotalSalesAchieved DECIMAL(18, 2)
+);
+
+-- Insert sales data into the temporary table
+INSERT INTO #DASAssocitedProductSales
+SELECT DP.ProjectId, SUM(S.Rate) AS TotalSalesAchieved
+FROM SS_Vw_Sales S
+INNER JOIN #DASProductAccociation DP ON S.[3S ProductID] = DP.ProductId
+INNER JOIN #ProjectDates DAS ON DP.ProjectId = DAS.ProjectId
+WHERE (S.InvoiceDate BETWEEN DAS.DasDurationStartDate AND DAS.DasDurationEndDate)
+	
+GROUP BY DP.ProjectId;
+
+
+-- Calculate counts and percentages of running, on-track, and off-track DAS
+WITH RunningDAS AS (
+    SELECT
+        PD.DASId,
+        CASE 
+            WHEN ABS(ISNULL(SA.TotalSalesAchieved, 0) - DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE())) <= @DeviationThreshold THEN 'on-track'
+            ELSE 'off-track'
+        END AS DASProgress
+    FROM 
+        #ProjectDates PD
+  LEFT JOIN #DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
+    WHERE 
+        GETDATE() < PD.DasDurationEndDate -- Only consider running DAS
+)
+SELECT
+    COUNT(*) AS TotalRunningDAS,
+    SUM(CASE WHEN DASProgress = 'on-track' THEN 1 ELSE 0 END) AS OnTrackDASCount,
+    SUM(CASE WHEN DASProgress = 'off-track' THEN 1 ELSE 0 END) AS OffTrackDASCount,
+    ROUND(SUM(CASE WHEN DASProgress = 'on-track' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS OnTrackDASPercentage,
+    ROUND(SUM(CASE WHEN DASProgress = 'off-track' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS OffTrackDASPercentage
+FROM
+    RunningDAS;
+
+-- Clean up temp tables
+DROP TABLE #ProjectDates;
+DROP TABLE #DASProductAccociation;
+DROP TABLE #DASAssocitedProductSales;
+END
+GO
