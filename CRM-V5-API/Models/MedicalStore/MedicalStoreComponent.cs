@@ -282,8 +282,8 @@ namespace CRM_V5_API.Models.MedicalStore
 
                     SqlCommand cmd = new SqlCommand(_sp, con);
                     con.Open();
+                    cmd.CommandTimeout = 0;
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.ExecuteNonQuery();
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         while (reader.Read())

@@ -27,6 +27,7 @@ namespace CRM_V5_API.Models.POR
             dataService.BeginProcess(connectionString);
             _tokenService = tokenService;
         }
+
         public List<pendingPORData> GetPendingPORs(int type)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -64,8 +65,11 @@ namespace CRM_V5_API.Models.POR
                             pendingData.Brick = reader.TryGetValue<string>("Brick");
                             pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            pendingData.FormattedDASApprovedOn = DateHelper.FormatDate(pendingData.DASApprovedOn);
 
                             pendingData.ProofRequiredSince = DateTime.MinValue;
+                            pendingData.FormattedProofRequiredSince = DateHelper.FormatDate(pendingData.ProofRequiredSince);
+
                             pendingData.noOfMonths = reader.TryGetValue<int>("NoofMonths");
                             pendingData.Count = uploadedProofCount(pendingData.DasId);
 
@@ -204,7 +208,11 @@ namespace CRM_V5_API.Models.POR
                             pendingData.Brick = reader.TryGetValue<string>("Brick");
                             pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-                            pendingData.UploadedOn = reader.TryGetValue<DateTime>("uploadedOn");                           
+                            pendingData.UploadedOn = reader.TryGetValue<DateTime>("uploadedOn");
+
+                            pendingData.FormattedDASApprovedOn = DateHelper.FormatDate(pendingData.DASApprovedOn);
+                            pendingData.FormattedUploaded = DateHelper.FormatDate(pendingData.UploadedOn);
+
                             pendingData.Message = "Digital Signature of the doctor";
                             if (type == (int)enPORType.UploadPOR)
                             {
@@ -317,7 +325,7 @@ namespace CRM_V5_API.Models.POR
                                     Image = reader.TryGetValue<string>("Proof"),
                                     ProofUploaded = new List<DateList>()
                                 };
-
+                                newData.FormattedUploaded = DateHelper.FormatDate(newData.DASApprovedOn);
                                 newData.ImageUrl = newData.Image;
 
                                 if (!string.IsNullOrEmpty(newData.ImageUrl))
@@ -456,6 +464,8 @@ namespace CRM_V5_API.Models.POR
         public DateTime ProofRequiredSince { get; set; }
         public int noOfMonths { get; set; }
         public int Count { get; set; }
+        public string FormattedDASApprovedOn { get; set; }
+        public string FormattedProofRequiredSince { get; set; }
     }
 
     public class DAS_SINGLE_POR_INSERT
@@ -497,6 +507,8 @@ namespace CRM_V5_API.Models.POR
         {
             ProofUploaded = new List<DateList>();
         }
+        public string FormattedDASApprovedOn { get; set; }
+        public string FormattedUploaded { get; set; }
     }
     public class DateList
     {       

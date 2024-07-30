@@ -40,6 +40,7 @@ namespace CRM_V5_API.Controllers.Project
             enNotificationLabel templateKey = 0;
             object responseValue = null;
             object redirectionDetails = null;
+            var roleForStatus = string.Empty;
             var data = _tokenService.GetUserData();
             var UserRole = data.UserRole;
             var createdBy = data.EmployeeId;
@@ -69,8 +70,14 @@ namespace CRM_V5_API.Controllers.Project
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
 
-                        var nextRole = PC.GetNextRole(UserRole);
-                        var role = PC.getRolesByCharacters(nextRole);
+                        var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                        var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+                        if (roles != null && roles.Any(role => role.RoleVal == true))
+                        {
+                            roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                        }
+
+                        var role = PC.getRolesByCharacters(roleForStatus);
                         var tokenList = notification.getFcmTokenByDesignation(role);
                         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 

@@ -16,26 +16,25 @@ BEGIN
     IF @ProofType = 1
     BEGIN
         PRINT 'Executing ProofType 1 Query';
-        SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 			
+        SELECT das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 			
 			das.Honorarium, por.uploadedOn, por.UploadConsent AS Proof,
 			(SELECT TOP 1 trans.DataEntryDateTime 
 			FROM DAS_DD_TransactionLogTAB trans
 			WHERE trans.Code = das.DASId and  trans.FormId = 5
-			ORDER BY trans.DataEntryDateTime DESC) AS DataEntryDateTime,
-		
+			ORDER BY trans.DataEntryDateTime DESC) AS DataEntryDateTime,		
 			(SELECT TOP 1 B.Brick
 				 FROM DAS_DD_ProjMedical AS PM
 				 LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 				 LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID     
 			WHERE PM.ProjectId = p.ProjectId ) AS Brick 
         FROM  DAS_DD_DASProject das
-        LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
+        LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 0 
         LEFT JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
         LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
         LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId 
         WHERE 
-            das.ProjectStatusId = 3;
+            das.ProjectStatusId = 3
+		ORDER BY das.DASId DESC;
     END
     ELSE
     BEGIN
@@ -60,7 +59,8 @@ BEGIN
         LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
         LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId      
         WHERE
-            das.ProjectStatusId = 3 
+            das.ProjectStatusId = 3
+		ORDER BY das.DASId DESC
 
     END
 END

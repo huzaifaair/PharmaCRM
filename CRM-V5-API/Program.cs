@@ -21,6 +21,7 @@ using FirebaseAdmin;
 using Google.Apis.Auth.OAuth2;
 using CRM_V5_API.NotificationService;
 using Microsoft.Extensions.FileProviders;
+using Coravel;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,8 +49,6 @@ builder.Host.UseSerilog();
 
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
-
-
 
 // Read CORS settings from configuration
 var corsSettings = builder.Configuration.GetSection("CorsSettings");
@@ -149,6 +148,12 @@ builder.Services.AddSwaggerGen(c => {
 // Add services to the container.
 builder.Services.AddControllers();
 
+//Add services to the container for coravel
+builder.Services.AddHttpClient(); 
+builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>(); 
+builder.Services.AddScheduler(); 
+
+
 builder.Services.AddSingleton<NotificationsServices>();
 
 // Initialize the Firebase Admin SDK
@@ -173,6 +178,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// Configure the Coravel scheduler
+app.Services.UseScheduler(scheduler =>
+{
+    scheduler
+        .Schedule<CronJobCheckAndSkipRequestTask>()
+        .EveryThirtyMinutes(); // Schedule to run every 30 minutes
+});
 
 // Use CORS middleware (before both UseAuthorization and UseHttpsRedirection)
 app.UseCors("AllowSpecificOrigin");

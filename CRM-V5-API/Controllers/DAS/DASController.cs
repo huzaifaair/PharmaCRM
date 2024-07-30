@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.NotificationService;
@@ -43,15 +44,22 @@ public class DASController : ControllerBase
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
-        
+        var roleForStatus = string.Empty;
+
         var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
 
         templateKey = enNotificationLabel.NewDASRequest;
         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
         redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
 
-        var nextRole = PC.GetNextRole(userRole);
-        var role = PC.getRolesByCharacters(nextRole);
+        var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+        var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+        if (roles != null && roles.Any(role => role.RoleVal == true))
+        {
+            roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
+        }
+        //var nextRole = PC.GetNextRole(userRole);
+        var role = PC.getRolesByCharacters(roleForStatus);
         var tokenList = notification.getFcmTokenByDesignation(role);
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 

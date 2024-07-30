@@ -221,6 +221,9 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
                             refusedData.ConsentRefusedOn = reader.TryGetValue<DateTime>("RefusalDate");
 
+                            refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
+                            refusedData.FormattedConsentOn = DateHelper.FormatDate(refusedData.ConsentRefusedOn);
+
                             ConsentData.Add(refusedData);
                         }
                     }
@@ -260,7 +263,8 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.City = reader.TryGetValue<string>("CustomerCity");
                             refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-
+                            refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
+                            
                             refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
 
                             refusedData.ImageUrl = refusedData.UploadConsent;
@@ -282,7 +286,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             if (reader["UploadedDate"] != DBNull.Value)
                             {
-                                refusedData.dasDateFormat = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
+                                refusedData.FormattedConsentOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
                             }
 
                             consentData.Add(refusedData);
@@ -625,6 +629,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public string AcknowledgedBy { get; set; }       
         public DateTime ConsentRefusedOn { get; set; }      
         public string dasDateFormat { get; set; }
+        public string FormattedConsentOn { get; set; }      
     }
 
 }
