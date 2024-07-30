@@ -234,13 +234,13 @@ namespace CRM_V5_API.Models.Reports
                     model.PastSales = GetPastSales(Convert.ToInt16(model.TeamId));
                     model.monthSummary = new Monthsummany
                     {
-                        Month1 = model.PastSales.Sales.Sum(p => p.Month1),
-                        Month2 = model.PastSales.Sales.Sum(p => p.Month2),
-                        Month3 = model.PastSales.Sales.Sum(p => p.Month3),
-                        Month4 = model.PastSales.Sales.Sum(p => p.Month4),
-                        Month5 = model.PastSales.Sales.Sum(p => p.Month5),
-                        Month6 = model.PastSales.Sales.Sum(p => p.Month6),
-                        Total = model.PastSales.Sales.Sum(p => p.Total),
+                        Month1 = model.PastSales.SalesTotal.Sum(p => p.Month1),
+                        Month2 = model.PastSales.SalesTotal.Sum(p => p.Month2),
+                        Month3 = model.PastSales.SalesTotal.Sum(p => p.Month3),
+                        Month4 = model.PastSales.SalesTotal.Sum(p => p.Month4),
+                        Month5 = model.PastSales.SalesTotal.Sum(p => p.Month5),
+                        Month6 = model.PastSales.SalesTotal.Sum(p => p.Month6),
+                        Total = model.PastSales.SalesTotal.Sum(p => p.Total),
                     };
                 }
                 return individualDAS.OrderByDescending(x => x.DasApprovedDate.Value.Date).ToList();
@@ -317,25 +317,29 @@ namespace CRM_V5_API.Models.Reports
                     model.ChemistDetails = getMedical(model.ProjectId);
                     model.ProductDetailsCombined = getMatricsValue(model.ProjectId);
                     model.Details = new List<CombinedTeamDetails>();
-
+                    var allProductDetails = new List<ProductsList>();
                     foreach (var team in model.TeamDetails)
                     {
                         var pastSales = GetPastSales(team.TeamId);
                         var monthSummary = new Monthsummany
                         {
-                            Month1 = pastSales.Sales.Sum(p => p.Month1),
-                            Month2 = pastSales.Sales.Sum(p => p.Month2),
-                            Month3 = pastSales.Sales.Sum(p => p.Month3),
-                            Month4 = pastSales.Sales.Sum(p => p.Month4),
-                            Month5 = pastSales.Sales.Sum(p => p.Month5),
-                            Month6 = pastSales.Sales.Sum(p => p.Month6),
-                            Total = pastSales.Sales.Sum(p => p.Total)
+                            Month1 = pastSales.SalesTotal.Sum(p => p.Month1),
+                            Month2 = pastSales.SalesTotal.Sum(p => p.Month2),
+                            Month3 = pastSales.SalesTotal.Sum(p => p.Month3),
+                            Month4 = pastSales.SalesTotal.Sum(p => p.Month4),
+                            Month5 = pastSales.SalesTotal.Sum(p => p.Month5),
+                            Month6 = pastSales.SalesTotal.Sum(p => p.Month6),
+                            Total = pastSales.SalesTotal.Sum(p => p.Total)
                         };
+                        var productDetails = ProductDataIndividual(model.ProjectId);
+                        allProductDetails.AddRange(productDetails);
+
 
                         var teamDetails = new CombinedTeamDetails
                         {
                             TeamName = team.Team,
-                            ProductDetailsIndividual = ProductDataIndividual(model.ProjectId),
+                            ProductDetailsAggregated = AggregateProductDetails(productDetails),
+                            ProductDetailsIndividual = productDetails,
                             PastSales = new List<ProductsMonthsSummary> { pastSales },
                             MonthSummary = monthSummary
                         };
@@ -470,6 +474,43 @@ namespace CRM_V5_API.Models.Reports
                 return null;
             }
         }
+
+        public ProductsList AggregateProductDetails(List<ProductsList> allProductDetails)
+        {
+            var aggregated = new ProductsList
+            {
+                ProductId = "Aggregated",
+                ProductName = "Aggregated Products",
+                Actual = new List<decimal>(),
+                Planned = new List<decimal>(),
+                MonthYear = new List<string>()
+            };
+
+            var monthYearGroups = allProductDetails
+                .SelectMany(p => p.MonthYear)
+                .Distinct()
+                .OrderBy(m => m)
+                .ToList();
+
+            foreach (var monthYear in monthYearGroups)
+            {
+                var actualSum = allProductDetails
+                    .SelectMany(p => p.MonthYear.Select((m, index) => new { m, index }))
+                    .Where(x => x.m == monthYear)
+                    .Sum(x => allProductDetails[x.index].Actual.ElementAtOrDefault(x.index));
+
+                var plannedSum = allProductDetails
+                    .SelectMany(p => p.MonthYear.Select((m, index) => new { m, index }))
+                    .Where(x => x.m == monthYear)
+                    .Sum(x => allProductDetails[x.index].Planned.ElementAtOrDefault(x.index));
+
+                aggregated.Actual.Add(actualSum);
+                aggregated.Planned.Add(plannedSum);
+                aggregated.MonthYear.Add(monthYear);
+            }
+
+            return aggregated;
+        }
         public List<ProductsList> ProductDataIndividual(int projectId)
         {
             try
@@ -553,29 +594,47 @@ namespace CRM_V5_API.Models.Reports
                                 model.ProductName = reader["ProductName"].ToString();
                                 model.MonthYear = reader["month_year"].ToString();
                                 model.TotalUnits = (decimal)reader["total_units"];
+                                model.TotalRate = (decimal)reader["total_rate"];
                                 data.Add(model);
                             }
                         }
                     }
                 }
-                var distinctMonths = data.Select(d => d.MonthYear).Distinct().ToList();
-
+                var last6Months = Enumerable.Range(0, 6)
+                                    .Select(i => DateTime.Now.AddMonths(-i).ToString("MMM yy"))
+                                    .Reverse()
+                                    .ToList();
                 // Group by ProductName
                 var groupedData = data.GroupBy(d => d.ProductName)
-                                    .Select(group => new ProductPastSales
-                                    {
-                                        Product = group.Key,
-                                        Month1 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[0])?.TotalUnits ?? 0,
-                                        Month2 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[1])?.TotalUnits ?? 0,
-                                        Month3 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[2])?.TotalUnits ?? 0,
-                                        Month4 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[3])?.TotalUnits ?? 0,
-                                        Month5 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[4])?.TotalUnits ?? 0,
-                                        //Month6 = group.FirstOrDefault(d => d.MonthYear == distinctMonths[5])?.TotalUnits ?? 0,
-                                        Total = group.Sum(g => g.TotalUnits)
-                                    })
-                                    .ToList();
-                response.Months = distinctMonths;
+                               .Select(group => new ProductPastSales
+                               {
+                                   Product = group.Key,
+                                   Month1 = group.FirstOrDefault(d => d.MonthYear == last6Months[0])?.TotalUnits ?? 0,
+                                   Month2 = group.FirstOrDefault(d => d.MonthYear == last6Months[1])?.TotalUnits ?? 0,
+                                   Month3 = group.FirstOrDefault(d => d.MonthYear == last6Months[2])?.TotalUnits ?? 0,
+                                   Month4 = group.FirstOrDefault(d => d.MonthYear == last6Months[3])?.TotalUnits ?? 0,
+                                   Month5 = group.FirstOrDefault(d => d.MonthYear == last6Months[4])?.TotalUnits ?? 0,
+                                   Month6 = group.FirstOrDefault(d => d.MonthYear == last6Months[5])?.TotalUnits ?? 0,
+                                   Total = group.Sum(g => g.TotalUnits)
+                               })
+                               .ToList();
+
+                var groupedRateData = data.GroupBy(d => d.ProductName)
+                               .Select(group => new ProductPastSales
+                               {
+                                   Product = group.Key,
+                                   Month1 = group.FirstOrDefault(d => d.MonthYear == last6Months[0])?.TotalRate ?? 0,
+                                   Month2 = group.FirstOrDefault(d => d.MonthYear == last6Months[1])?.TotalRate ?? 0,
+                                   Month3 = group.FirstOrDefault(d => d.MonthYear == last6Months[2])?.TotalRate ?? 0,
+                                   Month4 = group.FirstOrDefault(d => d.MonthYear == last6Months[3])?.TotalRate ?? 0,
+                                   Month5 = group.FirstOrDefault(d => d.MonthYear == last6Months[4])?.TotalRate ?? 0,
+                                   Month6 = group.FirstOrDefault(d => d.MonthYear == last6Months[5])?.TotalRate ?? 0,
+                                   Total = group.Sum(g => g.TotalRate)
+                               })
+                               .ToList(); 
+                response.Months = last6Months;
                 response.Sales = groupedData;
+                response.SalesTotal = groupedRateData;
                 return response;
 
             }
@@ -1398,6 +1457,7 @@ namespace CRM_V5_API.Models.Reports
         
             public List<string> Months { get; set; }
             public List<ProductPastSales> Sales { get; set; }
+            public List<ProductPastSales> SalesTotal { get; set; }
 
         }
         public class ProductPastSales
@@ -1511,6 +1571,7 @@ namespace CRM_V5_API.Models.Reports
 
         public class CombinedTeamDetails {
             public string TeamName { get; set; }
+            public ProductsList ProductDetailsAggregated { get; set; }
             public List<ProductsList> ProductDetailsIndividual { get; set; }
             public List<ProductsMonthsSummary> PastSales { get; set; }
             public Monthsummany MonthSummary { get; set; }
@@ -1521,6 +1582,7 @@ namespace CRM_V5_API.Models.Reports
             public string ProductName { get; set; }
             public string MonthYear { get; set; }
             public decimal TotalUnits { get; set; }
+            public decimal TotalRate { get; set; }
         }
         #endregion
 
