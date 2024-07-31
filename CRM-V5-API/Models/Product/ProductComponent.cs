@@ -272,8 +272,8 @@ namespace CRM_V5_API.Models.Product
                     prod.ProductName = productList[0].ProductName;
                     prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
                     prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
-                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 2);
-                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 2);
+                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 0);
+                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 0);
                 }
             }
             catch (Exception ex)

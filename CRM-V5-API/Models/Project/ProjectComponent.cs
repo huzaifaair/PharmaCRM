@@ -428,14 +428,10 @@ namespace CRM_V5_API.Models.Project
                     // Product List Get 
                     foreach (var Productitem in pendingProjectsDataSet.Tables[2].Select($"ProjectId = {ProjectId}"))
                     {
-                        if(ProjectId == 1183)
-                        {
-                            string Keep = "Done";
-                        }
                         string ProductId = Productitem.SafeGetValue<string>("ProductId");
                         decimal SalesLastSixMonthsValue = Productitem.SafeGetValue<decimal>("SalesLastSixMonthsValue");
                         int ExpectedSalesUnits = Productitem.SafeGetValue<int>("ExpectedSalesUnits");
-                        decimal ExpectedSalesValue = Productitem.SafeGetValue<decimal>("ExpectedSalesValue");
+                        decimal ExpectedSalesValue = decimal.Round(Productitem.SafeGetValue<decimal>("ExpectedSalesValue") , 0);
                         projectDetails.Products.Add(new ProjProductPendingMyEnd()
                         {
                             ProjectId = ProjectId,
