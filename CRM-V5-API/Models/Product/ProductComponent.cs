@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.Service;
 using Org.BouncyCastle.Ocsp;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
@@ -68,49 +69,140 @@ namespace CRM_V5_API.Models.Product
             }
         }
 
-        public Product GetUnitsAndRate(string ProductId)
+        public List<ProductList> GetAllTeamProducts(List<int> teams)
         {
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
-            List<Product> productList = new List<Product>();
-            Product prod = new Product();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
-                con.Open();
-                string GetProductDataSP = "DD_SP_GetRateAndUnits";
-
-                using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                List<ProductList> productList = new List<ProductList>();
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@productId", ProductId);
-                    cmd.CommandTimeout = 0;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    con.Open();
+                    foreach (var teamId in teams)
                     {
-                        while (reader.Read())
+                        string _sp = "DD_SP_GETTeamsProducts";
+                        using (SqlCommand cmd = new SqlCommand(_sp, con))
                         {
-                            int val = 0;
-                            Product productData = new Product();
-                            productData.Units = reader.TryGetValue<decimal>("Units");
-                            productData.Rate = reader.TryGetValue<decimal>("Rate");
-                            productData.Months = reader.TryGetValue<int>("Month");
-                            productData.Year = reader.TryGetValue<int>("Year");                            
-                            productData.ProductId = reader.TryGetValue<string>("ProductID");
-                            productData.ProductName = reader.TryGetValue<string>("Product");
-
-                            productList.Add(productData);
+                            cmd.CommandTimeout = 0;
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.Add(new SqlParameter("@TeamId", SqlDbType.Int) { Value = teamId });
+                            
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    ProductList productData = new ProductList
+                                    {
+                                        ProductId = reader.TryGetValue<string>("ProductID"),
+                                        ProductName = reader.TryGetValue<string>("Product")
+                                    };
+                                    productList.Add(productData);
+                                }
+                            }
                         }
                     }
-                    if (productList.Any())
-                    {
-                        prod.ProductId = productList[0].ProductId;
-                        prod.ProductName = productList[0].ProductName;
-                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units;
-                        prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate;
-                        prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6);
-                        prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6);
-                    }
+                }
+                return productList;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception
+                return null;
+            }
+        }
+        DataTable productDataTable = new DataTable();
+        public Product GetUnitsAndRate(string ProductId)
+        {
 
+            List<Product> productList = new List<Product>();
+            Product prod = new Product();
+            try
+            {
+                if(productDataTable == null || productDataTable.Rows.Count == 0)
+                {
+                    LogHelper.Info("In GetUnitsAndRate");
+                    string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        if(con.State == ConnectionState.Closed)
+                        { 
+                            con.Open();
+                        }
+                        string GetProductDataSP = "DD_SP_GetRateAndUnits";
+
+                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("@productId", ProductId);
+
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            {
+                                if(da != null)
+                                { 
+                                    da.Fill(productDataTable);
+                                    LogHelper.Info("In GetUnitsAndRate successfully get from dt : ");
+                                }
+                            }
+                        }
+                    }
+                }
+                //var query = from DataRow row in productDataTable.Rows
+                //            where row.Field<string>("3S ProductID") == ProductId
+                //                       select row;
+
+                //var query = productDataTable.AsEnumerable().ToList().FindAll(i => i.Field<string>("3S ProductID") == ProductId);
+                //foreach (var item in query)
+                //{
+                //    tempproductDataTable.ImportRow(item);
+                //}
+                //foreach (DataRow row in tempproductDataTable.Rows)
+                //{
+                //    Product productData = new Product
+                //    {
+                //        Units = row.Field<decimal>("Units"),
+                //        Rate = row.Field<decimal>("Rate"),
+                //        Months = row.Field<int>("Month"),
+                //        Year = row.Field<int>("Year"),
+                //        ProductId = row.Field<string>("ProductID"),
+                //        ProductName = row.Field<string>("Product")
+                //    };
+                //    productList.Add(productData);
+                //}
+
+                var query = productDataTable.AsEnumerable()
+                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
+                    .Select(row => new Product
+                    {
+                        Units = row.Field<decimal>("Units"),
+                        Rate = row.Field<decimal>("Rate"),
+                        Months = row.Field<int>("Month"),
+                        Year = row.Field<int>("Year"),
+                        ProductId = row.Field<string>("ProductID"),
+                        ProductName = row.Field<string>("Product")
+                    })
+                    .ToList();
+
+                // Add filtered and mapped products to productList
+                productList.AddRange(query);
+
+                if (productList.Any())
+                {
+                    prod.ProductId = productList[0].ProductId;
+                    prod.ProductName = productList[0].ProductName;
+                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
+                    prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 2);
+                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 2);
                 }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception occurred: {ex.Message}");
+                throw;
+            }
+
             return new Product()
             {
                 ProductId = prod?.ProductId ?? string.Empty,
@@ -119,10 +211,87 @@ namespace CRM_V5_API.Models.Product
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
-
             };
         }
 
+
+        public async Task<Product> GetUnitsAndRateAsync(string ProductId)
+        {
+            List<Product> productList = new List<Product>();
+            Product prod = new Product();
+            try
+            {
+                if (productDataTable == null || productDataTable.Rows.Count == 0)
+                {
+                    string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        if (con.State == ConnectionState.Closed)
+                        {
+                            con.Open();
+                        }
+                        string GetProductDataSP = "DD_SP_GetRateAndUnits";
+
+                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("@productId", ProductId);
+
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            {
+                                if (da != null)
+                                {
+                                    da.Fill(productDataTable);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                var query = productDataTable.AsEnumerable()
+                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
+                    .Select(row => new Product
+                    {
+                        Units = row.Field<decimal>("Units"),
+                        Rate = row.Field<decimal>("Rate"),
+                        Months = row.Field<int>("Month"),
+                        Year = row.Field<int>("Year"),
+                        ProductId = row.Field<string>("ProductID"),
+                        ProductName = row.Field<string>("Product")
+                    })
+                    .ToList();
+
+                // Add filtered and mapped products to productList
+                productList.AddRange(query);
+
+                if (productList.Any())
+                {
+                    prod.ProductId = productList[0].ProductId;
+                    prod.ProductName = productList[0].ProductName;
+                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
+                    prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 2);
+                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 2);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception occurred: {ex.Message}");
+                throw;
+            }
+
+            return new Product()
+            {
+                ProductId = prod?.ProductId ?? string.Empty,
+                ProductName = prod?.ProductName ?? string.Empty,
+                LastMnthRate = prod?.LastMnthRate ?? 0,
+                LastMnthUnit = prod?.LastMnthUnit ?? 0,
+                LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
+                LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
+            };
+        }
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();

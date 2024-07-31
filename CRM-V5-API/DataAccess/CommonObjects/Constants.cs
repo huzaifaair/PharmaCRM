@@ -1611,7 +1611,7 @@ public class Constants
 
     public const string DistrictManagementSetupReplica = "districtmanagementterritorydsmallocationreplica";
 
-    //public const string IncentivePolicy = "IncentivePolicy";
+    public const string IncentivePolicy = "IncentivePolicy";
     
     public const string IncentivePolicyManagementSetups = "IncentivePolicyManagementSetups";
     public const String ZakatExemptionCertificateSetups = "ZakatExemptionCertificateSetups";

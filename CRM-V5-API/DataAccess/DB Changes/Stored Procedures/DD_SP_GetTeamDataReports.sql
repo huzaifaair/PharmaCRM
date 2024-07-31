@@ -10,7 +10,7 @@ AS
 BEGIN
  select T.TeamId as TeamId, T.Name as TeamName,R.RegionName,  D.DistrictName, TM.TerritoryName, E.Name  from DAS_DD_ProjTeams as PT
 INNER JOIN DAS_DD_Project as P On P.ProjectId = PT.FK_DAS_DD_ProjectId
-INNER JOIN SS_Team as T On T.TeamId = P.TeamId
+INNER JOIN SS_Team as T On T.TeamId = PT.FK_TeamId
 INNER JOIN tblTerritoryMasterNew as TM On TM.TerritoryId = P.TerritoryId
 INNER JOIN tblDistrictMasterNew as D On D.DistrictId = TM.DistrictId
 INNER JOIN tblregionmasternew as R On R.TeamId = P.TeamId AND R.RegionID = D.RegionId

@@ -11,12 +11,15 @@ CREATE PROCEDURE DD_SP_GetPendingDAS
 
 AS
 BEGIN
-	SELECT d.DASId,pro.RequestCreatedOn, d.TitleofAccount,team.Name, t.TerritoryName, pro.SPO_Name, pro.CustomerName,pro.CustomerSpeciality,pro.CustomerCity, 
-	d.AcademicSpeciality,d.Honorarium , d.Beneficiary, d.PaymentMode, d.Bankname, d.IBAN,d.TitleofAccount,d.PlannedExecutionDate,
+	SELECT d.DASId,pro.RequestCreatedOn, d.TitleofAccount,team.Name, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity, 
+	d.AcademicSpeciality,d.NoofMonths,d.Honorarium , d.Beneficiary, d.PaymentMode, d.Bankname, d.IBAN,d.TitleofAccount,d.PlannedExecutionDate,d.PendingCount,d.ApprovedCount,
 	v.Vendorname,v.Amount,v.IsRecommended,v.FilePath FROM DAS_DD_DASProject AS d
 	INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
 	INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
 	INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
 	INNER JOIN DAS_DD_DASVendorQuotation v on d.DASId = v.DASId
-	WHERE team.TeamId = @TeamId AND d.ProjectStatusId = @status
+	WHERE 
+	--d.TeamId = @TeamId AND 
+	d.ProjectStatusId = @status
+	ORDER BY d.DASId DESC
 END

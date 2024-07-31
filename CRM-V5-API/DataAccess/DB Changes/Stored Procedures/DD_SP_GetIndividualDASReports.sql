@@ -27,7 +27,7 @@ WITH DateParsed AS (
     P.MonthlyInstallments as DasDuration,
 	P.Honorarium,
 	 CASE 
-        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = P.ProjectId) = 1 THEN CAST(1 AS BIT)
+        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = P.ProjectId) = 0 THEN CAST(1 AS BIT)
         ELSE CAST(0 AS BIT)
     END AS IsSingleTeam,
 	((Select SUM(Value) from DAS_DD_ProjProduct Where ProjectId = P.ProjectId) * P.MonthlyInstallments) as PlannedBusiness,
@@ -37,23 +37,76 @@ WITH DateParsed AS (
                 TRY_CAST(CONCAT(SUBSTRING(DP.TrackingRequest, 4, 4), '-', SUBSTRING(DP.TrackingRequest, 1, 2), '-01') AS DATE)
             ELSE
                 TRY_CAST(CONCAT(SUBSTRING(DP.TrackingRequest, 1, 4), '-', SUBSTRING(DP.TrackingRequest, 6, LEN(DP.TrackingRequest)), '-01') AS DATE)
-        END AS TrackingRequestDate
- FROM DAS_DD_DASProject AS P 
+    END AS TrackingRequestDate
+FROM DAS_DD_DASProject AS P 
     LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-    WHERE P.DASId =@DASId 
+    WHERE P.DASId =1013 
 	)
+
+-- Insert results of CTE into a temporary table
 SELECT *,
     DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) AS MonthsPassed,
-   CASE 
-		WHEN P.DasDuration > 0 THEN 
-		  CAST(FLOOR(DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) * 100.0 / P.DasDuration) AS DECIMAL(10, 0))
-		ELSE 
-			NULL
-	END AS DurationPassedPercentage
-FROM DateParsed as P
+    CASE 
+        WHEN P.DasDuration > 0 THEN 
+            CAST(FLOOR(DATEDIFF(MONTH, TrackingRequestDate, GETDATE()) * 100.0 / P.DasDuration) AS DECIMAL(10, 0))
+        ELSE 
+            NULL
+    END AS DurationPassedPercentage,
+	TRY_PARSE(LEFT(P.TrackingStartedFrom, 23) AS DATETIMEOFFSET USING 'en-US') AS DasDurationStartDate,
+	DATEADD(MONTH, P.DasDuration, TRY_PARSE(LEFT(P.TrackingStartedFrom, 23) AS DATETIMEOFFSET USING 'en-US')) AS DasDurationEndDate
+    
+INTO #DateParsed
+FROM DateParsed AS P
 GROUP BY 
     DASId, IsDasClosed, Team, CustomerName, CreatedBy, SPO, Territory, City, Region, District, DasApprovedDate,
-    TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate,P.ProjectId, TeamId
+	TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate, P.ProjectId, TeamId;
 
+
+-- Create temporary table for product associations
+CREATE TABLE #DoctorAssocitedDASProduct (
+    ProjectId INT,
+    ProductId NVARCHAR(50)
+);
+
+-- Insert product IDs associated with each project into the temporary table
+INSERT INTO #DoctorAssocitedDASProduct
+SELECT DP.ProjectId, PP.ProductId
+FROM #DateParsed DP
+INNER JOIN DAS_DD_ProjProduct PP ON DP.ProjectId = PP.ProjectId
+Group By DP.ProjectId, PP.ProductId;
+
+-- Create temporary table for product sales
+CREATE TABLE #DoctorAssocitedDASProductSales (
+    ProjectId INT,
+    Sales DECIMAL(18, 2)
+);
+
+-- Insert sales data into the temporary table
+INSERT INTO #DoctorAssocitedDASProductSales
+SELECT DP.ProjectId, SUM(S.Rate) AS Sales
+FROM SS_Vw_Sales S
+INNER JOIN #DoctorAssocitedDASProduct DP ON S.[3S ProductID] = DP.ProductId
+INNER JOIN #DateParsed DAS ON DP.ProjectId = DAS.ProjectId
+WHERE S.InvoiceDate BETWEEN DAS.DasDurationStartDate AND DAS.DasDurationEndDate
+GROUP BY DP.ProjectId;
+
+SELECT 
+    P.*,
+    SA.Sales,
+	CASE
+        WHEN P.PlannedBusiness > 0 THEN 
+            CASE
+                WHEN (SA.Sales / P.PlannedBusiness) * 100 > 100 THEN 100
+                ELSE (SA.Sales / P.PlannedBusiness) * 100
+            END
+        ELSE 0
+    END AS targetAchievementPercentage
+FROM #DateParsed P
+LEFT JOIN #DoctorAssocitedDASProductSales SA ON P.ProjectId = SA.ProjectId;
+
+-- Step 5: Drop the temporary table once done
+DROP TABLE #DateParsed;
+DROP TABLE #DoctorAssocitedDASProduct;
+DROP TABLE #DoctorAssocitedDASProductSales;
 END
 GO
