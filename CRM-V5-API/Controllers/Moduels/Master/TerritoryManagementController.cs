@@ -2203,9 +2203,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetTerritoryByEmployeeId/{EmpId}")]
+        [HttpGet("GetTerritoryByEmployeeId")]
         [Service.Authorize]
-        public IActionResult GetTerritoryByEmployeeId(string EmpId)
+        public IActionResult GetTerritoryByEmployeeId(string EmpId , string TerritoryId = "")
         {
             try
             {
@@ -2216,7 +2216,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 if (data == null)
                     return Unauthorized();
 
-                var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId, _configuration.GetConnectionString("ConnectionString").ToString());
+                var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId, _configuration.GetConnectionString("ConnectionString").ToString() , TerritoryId);
 
                 if (territoryData != null)
                 {

@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Softronic.ERP.DbCommon;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
@@ -958,7 +959,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString)
+        public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString , string TerritoryId)
         {
             List<TerritoryList> TL = new List<TerritoryList>();
 
@@ -982,9 +983,28 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 TeamAndTerritoryDataReader.Close();
             }
+
+            if (!string.IsNullOrEmpty(TerritoryId))
+            {
+                MoveTerritoryToFirst(TL, TerritoryId);
+            }
             return TL;
         }
+        private void MoveTerritoryToFirst(List<TerritoryList> territories, string id)
+        {
+            // Find the territory with the specified ID
+            var territory = territories.FirstOrDefault(t => t.TerritoryID == id);
 
+            // Check if the territory with the specified ID exists
+            if (territory != null)
+            {
+                // Remove the territory from its current position
+                territories.Remove(territory);
+
+                // Insert the territory at the beginning of the list
+                territories.Insert(0, territory);
+            }
+        }
         public GetSPOByTerritoryId GetSPODetailsByTerritoryId(string territoryId, string connectionString)
         {
             GetSPOByTerritoryId spoData = new GetSPOByTerritoryId();

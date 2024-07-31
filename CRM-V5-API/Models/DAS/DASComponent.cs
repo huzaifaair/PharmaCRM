@@ -313,6 +313,7 @@ namespace CRM_V5_API.Models.DAS
                             das.CustomerDetail = new CustomerDetail
                             {
 
+                                CustomerCode = reader.TryGetValue<string>("CustomerCode"),
                                 CustomerName = reader.TryGetValue<string>("CustomerName"),
                                 Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
                                 City = reader.TryGetValue<string>("CustomerCity"),
@@ -494,7 +495,27 @@ namespace CRM_V5_API.Models.DAS
             }
             return das;
         }
+        public void UpdateQuotations(Quotation quotations, int id)
+        {
+            //var file = FileHelper.SaveImageWeb(quotation.File);
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                using (SqlCommand cmd = new SqlCommand("DD_SP_UpdateQuotation", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
 
+                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
+                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
+                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
+                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("@DASId", id);
+
+                    cmd.ExecuteNonQuery();
+                }
+                con.Close();
+            }
+        }
         public void SaveQuotations(Quotation quotations, int id)
         {
             //var file = FileHelper.SaveImageWeb(quotation.File);
@@ -971,7 +992,7 @@ namespace CRM_V5_API.Models.DAS
                     }
 
                     if (editRequest.Quotations!=null)
-                        SaveQuotations(editRequest.Quotations, DasId);
+                        UpdateQuotations(editRequest.Quotations, DasId);
 
                     cmd.ExecuteNonQuery();
 
