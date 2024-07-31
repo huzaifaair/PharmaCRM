@@ -432,10 +432,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
 
-        [HttpGet("GetTeamDistrictDSMReplica/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamDistrictDSMReplica(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation)
+        [HttpGet("GetTeamDistrictDSMReplica/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamDistrictDSMReplica(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation,int SelectedEmpID)
         {
-            DataTable TeamTerritoryDSM = DistrictManagement.GetTeamDistrictDSMReplica(companyId, teamId, DistrictID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamTerritoryDSM = DistrictManagement.GetTeamDistrictDSMReplica(companyId, teamId, DistrictID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistrictTerritoriesDSMModel> TeamTerritoryDSMsList = new List<DistrictTerritoriesDSMModel>();
             if (TeamTerritoryDSM.Rows.Count > 0)
             {
@@ -507,10 +507,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetTeamDistrictDSM/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamDistrictDSM(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation)
+        [HttpGet("GetTeamDistrictDSM/{companyId}/{teamId}/{DistrictID}/{ApprovalLevel}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamDistrictDSM(string companyId, string teamId, string DistrictID, int ApprovalLevel, string Operation,int SelectedEmpID)
         {
-            DataTable TeamTerritoryDSM = DistrictManagement.GetTeamDistrictDSM(companyId, teamId, DistrictID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamTerritoryDSM = DistrictManagement.GetTeamDistrictDSM(companyId, teamId, DistrictID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistrictTerritoriesDSMModel> TeamTerritoryDSMsList = new List<DistrictTerritoriesDSMModel>();
             if (TeamTerritoryDSM.Rows.Count > 0)
             {
