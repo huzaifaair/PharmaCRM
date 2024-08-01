@@ -8,7 +8,16 @@ GO
 CREATE PROCEDURE DD_SP_DoctorwiseAnalysisReport 
 	@DoctorCode INT,
     @DASCompletionStatus INT, --1 = Running , 2 = completed
-    @DeviationThreshold INT
+    @DeviationThreshold INT,
+    @HonorariumAmount NVARCHAR(MAX) = NULL,
+	@Amount INT = NULL,
+	@TrackingStartDate DATETIME = NULL,
+	@TrackingEndDate DATETIME = NULL,
+	@TeamId INT = NULL,
+	@Region NVARCHAR(MAX) = NULL,
+	@District NVARCHAR(MAX) = NULL,
+	@TerritoryId NVARCHAR(MAX) = NULL,
+	@ProductIds NVARCHAR(MAX) = NULL
 AS
 BEGIN
 
@@ -69,6 +78,23 @@ SELECT
             OR 
             (@DASCompletionStatus = 2 AND GETDATE() >= DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))) --completed
         )
+        AND(
+			@HonorariumAmount IS NULL 
+			OR (
+				@HonorariumAmount = 'Greater Than' AND P.Honorarium > @Amount
+				OR @HonorariumAmount = 'Less Than' AND P.Honorarium < @Amount
+				)
+			)
+        AND (@TrackingStartDate IS NULL OR P.CreatedOn >= @TrackingStartDate)
+        AND (@TrackingEndDate IS NULL OR P.CreatedOn <= @TrackingEndDate)
+        AND (@TeamId IS NULL OR DP.TeamId = @TeamId)
+        AND (@Region IS NULL OR (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) = @Region)
+        AND (@District IS NULL OR (SELECT DistrictId FROM tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) = @District)
+        AND (@TerritoryId IS NULL OR P.TerritoryId = @TerritoryId)
+        AND (
+            @ProductIds IS NULL 
+            OR DP.ProjectId IN (SELECT ProjectId FROM DAS_DD_ProjProduct WHERE ProductId IN (@ProductIds))
+        );
     GROUP BY 
         DP.TeamId,P.TerritoryId,P.DASId, P.MonthlyInstallments, P.Honorarium, DP.TrackingRequest, P.NoofMonths, P.ProjectId, P.CreatedOn,P.CustomerCode,P.CustomerName,P.CustomerSpeciality
 
