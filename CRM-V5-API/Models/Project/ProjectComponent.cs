@@ -479,6 +479,9 @@ namespace CRM_V5_API.Models.Project
 
                     }
                     projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
+
+                    //Comment Code By Areeb Shahid 01-AUG-2024 For Backup Shoaib Code
+
                     //string productId = row["ProductId"] as string;
                     //ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
 

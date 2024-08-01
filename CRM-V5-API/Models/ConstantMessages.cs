@@ -144,4 +144,8 @@
         public static readonly string CREATE_EMAIL_INTIMATION_POLICY_FAILURE = "Failed to create the Email Intimation policy.";
 
     }
+    public class ConstantVar
+    {
+        public static readonly int FileSize = 5242880;
+    }
 }
