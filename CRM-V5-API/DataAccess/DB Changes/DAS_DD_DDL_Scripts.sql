@@ -18,6 +18,18 @@ BEGIN
 END
 GO
 
+--added by : Muhammad Shoaib on 18 March 2024 
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjectStatus')
+BEGIN
+CREATE TABLE DAS_DD_ProjectStatus(
+Id int primary key identity(1,1),
+[Status] varchar(20)
+)
+END
+GO
+
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_Project')
 BEGIN
 CREATE TABLE DAS_DD_Project (
@@ -79,17 +91,6 @@ BEGIN
 END
 
 
---added by : Muhammad Shoaib on 18 March 2024 
-
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjectStatus')
-BEGIN
-CREATE TABLE DAS_DD_ProjectStatus(
-Id int primary key identity(1,1),
-[Status] varchar(20)
-)
-END
-GO
-
 -- added by : S.M.Owais on 21 March 2024
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASProject')
@@ -125,13 +126,11 @@ CREATE TABLE DAS_DD_DASProject (
     ClosedBy INT NULL,
 	UserRole VARCHAR(50) NULL,
 	DsDuration VARCHAR(50) NULL,
-	DASCode VARCHAR(100)
-	
+	DASCode VARCHAR(100),
+	UpdatedOn DATETIME NULL,
+	UpdatedBy VARCHAR(50)	
 );
 END
-
-
-
 
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVendorQuotation')

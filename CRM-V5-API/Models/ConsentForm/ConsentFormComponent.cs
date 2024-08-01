@@ -532,7 +532,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             try
             {
-                var roleData = JsonSerializer.Deserialize<RoleData>(roleJson);
+                var roleData = JsonSerializer.Deserialize<UnderPerformingDASComponent.RoleData>(roleJson);
                 return roleData.Role == role;
             }
             catch (JsonException)

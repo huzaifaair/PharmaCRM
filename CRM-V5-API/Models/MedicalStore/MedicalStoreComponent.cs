@@ -73,7 +73,7 @@ namespace CRM_V5_API.Models.MedicalStore
         }
 
 
-        public List<CustomerDetail> GetCustomerDetailsForApp()
+        public List<CustomerDetail> GetCustomerDetailsForApp(string CustomerCode)
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
@@ -99,10 +99,29 @@ namespace CRM_V5_API.Models.MedicalStore
                     };
                     doctorDetailsList.Add(doctorData);
                 }
-            }          
+            }
+            if (!string.IsNullOrEmpty(CustomerCode))
+            {
+                MoveCustomerToFirst(doctorDetailsList , CustomerCode);
+            }
             return doctorDetailsList;
         }
 
+        private void MoveCustomerToFirst(List<CustomerDetail> doctorDetailsList, string id)
+        {
+            // Find the territory with the specified ID
+            var customer = doctorDetailsList.FirstOrDefault(t => t.CustomerCode == id);
+
+            // Check if the territory with the specified ID exists
+            if (customer != null)
+            {
+                // Remove the territory from its current position
+                doctorDetailsList.Remove(customer);
+
+                // Insert the territory at the beginning of the list
+                doctorDetailsList.Insert(0, customer);
+            }
+        }
 
         public List<CustomerDetail> GetCustomersForApp(decimal latitude, decimal longitude)
         {

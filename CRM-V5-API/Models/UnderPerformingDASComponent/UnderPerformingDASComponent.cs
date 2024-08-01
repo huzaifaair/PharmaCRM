@@ -101,7 +101,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     City = reader.TryGetValue<string>("CustomerCity"),
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
-                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),                                    
+                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
                                     DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
@@ -128,17 +128,23 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Replies = new List<ReplyList>()
                                 };
 
-                                comment.ImageUrl = comment.Attachment;
-
-                                if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                if (attachment == null)
                                 {
-                                    if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
-                                    {
-                                        comment.ImageUrl = comment.ImageUrl.Substring(2);
-                                    }
-                                    comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    comment.ImageUrl = string.Empty;
                                 }
-                                comment.ImageUrl = baseUrl + comment.ImageUrl;
+                                else
+                                {
+                                    comment.ImageUrl = comment.Attachment;
+                                    if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                    {
+                                        if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        {
+                                            comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                        }
+                                        comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    }
+                                    comment.ImageUrl = baseUrl + comment.ImageUrl;
+                                }
 
                                 // Handle nullable AddedOn date
                                 if (reader["AddedOn"] != DBNull.Value)
@@ -241,19 +247,23 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Replies = new List<ReplyList>()
                                 };
 
-                                comment.ImageUrl = comment.Attachment;
-
-                                if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                if (comment.Attachment == null)
                                 {
-                                    if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
-                                    {
-                                        comment.ImageUrl = comment.ImageUrl.Substring(2);
-                                    }
-                                    comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    comment.ImageUrl = string.Empty;
                                 }
-                                comment.ImageUrl = baseUrl + comment.ImageUrl;
-
-
+                                else
+                                {
+                                    comment.ImageUrl = comment.Attachment;
+                                    if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                    {
+                                        if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        {
+                                            comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                        }
+                                        comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    }
+                                    comment.ImageUrl = baseUrl + comment.ImageUrl;
+                                }
 
                                 // Handle nullable AddedOn date
                                 if (reader["AddedOn"] != DBNull.Value)

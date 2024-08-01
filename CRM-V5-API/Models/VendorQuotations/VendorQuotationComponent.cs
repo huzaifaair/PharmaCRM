@@ -74,18 +74,15 @@ namespace CRM_V5_API.Models.VendorQuotations
                 }
                 else if (enType == (int)enUnderApprovalProcess.showAllApproved)
                 {
-                    showAllDasquery = @"SELECT ds.DASId,ds.DASCode,emp.Name AS CreatedBy,ds.CreatedOn,
-                                        trans.DataEntryDateTime,trans.EmpId,trans.EmpRole,ds.Honorarium,ds.TitleofAccount,vn.Vendorname,vn.Amount,vn.LastSavedBy,vn.LastSavedOn
-                                        FROM  DAS_DD_DASProject ds
-                                        LEFT JOIN DAS_DD_DASVendorQuotation vn ON ds.DASId = vn.DASId
-                                        LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId
-                                        LEFT JOIN vEmployeeAll emp ON ds.CreatedBy = emp.EmpId
-                                        LEFT JOIN DAS_DD_TransactionLogTAB trans ON ds.DASId = trans.Code
-                                        WHERE ds.ProjectStatusId != 1";
+                    showAllDasquery = "DD_SP_showAllApproved";
                 }
 
                 using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
                 {
+                    if (enType == (int)enUnderApprovalProcess.showAllApproved)
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                    }
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -102,7 +99,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                                 quotationData.DASCreatedOnFormatted = DateHelper.FormatDate(quotationData.DASCreatedOn);
                             }
                             else
-                            {                                
+                            {
                                 quotationData.DASCreatedOnFormatted = "-";
                             }
 
@@ -112,7 +109,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                                 quotationData.FinalApprovalOnFormatted = DateHelper.FormatDate(quotationData.FinalApprovalOn);
                             }
                             else
-                            {                                
+                            {
                                 quotationData.FinalApprovalOnFormatted = "-";
                             }
 
@@ -152,7 +149,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                 DeleteVendorQuotationByDasId(vendorData[0].DasId);
 
                 foreach (var item in vendorData)
-                {                   
+                {
                     var file = FileHelper.SaveImageWeb(item.Attacthments);
 
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -275,7 +272,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                     vendor.DasId = reader.TryGetValue<int>("DASId");
 
                     vendor.fileUrl = vendor.Attacthments;
-                    
+
                     if (!string.IsNullOrEmpty(vendor.fileUrl))
                     {
                         if (vendor.fileUrl.Length > 2 && vendor.fileUrl[1] == ':')
@@ -339,21 +336,19 @@ namespace CRM_V5_API.Models.VendorQuotations
             return vendorQuotations;
         }
 
-
-
-
-
-        public VendorQuotation UpdateAccountTile(int? Id, string AccountTitle)
+        public VendorQuotation UpdateAccountTile(int? Id, string AccountTitle, string updatedBy)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             VendorQuotation vendor = new VendorQuotation();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "UPDATE DAS_DD_DASProject SET TitleofAccount =@TitleofAccount WHERE DASId = @DASId ";
+                string query = "UPDATE DAS_DD_DASProject SET TitleofAccount = @TitleofAccount, UpdatedBy = @UpdatedBy, UpdatedOn= @UpdatedOn  WHERE DASId = @DASId";
 
                 con.Open();
                 SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@TitleofAccount", AccountTitle);
+                cmd.Parameters.AddWithValue("@UpdatedBy", updatedBy);
+                cmd.Parameters.AddWithValue("@UpdatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@DASId", Id);
 
                 int rowsAffected = cmd.ExecuteNonQuery();
@@ -404,9 +399,12 @@ namespace CRM_V5_API.Models.VendorQuotations
         public string FinalApprovalOnFormatted { get; set; }
         public string QuotationLastModifiedOnFormatted { get; set; }
     }
-    public class UpdateChequeRequestModel{
+    public class UpdateChequeRequestModel
+    {
         public int Id { get; set; }
         public string AccountTitle { get; set; }
+        public string UpdatedBy { get; set; }
+        public string UpdatedOn { get; set; }
     }
 
 }

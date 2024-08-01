@@ -22,6 +22,8 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using CRM_V5_API.NotificationService;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -128,7 +130,7 @@ namespace CRM_V5_API.Models.DAS
                     dasId = Convert.ToInt32(dasIdParam.Value);
                 }
 
-                if (request.Quotations.Count > 0)
+                if (request.Quotations != null)
                     SaveQuotations(request.Quotations, dasId);
 
                 ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
@@ -259,7 +261,7 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, int projectStatus)
+        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, string projectStatus , string UserRole)
         {
             List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
             VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
@@ -291,6 +293,10 @@ namespace CRM_V5_API.Models.DAS
                     {
                         cmd.Parameters.AddWithValue("@TeamId", teamId);
                     }
+                    else if (status == enDASStatus.Approved)
+                    {
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", projectStatus);
+                    }
                     cmd.CommandType = CommandType.StoredProcedure;
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -307,6 +313,7 @@ namespace CRM_V5_API.Models.DAS
                             das.CustomerDetail = new CustomerDetail
                             {
 
+                                CustomerCode = reader.TryGetValue<string>("CustomerCode"),
                                 CustomerName = reader.TryGetValue<string>("CustomerName"),
                                 Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
                                 City = reader.TryGetValue<string>("CustomerCity"),
@@ -488,29 +495,46 @@ namespace CRM_V5_API.Models.DAS
             }
             return das;
         }
-
-        public void SaveQuotations(List<Quotation> quotations, int id)
+        public void UpdateQuotations(Quotation quotations, int id)
         {
-            foreach (Quotation quotation in quotations)
+            //var file = FileHelper.SaveImageWeb(quotation.File);
+            using (SqlConnection con = new SqlConnection(connectionString))
             {
-                //var file = FileHelper.SaveImageWeb(quotation.File);
-                using (SqlConnection con = new SqlConnection(connectionString))
+                con.Open();
+                using (SqlCommand cmd = new SqlCommand("DD_SP_UpdateQuotation", con))
                 {
-                    con.Open();
-                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
-                        cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
-                        cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
-                        cmd.Parameters.AddWithValue("@FilePath", quotation.File);
-                        cmd.Parameters.AddWithValue("@DASId", id);
+                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
+                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
+                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
+                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("@DASId", id);
 
-                        cmd.ExecuteNonQuery();
-                    }
-                    con.Close();
+                    cmd.ExecuteNonQuery();
                 }
+                con.Close();
+            }
+        }
+        public void SaveQuotations(Quotation quotations, int id)
+        {
+            //var file = FileHelper.SaveImageWeb(quotation.File);
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
+                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
+                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
+                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("@DASId", id);
+
+                    cmd.ExecuteNonQuery();
+                }
+                con.Close();
             }
         }
 
@@ -671,7 +695,6 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
-
             return dasList;
         }
         public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
@@ -865,7 +888,7 @@ namespace CRM_V5_API.Models.DAS
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<ProductSales> productList = new List<ProductSales>();
-            ProductSales prod = new ProductSales();
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -876,25 +899,28 @@ namespace CRM_V5_API.Models.DAS
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@productId", ProductId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                     {
-                        while (reader.Read())
+                        DataTable dataTable = new DataTable();
+                        adapter.Fill(dataTable);
+
+                        foreach (DataRow row in dataTable.Rows)
                         {
-                            ProductSales productData = new ProductSales();
-                            productData.Units = reader.TryGetValue<decimal>("Units");
-                            productData.Rate = reader.TryGetValue<decimal>("Rate");
-                            productData.Months = reader.TryGetValue<int>("Month");
-                            productData.Year = reader.TryGetValue<int>("Year");
-                            productData.ProductId = ProductId;
+                            ProductSales productData = new ProductSales
+                            {
+                                Units = row.Field<decimal>("Units"),
+                                Rate = row.Field<decimal>("Rate"),
+                                Months = row.Field<int>("Month"),
+                                Year = row.Field<int>("Year"),
+                                ProductId = ProductId
+                            };
                             productList.Add(productData);
                         }
                     }
-
                 }
             }
+
             return productList;
-
-
         }
 
         public List<string> GetBankNames()
@@ -965,12 +991,10 @@ namespace CRM_V5_API.Models.DAS
                         }
                     }
 
-                    if (editRequest.Quotations.Count() > 0)
-                        SaveQuotations(editRequest.Quotations, DasId);
-
+                    if (editRequest.Quotations!=null)
+                        UpdateQuotations(editRequest.Quotations, DasId);
 
                     cmd.ExecuteNonQuery();
-
 
                     transaction.Commit();
                     editRequest.DasId = DasId;
@@ -985,18 +1009,20 @@ namespace CRM_V5_API.Models.DAS
         }
 
 
-        public bool AcceptRejectDAS(int DasId, int status)
+        public bool AcceptRejectDAS(int DasId, int status , int EmpId , string userRole)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string updateQuery = "UPDATE DAS_DD_DASProject SET ProjectStatusId = @ProjectStatusId WHERE DASId =@DASId";
+            string updateQuery = "ApprovedOrReject_DAS_SP_ForMobile";
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(updateQuery, con);
-
+                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.Clear();
                 cmd.Parameters.AddWithValue("@ProjectStatusId", status);
                 cmd.Parameters.AddWithValue("@DASId", DasId);
+                cmd.Parameters.AddWithValue("@EmpId", EmpId);
+                cmd.Parameters.AddWithValue("@EmpRole", userRole);
 
                 con.Open();
                 int rowsAffected = cmd.ExecuteNonQuery();
@@ -1069,7 +1095,7 @@ namespace CRM_V5_API.Models.DAS
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
-        public List<Quotation> Quotations { get; set; }
+        public Quotation Quotations { get; set; }
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
         public int DasId { get; set; }
@@ -1286,7 +1312,7 @@ namespace CRM_V5_API.Models.DAS
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
-        public List<Quotation> Quotations { get; set; }
+        public Quotation Quotations { get; set; }
 
     }
     public class Get_ProjectIds

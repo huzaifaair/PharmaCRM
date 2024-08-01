@@ -579,8 +579,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 return BadRequest("No data received.");
             }
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -706,8 +706,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             string Message = "";
 
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            UserRole = "", EntUserEmpName = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             //Compcode = Utilities.GetCompanyName(clientIP);
             Compcode = Utilities.GetCompanyId(clientIP);

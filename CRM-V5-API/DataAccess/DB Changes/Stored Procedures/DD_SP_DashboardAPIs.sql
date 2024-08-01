@@ -9,30 +9,53 @@ CREATE PROCEDURE [dbo].[DD_SP_DashboardAPIs]
     @Status INT
 AS
 BEGIN
+
     BEGIN TRY        
         BEGIN
-             SELECT 'PendingDAS' AS DashboardType,
+		--For Pending Project
+		WITH ProjectData AS (
+				 SELECT 
+				P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID, cp.ProductId AS CP_ID, cp.ProductName AS CP_NAME, cp.Units AS CP_Units, 
+				tr.TerritoryName, P.SPO_Name, P.RequestCreatedOn, P.CustomerName, P.CustomerSpeciality, P.CustomerCity, 
+				SS_Product_Setup.Product, Pr.Units AS Pr_Units, Pr.Value, st.Name,
+				ROW_NUMBER() OVER (PARTITION BY P.ProjectId ORDER BY SS_Product_Setup.FiscalYearToDate DESC) AS row_num
+				FROM DAS_DD_Project AS P
+				LEFT JOIN DAS_DD_ProjProduct Pr ON P.ProjectId = Pr.ProjectId
+				LEFT JOIN DAS_DD_ProjTeams Prt ON P.ProjectId = Prt.FK_DAS_DD_ProjectId
+				LEFT JOIN DAS_DD_CompetitorProduct cp ON cp.ProductId = Pr.ProductId AND cp.ProjectId = Pr.ProjectId
+				LEFT JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
+				LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
+				LEFT JOIN SS_Team St ON t.FK_TeamId = St.TeamId
+				WHERE P.ProjectStatusId = @Status
+				AND SS_Product_Setup.FiscalYearToDate = (
+					SELECT MAX(FiscalYearToDate) 
+					FROM SS_Product_Setup 
+					WHERE SS_Product_Setup.ProductID = Pr.ProductId
+					)
+				)
+		SELECT 'PendingProject' AS DashboardType,
 			COUNT(*) AS Count
-		FROM DAS_DD_DASProject
-		WHERE ProjectStatusId = @Status
+		FROM ProjectData
+		WHERE row_num = 1
 
 		UNION ALL
 
-		SELECT 'PendingProject' AS DashboardType,
-			COUNT(*) AS Count
-		FROM DAS_DD_Project
-		WHERE ProjectStatusId = @Status
+        SELECT 'PendingDAS' AS DashboardType,
+		COUNT(*) AS Count
+		FROM DAS_DD_DASProject AS d
+		INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
+		INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+		INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
+		INNER JOIN DAS_DD_DASVendorQuotation v on d.DASId = v.DASId
+		WHERE d.ProjectStatusId = @status
 
 		UNION ALL
 
 		SELECT 'PendingConsent' AS DashboardType,
 			COUNT(DISTINCT das.DASId) AS Count
 		FROM DAS_DD_DASProject das
-		INNER JOIN SS_Team t ON das.TeamId = t.TeamId
-		INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-		INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code AND trans.Status = 3 AND trans.FormId = 2
-		INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
-		WHERE das.ProjectStatusId = 3 
+		WHERE das.ProjectStatusId = 3
 		AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId)
 
 		UNION ALL
@@ -40,15 +63,16 @@ BEGIN
 		SELECT 'PendingPOR' AS DashboardType,
 			 COUNT(DISTINCT das.DASId) AS Count
 		FROM DAS_DD_DASProject das
-		INNER JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
-		INNER JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
-		INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-		INNER JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-		INNER JOIN DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-		INNER JOIN SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-		INNER JOIN SS_Brick br ON ret.BrickID = br.BrickID 
-		INNER JOIN DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
-		WHERE das.ProjectStatusId = 3           
+		LEFT JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
+		LEFT JOIN SS_Team tm ON das.TeamId = tm.TeamId
+		LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
+		LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId
+		LEFT JOIN DAS_DD_ProjMedical PM ON p.ProjectId = PM.ProjectId
+		LEFT JOIN SS_Retailer R ON R.RetailerID = PM.MedicalStoreId
+		LEFT JOIN SS_Brick B ON B.BrickID = R.BrickID
+		WHERE das.ProjectStatusId = 3 
+		AND das.NoofMonths = 1 
+		AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.DASId)
 
 		UNION ALL
 

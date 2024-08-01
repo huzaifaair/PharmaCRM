@@ -60,13 +60,13 @@ namespace CRM_V5_API.Controllers.Project
                         if (createProject.Teams.Count > 0)
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
-                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId) , TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
                         else
                         {
                             templateKey = enNotificationLabel.NewProjectRequest;
-                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
 
@@ -158,16 +158,18 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestAtMyEnd()
+        public async Task<IActionResult> PendingRequestAtMyEnd()
         {
+            LogHelper.Info("In PendingRequestAtMyEnd ");
             ProjectComponent PC = new ProjectComponent(_configuration);
             var data = _tokenService.GetUserData();
 
             if (data != null)
             {
                 var role = data.UserRole;
-                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);
-                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId);
+                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);               
+                var pendingProjects = await PC.GetPendingProjectAtMyEnd(projectStatusId);
+                LogHelper.Info("Successfully execute Pending Request At My End : ");
                 if (pendingProjects != null)
                 {
                     return Ok(new
@@ -280,9 +282,10 @@ namespace CRM_V5_API.Controllers.Project
                     ROLE_NAME = userRole.ToUpper(),
                     TEAM = projectData.TeamName,
                     TERRITORY = projectData.TerritoryName,
-                    DOCTOR = projectData.CustomerName
+                    DOCTOR = projectData.CustomerName,
+                    PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId)
                 };
-                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId };
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId ,  };
 
                 projectStatus = ProjectComponent.ApprovedStatusByRole(userRole);
                 ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);

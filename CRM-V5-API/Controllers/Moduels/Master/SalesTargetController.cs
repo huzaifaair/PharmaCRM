@@ -235,8 +235,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        [HttpPost("ImportExcel")]
-        public async Task<string>  ImportExcel()
+       // [HttpPost("ImportExcel")]
+        [HttpPost("ImportExcel/{teamId}/{SelectedFY}")]
+        public async Task<string>  ImportExcel(string teamId, string SelectedFY)
         {
             try
             {
@@ -251,8 +252,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-                EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
                 Utilities Utilities = new Utilities(_configuration);
                 Compcode = Utilities.GetCompanyId(clientIP);
                 string Prefix = Utilities.GetPrefix(clientIP);
@@ -389,6 +391,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 {
                     if (dtProfileBasic.Columns.Count == 25) // Check Excel Sheet Exist in General Setups
                     {
+                        DataRow row = dtProfileBasic.Rows[0];
+                        string FromFY = row["FiscalYearFromDate"].ToString();
+                        string namedColumnValue = row["TeamId"].ToString();
+
+                        if(Convert.ToDateTime(FromFY).Year.ToString() != SelectedFY.Substring(0, 4))
+                            return "Cannot proceed! Excel Sheet does not contain data for selected Fiscal Year";
+
+                        if (namedColumnValue!= teamId)
+                            return "Cannot proceed! Excel Sheet does not contain data for selected Team";
 
                         int insertedcount = 0;
                         CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic,EntUser, "salestargetsupload", EntUserEmpID ,EntUserEmpName ,EntUserCode,EntTerm,EntTermIP    , _configuration.GetConnectionString("ConnectionString").ToString());
