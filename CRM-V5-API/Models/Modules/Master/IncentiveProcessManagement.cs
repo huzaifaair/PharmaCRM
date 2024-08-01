@@ -244,6 +244,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcess";
+                GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {
                         new SqlParameter("@compCode", companyid),

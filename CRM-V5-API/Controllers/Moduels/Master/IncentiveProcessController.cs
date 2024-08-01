@@ -363,27 +363,29 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataTable tableGraph = incentiveProcessData.Tables[0];
                 DataTable tableCount = incentiveProcessData.Tables[1];
                 DataTable tableEmployee = incentiveProcessData.Tables[2];
-
-                foreach (DataRow row in tableGraph.Rows)
+                if (tableGraph.Rows.Count > 0)
                 {
-                    var item = new IncentiveProcessMonthDataForGraph
+                    foreach (DataRow row in tableGraph.Rows)
                     {
-                        ID = 0,
-                        TeamID = row["TeamID"].ToString(),
-                        TeamName = row["TeamName"].ToString(),
-                        Role = row["Role"].ToString(),
-                    };
-
-                    // Populate dynamic columns
-                    foreach (DataColumn column in tableGraph.Columns)
-                    {
-                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "Role")
+                        var item = new IncentiveProcessMonthDataForGraph
                         {
-                            item.DynamicColumns[column.ColumnName] = row[column.ColumnName];
-                        }
-                    }
+                            ID = 0,
+                            TeamID = row["TeamID"].ToString(),
+                            TeamName = row["TeamName"].ToString(),
+                            Role = row["Role"].ToString(),
+                        };
 
-                    incentiveProcessMonthList.Add(item);
+                        // Populate dynamic columns
+                        foreach (DataColumn column in tableGraph.Columns)
+                        {
+                            if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "Role")
+                            {
+                                item.DynamicColumns[column.ColumnName] = row[column.ColumnName];
+                            }
+                        }
+
+                        incentiveProcessMonthList.Add(item);
+                    }
                 }
 
                 if (tableCount.Rows.Count > 0)
@@ -487,7 +489,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 EntTerm = Utilities.GetTerminalId(HttpContext);
                 EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
+
                 DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
+                
+                
+                //DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
+                
                 byte[] fileBytes = null;
 
                 if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
