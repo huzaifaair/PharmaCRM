@@ -25,7 +25,9 @@ AS
 
 		Select ProjectId , CityId , Brick , MedicalStoreId , SalesShare  from DAS_DD_ProjMedical
 
-		Select ProjectId ,  ProductId , SalesLastSixMonthsValue , Units as ExpectedSalesUnits , Value as ExpectedSalesValue From DAS_DD_ProjProduct
+		Select ProjectId ,  ddProd.ProductId , prod.Product , SalesLastSixMonthsValue , Units as ExpectedSalesUnits , Value as ExpectedSalesValue From DAS_DD_ProjProduct as ddProd
+		LEFT OUTER JOIN SS_Product_Setup prod ON ddProd.ProductId = prod.ProductID
+		Where prod.FiscalYearToDate = (Select MAX(FiscalYearToDate) From SS_Product_Setup Where ProductId = ddProd.ProductId)
 
 		Select ProductId , ProductName as Name, Units , projectId  From DAS_DD_CompetitorProduct
 		Where ProductId <> ''
