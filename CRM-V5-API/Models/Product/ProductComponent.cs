@@ -217,8 +217,8 @@ namespace CRM_V5_API.Models.Product
 
         public async Task<Product> GetUnitsAndRateAsync(string ProductId)
         {
-            List<Product> productList = new List<Product>();
-            Product prod = new Product();
+            List<ProductUnitAsync> productList = new List<ProductUnitAsync>();
+            ProductUnitAsync prod = new ProductUnitAsync();
             try
             {
                 if (productDataTable == null || productDataTable.Rows.Count == 0)
@@ -252,10 +252,10 @@ namespace CRM_V5_API.Models.Product
 
                 var query = productDataTable.AsEnumerable()
                     .Where(row => row.Field<string>("3S ProductID") == ProductId)
-                    .Select(row => new Product
+                    .Select(row => new ProductUnitAsync
                     {
-                        Units = row.Field<decimal>("Units"),
-                        Rate = row.Field<decimal>("Rate"),
+                        Units = Convert.ToInt32(row.Field<decimal>("Units")),
+                        Rate = Convert.ToInt32(row.Field<decimal>("Rate")),
                         Months = row.Field<int>("Month"),
                         Year = row.Field<int>("Year"),
                         ProductId = row.Field<string>("ProductID"),
@@ -272,8 +272,8 @@ namespace CRM_V5_API.Models.Product
                     prod.ProductName = productList[0].ProductName;
                     prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
                     prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
-                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 0);
-                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 0);
+                    prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
+                    prod.LastSixMnthAvgRate = productList.Sum(i => i.Rate) / 6;
                 }
             }
             catch (Exception ex)
@@ -466,6 +466,20 @@ namespace CRM_V5_API.Models.Product
         public decimal? LastMnthRate { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
         public decimal? LastMnthUnit { get; set; }
+    }
+
+    public class ProductUnitAsync
+    {
+        public string ProductId { get; set; }
+        public string ProductName { get; set; }
+        public int Units { get; set; }
+        public int Rate { get; set; }
+        public int Months { get; set; }
+        public int Year { get; set; }
+        public int? LastSixMnthAvgRate { get; set; }
+        public int? LastMnthRate { get; set; }
+        public int? LastSixMnthAvgUnit { get; set; }
+        public int? LastMnthUnit { get; set; }
     }
     public class FellowApprover
     {
