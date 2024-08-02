@@ -429,12 +429,14 @@ namespace CRM_V5_API.Models.Project
                     foreach (var Productitem in pendingProjectsDataSet.Tables[2].Select($"ProjectId = {ProjectId}"))
                     {
                         string ProductId = Productitem.SafeGetValue<string>("ProductId");
+                        string Product = Productitem.SafeGetValue<string>("Product");
                         decimal SalesLastSixMonthsValue = Productitem.SafeGetValue<decimal>("SalesLastSixMonthsValue");
                         int ExpectedSalesUnits = Productitem.SafeGetValue<int>("ExpectedSalesUnits");
                         decimal ExpectedSalesValue = decimal.Round(Productitem.SafeGetValue<decimal>("ExpectedSalesValue") , 0);
                         projectDetails.Products.Add(new ProjProductPendingMyEnd()
                         {
                             ProjectId = ProjectId,
+                            Product = Product,
                             ProductId = ProductId,
                             ExpectedSalesUnits = ExpectedSalesUnits,
                             ExpectedSalesValue = ExpectedSalesValue,
@@ -1742,6 +1744,7 @@ namespace CRM_V5_API.Models.Project
     {
         public string ProductId { get; set; }
         public int ProjectId { get; set; }
+        public string Product { get; set; }
         public decimal SalesLastSixMonthsValue { get; set; } = 0;
         public int ExpectedSalesUnits { get; set; }
         public decimal ExpectedSalesValue { get; set; }
