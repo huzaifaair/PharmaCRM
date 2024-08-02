@@ -15,6 +15,7 @@ CREATE PROCEDURE DD_SP_InsertProjectForWeb
     @ProjectDuration INT,
     @ProjectStatusId INT,
     @CreatedBy VARCHAR(50),
+    @CreatedOn DATETIME = NULL,
     @LastClosingMonth DATETIME = NULL,
     @TrackingRequest VARCHAR(50) = NULL,
     @RequestCreatedOn DATETIME,
@@ -26,8 +27,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, CustomerCity, ProjectDuration, ProjectStatusId, CreatedBy, LastClosingMonth, TrackingRequest, RequestCreatedOn, TeamId, TeamName,UserRole)
-    VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @City, @ProjectDuration, @ProjectStatusId, @CreatedBy, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName,@UserRole);
+    INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerCode, CustomerName, CustomerSpeciality, CustomerCity, ProjectDuration, ProjectStatusId, CreatedBy,CreatedOn, LastClosingMonth, TrackingRequest, RequestCreatedOn, TeamId, TeamName,UserRole)
+    VALUES (@TerritoryId, @SPO_Name, @DoctorCode, @Name, @Speciality, @City, @ProjectDuration, @ProjectStatusId, @CreatedBy,@CreatedOn, @LastClosingMonth, @TrackingRequest, @RequestCreatedOn, @TeamId, @TeamName,@UserRole);
 
     SET @ProjectId = SCOPE_IDENTITY(); -- Assign the newly inserted ProjectId to the output parameter
 END;

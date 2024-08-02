@@ -766,6 +766,9 @@ namespace CRM_V5_API.Models.Reports
                                 model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
                                 model.CreatedBy = reader["CreatedBy"].ToString();
                                 model.CreatedByRole = reader["CreatedByRole"].ToString();
+                                model.CreatedOnMonth = reader["CreatedOnMonth"].ToString();
+                                model.CreatedOnMonthShortName = reader["CreatedOnMonthShortName"].ToString();
+                                model.CreatedOnYear = reader["CreatedOnYear"].ToString();
                                 model.Team = reader["Team"].ToString();
                                 model.Region = reader["Region"].ToString();
                                 model.District = reader["District"].ToString();
@@ -792,7 +795,22 @@ namespace CRM_V5_API.Models.Reports
                     }
                 }
                 DAS.Summary = Summary;
+                var validStartDates = Summary
+                    .Select(x => x.DasDurationStart)
+                    .Where(start => DateTime.TryParse(start, out _))
+                    .Select(start => DateTime.Parse(start));
+
+                var validEndDates = Summary
+                    .Select(x => x.DasDurationEnd)
+                    .Where(end => DateTime.TryParse(end, out _))
+                    .Select(end => DateTime.Parse(end));
+
+                DateTime minDasDurationStart = validStartDates.DefaultIfEmpty(DateTime.MaxValue).Min();
+                DateTime maxDasDurationEnd = validEndDates.DefaultIfEmpty(DateTime.MinValue).Max();
                 DAS.DeviationThreshold = deviationThreshold;
+
+                DAS.ReturnPerRupeeReport = await getCYvsLY();
+                DAS.TotalSaleReport = await getTotalVsDasSales(minDasDurationStart, maxDasDurationEnd);
                 DAS.TopTenProducts = await getTop10Products(deviationThreshold);
                 DAS.LeastPerformingCompletedDAS = await getDASSummary(deviationThreshold, enDASStatus_Reports.Completed, reportRequest);
                 DAS.TopPerformingRunningDAS = await getDASSummary(deviationThreshold, enDASStatus_Reports.Running,reportRequest);
@@ -817,6 +835,109 @@ namespace CRM_V5_API.Models.Reports
             }
             return DAS;
         }
+        public async Task<TotalSale> getTotalVsDasSales(DateTime minDasDurationStart, DateTime maxDasDurationEnd)
+        {
+            try
+            {
+                TotalSale summary = new TotalSale
+                {
+                    TotalSales = new List<int>(),
+                    DASSales = new List<int>(),
+                    Month = new List<string>()
+                };
+
+                List<TotalSaleIndividual> consolidatedSales = new List<TotalSaleIndividual>();
+                string _sp = "DD_SP_ConsolidatedTotalVSdasSales";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@TrackingStarted", minDasDurationStart);
+                        cmd.Parameters.AddWithValue("@TrackingEnd", maxDasDurationEnd);
+                       
+                        con.Open();
+
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                TotalSaleIndividual model = new TotalSaleIndividual();
+                                model.TotalSales = (int)reader["TeamTotalSales"];
+                                model.DASSales = (int)reader["DASTotalSales"];
+                                model.Month = (string)reader["SalesMonth"];
+
+                                consolidatedSales.Add(model);
+                            }
+                        }
+                    }
+                }
+
+                // Populate summary with aggregated data
+                summary.TotalSales = consolidatedSales.Select(s => s.TotalSales).ToList();
+                summary.DASSales = consolidatedSales.Select(s => s.DASSales).ToList();
+                summary.Month = consolidatedSales.Select(s => s.Month).ToList();
+
+                return summary;
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports: getMedical in Reports Component" + ex.Message);
+                return null;
+            }
+        }
+
+        public async Task<ReturnPerRupee> getCYvsLY()
+        {
+            try
+            {
+                ReturnPerRupee summary = new ReturnPerRupee
+                {
+                    CY = new List<int>(),
+                    LY = new List<int>(),
+                    Month = new List<string>()
+                };
+                List<ReturnPerRupeeIndividual> consolidatedResponse = new List<ReturnPerRupeeIndividual>();
+                string _sp = "DD_SP_ConsolidatedCYvsLY";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        con.Open();
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                ReturnPerRupeeIndividual model = new ReturnPerRupeeIndividual();
+                                model.CY = (int)reader["CY"];
+                                model.LY = (int)reader["LY"];
+                                model.Month = (string)reader["Month"];
+
+                                consolidatedResponse.Add(model);
+                            }
+                        }
+                    }
+                }
+                // Populate summary with aggregated data
+                summary.CY = consolidatedResponse.Select(r => r.CY).ToList();
+                summary.LY = consolidatedResponse.Select(r => r.LY).ToList();
+                summary.Month = consolidatedResponse.Select(r => r.Month).ToList();
+
+                return summary;
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong at IndividualDASReports: getCYvsLY in Reports Component" + ex.Message);
+                return null;
+            }
+        }
+
 
         public async Task<ProductSummaryResponse> getTop10Products(int daviationThreshould)
         {
@@ -1243,6 +1364,8 @@ namespace CRM_V5_API.Models.Reports
                             model.DoctorID = reader["CustomerCode"].ToString();
                             model.DoctorName = reader["CustomerName"].ToString();
                             model.Speciality = reader["CustomerSpeciality"].ToString();
+                            model.Class = reader["CustomerClass"].ToString();
+                            model.EnlistedDate = reader["CustomerEnlistedDate"] != DBNull.Value ? ((DateTimeOffset)reader["CustomerEnlistedDate"]).DateTime : (DateTime?)null;
                             model.LastDASCompletion = reader["DasDurationEndDate"].ToString();
                             model.LastDASType = (bool)reader["IsSingleTeam"] == true ? "Single Team" : "Multiple Team";
                             model.LastDASTeam = reader["TeamName"].ToString();
@@ -1645,13 +1768,29 @@ namespace CRM_V5_API.Models.Reports
         }
         public class ReturnPerRupee
         {
-            public int CY { get; set; } = 0;
-            public int LY { get; set; } = 0;
+            public List<int> CY { get; set; } 
+            public List<int> LY { get; set; } 
+            public List<string> Month { get; set; } 
+        }
+
+        public class ReturnPerRupeeIndividual
+        {
+            public int CY { get; set; }
+            public int LY { get; set; }
+            public string Month { get; set; }
         }
         public class TotalSale
         {
-            public int TotalSales { get; set; } = 0;
-            public int DASSales { get; set; } = 0;
+            public List<int> TotalSales { get; set; }
+            public List<int> DASSales { get; set; }
+            public List<string> Month { get; set; } 
+        }
+
+        public class TotalSaleIndividual
+        {
+            public int TotalSales { get; set; }
+            public int DASSales { get; set; }
+            public string Month { get; set; }
         }
         public class DASPerformanceSummary 
         {
@@ -1680,6 +1819,9 @@ namespace CRM_V5_API.Models.Reports
             public int ProjectId { get; set; }
             public string CreatedBy { get; set; }
             public string CreatedByRole { get; set; }
+            public string CreatedOnMonth { get; set; }
+            public string CreatedOnMonthShortName { get; set; }
+            public string CreatedOnYear { get; set; }
             public string Team { get; set; }
             public string Region { get; set; }
             public string District { get; set; }
@@ -1764,7 +1906,7 @@ namespace CRM_V5_API.Models.Reports
             public string Class { get; set; } = string.Empty;
             public DateTime? DateStart { get; set; }//date range
             public DateTime? DateEnd { get; set; } //date range
-            public DateTime EnlistedDate { get; set; }
+            public DateTime? EnlistedDate { get; set; }
             public string LastDAS { get; set; } = string.Empty;
             public string LastDASCompletion { get; set; } = string.Empty;
             public string LastDASType { get; set; } = string.Empty;
