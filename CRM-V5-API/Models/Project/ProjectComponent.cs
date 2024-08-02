@@ -1393,9 +1393,10 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@Name", project.CustomerDetail.Name);
                 cmd.Parameters.AddWithValue("@Speciality", project.CustomerDetail.Speciality);
                 cmd.Parameters.AddWithValue("@City", project.CustomerDetail.City);
-                cmd.Parameters.AddWithValue("@ProjectDuration", DBNull.Value);
+                cmd.Parameters.AddWithValue("@ProjectDuration", project.AcademicServices.DasDuration);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatusId);
                 cmd.Parameters.AddWithValue("@CreatedBy", CreatedBy);
+                cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
                 cmd.Parameters.AddWithValue("@LastClosingMonth", DBNull.Value);
                 cmd.Parameters.AddWithValue("@TrackingRequest", trackingDate.ToString());
                 cmd.Parameters.AddWithValue("@TeamId", project.TeamId);
