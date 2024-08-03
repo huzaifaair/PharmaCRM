@@ -272,6 +272,77 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
         }
+        [HttpPost("TransactionNoLookupSearch")]
+        public async Task<ActionResult<List<object>>> TransactionNoLookupSearch([FromBody] object value, string FiscalYearCode)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                dynamic serializeObject = JsonConvert.DeserializeObject<LookupSearchModel>(value.ToString());
+
+                //string CompanyID = serializeObject.CompanyID.ToString();
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                string ColumnsToHide = "";
+
+                string WhereClause = " 1=1 ";
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetTransactionNoLookupIncentiveProcess(" + LoginCompanyId + ",'" + FiscalYearCode + "')"
+                             , ColumnsToHide
+                             , "ID", "IncentiveMonth", "LastSavedon", "LastSavedBy", "Finalized,FinalizedUserEmpName,FinalizeddateTime"
+                             , "Compcode"
+                            );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+        [HttpPost("TransactionNoLookup")]
+        public async Task<ActionResult<List<object>>> TransactionNoLookup([FromBody] object value, string FiscalYearCode)
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                dynamic serializeObject = JsonConvert.DeserializeObject<dynamic>(value.ToString());
+
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetLookupQuery("1=1", "PharmaCRM_fn_GetTransactionNoLookupIncentiveProcess(" + LoginCompanyId + ",'" + FiscalYearCode + "')"
+                          , "ID", "IncentiveMonth", "LastSavedon", "LastSavedBy", "Finalized,FinalizedUserEmpName,FinalizeddateTime"
+                          , "Compcode"
+                          );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
+
+
+
         [HttpPost("SaveIncentiveDisbursementData")]
         public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID,string selectedPayrollMonth)
 
