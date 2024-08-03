@@ -244,7 +244,6 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcess";
-                GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {
                         new SqlParameter("@compCode", companyid),
@@ -270,6 +269,65 @@ namespace CRM_V5_API.Models.Modules.Master
             }
 
 
+        }
+
+
+        public static bool FinalizedIncentiveProcess(string compCode, string IncentiveMonthValue, bool Processed, int ID, string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcessFinalized";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                    new SqlParameter("@Compcode", compCode),
+                    new SqlParameter("@MonthYear", IncentiveMonthValue),
+                    new SqlParameter("@Processed", Processed),
+                    new SqlParameter("@ID", ID),
+                    new SqlParameter("@EntUser", EntUser),
+                    new SqlParameter("@EntUserEmpID", EntUserEmpID),
+                    new SqlParameter("@EntUserEmpName", EntUserEmpName),
+                    new SqlParameter("@EntTerm", EntTerm),
+                    new SqlParameter("@EntTermIP", EntTermIP),
+
+                    new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
         }
 
 
@@ -548,7 +606,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? LastMonthProcessed { get; set; }
             public string? ProcessedBy { get; set; }
             public bool Processed { get; set; }
-        }
+            public int ID { get; set; }
+    }
         public class IncentiveProcessMonthDataForGraph
         {
             public int ID { get; set; }
@@ -557,7 +616,8 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Role { get; set; }
             public Dictionary<string, object> DynamicColumns { get; set; }
 
-            public IncentiveProcessMonthDataForGraph()
+
+        public IncentiveProcessMonthDataForGraph()
             {
                 DynamicColumns = new Dictionary<string, object>();
             }
@@ -608,12 +668,17 @@ namespace CRM_V5_API.Models.Modules.Master
 
         }
         public class IncentiveReportData
-    {
-        public string compCode { get; set; }
-        public string MonthYear { get; set; }
-        public string FiscalYearCode { get; set; }
-        public int Quarter { get; set; }
-    }
+        {
+            public string compCode { get; set; }
+            public string MonthYear { get; set; }
+            public string FiscalYearCode { get; set; }
+            public int Quarter { get; set; }
+        }
+
+        public class IncentiveProcessRequest
+        {
+            public List<IncentiveProcessMonthDataForGraph> IncentiveProcessMonthList { get; set; }
+        }
 
 }
     
