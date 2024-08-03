@@ -1699,12 +1699,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        [HttpGet("GetTerritories/{companyId}/{teamId}/{DistrictID}/{TerritoryID}")]
+        [HttpGet("GetTerritories/{companyId}/{teamId}/{DistrictID}/{TerritoryID}/{SelectedEmpID}")]
 
-        public IActionResult GetTerritories(string companyId, string teamId, string DistrictID, string TerritoryID)
+        public IActionResult GetTerritories(string companyId, string teamId, string DistrictID, string TerritoryID,int SelectedEmpID)
         {
 
-            DataTable Territorys = DistrictManagement.GetTerritories(companyId, teamId, DistrictID, TerritoryID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Territorys = DistrictManagement.GetTerritories(companyId, teamId, DistrictID, TerritoryID, SelectedEmpID,_configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritoryModel> TerritoryList = new List<TerritoryModel>();
             if (Territorys.Rows.Count > 0)
             {

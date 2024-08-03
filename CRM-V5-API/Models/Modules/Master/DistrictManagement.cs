@@ -283,7 +283,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        public static DataTable GetTerritories(string companyid, string teamId, string DistrictID, string TerritoryID, string ConnectionString)
+        public static DataTable GetTerritories(string companyid, string teamId, string DistrictID, string TerritoryID,int SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -296,7 +296,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
-                    new SqlParameter("@TerritoryID", TerritoryID)
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
 
             });
                 objStoredProc.Execute(TerritoriesDataSet, "TerritoriesData");

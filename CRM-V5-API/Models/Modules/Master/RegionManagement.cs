@@ -344,7 +344,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        public static DataTable GetDistricts(string companyid, string teamId, string RegionID, string DistrictID, string ConnectionString)
+        public static DataTable GetDistricts(string companyid, string teamId, string RegionID, string DistrictID,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -357,7 +357,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@RegionID", RegionID),
-                    new SqlParameter("@DistrictID", DistrictID)
+                    new SqlParameter("@DistrictID", DistrictID),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
 
             });
                 objStoredProc.Execute(DistributorsDataSet, "Teams");
@@ -395,7 +396,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamRegionDistricts(string companyid, string teamId, string RegionID, string Operation, string ConnectionString)
+        public static DataTable GetTeamRegionDistricts(string companyid, string teamId, string RegionID, string Operation,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -408,7 +409,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@RegionID", RegionID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(TeamRegionDistricts, "TeamRegionDistricts");
                 if (TeamRegionDistricts.Tables.Count > 0)
@@ -421,7 +423,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID, string Operation, string ConnectionString)
+        public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID, string Operation,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -434,7 +436,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@RegionID", RegionID),
-                    new SqlParameter("@Operation", Operation)
+                    new SqlParameter("@Operation", Operation),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(TeamRegionSM, "GetTeamRegionSM");
                 if (TeamRegionSM.Tables.Count > 0)
@@ -531,7 +534,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
+        public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole,int SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -545,7 +548,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@LoginEmpid", LoginEmpid),
                     new SqlParameter("@LoginUserid", LoginUserid),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
+                    
                     });
                 GeneralStoredProc.Execute(GetTeamRegionDistricts, "GetTeamRegionDistricts");
                 if (GetTeamRegionDistricts.Tables.Count > 0)
@@ -636,6 +641,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? LastSavedon { get; set; }
             public string? LastSavedby { get; set; }
             public string? LastSavedDate { get; set; }
+            public int EmpID { get; set; }
         }
 
 
@@ -675,6 +681,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? LastSavedon { get; set; }
             public string? LastSavedby { get; set; }
             public string? LastSavedDate { get; set; }
+            public int EmpID { get; set; }
 
         }
 
@@ -701,6 +708,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? EntUser { get; set; }
             public string? EntTerm { get; set; }
             public string? Active { get; set; }
+            public int EmpID { get; set; }
 
 
 
@@ -732,6 +740,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? EntUser { get; set; }
             public string? EntTerm { get; set; }
             public string? Active { get; set; }
+            public int EmpID { get; set; }
 
 
 

@@ -240,7 +240,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
-        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, string ConnectionString)
+        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -253,7 +253,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@teamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@DistributorID", DistributorID)
+                    new SqlParameter("@DistributorID", DistributorID),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 billsStoredProc.Execute(DistributorsDataSet, "Teams");
                 if (DistributorsDataSet.Tables.Count > 0)
@@ -266,7 +267,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID, string ConnectionString)
+        public static DataTable GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure DistributorBricksStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -280,7 +281,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", TeamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@DistributorID", DistributorID),
-                    new SqlParameter("@BrickID", BrickID)
+                    new SqlParameter("@BrickID", BrickID),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
+                    
                     });
                 DistributorBricksStoredProc.Execute(DistributorBricks, "DistributorBricks");
                 if (DistributorBricks.Tables.Count > 0)

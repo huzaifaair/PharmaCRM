@@ -2161,11 +2161,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return Ok(TeamDSMModelList);
         }
 
-        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}")]
-        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID)
+        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}")]
+        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID)
         {
 
-            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorModel> DistributorList = new List<DistributorModel>();
             if (Distributors.Rows.Count > 0)
             {
@@ -2197,11 +2197,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetDistributorBricks/{companyId}/{TeamId}/{TerritoryID}/{DistributorID}/{BrickID}")]
-        public IActionResult GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID)
+        [HttpGet("GetDistributorBricks/{companyId}/{TeamId}/{TerritoryID}/{DistributorID}/{BrickID}/{SelectedEmpID}")]
+        public IActionResult GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID, int SelectedEmpID)
         {
 
-            DataTable DistributorBricks = TerritoryManagementComponent.GetDistributorBricks(companyId, TeamId, TerritoryID, DistributorID, BrickID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable DistributorBricks = TerritoryManagementComponent.GetDistributorBricks(companyId, TeamId, TerritoryID, DistributorID, BrickID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBricksModel> DistributorBricksList = new List<DistributorBricksModel>();
             if (DistributorBricks.Rows.Count > 0)
             {
