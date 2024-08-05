@@ -23,6 +23,8 @@ using System.Text.Json.Nodes;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using System.Reflection;
 using FirebaseAdmin.Messaging;
+using Pipelines.Sockets.Unofficial.Arenas;
+using static CRM_V5_API.Models.Modules.Master.IncentivePolicyManagement;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -446,13 +448,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ID = 0,
                         TeamID = row["TeamID"].ToString(),
                         TeamName = row["TeamName"].ToString(),
+                        EmployeeCode = row["EmployeeCode"].ToString(),
+                        EmployeeName = row["EmployeeName"].ToString(),
                         Role = row["Role"].ToString(),
+                        Area = row["Area"].ToString(),
                     };
 
                     // Populate dynamic columns
                     foreach (DataColumn column in tableGraph.Columns)
                     {
-                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "Role")
+                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "EmployeeCode" && column.ColumnName != "EmployeeName" && column.ColumnName != "Role" && column.ColumnName != "Area")
                         {
                             item.DynamicColumns[column.ColumnName] = row[column.ColumnName];
                         }
@@ -555,12 +560,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                
                 DataTable incentiveProcessDataTable = ConvertToDataTable(dataList);
+                DataTable incentiveProcessDataTableGrpupByTeamRole = ConvertToDataTableTeamRole(dataList);
+                DataTable incentiveProcessDataTableGrpupByTeam = ConvertToDataTableTeam(dataList);
+
 
                 byte[] fileBytes = null;
 
                 if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
                 {
-                    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable);
+                    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam);
                 }
 
                 if (fileBytes == null)
@@ -584,34 +592,113 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
-        
+
         private DataTable ConvertToDataTable(List<IncentiveProcessMonthDataForGraph> list)
         {
             var dataTable = new DataTable();
-
-         
-            dataTable.Columns.Add("ID", typeof(int));
-            dataTable.Columns.Add("TeamID", typeof(string));
+            //dataTable.Columns.Add("TeamID", typeof(string));
             dataTable.Columns.Add("TeamName", typeof(string));
+            dataTable.Columns.Add("EmployeeCode", typeof(string));
+            dataTable.Columns.Add("EmployeeName", typeof(string));
             dataTable.Columns.Add("Role", typeof(string));
+            dataTable.Columns.Add("Area", typeof(string));
 
-           
             if (list.Count > 0)
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(string)); 
+                    dataTable.Columns.Add(property, typeof(string));
                 }
             }
 
-           
             foreach (var item in list)
             {
                 var row = dataTable.NewRow();
-                row["ID"] = item.ID;
-                row["TeamID"] = item.TeamID;
+               // row["TeamID"] = item.TeamID;
                 row["TeamName"] = item.TeamName;
+                row["EmployeeCode"] = item.EmployeeCode;
+                row["EmployeeName"] = item.EmployeeName;
                 row["Role"] = item.Role;
+                row["Area"] = item.Area;
+
+                foreach (var column in item.DynamicColumns)
+                {
+                    row[column.Key] = column.Value;
+                }
+
+                dataTable.Rows.Add(row);
+            }
+
+            return dataTable;
+        }
+
+
+        private DataTable ConvertToDataTableTeamRole(List<IncentiveProcessMonthDataForGraph> list)
+        {
+            var dataTable = new DataTable();
+            //dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("TeamName", typeof(string));
+            //dataTable.Columns.Add("EmployeeCode", typeof(string));
+            //dataTable.Columns.Add("EmployeeName", typeof(string));
+            dataTable.Columns.Add("Role", typeof(string));
+            //dataTable.Columns.Add("Area", typeof(string));
+
+            if (list.Count > 0)
+            {
+                foreach (var property in list[0].DynamicColumns.Keys)
+                {
+                    dataTable.Columns.Add(property, typeof(string));
+                }
+            }
+
+            foreach (var item in list)
+            {
+                var row = dataTable.NewRow();
+                //row["TeamID"] = item.TeamID;
+                row["TeamName"] = item.TeamName;
+                //row["EmployeeCode"] = item.EmployeeCode;
+                //row["EmployeeName"] = item.EmployeeName;
+                row["Role"] = item.Role;
+                //row["Area"] = item.Area;
+
+                foreach (var column in item.DynamicColumns)
+                {
+                    row[column.Key] = column.Value;
+                }
+
+                dataTable.Rows.Add(row);
+            }
+
+            return dataTable;
+        }
+
+        private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
+        {
+            var dataTable = new DataTable();
+            //dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("TeamName", typeof(string));
+            //dataTable.Columns.Add("EmployeeCode", typeof(string));
+            //dataTable.Columns.Add("EmployeeName", typeof(string));
+            //dataTable.Columns.Add("Role", typeof(string));
+            //dataTable.Columns.Add("Area", typeof(string));
+
+            if (list.Count > 0)
+            {
+                foreach (var property in list[0].DynamicColumns.Keys)
+                {
+                    dataTable.Columns.Add(property, typeof(string));
+                }
+            }
+
+            foreach (var item in list)
+            {
+                var row = dataTable.NewRow();
+                //row["TeamID"] = item.TeamID;
+                row["TeamName"] = item.TeamName;
+                //row["EmployeeCode"] = item.EmployeeCode;
+                //row["EmployeeName"] = item.EmployeeName;
+                //row["Role"] = item.Role;
+                //row["Area"] = item.Area;
 
                 foreach (var column in item.DynamicColumns)
                 {
