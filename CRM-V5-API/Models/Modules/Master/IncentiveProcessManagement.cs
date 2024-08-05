@@ -19,6 +19,7 @@ using System.Net.Mime;
 using System.Net.Http.Headers;
 using static StackExchange.Redis.Role;
 using Microsoft.AspNetCore.Mvc;
+using System.Data.Common;
 
 
 
@@ -340,7 +341,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 System.Data.DataTable table = IncenTiveDT;
                 System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
                 System.Data.DataTable tableGrpupByTeam = incentiveProcessDataTableGrpupByTeam;
-
+                
 
                 DataTable Groups = new DataTable();
                 int StartRow = 1;
@@ -369,6 +370,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     DataTable dtReportData = IncenTiveDT;
                     DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
                     DataTable dtReportDataTeam = incentiveProcessDataTableGrpupByTeam;
+                    dtReportData = ManipulateReportColsAndAddNetTotal(dtReportData);
+                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalTeamRole(dtReportDataTeamRole);
+                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam);
+
+
 
 
                     // Apply formatting
@@ -385,47 +391,35 @@ namespace CRM_V5_API.Models.Modules.Master
             
         }
 
-        //public DataTable ManipulateReportColsAndAddNetTotal(DataTable dtReportData)
-        //{
-        //    //add total
-        //    DataRow TotalRow = dtReportData.NewRow();
-
-        //    TotalRow[2] = "Total:";
-
-        //    TotalRow["Gross Cost"] = dtReportData.Compute("SUM([Gross Cost])", "");
-        //    TotalRow["Net Cost"] = dtReportData.Compute("SUM([Net Cost])", "");
-        //    TotalRow["Agency Commission"] = dtReportData.Compute("SUM([Agency Commission])", "");
-        //    TotalRow["GSTon Agency Commission"] = dtReportData.Compute("SUM([GSTon Agency Commission])", "");
-        //    TotalRow["Total Payable"] = dtReportData.Compute("SUM([Total Payable])", "");
-
-        //    dtReportData.Rows.Add(TotalRow);
-
-        //    return dtReportData;
-        //}
+       
 
         public static class ExcelReportStylev2
     {
-    
 
-        public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-        {
-            using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+
+            public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
             {
+                // Apply styling for the whole range first
+                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
+                {
+                    rng.Style.Font.Bold = true;
+                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                    rng.Style.Font.Size = 8;  // Set font size to 8
+                    rng.Style.Font.Name = "Calibri";
+                    rng.Style.WrapText = true;  // Enable text wrapping
+                }
 
-                rng.Style.Font.Bold = true;
-                rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                rng.Style.Font.Color.SetColor(Color.White);
-                rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                rng.Style.Font.Size = (8);
-                rng.Style.Font.Name = "Calibri";
-
-                rng.AutoFitColumns(15);
-                rng.Style.WrapText = true;
+                // Apply background color only for the first 11 columns
+                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 10])
+                {
+                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    rng.Style.Font.Color.SetColor(Color.White);
+                }
             }
-        }
 
-        public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
+
+            public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
         {
             using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
             {
@@ -455,17 +449,19 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 using (ExcelRange rng = ws1.Cells[FromRow, FromColumn, ToRow, ToColumn])
                 {
-
                     rng.Style.Font.Bold = true;
+                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                    rng.Style.Font.Size = 8;  // Set font size to 8
+                    rng.Style.Font.Name = "Calibri";
+                    rng.Style.WrapText = true;  // Enable text wrapping
+                }
+
+                // Apply background color only for the first 11 columns
+                using (ExcelRange rng = ws1.Cells[FromRow, FromColumn, ToRow, FromColumn + 7])
+                {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
                     rng.Style.Font.Color.SetColor(Color.White);
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.Font.Size = (8);
-                    rng.Style.Font.Name = "Calibri";
-
-                    rng.AutoFitColumns(15);
-                    rng.Style.WrapText = true;
                 }
             }
 
@@ -491,7 +487,6 @@ namespace CRM_V5_API.Models.Modules.Master
 
         }
 
-
         public static class ExcelReportStylev4
         {
 
@@ -500,17 +495,19 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 using (ExcelRange rng = ws2.Cells[FromRow, FromColumn, ToRow, ToColumn])
                 {
-
                     rng.Style.Font.Bold = true;
+                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
+                    rng.Style.Font.Size = 8;  // Set font size to 8
+                    rng.Style.Font.Name = "Calibri";
+                    rng.Style.WrapText = true;  // Enable text wrapping
+                }
+
+                // Apply background color only for the first 11 columns
+                using (ExcelRange rng = ws2.Cells[FromRow, FromColumn, ToRow, FromColumn + 6])
+                {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
                     rng.Style.Font.Color.SetColor(Color.White);
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.Font.Size = (8);
-                    rng.Style.Font.Name = "Calibri";
-
-                    rng.AutoFitColumns(15);
-                    rng.Style.WrapText = true;
                 }
             }
 
@@ -580,9 +577,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     worksheet.Cells[headerRowCount, month.StartIndex + 1].Value = month.FullMonth;
                     worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
                     worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Bold = true;
-                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.None;
+                    //worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.Black);
 
                     // Set thin border for merged header cells
                     using (ExcelRange rng = worksheet.Cells[headerRowCount, month.StartIndex + 1, headerRowCount, month.EndIndex + 1])
@@ -600,13 +597,16 @@ namespace CRM_V5_API.Models.Modules.Master
                 rng.Style.Numberformat.Format = "#,##0.00";
             }
 
+
             DataTable dtHeader = GetReportHeader(worksheet);
             DataTable dtReportData = IncenTiveDT;
             int headerRowPosition = dtHeader.Rows.Count + 3;
+            int freezeColumnPosition = 12;
             ExcelReportStylev2.ReportDataHeader(worksheet, dtHeader.Rows.Count + 2, 1, dtHeader.Rows.Count + 2, IncenTiveDT.Columns.Count); // Editing
-            worksheet.View.FreezePanes(headerRowPosition + 1, 1);
+            worksheet.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
             ExcelReportStylev2.ReportData(worksheet, dtHeader.Rows.Count + 3, 1, dtHeader.Rows.Count + 3 + dtReportData.Rows.Count, IncenTiveDT.Columns.Count);
-
+            //ManipulateReportColsAndAddNetTotal(worksheet, dtHeader.Rows.Count + 5 + IncenTiveDT.Rows.Count, 1, dtHeader.Rows.Count + 5 + IncenTiveDT.Rows.Count, IncenTiveDT.Columns.Count);
+            
             int cntHeaderRows = dtHeader.Rows.Count;
             int cntReportDataRows = dtReportData.Rows.Count;
 
@@ -635,7 +635,6 @@ namespace CRM_V5_API.Models.Modules.Master
                 worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 colPos++;
             }
-
             // Render data rows
             int rowPos = dtheaderRowCount + 3;
             for (int i = 0; i < IncenTiveDT.Rows.Count; i++)
@@ -650,11 +649,36 @@ namespace CRM_V5_API.Models.Modules.Master
                     worksheet.Cells[rowPos, col].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                     col++;
                 }
+                if (IncenTiveDT.Rows[i]["TeamName"].ToString() == " Total:")
+                {
+                    using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos, IncenTiveDT.Columns.Count])
+                    {
+                        rng.Style.Font.Bold = true;
+                        rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120)); // You can change the color as needed
+                        rng.Style.Font.Color.SetColor(Color.White);
+                        rng.Style.Font.Size = 8;
+                        rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                    }
+                }
+
                 rowPos++;
+            }
+            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, IncenTiveDT.Columns.Count])
+            {
+
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
             }
         }
 
-        public static void AddDetailDataGrpupByTeamRole(ExcelWorksheet worksheet1, DataTable dtReportDataTeamRole, int dtheaderRowCount)
+
+       public static void AddDetailDataGrpupByTeamRole(ExcelWorksheet worksheet1, DataTable dtReportDataTeamRole, int dtheaderRowCount)
         {
             // List of columns to exclude from month merging
             var excludedColumns = new List<string> { "TeamName", "Role" };
@@ -679,13 +703,14 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (!string.IsNullOrEmpty(month.FullMonth))
                 {
+
                     worksheet1.Cells[headerRowCount, month.StartIndex + 1, headerRowCount, month.EndIndex + 1].Merge = true;
                     worksheet1.Cells[headerRowCount, month.StartIndex + 1].Value = month.FullMonth;
                     worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
                     worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Bold = true;
-                    worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                    worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                    worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.White);
+                    worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.None;
+                    //worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet1.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.Black);
 
                     // Set thin border for merged header cells
                     using (ExcelRange rng = worksheet1.Cells[headerRowCount, month.StartIndex + 1, headerRowCount, month.EndIndex + 1])
@@ -706,8 +731,9 @@ namespace CRM_V5_API.Models.Modules.Master
             DataTable dtHeader = GetReportHeader(worksheet1);
             DataTable dtReportData = dtReportDataTeamRole;
             int headerRowPosition = dtHeader.Rows.Count + 3;
+            int freezeColumnPosition = 9;
             ExcelReportStylev3.ReportDataHeader(worksheet1, dtHeader.Rows.Count + 2, 1, dtHeader.Rows.Count + 2, dtReportDataTeamRole.Columns.Count); // Editing
-            worksheet1.View.FreezePanes(headerRowPosition + 1, 1);
+            worksheet1.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
             ExcelReportStylev3.ReportData(worksheet1, dtHeader.Rows.Count + 3, 1, dtHeader.Rows.Count + 3 + dtReportData.Rows.Count, dtReportDataTeamRole.Columns.Count);
 
             int cntHeaderRows = dtHeader.Rows.Count;
@@ -753,13 +779,36 @@ namespace CRM_V5_API.Models.Modules.Master
                     worksheet1.Cells[rowPos, col].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                     col++;
                 }
+                if (dtReportDataTeamRole.Rows[i]["TeamName"].ToString() == " Total:")
+                {
+                    using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
+                    {
+                        rng.Style.Font.Bold = true;
+                        rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120)); // You can change the color as needed
+                        rng.Style.Font.Color.SetColor(Color.White);
+                        rng.Style.Font.Size = 8;
+                        rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                    }
+                }
                 rowPos++;
+            }
+            using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos + 1000, dtReportDataTeamRole.Columns.Count])
+            {
+
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
             }
         }
 
-        public static void AddDetailDataGrpupByTeam(ExcelWorksheet worksheet2, DataTable dtReportDataTeam, int dtheaderRowCount)
+       public static void AddDetailDataGrpupByTeam(ExcelWorksheet worksheet2, DataTable dtReportDataTeam, int dtheaderRowCount)
         {
-            //var excludedColumns = new List<string> { "TeamID", "TeamName", "Role" }; // List of columns to exclude from month merging
+            
             var excludedColumns = new List<string> { "TeamName" };
 
             var uniqueMonths = dtReportDataTeam.Columns.Cast<DataColumn>()
@@ -786,9 +835,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     worksheet2.Cells[headerRowCount, month.StartIndex + 1].Value = month.FullMonth;
                     worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
                     worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Bold = true;
-                    worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                    worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                    worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.White);
+                    worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.None;
+                    //worksheet.Cells[headerRowCount, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet2.Cells[headerRowCount, month.StartIndex + 1].Style.Font.Color.SetColor(Color.Black);
 
                     // Set thin border for merged header cells
                     using (ExcelRange rng = worksheet2.Cells[headerRowCount, month.StartIndex + 1, headerRowCount, month.EndIndex + 1])
@@ -801,6 +850,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
 
+
             using (ExcelRange rng = worksheet2.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeam.Rows.Count - 1, dtReportDataTeam.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
@@ -809,8 +859,9 @@ namespace CRM_V5_API.Models.Modules.Master
             DataTable dtHeader = GetReportHeader(worksheet2);
             DataTable dtReportData = dtReportDataTeam;
             int headerRowPosition = dtHeader.Rows.Count + 3;
+            int freezeColumnPosition = 8;
             ExcelReportStylev4.ReportDataHeader(worksheet2, dtHeader.Rows.Count + 2, 1, dtHeader.Rows.Count + 2, dtReportDataTeam.Columns.Count); // Editing
-            worksheet2.View.FreezePanes(headerRowPosition + 1, 1);
+            worksheet2.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
             ExcelReportStylev4.ReportData(worksheet2, dtHeader.Rows.Count + 3, 1, dtHeader.Rows.Count + 3 + dtReportData.Rows.Count, dtReportDataTeam.Columns.Count);
 
             int cntHeaderRows = dtHeader.Rows.Count;
@@ -856,12 +907,231 @@ namespace CRM_V5_API.Models.Modules.Master
                     worksheet2.Cells[rowPos, col].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                     col++;
                 }
+                if (dtReportDataTeam.Rows[i]["TeamName"].ToString() == " Total:")
+                {
+                    using (ExcelRange rng = worksheet2.Cells[rowPos, 1, rowPos, dtReportDataTeam.Columns.Count])
+                    {
+                        rng.Style.Font.Bold = true;
+                        rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120)); // You can change the color as needed
+                        rng.Style.Font.Color.SetColor(Color.White);
+                        rng.Style.Font.Size = 8;
+                        rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                    }
+                }
                 rowPos++;
+            }
+            using (ExcelRange rng = worksheet2.Cells[rowPos, 1, rowPos + 1000, dtReportDataTeam.Columns.Count])
+            {
+
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
             }
         }
 
+       private static DataTable ManipulateReportColsAndAddNetTotal(DataTable IncenTiveDT)
+        {
+            // Create a copy of the DataTable to store the results
+            DataTable resultTable = IncenTiveDT.Clone();
+
+            // Get distinct TeamNames
+            var teamNames = IncenTiveDT.AsEnumerable()
+                                       .Select(row => row.Field<string>("TeamName"))
+                                       .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+                // Filter rows for the current TeamName
+                var teamRows = IncenTiveDT.AsEnumerable()
+                                          .Where(row => row.Field<string>("TeamName") == teamName);
+
+                // Import the filtered rows into the result table
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+                // Add total row for the current TeamName
+                DataRow totalRow = resultTable.NewRow();
+                totalRow["TeamName"] = " Total:";
+
+                // Standard columns
+                string[] standardColumns = {
+            "YTD Sales Target (Rs.)",
+            "YTD Sales Achievement (Rs.)",
+            "YTD Achievement %",
+            "YTD Total Earned Incentive (Rs.)",
+            "YTD Total Deduction (Rs.)",
+            "YTD Net Incentive (Rs.)"
+        };
+
+                foreach (var column in standardColumns)
+                {
+                    if (resultTable.Columns.Contains(column))
+                    {
+                        totalRow[column] = teamRows.Sum(row => row.Field<decimal>(column));
+                    }
+                }
+
+                // Dynamic columns
+                foreach (DataColumn col in IncenTiveDT.Columns)
+                {
+                    string colName = col.ColumnName;
+                    if (colName.Contains(" Sales Target (Rs.)") ||
+                        colName.Contains(" Sales Achievement (Rs.)") ||
+                        colName.Contains(" Achievement %") ||
+                        colName.Contains(" Total Earned Incentive (Rs.)") ||
+                        colName.Contains(" Total Deduction (Rs.)") ||
+                        colName.Contains(" Net Incentive (Rs.)"))
+                    {
+                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                    }
+                }
+
+                // Add the total row to the result table
+                resultTable.Rows.Add(totalRow);
+            }
+
+            return resultTable;
+        }
+        
+       private static DataTable ManipulateReportColsAndAddNetTotalTeamRole(DataTable dtReportDataTeamRole)
+        {
+            // Create a copy of the DataTable to store the results
+            DataTable resultTable = dtReportDataTeamRole.Clone();
+
+            // Get distinct TeamNames
+            var teamNames = dtReportDataTeamRole.AsEnumerable()
+                                       .Select(row => row.Field<string>("TeamName"))
+                                       .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+                // Filter rows for the current TeamName
+                var teamRows = dtReportDataTeamRole.AsEnumerable()
+                                          .Where(row => row.Field<string>("TeamName") == teamName);
+
+                // Import the filtered rows into the result table
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+                // Add total row for the current TeamName
+                DataRow totalRow = resultTable.NewRow();
+                totalRow["TeamName"] = " Total:";
+
+                // Standard columns
+                string[] standardColumns = {
+            "YTD Sales Target (Rs.)",
+            "YTD Sales Achievement (Rs.)",
+            "YTD Achievement %",
+            "YTD Total Earned Incentive (Rs.)",
+            "YTD Total Deduction (Rs.)",
+            "YTD Net Incentive (Rs.)"
+        };
+
+                foreach (var column in standardColumns)
+                {
+                    if (resultTable.Columns.Contains(column))
+                    {
+                        totalRow[column] = teamRows.Sum(row => row.Field<decimal>(column));
+                    }
+                }
+
+                // Dynamic columns
+                foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                {
+                    string colName = col.ColumnName;
+                    if (colName.Contains(" Sales Target (Rs.)") ||
+                        colName.Contains(" Sales Achievement (Rs.)") ||
+                        colName.Contains(" Achievement %") ||
+                        colName.Contains(" Total Earned Incentive (Rs.)") ||
+                        colName.Contains(" Total Deduction (Rs.)") ||
+                        colName.Contains(" Net Incentive (Rs.)"))
+                    {
+                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                    }
+                }
+
+                // Add the total row to the result table
+                resultTable.Rows.Add(totalRow);
+            }
+
+            return resultTable;
+        }
 
 
+        private static DataTable ManipulateReportColsAndAddNetTotalTeam(DataTable dtReportDataTeam)
+        {
+            // Create a copy of the DataTable to store the results
+            DataTable resultTable = dtReportDataTeam.Clone();
+
+            // Get distinct TeamNames
+            var teamNames = dtReportDataTeam.AsEnumerable()
+                                       .Select(row => row.Field<string>("TeamName"))
+                                       .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+                // Filter rows for the current TeamName
+                var teamRows = dtReportDataTeam.AsEnumerable()
+                                          .Where(row => row.Field<string>("TeamName") == teamName);
+
+                // Import the filtered rows into the result table
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+                // Add total row for the current TeamName
+                DataRow totalRow = resultTable.NewRow();
+                totalRow["TeamName"] = " Total:";
+
+                // Standard columns
+                string[] standardColumns = {
+            "YTD Sales Target (Rs.)",
+            "YTD Sales Achievement (Rs.)",
+            "YTD Achievement %",
+            "YTD Total Earned Incentive (Rs.)",
+            "YTD Total Deduction (Rs.)",
+            "YTD Net Incentive (Rs.)"
+        };
+
+                foreach (var column in standardColumns)
+                {
+                    if (resultTable.Columns.Contains(column))
+                    {
+                        totalRow[column] = teamRows.Sum(row => row.Field<decimal>(column));
+                    }
+                }
+
+                // Dynamic columns
+                foreach (DataColumn col in dtReportDataTeam.Columns)
+                {
+                    string colName = col.ColumnName;
+                    if (colName.Contains(" Sales Target (Rs.)") ||
+                        colName.Contains(" Sales Achievement (Rs.)") ||
+                        colName.Contains(" Achievement %") ||
+                        colName.Contains(" Total Earned Incentive (Rs.)") ||
+                        colName.Contains(" Total Deduction (Rs.)") ||
+                        colName.Contains(" Net Incentive (Rs.)"))
+                    {
+                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                    }
+                }
+
+                // Add the total row to the result table
+                resultTable.Rows.Add(totalRow);
+            }
+
+            return resultTable;
+        }
         public class GrandTotal
     {
         public static Color BackgroundColor { get; set; }
@@ -876,9 +1146,6 @@ namespace CRM_V5_API.Models.Modules.Master
         public static ExcelBorderStyle ExcelBorderStyleRight { get; set; }
         public static ExcelVerticalAlignment VerticalAlignment { get; set; }
     }
-
-
-
 
 
     }

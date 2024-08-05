@@ -607,7 +607,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(string));
+                    dataTable.Columns.Add(property, typeof(decimal));
                 }
             }
 
@@ -623,7 +623,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 foreach (var column in item.DynamicColumns)
                 {
-                    row[column.Key] = column.Value;
+                    if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+                    {
+                        row[column.Key] = decimalValue;
+                    }
+                    else
+                    {
+                        row[column.Key] = DBNull.Value;
+                    }
                 }
 
                 dataTable.Rows.Add(row);
@@ -647,7 +654,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(string));
+                    dataTable.Columns.Add(property, typeof(decimal));
                 }
             }
 
@@ -663,7 +670,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 foreach (var column in item.DynamicColumns)
                 {
-                    row[column.Key] = column.Value;
+                    if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+                    {
+                        row[column.Key] = decimalValue;
+                    }
+                    else
+                    {
+                        row[column.Key] = DBNull.Value;
+                    }
                 }
 
                 dataTable.Rows.Add(row);
@@ -686,7 +700,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(string));
+                    dataTable.Columns.Add(property, typeof(decimal));
                 }
             }
 
@@ -702,7 +716,14 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 foreach (var column in item.DynamicColumns)
                 {
-                    row[column.Key] = column.Value;
+                    if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+                    {
+                        row[column.Key] = decimalValue;
+                    }
+                    else
+                    {
+                        row[column.Key] = DBNull.Value;
+                    }
                 }
 
                 dataTable.Rows.Add(row);
