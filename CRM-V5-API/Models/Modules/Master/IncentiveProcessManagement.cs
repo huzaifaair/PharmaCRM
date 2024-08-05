@@ -243,6 +243,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
+                GeneralStoredProc.CommandTimeout = 0;
+
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcess";
                 GeneralStoredProc.AddParameterRange(
