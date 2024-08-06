@@ -110,16 +110,13 @@ namespace CRM_V5_API.Models.Product
                 return null;
             }
         }
-        DataTable productDataTable = new DataTable();
         public Product GetUnitsAndRate(string ProductId)
         {
-
-            List<Product> productList = new List<Product>();
+            productDataTable = new DataTable();
+            List<ProductUnitAsync> productList = new List<ProductUnitAsync>();
             Product prod = new Product();
             try
             {
-                if(productDataTable == null || productDataTable.Rows.Count == 0)
-                {
                     LogHelper.Info("In GetUnitsAndRate");
                     string connectionString = _configuration.GetConnectionString("ConnectionString");
 
@@ -147,54 +144,32 @@ namespace CRM_V5_API.Models.Product
                             }
                         }
                     }
-                }
-                //var query = from DataRow row in productDataTable.Rows
-                //            where row.Field<string>("3S ProductID") == ProductId
-                //                       select row;
-
-                //var query = productDataTable.AsEnumerable().ToList().FindAll(i => i.Field<string>("3S ProductID") == ProductId);
-                //foreach (var item in query)
-                //{
-                //    tempproductDataTable.ImportRow(item);
-                //}
-                //foreach (DataRow row in tempproductDataTable.Rows)
-                //{
-                //    Product productData = new Product
-                //    {
-                //        Units = row.Field<decimal>("Units"),
-                //        Rate = row.Field<decimal>("Rate"),
-                //        Months = row.Field<int>("Month"),
-                //        Year = row.Field<int>("Year"),
-                //        ProductId = row.Field<string>("ProductID"),
-                //        ProductName = row.Field<string>("Product")
-                //    };
-                //    productList.Add(productData);
-                //}
-
-                var query = productDataTable.AsEnumerable()
-                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
-                    .Select(row => new Product
-                    {
-                        Units = row.Field<decimal>("Units"),
-                        Rate = row.Field<decimal>("Rate"),
-                        Months = row.Field<int>("Month"),
-                        Year = row.Field<int>("Year"),
-                        ProductId = row.Field<string>("ProductID"),
-                        ProductName = row.Field<string>("Product")
-                    })
-                    .ToList();
-
-                // Add filtered and mapped products to productList
-                productList.AddRange(query);
-
-                if (productList.Any())
+                if(productDataTable != null && productDataTable.Rows.Count > 0)
                 {
-                    prod.ProductId = productList[0].ProductId;
-                    prod.ProductName = productList[0].ProductName;
-                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
-                    prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
-                    prod.LastSixMnthAvgUnit = decimal.Round(productList.Sum(i => i.Units) / 6, 2);
-                    prod.LastSixMnthAvgRate = decimal.Round(productList.Sum(i => i.Rate) / 6, 2);
+                    productList = productDataTable.AsEnumerable()
+                        .Select(row => new ProductUnitAsync
+                        {
+                            Units = Convert.ToInt32(row.Field<decimal>("Units")),
+                            Rate = Convert.ToInt32(row.Field<decimal>("Rate")),
+                            Months = row.Field<int>("Month"),
+                            Year = row.Field<int>("Year"),
+                            ProductId = row.Field<string>("ProductID"),
+                            ProductName = row.Field<string>("Product")
+                        })
+                        .ToList();
+
+                    // Add filtered and mapped products to productList
+                    //productList.AddRange(query);
+
+                    if (productList.Any())
+                    {
+                        prod.ProductId = productList[0].ProductId;
+                        prod.ProductName = productList[0].ProductName;
+                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
+                        prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                        prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
+                        prod.LastSixMnthAvgRate = productList.Sum(i => i.Rate) / 6;
+                    }
                 }
             }
             catch (Exception ex)
@@ -215,6 +190,7 @@ namespace CRM_V5_API.Models.Product
         }
 
 
+        DataTable productDataTable = new DataTable();
         public async Task<Product> GetUnitsAndRateAsync(string ProductId)
         {
             List<ProductUnitAsync> productList = new List<ProductUnitAsync>();
@@ -231,13 +207,12 @@ namespace CRM_V5_API.Models.Product
                         {
                             con.Open();
                         }
-                        string GetProductDataSP = "DD_SP_GetRateAndUnits";
+                        string GetProductDataSP = "DD_SP_GetRateAndUnitsAsync";
 
                         using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
                             cmd.CommandTimeout = 0;
-                            cmd.Parameters.AddWithValue("@productId", ProductId);
 
                             using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                             {
