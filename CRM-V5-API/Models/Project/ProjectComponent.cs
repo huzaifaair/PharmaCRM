@@ -520,6 +520,7 @@ namespace CRM_V5_API.Models.Project
                         {
                             var UnitsandRate = await pc.GetUnitsAndRateAsync(products.ProductId);
                             products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                            products.Rate = UnitsandRate?.Rate  ?? 0;
                             products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
                             products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
                             products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
@@ -1754,6 +1755,7 @@ namespace CRM_V5_API.Models.Project
         public decimal? LastMnthRate { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public decimal? Rate { get; set; }
         public List<CompetitorListForEdit> ProductUnitList { get; set; }
     }
     public class ProjectProduct
