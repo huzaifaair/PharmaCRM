@@ -586,8 +586,8 @@ namespace CRM_V5_API.Models.Project
                                 {
                                     ProductId = reader.TryGetValue<string>("ProductId"),
                                     ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    NextSixMnthRate = Convert.ToInt32(reader.TryGetValue<decimal>("Value")),
+                                    NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 projectDetails.ProductLists.Add(product);
@@ -596,7 +596,7 @@ namespace CRM_V5_API.Models.Project
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CP_NAME"),
-                                Units = reader.TryGetValue<decimal>("Units")
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("Units"))
                             });
                         }
                     }
@@ -805,8 +805,8 @@ namespace CRM_V5_API.Models.Project
                     {
                         ProductId = row.Field<string>("ProductId"),
                         ProductName = row.Field<string>("Product"),
-                        NextSixMnthRate = row.Field<decimal>("Value"),
-                        NextMnthUnit = row.Field<decimal?>("Units") ?? 0,
+                        NextSixMnthRate = Convert.ToInt32(row.Field<decimal>("Value")),
+                        NextMnthUnit = Convert.ToInt32(row.Field<decimal?>("Units") ?? 0),
                         CompetitorProducts = new List<CompititorList>(),
                     };
                     projectDetails.ProductLists.Add(product);
@@ -815,7 +815,7 @@ namespace CRM_V5_API.Models.Project
                 product.CompetitorProducts.Add(new CompititorList
                 {
                     Name = row.Field<string>("CMP_NAME"),
-                    Units = row.Field<decimal?>("CMP_UNITS") ?? 0
+                    Units = Convert.ToInt32(row.Field<decimal?>("CMP_UNITS") ?? 0)
                 });
 
                 projectDetailsList.Add(projectDetails);
@@ -947,8 +947,8 @@ namespace CRM_V5_API.Models.Project
                                 {
                                     ProductId = reader.TryGetValue<string>("ProductID"),
                                     ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    NextSixMnthRate = Convert.ToInt32(reader.TryGetValue<decimal>("Value")),
+                                    NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 project.ProductLists.Add(product);
@@ -957,7 +957,7 @@ namespace CRM_V5_API.Models.Project
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CMP_NAME"),
-                                Units = reader.TryGetValue<decimal>("CMP_UNITS")
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("CMP_UNITS"))
                             });
 
                             foreach (var existingProject in projectDetails)
@@ -1061,8 +1061,8 @@ namespace CRM_V5_API.Models.Project
                                 {
                                     ProductId = reader.TryGetValue<string>("ProductID"),
                                     ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    NextSixMnthRate = Convert.ToInt32(reader.TryGetValue<decimal>("Value")),
+                                    NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 project.ProductLists.Add(product);
@@ -1071,7 +1071,7 @@ namespace CRM_V5_API.Models.Project
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CMP_NAME"),
-                                Units = reader.TryGetValue<decimal>("CMP_UNITS")
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("CMP_UNITS"))
                             });
 
                             foreach (var existingProject in projectDetails)
@@ -1729,7 +1729,7 @@ namespace CRM_V5_API.Models.Project
     public class CompititorList
     {
         public string Name { get; set; }
-        public decimal Units { get; set; }
+        public int Units { get; set; }
     }
 
     public class ProjProd
@@ -1851,8 +1851,8 @@ namespace CRM_V5_API.Models.Project
         public decimal? LastMnthRate { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
         public decimal? LastMnthUnit { get; set; }
-        public decimal? NextSixMnthRate { get; set; }
-        public decimal? NextMnthUnit { get; set; }
+        public int? NextSixMnthRate { get; set; }
+        public int? NextMnthUnit { get; set; }
         public List<CompititorList> CompetitorProducts { get; set; } = new List<CompititorList>();
     }
     public class projectclass
