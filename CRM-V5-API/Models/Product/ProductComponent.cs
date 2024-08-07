@@ -163,12 +163,14 @@ namespace CRM_V5_API.Models.Product
 
                     if (productList.Any())
                     {
+                        var LastMonthdate = DateTime.Now.AddMonths(-1);
                         prod.ProductId = productList[0].ProductId;
                         prod.ProductName = productList[0].ProductName;
-                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
-                        prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                        prod.Rate = GetProductPrice(prod.ProductId).ProductPrice;
+                        prod.LastMnthUnit = productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Units ?? 0;
+                        prod.LastMnthRate = productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Rate ?? 0;
                         prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
-                        prod.LastSixMnthAvgRate = productList.Sum(i => i.Rate) / 6;
+                        prod.LastSixMnthAvgRate = Convert.ToInt32(productList.Sum(i => i.Rate) / 6);
                     }
                 }
             }
@@ -186,6 +188,7 @@ namespace CRM_V5_API.Models.Product
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
+                Rate = prod?.Rate ?? 0,
             };
         }
 
@@ -243,12 +246,14 @@ namespace CRM_V5_API.Models.Product
 
                 if (productList.Any())
                 {
+                    var LastMonthdate = DateTime.Now.AddMonths(-1);
                     prod.ProductId = productList[0].ProductId;
                     prod.ProductName = productList[0].ProductName;
-                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
-                    prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                    prod.Rate = GetProductPrice(prod.ProductId).ProductPrice;
+                    prod.LastMnthUnit = productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Units ?? 0;
+                    prod.LastMnthRate = Convert.ToInt32(productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Rate ?? 0);
                     prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
-                    prod.LastSixMnthAvgRate = productList.Sum(i => i.Rate) / 6;
+                    prod.LastSixMnthAvgRate = Convert.ToInt32(productList.Sum(i => i.Rate) / 6);
                 }
             }
             catch (Exception ex)
@@ -265,6 +270,7 @@ namespace CRM_V5_API.Models.Product
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
+                Rate = prod?.Rate ?? 0,
             };
         }
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
@@ -448,7 +454,7 @@ namespace CRM_V5_API.Models.Product
         public string ProductId { get; set; }
         public string ProductName { get; set; }
         public int Units { get; set; }
-        public int Rate { get; set; }
+        public decimal Rate { get; set; }
         public int Months { get; set; }
         public int Year { get; set; }
         public int? LastSixMnthAvgRate { get; set; }
