@@ -816,8 +816,6 @@ namespace CRM_V5_API.Models.Project
                             CompetitorProducts = new List<CompititorList>(),
 
                         }).Where(z => z.ProjectId == ProjectId).ToList();
-                        //ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
-
                         if (product != null && product.Count > 0)
                         {
                             projectDetails.ProductLists.AddRange(product);
@@ -840,6 +838,7 @@ namespace CRM_V5_API.Models.Project
                         projectDetailsList.Add(projectDetails);
                     }
                 }
+            //Commented COde By Areeb Shahid 07-08-2024 shoaib bhai logic comment
             //else { 
             //        foreach (DataRow row in pendingProjectsTable.Rows)
             //        {
