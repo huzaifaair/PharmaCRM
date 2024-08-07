@@ -166,8 +166,8 @@ namespace CRM_V5_API.Models.Product
                         prod.ProductId = productList[0].ProductId;
                         prod.ProductName = productList[0].ProductName;
                         prod.Rate = GetProductPrice(prod.ProductId).ProductPrice;
-                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
-                        prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0;
+                        prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month == 1 ? 12 : (DateTime.Now.Month - 1)) && i.Year == (DateTime.Now.Month == 1 ? (DateTime.Now.Year - 1) : DateTime.Now.Year))?.Units ?? 0;
+                        prod.LastMnthRate = productList.Find(i => i.Months == (DateTime.Now.Month == 1 ? 12 : (DateTime.Now.Month - 1)) && i.Year == (DateTime.Now.Month == 1 ? (DateTime.Now.Year - 1) : DateTime.Now.Year))?.Rate ?? 0;
                         prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
                         prod.LastSixMnthAvgRate = Convert.ToInt32(productList.Sum(i => i.Rate) / 6);
                     }
@@ -248,8 +248,8 @@ namespace CRM_V5_API.Models.Product
                     prod.ProductId = productList[0].ProductId;
                     prod.ProductName = productList[0].ProductName;
                     prod.Rate = GetProductPrice(prod.ProductId).ProductPrice;
-                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Units ?? 0;
-                    prod.LastMnthRate = Convert.ToInt32(productList.Find(i => i.Months == (DateTime.Now.Month - 1) && i.Year == DateTime.Now.Year)?.Rate ?? 0);
+                    prod.LastMnthUnit = productList.Find(i => i.Months == (DateTime.Now.Month == 1 ? 12 : (DateTime.Now.Month - 1)) && i.Year == (DateTime.Now.Month == 1 ? (DateTime.Now.Year - 1) : DateTime.Now.Year))?.Units ?? 0;
+                    prod.LastMnthRate = Convert.ToInt32(productList.Find(i => i.Months == (DateTime.Now.Month == 1 ? 12 : (DateTime.Now.Month - 1)) && i.Year == (DateTime.Now.Month == 1 ? (DateTime.Now.Year -1) : DateTime.Now.Year))?.Rate ?? 0);
                     prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
                     prod.LastSixMnthAvgRate = Convert.ToInt32(productList.Sum(i => i.Rate) / 6);
                 }
