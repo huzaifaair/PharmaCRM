@@ -267,8 +267,86 @@ namespace CRM_V5_API.Controllers.Moduels.General
         }
 
 
-        [HttpGet("GetDistributors/{compCode}")]
 
+
+        [HttpGet("GetRole/{compCode}/{Teams}")]
+        public IActionResult GetRole(string compCode, string Teams)
+        {
+
+            DataTable Teamsdb = GeneralComponent.GetRole(compCode, Teams, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            List<IDNameDataModelRole> TeamList = new List<IDNameDataModelRole>();
+            if (Teamsdb.Rows.Count > 0)
+            {
+                for (int i = 0; i < Teamsdb.Rows.Count; i++)
+                {
+                    IDNameDataModelRole ObjTeam = new IDNameDataModelRole();
+                    ObjTeam.id = Convert.ToString(Teamsdb.Rows[i]["id"]);
+                    ObjTeam.teamId = Convert.ToString(Teamsdb.Rows[i]["teamId"]);
+                    ObjTeam.itemName = Convert.ToString(Teamsdb.Rows[i]["Name"]);
+                    
+
+                    TeamList.Add(ObjTeam);
+
+                }
+                if (TeamList.Count > 0)
+
+                    return Ok(TeamList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                }
+
+            }
+            else
+            {
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+
+
+        }
+
+
+        [HttpGet("GetArea/{compCode}/{Teams}/{Role}")]
+        public IActionResult GetArea(string compCode, string Teams, string Role)
+        {
+           
+            DataTable Teamsdb = GeneralComponent.GetArea(compCode, Teams, Role, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
+            if (Teamsdb.Rows.Count > 0)
+            {
+                for (int i = 0; i < Teamsdb.Rows.Count; i++)
+                {
+                    IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                    ObjTeam.id = Convert.ToString(Teamsdb.Rows[i]["TeamId"]);
+                    ObjTeam.itemName = Convert.ToString(Teamsdb.Rows[i]["Name"]);
+                    TeamList.Add(ObjTeam);
+
+                }
+                if (TeamList.Count > 0)
+
+                    return Ok(TeamList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                }
+
+            }
+            else { 
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+        }
+
+
+    }
+
+        [HttpGet("GetDistributors/{compCode}")]
         public IActionResult GetDistributors(string compCode)
         {
             string apiKey = HttpContext.Request.Headers["ApiKey"];
