@@ -182,6 +182,130 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+
+
+        [HttpGet("GetIncentiveReportMonth/{compCode}")]
+
+        public IActionResult GetIncentiveReportMonth(string compCode)
+        {
+            DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveProcessMonthModel> IncentiveProcessMonthList = new List<IncentiveProcessMonthModel>();
+            if (IncentiveProcessMonths.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveProcessMonths.Rows.Count; i++)
+                {
+                    IncentiveProcessMonthModel ObjIncentiveProcessMonth = new IncentiveProcessMonthModel();
+                    ObjIncentiveProcessMonth.IncentiveMonth = Convert.ToString(IncentiveProcessMonths.Rows[i]["IncentiveMonth"]);
+                    ObjIncentiveProcessMonth.IncentiveMonthValue = Convert.ToString(IncentiveProcessMonths.Rows[i]["IncentiveMonthValue"]);
+                    ObjIncentiveProcessMonth.LastMonthProcessed = Convert.ToString(IncentiveProcessMonths.Rows[i]["LastMonthProcessed"]);
+                    ObjIncentiveProcessMonth.ProcessedBy = Convert.ToString(IncentiveProcessMonths.Rows[i]["ProcessedBy"]);
+                    ObjIncentiveProcessMonth.Processed = Convert.ToBoolean(IncentiveProcessMonths.Rows[i]["Processed"]);
+                    ObjIncentiveProcessMonth.ID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["ID"]);
+
+                    IncentiveProcessMonthList.Add(ObjIncentiveProcessMonth);
+
+                }
+                if (IncentiveProcessMonthList.Count > 0)
+
+                    return Ok(IncentiveProcessMonthList);
+
+
+                else
+                {
+                    return Ok(IncentiveProcessMonthList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveProcessMonthList);
+
+
+        }
+
+
+        //[HttpGet("GetReportArea/{CompCode}/{FiscalYearCode}/{SelectedMonth}")]
+
+        //public IActionResult GetReportArea(string CompCode, string FiscalYearCode, string SelectedMonth)
+        //{
+        //    DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetReportArea(CompCode, FiscalYearCode, SelectedMonth, _configuration.GetConnectionString("ConnectionString").ToString());
+        //    List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
+        //    if (IncentiveProcessMonths.Rows.Count > 0)
+        //    {
+        //        for (int i = 0; i < IncentiveProcessMonths.Rows.Count; i++)
+        //        {
+        //            IncentiveReportAreaModel ObjIncentiveReportAreaMonth = new IncentiveReportAreaModel();
+        //            ObjIncentiveReportAreaMonth.CompCode = Convert.ToString(IncentiveProcessMonths.Rows[i]["CompCode"]);
+        //            ObjIncentiveReportAreaMonth.TeamID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["TeamID"]);
+        //            ObjIncentiveReportAreaMonth.AreaID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["AreaID"]);
+        //            ObjIncentiveReportAreaMonth.AreaName = Convert.ToString(IncentiveProcessMonths.Rows[i]["AreaName"]);
+        //            ObjIncentiveReportAreaMonth.Role = Convert.ToBoolean(IncentiveProcessMonths.Rows[i]["Role"]);
+
+        //            IncentiveReportAreaList.Add(ObjIncentiveReportAreaMonth);
+
+        //        }
+        //        if (IncentiveReportAreaList.Count > 0)
+
+        //            return Ok(IncentiveReportAreaList);
+
+
+        //        else
+        //        {
+        //            return Ok(IncentiveReportAreaList);
+
+
+        //        }
+
+        //    }
+        //    else
+        //        return Ok(IncentiveReportAreaList);
+
+
+        //}
+
+        [HttpGet("GetReportArea/{CompCode}")]
+
+        public IActionResult GetReportArea(string CompCode)
+        {
+            DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
+            if (IncentiveReportArea.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveReportArea.Rows.Count; i++)
+                {
+                    IncentiveReportAreaModel ObjIncentiveReportAreaMonth = new IncentiveReportAreaModel();
+                    ObjIncentiveReportAreaMonth.CompCode = Convert.ToString(IncentiveReportArea.Rows[i]["CompCode"]);
+                    ObjIncentiveReportAreaMonth.TeamID = Convert.ToInt32(IncentiveReportArea.Rows[i]["TeamID"]);
+                    ObjIncentiveReportAreaMonth.id = Convert.ToInt32(IncentiveReportArea.Rows[i]["ID"]);
+                    ObjIncentiveReportAreaMonth.itemName = Convert.ToString(IncentiveReportArea.Rows[i]["Name"]);
+                    ObjIncentiveReportAreaMonth.Role = Convert.ToString(IncentiveReportArea.Rows[i]["Role"]);
+
+                    IncentiveReportAreaList.Add(ObjIncentiveReportAreaMonth);
+
+                }
+                if (IncentiveReportAreaList.Count > 0)
+
+                    return Ok(IncentiveReportAreaList);
+
+
+                else
+                {
+                    return Ok(IncentiveReportAreaList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveReportAreaList);
+
+
+        }
+
+
+
+
         [HttpPost("SaveIncentiveApprovalAuthority")]
         public IActionResult SaveIncentiveApprovalAuthority([FromBody] IncentiveApprovalAuthorityModel IncentiveApprovalAuthorityList)
 

@@ -62,6 +62,59 @@ namespace CRM_V5_API.Models.General
             }
         }
 
+
+        public static DataTable GetRole(string Compcode, string Teams, string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamsDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetRole";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
+                    new SqlParameter("@Teams", Teams),
+                    });
+                ObjStoredProc.Execute(TeamsDataSet, "Teams");
+                if (TeamsDataSet.Tables.Count > 0)
+                {
+                    return TeamsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetArea(string Compcode, string Teams, string Role,string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamsDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetArea";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
+                    new SqlParameter("@Teams", Teams),
+                    new SqlParameter("@Role", Role),
+                    });
+                ObjStoredProc.Execute(TeamsDataSet, "Teams");
+                if (TeamsDataSet.Tables.Count > 0)
+                {
+                    return TeamsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetVacantTeams(string companyid,string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole,string ConnectionString)
         {
             using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
