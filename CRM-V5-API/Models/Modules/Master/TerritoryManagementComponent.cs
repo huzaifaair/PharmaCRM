@@ -733,7 +733,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_Update";
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_UpdateCopy";
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
