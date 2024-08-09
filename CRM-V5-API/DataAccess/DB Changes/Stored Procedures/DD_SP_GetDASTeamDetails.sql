@@ -9,6 +9,15 @@ CREATE PROCEDURE DD_SP_GetDASTeamDetails
     @Year INT = NULL
 AS
 BEGIN
+IF OBJECT_ID('tempdb..#AssocitedDASProduct') IS NOT NULL
+    DROP TABLE #AssocitedDASProduct;
+
+IF OBJECT_ID('tempdb..#AssocitedDASProductSales') IS NOT NULL
+    DROP TABLE #AssocitedDASProductSales;
+
+IF OBJECT_ID('tempdb..#Results') IS NOT NULL
+    DROP TABLE Results;
+
    CREATE TABLE Results (
     DASId INT,
     ProjectId INT,
