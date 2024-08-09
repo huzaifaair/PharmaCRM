@@ -264,11 +264,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         //}
 
-        [HttpGet("GetReportArea/{CompCode}")]
-
-        public IActionResult GetReportArea(string CompCode)
+        [HttpGet("GetReportArea/{CompCode}/{FiscalYearCode}")]
+        public IActionResult GetReportArea(string CompCode,string FiscalYearCode)
         {
-            DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, FiscalYearCode, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
             if (IncentiveReportArea.Rows.Count > 0)
             {

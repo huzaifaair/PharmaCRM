@@ -241,7 +241,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataTable GetReportArea(string CompCode, string ConnectionString)
+        public static DataTable GetReportArea(string CompCode,string FiscalYearCode, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -253,8 +253,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {
                         new SqlParameter("@compCode", CompCode),
-                        //new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                        //new SqlParameter("@SelectedMonth", SelectedMonth),
+                        new SqlParameter("@FiscalYearCode", FiscalYearCode),
 
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
