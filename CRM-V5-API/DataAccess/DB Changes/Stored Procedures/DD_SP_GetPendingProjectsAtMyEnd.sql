@@ -21,6 +21,7 @@ AS
 		LEFT JOIN [AtcoCRM_V2].dbo.DoctorSpeciality docSpecFK ON Doc.DoctorId = docSpecFK.DoctorId
 		LEFT JOIN [AtcoCRM_V2].dbo.Speciality Speciality ON docSpecFK.SpecialityId = Speciality.SpecialityId
 		Where Proj.ProjectStatusId = @projectStatusId
+		Order By Proj.ProjectId desc
 
 
 		Select ProjectId , CityId , Brick , MedicalStoreId , SalesShare  from DAS_DD_ProjMedical

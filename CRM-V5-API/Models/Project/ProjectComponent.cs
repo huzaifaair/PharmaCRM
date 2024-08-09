@@ -31,6 +31,7 @@ using Google.Api.Gax;
 using CRM_V5_API.Service;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using Microsoft.AspNetCore.JsonPatch.Internal;
+using CRM_V5_API.Models.Dashboard.SalesVsTarget;
 
 
 
@@ -520,6 +521,7 @@ namespace CRM_V5_API.Models.Project
                         {
                             var UnitsandRate = await pc.GetUnitsAndRateAsync(products.ProductId);
                             products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                            products.Rate = UnitsandRate?.Rate  ?? 0;
                             products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
                             products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
                             products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
@@ -585,8 +587,8 @@ namespace CRM_V5_API.Models.Project
                                 {
                                     ProductId = reader.TryGetValue<string>("ProductId"),
                                     ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    NextSixMnthRate = Convert.ToInt32(reader.TryGetValue<decimal>("Value")),
+                                    NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 projectDetails.ProductLists.Add(product);
@@ -595,7 +597,7 @@ namespace CRM_V5_API.Models.Project
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CP_NAME"),
-                                Units = reader.TryGetValue<decimal>("Units")
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("Units"))
                             });
                         }
                     }
@@ -707,7 +709,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public List<ProjectDetails> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
+        public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
         {
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -716,6 +718,7 @@ namespace CRM_V5_API.Models.Project
 
             string idsString = string.Join(",", ids);
             DataTable pendingProjectsTable = new DataTable();
+            DataSet pendingTerritoryProjectsTable = new DataSet();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -770,56 +773,114 @@ namespace CRM_V5_API.Models.Project
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    if (status == (int)enStatusList.Rejected || status == (int)enStatusList.Approved)
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                     cmd.CommandType = CommandType.StoredProcedure;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                     {
                         // Load the data into the DataTable
-                        pendingProjectsTable.Load(reader);
+                        adapter.Fill(pendingTerritoryProjectsTable);
                     }
                 }
+                con.Close();
             }
             List<ProjectDetails> projectDetailsList = new List<ProjectDetails>();
-            foreach (DataRow row in pendingProjectsTable.Rows)
-            {
-                ProjectDetails projectDetails = new ProjectDetails
+            if(pendingTerritoryProjectsTable.Tables.Count > 0)
                 {
-                    ProjectId = Convert.ToInt32(row["ProjectId"]),
-                    TerritoryName = row["TerritoryName"] as string,
-                    SPO_Name = row["SPO_Name"] as string,
-                    CustomerName = row["CustomerName"] as string,
-                    Speciality = row["CustomerSpeciality"] as string,
-                    City = row["CustomerCity"] as string,
-                    RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
-                    TeamName = row["Name"] as string,
-                    ProductLists = new List<ProjectList>(),
-                    SumOfProducts = new SumOfProducts()
-                };
-                projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
-                string productId = row["ProductId"] as string;
-                ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
-
-                if (product == null)
-                {
-                    product = new ProjectList
+                    foreach (DataRow row in pendingTerritoryProjectsTable.Tables[0].Rows)
                     {
-                        ProductId = row.Field<string>("ProductId"),
-                        ProductName = row.Field<string>("Product"),
-                        NextSixMnthRate = row.Field<decimal>("Value"),
-                        NextMnthUnit = row.Field<decimal?>("Units") ?? 0,
-                        CompetitorProducts = new List<CompititorList>(),
-                    };
-                    projectDetails.ProductLists.Add(product);
+                        ProjectDetails projectDetails = new ProjectDetails
+                        {
+                            ProjectId = Convert.ToInt32(row["ProjectId"]),
+                            TerritoryName = row["TerritoryName"] as string,
+                            TerritoryId = Convert.ToInt32(row["TerritoryId"]),
+                            SPO_Name = row["SPO_Name"] as string,
+                            CustomerName = row["CustomerName"] as string,
+                            Speciality = row["CustomerSpeciality"] as string,
+                            City = row["CustomerCity"] as string,
+                            RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
+                            TeamName = row["Name"] as string,
+                            ProductLists = new List<ProjectList>(),
+                            SumOfProducts = new SumOfProducts()
+                        };
+                        projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
+                        int ProjectId = Convert.ToInt32(row["ProjectId"]);
+                        var TryParseVal = 0;
+                        var product = pendingTerritoryProjectsTable.Tables[1].AsEnumerable().Select(row1 => new ProjectList
+                        {
+                            ProjectId = Convert.ToInt32(row1["ProjectId"]),
+                            ProductId = row1["ProductId"] as string,
+                            ProductName = row1.Field<string>("Product"),
+                            NextSixMnthRate = SafeDecimalToInt32(row1.Field<decimal>("Value")),
+                            NextMnthUnit = SafeDecimalToInt32(row1.Field<decimal?>("Units") ?? 0),
+                            CompetitorProducts = new List<CompititorList>(),
+
+                        }).Where(z => z.ProjectId == ProjectId).ToList();
+                        if (product != null && product.Count > 0)
+                        {
+                            projectDetails.ProductLists.AddRange(product);
+                        }
+
+                        foreach (var item in product)
+                        {
+                            var CompetitorProducts = pendingTerritoryProjectsTable.Tables[2].AsEnumerable().Select(row2 => new CompititorList
+                            {
+                                Name = row2.Field<string>("Name"),
+                                ProductId = row2.Field<string>("ProductId"),
+                                ProjectId = row2.Field<int>("projectId"),
+                                Units = SafeDecimalToInt32(row2.Field<decimal?>("Units") ?? 0)
+                            }).Where(z => z.ProductId == item.ProductId && z.ProjectId == item.ProjectId).ToList();
+
+                            item.CompetitorProducts.AddRange(CompetitorProducts);
+                        }
+                        
+
+                        projectDetailsList.Add(projectDetails);
+                    }
                 }
+            //Commented COde By Areeb Shahid 07-08-2024 shoaib bhai logic comment
+            //else { 
+            //        foreach (DataRow row in pendingProjectsTable.Rows)
+            //        {
+            //            ProjectDetails projectDetails = new ProjectDetails
+            //            {
+            //                ProjectId = Convert.ToInt32(row["ProjectId"]),
+            //                TerritoryName = row["TerritoryName"] as string,
+            //                SPO_Name = row["SPO_Name"] as string,
+            //                CustomerName = row["CustomerName"] as string,
+            //                Speciality = row["CustomerSpeciality"] as string,
+            //                City = row["CustomerCity"] as string,
+            //                RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
+            //                TeamName = row["Name"] as string,
+            //                ProductLists = new List<ProjectList>(),
+            //                SumOfProducts = new SumOfProducts()
+            //            };
+            //            projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
+            //            string productId = row["ProductId"] as string;
+            //            ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
 
-                product.CompetitorProducts.Add(new CompititorList
-                {
-                    Name = row.Field<string>("CMP_NAME"),
-                    Units = row.Field<decimal?>("CMP_UNITS") ?? 0
-                });
+            //            if (product == null)
+            //            {
+            //                product = new ProjectList
+            //                {
+            //                    ProductId = row.Field<string>("ProductId"),
+            //                    ProductName = row.Field<string>("Product"),
+            //                    NextSixMnthRate = Convert.ToInt32(row.Field<decimal>("Value")),
+            //                    NextMnthUnit = Convert.ToInt32(row.Field<decimal?>("Units") ?? 0),
+            //                    CompetitorProducts = new List<CompititorList>(),
+            //                };
+            //                projectDetails.ProductLists.Add(product);
+            //            }
 
-                projectDetailsList.Add(projectDetails);
-            }
+            //            product.CompetitorProducts.Add(new CompititorList
+            //            {
+            //                Name = row.Field<string>("CMP_NAME"),
+            //                Units = Convert.ToInt32(row.Field<decimal?>("CMP_UNITS") ?? 0)
+            //            });
 
+            //            projectDetailsList.Add(projectDetails);
+            //        }
+            //}
             // Update SumOfProducts for each project
             foreach (var existingProject in projectDetailsList)
             {
@@ -827,7 +888,7 @@ namespace CRM_V5_API.Models.Project
                 {
                     foreach (var products in existingProject.ProductLists)
                     {
-                        var UnitsandRate = pc.GetUnitsAndRate(products.ProductId);
+                        var UnitsandRate = await pc.GetUnitsAndRateAsync(products.ProductId);
 
                         products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
                         products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
@@ -840,7 +901,21 @@ namespace CRM_V5_API.Models.Project
             }
             return projectDetailsList;
         }
-
+        int SafeDecimalToInt32(decimal value)
+        {
+            if (value > int.MaxValue)
+            {
+                return 0;
+            }
+            else if (value < int.MinValue)
+            {
+                return 0;
+            }
+            else
+            {
+                return Convert.ToInt32(value);
+            }
+        }
         public List<ProjectDetails> GetProjectListByStatusList(int teamId, string roleUser, int status, List<int> ids)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
@@ -946,8 +1021,8 @@ namespace CRM_V5_API.Models.Project
                                 {
                                     ProductId = reader.TryGetValue<string>("ProductID"),
                                     ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    NextSixMnthRate = Convert.ToInt32(reader.TryGetValue<decimal>("Value")),
+                                    NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 project.ProductLists.Add(product);
@@ -956,7 +1031,7 @@ namespace CRM_V5_API.Models.Project
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CMP_NAME"),
-                                Units = reader.TryGetValue<decimal>("CMP_UNITS")
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("CMP_UNITS"))
                             });
 
                             foreach (var existingProject in projectDetails)
@@ -1060,8 +1135,8 @@ namespace CRM_V5_API.Models.Project
                                 {
                                     ProductId = reader.TryGetValue<string>("ProductID"),
                                     ProductName = reader.TryGetValue<string>("Product"),
-                                    NextSixMnthRate = reader.TryGetValue<decimal>("Value"),
-                                    NextMnthUnit = reader.TryGetValue<decimal>("Units"),
+                                    NextSixMnthRate = Convert.ToInt32(reader.TryGetValue<decimal>("Value")),
+                                    NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
                                 project.ProductLists.Add(product);
@@ -1070,7 +1145,7 @@ namespace CRM_V5_API.Models.Project
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CMP_NAME"),
-                                Units = reader.TryGetValue<decimal>("CMP_UNITS")
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("CMP_UNITS"))
                             });
 
                             foreach (var existingProject in projectDetails)
@@ -1728,8 +1803,10 @@ namespace CRM_V5_API.Models.Project
     }
     public class CompititorList
     {
+        public string ProductId { get; set; }
+        public int ProjectId { get; set; }
         public string Name { get; set; }
-        public decimal Units { get; set; }
+        public int Units { get; set; }
     }
 
     public class ProjProd
@@ -1755,6 +1832,7 @@ namespace CRM_V5_API.Models.Project
         public decimal? LastMnthRate { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public decimal? Rate { get; set; }
         public List<CompetitorListForEdit> ProductUnitList { get; set; }
     }
     public class ProjectProduct
@@ -1845,13 +1923,14 @@ namespace CRM_V5_API.Models.Project
     public class ProjectList
     {
         public string ProductId { get; set; }
+        public int ProjectId { get; set; }
         public string ProductName { get; set; }
         public decimal? LastSixMnthAvgRate { get; set; }
         public decimal? LastMnthRate { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
         public decimal? LastMnthUnit { get; set; }
-        public decimal? NextSixMnthRate { get; set; }
-        public decimal? NextMnthUnit { get; set; }
+        public int? NextSixMnthRate { get; set; }
+        public int? NextMnthUnit { get; set; }
         public List<CompititorList> CompetitorProducts { get; set; } = new List<CompititorList>();
     }
     public class projectclass
