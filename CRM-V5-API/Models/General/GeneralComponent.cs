@@ -277,6 +277,31 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
+
+        public static DataTable GetFiscalYearReport(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYearReport";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetFiscalYear(string companyid, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))

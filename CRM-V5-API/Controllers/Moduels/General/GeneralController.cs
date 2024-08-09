@@ -559,6 +559,51 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
+        [HttpGet("GetFiscalYearReport/{compCode}")]
+
+        public IActionResult GetFiscalYearReport(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!resGetEmployeeType
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable FiscalYears = GeneralComponent.GetFiscalYearReport(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            if (FiscalYears.Rows.Count > 0)
+            {
+                for (int i = 0; i < FiscalYears.Rows.Count; i++)
+                {
+                    FiscalYearModel ObjFiscalYear = new FiscalYearModel();
+                    ObjFiscalYear.FiscalYearCode = Convert.ToString(FiscalYears.Rows[i]["FiscalYearCode"]);
+                    ObjFiscalYear.FiscalYear = Convert.ToString(FiscalYears.Rows[i]["FiscalYear"]);
+                    ObjFiscalYear.FiscalYearFromDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearFromDate"]);
+                    ObjFiscalYear.FiscalYearToDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearToDate"]);
+                    FiscalYearList.Add(ObjFiscalYear);
+
+                }
+                if (FiscalYearList.Count > 0)
+
+                    return Ok(FiscalYearList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+
         [HttpGet("GetFiscalYear/{compCode}")]
 
         public IActionResult GetFiscalYear(string compCode)
