@@ -1616,6 +1616,7 @@ namespace CRM_V5_API.Models.Project
                 string _sp = "DD_SP_GetDASTeamDetails";
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
+                    cmd.CommandTimeout = 0;
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@TeamId", request.TeamId);
                     cmd.Parameters.AddWithValue("@Year", request.Year);
@@ -1627,12 +1628,12 @@ namespace CRM_V5_API.Models.Project
                             monthlySales.Dasid = (int)reader["DASId"];
                             monthlySales.TeamId = reader["TeamId"] != DBNull.Value ? (int?)reader["TeamId"] : null;
                             monthlySales.Honorarium = (decimal)reader["Honorarium"];
-                            monthlySales.TotalSalesTarget = reader["TotalSalesTarget"] != DBNull.Value ? (decimal?)reader["TotalSalesTarget"] : null;
+                            monthlySales.TotalSalesTarget = reader["PlannedBusiness"] != DBNull.Value ? (decimal?)reader["PlannedBusiness"] : null;
                             monthlySales.SalesAchieved = reader["SalesAchieved"] != DBNull.Value ? (decimal?)reader["SalesAchieved"] : null;
-                            monthlySales.SalesAchievedPercentage = reader["SalesAchievedPercentage"] != DBNull.Value ? (int?)reader["SalesAchievedPercentage"] : null;
-                            monthlySales.DASDuration = reader["DsDuration"].ToString();
-                            monthlySales.DASDurationPassed = reader["DurationPercentage"].ToString();
-                            monthlySales.Approvedon = reader["Approvedon"] != DBNull.Value ? ParseDateTime(reader["Approvedon"].ToString()) : null;
+                            monthlySales.SalesAchievedPercentage = reader["SalesAchievedPercentage"] != DBNull.Value ? (decimal?)reader["SalesAchievedPercentage"] : null;
+                            monthlySales.DASDuration = reader["DasDuration"].ToString();
+                            monthlySales.DASDurationPassed = reader["DasDurationPassedPercent"].ToString();
+                            monthlySales.Approvedon = reader["TrackingRequest"] != DBNull.Value ? ParseDateTime(reader["TrackingRequest"].ToString()) : null;
 
                             monthlySalesList.Add(monthlySales);
                         }
@@ -1996,7 +1997,7 @@ namespace CRM_V5_API.Models.Project
         public DateTime? Approvedon { get; set; }
         public decimal? TotalSalesTarget { get; set; }
         public decimal? SalesAchieved { get; set; }
-        public int? SalesAchievedPercentage { get; set; }
+        public decimal? SalesAchievedPercentage { get; set; }
         public string? DASDuration { get; set; }
         public string DASDurationPassed { get; set; }
     }
