@@ -288,6 +288,43 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        public static DataSet GetIncentiveProcessReport(string Compcode, string FiscalYearCode,string MonthYear, string TeamIDs, 
+            string RoleIDs, string AreaIDs, string GroupByIDs,string ConnectionString)
+        {
+
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                GeneralStoredProc.CommandTimeout = 0;
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentiveProcessReport";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", Compcode),
+                        new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                        new SqlParameter("@MonthYear", MonthYear),
+                        new SqlParameter("@TeamIDs", TeamIDs),
+                        new SqlParameter("@RoleIDs", RoleIDs),
+                        new SqlParameter("@AreaIDs", AreaIDs),
+                        new SqlParameter("@GroupByIDs", GroupByIDs)
+
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonthReport");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+
+
+        }
 
 
         public static DataSet GetIncentiveProcessData(string companyid, string MonthYear, string FiscalYearCode, int Quarter,string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP , string ConnectionString)
@@ -1429,7 +1466,19 @@ namespace CRM_V5_API.Models.Modules.Master
             public int Quarter { get; set; }
         }
 
-        public class IncentiveProcessRequest
+        public class IncentiveReportDataModel
+        {
+                public string? compCode { get; set; }
+                public string? MonthYear { get; set; }
+                public string? FiscalYearCode { get; set; }
+                public string? TeamIDs { get; set; }
+                public string? RoleIDs { get; set; }
+                public string? AreaIDs { get; set; }
+                public string? GroupByIDs { get; set; }
+    }
+
+
+    public class IncentiveProcessRequest
         {
             public List<IncentiveProcessMonthDataForGraph> IncentiveProcessMonthList { get; set; }
         }

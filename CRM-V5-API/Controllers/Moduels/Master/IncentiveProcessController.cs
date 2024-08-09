@@ -670,6 +670,58 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
+        [HttpPost("GetIncentiveProcessReport")]
+        public IActionResult GetIncentiveProcessReport([FromBody] JsonObject Json)
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                IncentiveReportDataModel incentiveData = JsonConvert.DeserializeObject<IncentiveReportDataModel>(Json.ToString());
+               
+                // Extract data from the deserialized object
+                string compCode = incentiveData.compCode;
+                string FiscalYearCode = incentiveData.FiscalYearCode;
+                string MonthYear = incentiveData.MonthYear;
+                string TeamIDs = incentiveData.TeamIDs;
+                string RoleIDs = incentiveData.RoleIDs;
+                string AreaIDs = incentiveData.AreaIDs;
+                string GroupByIDs = incentiveData.GroupByIDs;
+
+                DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode,MonthYear, TeamIDs, RoleIDs, AreaIDs,GroupByIDs, connectionString);
+
+                DataTable incentiveProcessDataTable = incentiveProcessDataSet.Tables[0];
+                DataTable incentiveProcessDataTableGrpupByTeamRole = incentiveProcessDataSet.Tables[1];
+                DataTable incentiveProcessDataTableGrpupByTeam = incentiveProcessDataSet.Tables[2];
+
+                byte[] fileBytes = null;
+
+                if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "incentiveProcessReport.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
 
         [HttpPost("GetIncentiveProcessDataReport")]
         public IActionResult GetIncentiveProcessDataReport([FromBody] List<IncentiveProcessMonthDataForGraph> dataList)
