@@ -184,9 +184,18 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
         [HttpGet("GetIncentiveReportMonth/{compCode}/{SelectedFiscalYear}")]
 
+<<<<<<< HEAD
         public IActionResult GetIncentiveReportMonth(string compCode,string SelectedFiscalYear)
         {
             DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, SelectedFiscalYear,_configuration.GetConnectionString("ConnectionString").ToString());
+=======
+
+        [HttpGet("GetIncentiveReportMonth/{compCode}/{SelectedFiscalYear}")]
+
+        public IActionResult GetIncentiveReportMonth(string compCode, string SelectedFiscalYear)
+        {
+            DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, SelectedFiscalYear, _configuration.GetConnectionString("ConnectionString").ToString());
+>>>>>>> 460633f240df5e831bacd9bb0aca253e7db13503
             List<IncentiveProcessMonthModel> IncentiveProcessMonthList = new List<IncentiveProcessMonthModel>();
             if (IncentiveProcessMonths.Rows.Count > 0)
             {
@@ -262,11 +271,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         //}
 
-        [HttpGet("GetReportArea/{CompCode}")]
-
-        public IActionResult GetReportArea(string CompCode)
+        [HttpGet("GetReportArea/{CompCode}/{FiscalYearCode}")]
+        public IActionResult GetReportArea(string CompCode,string FiscalYearCode)
         {
-            DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, FiscalYearCode, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
             if (IncentiveReportArea.Rows.Count > 0)
             {

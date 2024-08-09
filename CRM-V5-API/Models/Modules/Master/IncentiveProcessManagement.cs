@@ -214,7 +214,11 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
+<<<<<<< HEAD
         public static DataTable GetIncentiveReportMonth(string companyid,string SelectedFiscalYear,string ConnectionString)
+=======
+        public static DataTable GetIncentiveReportMonth(string compCode, string SelectedFiscalYear, string ConnectionString)
+>>>>>>> 460633f240df5e831bacd9bb0aca253e7db13503
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -224,10 +228,17 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_GetIncentiveReportMonth";
                 GeneralStoredProc.AddParameterRange(
+<<<<<<< HEAD
                     new SqlParameter[] {new SqlParameter("@compCode", companyid),
                     new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear)    
+=======
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", compCode),
+                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear),
+
+>>>>>>> 460633f240df5e831bacd9bb0aca253e7db13503
                     });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveReportMonth");
                 if (GeneralDataSet.Tables.Count > 0)
                 {
                     return GeneralDataSet.Tables[0];
@@ -239,7 +250,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataTable GetReportArea(string CompCode, string ConnectionString)
+        public static DataTable GetReportArea(string CompCode,string FiscalYearCode, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -251,8 +262,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {
                         new SqlParameter("@compCode", CompCode),
-                        //new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                        //new SqlParameter("@SelectedMonth", SelectedMonth),
+                        new SqlParameter("@FiscalYearCode", FiscalYearCode),
 
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
