@@ -214,7 +214,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        public static DataTable GetIncentiveReportMonth(string companyid, string ConnectionString)
+        public static DataTable GetIncentiveReportMonth(string compCode, string SelectedFiscalYear, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -222,11 +222,14 @@ namespace CRM_V5_API.Models.Modules.Master
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
                 DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveProcessMonth";
+                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveReportMonth";
                 GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", compCode),
+                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear),
+
                     });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveReportMonth");
                 if (GeneralDataSet.Tables.Count > 0)
                 {
                     return GeneralDataSet.Tables[0];

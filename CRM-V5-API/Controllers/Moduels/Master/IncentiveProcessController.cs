@@ -184,11 +184,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetIncentiveReportMonth/{compCode}")]
+        [HttpGet("GetIncentiveReportMonth/{compCode}/{SelectedFiscalYear}")]
 
-        public IActionResult GetIncentiveReportMonth(string compCode)
+        public IActionResult GetIncentiveReportMonth(string compCode, string SelectedFiscalYear)
         {
-            DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, SelectedFiscalYear, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveProcessMonthModel> IncentiveProcessMonthList = new List<IncentiveProcessMonthModel>();
             if (IncentiveProcessMonths.Rows.Count > 0)
             {
