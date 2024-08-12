@@ -106,6 +106,204 @@ namespace CRM_V5_API.Models.Modules.Master
 
             
         }
+        public static DataSet UpdateIncentiveApprovalProduct(DataTable IncentiveApprovalProduct,
+        string Compcode,string TeamID, string FiscalYearCode, string IncentiveMonthValue,int IncentiveMonthValueID,int MasterID, 
+        int LoginEmpID, string LoginUserRole, 
+        string TerritoryID, int ParentID,string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode, string EmpCode, int EmpID,
+        string EntTerm,string EntTermIP, string LoginEmpName,
+        string Connectionstring, out string Message)
+        {
+            Message = "";
+            DataSet dsIncentiveApprovalProduct = new DataSet("ds");
+            dsIncentiveApprovalProduct.Tables.Add(IncentiveApprovalProduct);
+            dsIncentiveApprovalProduct.Tables[0].TableName = "tblIncentiveProcessSPOTeamTerritoryProductDummy";
+            string DetailXML = dsIncentiveApprovalProduct.GetXml();
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "Sp_PharmaCRM_IncentiveProcessProduct";
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+                    new SqlParameter("@Compcode", Compcode),
+                    new SqlParameter("@TeamID", TeamID),
+                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                    new SqlParameter("@IncentiveMonthValue", IncentiveMonthValue),
+                    new SqlParameter("@IncentiveMonthValueID", IncentiveMonthValueID),
+                    new SqlParameter("@MasterID", MasterID),
+                    new SqlParameter("@ParentID", ParentID),
+                    new SqlParameter("@EntUserEmpID", LoginEmpID),
+                    new SqlParameter("@EntUserEmpName", LoginEmpName),
+                    new SqlParameter("@EntUserEmpName", LoginEmpName),
+                    new SqlParameter("@EntTerm", EntTerm),
+                    new SqlParameter("@EntTermIP",EntTermIP),
+                    new SqlParameter("@Status", Status),
+                    new SqlParameter("@CurrentWorkFlowCode", CurrentWorkFlowCode),
+                    new SqlParameter("@PreviousWorkFlowCode", PreviousWorkFlowCode),
+                    new SqlParameter("@EmpCode", EmpCode),
+                    new SqlParameter("@EmpID", EmpID),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@DetailXML", DetailXML)
+                        }
+                    );
+
+                    DataSet savedData = new DataSet();
+                    objStoredProc.Execute(savedData, "SavedData");
+
+                    // Check if any tables were returned
+                    if (savedData.Tables.Count > 0)
+                    {
+                        return savedData;
+                    }
+                    else
+                    {
+                        Message = "No data was returned from the stored procedure.";
+                        return new DataSet();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Message = ex.Message;
+                return new DataSet(); // Return an empty DataSet in case of an error
+            }
+        }
+
+
+
+        public static bool UpdateApprovalStatusPendingApproval(DataTable Datatable, int Operation, string Connectionstring, out string Message)
+        {
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+            DataSet dsDistrictTerritory = new DataSet("ds");
+            dsDistrictTerritory.Tables.Add(Datatable);
+            dsDistrictTerritory.Tables[0].TableName = "tblIncentiveProcessSPOTeamTerritoryApprovalDummy";
+            string DetailXML = dsDistrictTerritory.GetXml();
+            //SqlConnection conn = new SqlConnection(Connectionstring);
+            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SP_IncentiveApproval_Update";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+
+                            new SqlParameter("@DetailXML", DetailXML),
+                            new SqlParameter("@Operation", Operation),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+        }
+        public static DataSet GetIncentiveApprovalProductGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, 
+            int MasterID, int LoginEmpID, string LoginUserRole,
+            string TerritoryID,string Status, int ParentID, int CurrentWorkFlowCode, int PreviousWorkFlowCode,
+            string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalProductGridData";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", compCode),
+                    new SqlParameter("@TeamID", TeamID),
+                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                    new SqlParameter("@IncentiveMonthValue", IncentiveMonthValue),
+                    new SqlParameter("@MasterID", MasterID),
+                    new SqlParameter("@LoginEmpID", LoginEmpID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@Status", Status),
+                    new SqlParameter("@ParentID", ParentID),
+                    new SqlParameter("@CurrentWorkFlowCode", CurrentWorkFlowCode),
+                    new SqlParameter("@PreviousWorkFlowCode", PreviousWorkFlowCode)
+
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveApprovalProductGridData");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetIncentiveApprovalParentGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, int MasterID, int LoginEmpID, string LoginUserRole,string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalParentGridData";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", compCode),
+                    new SqlParameter("@TeamID", TeamID),
+                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
+                    new SqlParameter("@IncentiveMonthValue", IncentiveMonthValue),
+                    new SqlParameter("@MasterID", MasterID),
+                    new SqlParameter("@LoginEmpID", LoginEmpID),
+                    new SqlParameter("@LoginUserRole", LoginUserRole),
+
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveApprovalParentGridData");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+
         public static DataTable GetIncentiveApprovalMonth(string companyid,string FiscalYearCode, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -114,9 +312,10 @@ namespace CRM_V5_API.Models.Modules.Master
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
                 DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveProcessMonth";
+                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalMonth";
                 GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid),
+                    new SqlParameter("@FiscalYearCode", FiscalYearCode)
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
                 if (GeneralDataSet.Tables.Count > 0)
@@ -1070,8 +1269,79 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
     }
-    
 
+    public class IncentiveApprovalParentModel
+    {
+        public string? Compcode { get; set; }
+        public string? FiscalYearFrom { get; set; }
+        public string? FiscalYearTo { get; set; }
+
+        public string? IncentiveStartDate { get; set; }
+        public string? IncentiveEndDate { get; set; }
+        public string? TeamID { get; set; }
+        public string? EmpCode { get; set; }
+        public string? EmpName { get; set; }
+        public int EmpID { get; set; }
+        public string? Territoryid { get; set; }
+        public string? TerritoryName { get; set; }
+        public decimal TargetMonthQty { get; set; }
+        public decimal MonthQty { get; set; }
+        public decimal AchPer { get; set; }
+        public string? CurrentWorkFlowCode { get; set; }
+        public string? PreviousWorkFlowCode { get; set; }
+        public bool Closed { get; set; }
+        public int MasterID { get; set; }
+        public int ApprovalLevel { get; set; }
+
+        public int ApprovalAuthority1Empid { get; set; }
+        public string? ApprovalAuthority1Name { get; set; }
+        public int ApprovalAuthority2Empid { get; set; }
+        public string? ApprovalAuthority2Name { get; set; }
+        public int ApprovalAuthority3Empid { get; set; }
+        public string? ApprovalAuthority3Name { get; set; }
+        public int ApprovalAuthority4Empid { get; set; }
+        public string? ApprovalAuthority4Name { get; set; }
+        public string? Status { get; set; }
+        public bool Disabled { get; set; }
+        public int DID { get; set; }
+        public int ApprovalDID { get; set; }
+        
+
+    }
+
+    public class IncentiveApprovalProductModel
+    {
+        public string? Compcode { get; set; }
+        public string? FiscalYearFrom { get; set; }
+        public string? FiscalYearTo { get; set; }
+
+        public string? IncentiveStartDate { get; set; }
+        public string? IncentiveEndDate { get; set; }
+        public string? TeamID { get; set; }
+        public string? ProductID { get; set; }
+
+        public string? SalesType { get; set; }
+        public string? ProductName { get; set; }
+        public decimal TargetMonthQty { get; set; }
+        public decimal MonthQty { get; set; }
+        public decimal AchPer { get; set; }
+        public decimal RevisedTargetMonthQty { get; set; }
+        public decimal RevisedAchPer { get; set; }
+        public decimal PreviousTargetMonthQty { get; set; }
+        
+        public int ParentID { get; set; }
+        public int MasterID { get; set; }
+        public int LoginEmpID { get; set; }
+        public string? LoginUserRole { get; set; }
+        public string? CurrentWorkFlowCode { get; set; }
+        public string? PreviousWorkFlowCode { get; set; }
+
+        public string? RevisedBy { get; set; }
+
+        public string? RevisedOn { get; set; }
+
+
+    }
 
 
 

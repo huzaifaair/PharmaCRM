@@ -184,12 +184,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
 
-
         [HttpGet("GetIncentiveReportMonth/{compCode}/{SelectedFiscalYear}")]
 
         public IActionResult GetIncentiveReportMonth(string compCode, string SelectedFiscalYear)
         {
             DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, SelectedFiscalYear, _configuration.GetConnectionString("ConnectionString").ToString());
+
             List<IncentiveProcessMonthModel> IncentiveProcessMonthList = new List<IncentiveProcessMonthModel>();
             if (IncentiveProcessMonths.Rows.Count > 0)
             {
@@ -221,6 +221,57 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
             else
                 return Ok(IncentiveProcessMonthList);
+
+
+        }
+        [HttpGet("GetIncentiveProcessMonthProductData/{compCode}/{TeamID}/{MonthYear}/{EmpCode}/{MasterID}")]
+
+        public IActionResult GetIncentiveProcessMonthProductData(string compCode,string TeamID,string MonthYear,string EmpCode,int MasterID)
+        {
+            DataTable IncentiveProcessMonthTeamWiseProduct = IncentiveProcessManagement.GetIncentiveProcessMonthProductData(compCode, TeamID, MonthYear, EmpCode, MasterID, _configuration.GetConnectionString("ConnectionString").ToString());
+
+            List<IncentiveProcessMonthTeamWiseProductModel> IncentiveProcessMonthTeamWiseProductList = new List<IncentiveProcessMonthTeamWiseProductModel>();
+            if (IncentiveProcessMonthTeamWiseProduct.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveProcessMonthTeamWiseProduct.Rows.Count; i++)
+                {
+                    IncentiveProcessMonthTeamWiseProductModel ObjIncentiveProcessMonth = new IncentiveProcessMonthTeamWiseProductModel();
+                    ObjIncentiveProcessMonth.ID = Convert.ToInt32(IncentiveProcessMonthTeamWiseProduct.Rows[i]["ID"]);
+                    ObjIncentiveProcessMonth.TeamID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TeamID"]);
+                    ObjIncentiveProcessMonth.ProductID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["ProductID"]);
+                    ObjIncentiveProcessMonth.ProductName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["ProductName"]);
+
+                    ObjIncentiveProcessMonth.SalesType = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["SalesType"]);
+                    ObjIncentiveProcessMonth.EmpCode = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["EmpCode"]);
+                    ObjIncentiveProcessMonth.EmpID = Convert.ToInt32(IncentiveProcessMonthTeamWiseProduct.Rows[i]["EmpID"]);
+                    ObjIncentiveProcessMonth.BrandID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandID"]);
+                    ObjIncentiveProcessMonth.BrandName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandName"]);
+                    ObjIncentiveProcessMonth.BrandGroupID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandGroupID"]);
+                    ObjIncentiveProcessMonth.BrandGroupName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandGroupName"]);
+
+                    ObjIncentiveProcessMonth.MonthTP = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["MonthTP"]);
+                    ObjIncentiveProcessMonth.MonthAP = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["MonthAP"]);
+                    ObjIncentiveProcessMonth.TargetRs = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TargetRs"]);
+                    ObjIncentiveProcessMonth.SalesRs = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["SalesRs"]);
+                    ObjIncentiveProcessMonth.AchievementPer = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["AchievementPer"]);
+                    IncentiveProcessMonthTeamWiseProductList.Add(ObjIncentiveProcessMonth);
+
+                }
+                if (IncentiveProcessMonthTeamWiseProductList.Count > 0)
+
+                    return Ok(IncentiveProcessMonthTeamWiseProductList);
+
+
+                else
+                {
+                    return Ok(IncentiveProcessMonthTeamWiseProductList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveProcessMonthTeamWiseProductList);
 
 
         }
@@ -614,6 +665,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjIncentiveProcessMonthTeamWiseEmployee.TeamName = Convert.ToString(tableEmployee.Rows[i]["TeamName"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeCode = Convert.ToString(tableEmployee.Rows[i]["EmployeeCode"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeName = Convert.ToString(tableEmployee.Rows[i]["EmployeeName"]);
+
+                        ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeType = Convert.ToString(tableEmployee.Rows[i]["EmployeeType"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.Role = Convert.ToString(tableEmployee.Rows[i]["Role"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.Designation = Convert.ToString(tableEmployee.Rows[i]["Designation"]);
+
+
                         ObjIncentiveProcessMonthTeamWiseEmployee.DateofJoining = Convert.ToString(tableEmployee.Rows[i]["DateofJoining"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.TargetRs = Convert.ToDecimal(tableEmployee.Rows[i]["TargetRs"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.SalesRs = Convert.ToDecimal(tableEmployee.Rows[i]["SalesRs"]);
@@ -675,6 +732,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
         {
             try
             {
+                
+
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 IncentiveReportDataModel incentiveData = JsonConvert.DeserializeObject<IncentiveReportDataModel>(Json.ToString());
