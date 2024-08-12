@@ -338,7 +338,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                     medicalStores = FilteredResponseList(medicalStores, request);
                     _logger.LogInformation("GetDASChemistList Method end");
-                    return medicalStores;
+                    return medicalStores.OrderByDescending(x => x.CreatedOn).ToList();
                 }
             }
             catch (Exception ex)

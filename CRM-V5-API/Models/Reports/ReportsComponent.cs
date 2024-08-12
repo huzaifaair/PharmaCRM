@@ -15,6 +15,7 @@ using CRM_V5_API.Models.Policies;
 using System.Text.Json;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Data.Common;
 
 namespace CRM_V5_API.Models.Reports
 {
@@ -1241,10 +1242,12 @@ namespace CRM_V5_API.Models.Reports
 
         }
 
-        public async Task<List<DASDrilldownSummary>> DoctorwiseDrilldown(int deviationThreshold, int doctorCode) {
-            
+        public async Task<List<DASDrilldownSummary>> DoctorwiseDrilldown(int deviationThreshold, int doctorCode)
+        {
+
             List<DASDrilldownSummary> Summary = new List<DASDrilldownSummary>();
             string _sp = "DD_SP_DoctorwiseAnalysisReport_DrilldownSummary";
+            DataTable dt = new DataTable();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
@@ -1284,13 +1287,14 @@ namespace CRM_V5_API.Models.Reports
                             model.DASProgress = reader["DASProgress"].ToString();
                             model.DASOutcome = reader["DASOutcome"].ToString();
                             model.DASStatus = reader["DASCompletionStatus"].ToString();
+                            model.IsSingleTeam = reader["IsSingleTeam"] != DBNull.Value ? (bool)reader["IsSingleTeam"] : false;
 
                             Summary.Add(model);
                         }
                     }
                 }
+                return Summary;
             }
-            return Summary;
         }
 
         public async Task<BusinessMatrics> businessMatricsCompleted(int deviationThreshold, int doctorCode) {
@@ -1302,17 +1306,17 @@ namespace CRM_V5_API.Models.Reports
             {
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
-                    cmd.CommandTimeout = 0;
+                    cmd.CommandTimeout = 120;
 
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
                     cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.Completed);
                     cmd.Parameters.AddWithValue("@DeviationThreshold", deviationThreshold);
 
-                    con.Open();
+                    await con.OpenAsync();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                    {
+                     {
                         while (await reader.ReadAsync())
                         {
                             DoctorwiseDASResponse model = new DoctorwiseDASResponse();
@@ -1356,14 +1360,14 @@ namespace CRM_V5_API.Models.Reports
             {
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
-                    cmd.CommandTimeout = 0;
+                    cmd.CommandTimeout = 120;
 
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
                     cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.Running);
                     cmd.Parameters.AddWithValue("@DeviationThreshold", deviationThreshold);
 
-                    con.Open();
+                    await con.OpenAsync();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
@@ -1411,13 +1415,13 @@ namespace CRM_V5_API.Models.Reports
                 {
                     using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
-                        cmd.CommandTimeout = 0;
+                        cmd.CommandTimeout = 120;
 
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
                         cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
 
-                        con.Open();
+                        await con.OpenAsync();
 
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
@@ -1452,13 +1456,13 @@ namespace CRM_V5_API.Models.Reports
                 {
                     using (SqlCommand cmd = new SqlCommand(_sp, con))
                     {
-                        cmd.CommandTimeout = 0;
+                        cmd.CommandTimeout = 120;
 
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
                         cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
 
-                        con.Open();
+                        await con.OpenAsync();
 
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
@@ -1498,7 +1502,7 @@ namespace CRM_V5_API.Models.Reports
                         cmd.Parameters.AddWithValue("@DoctorCode", doctorCode);
                         cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)status_Reports);
 
-                        con.Open();
+                        await con.OpenAsync();
 
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
@@ -1517,8 +1521,7 @@ namespace CRM_V5_API.Models.Reports
             }
             catch (Exception ex)
             {
-
-                throw;
+                return null;
             }
            
         }
