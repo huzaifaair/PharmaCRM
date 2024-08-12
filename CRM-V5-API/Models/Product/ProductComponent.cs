@@ -131,7 +131,7 @@ namespace CRM_V5_API.Models.Product
                         using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.CommandTimeout = 0;
+                            cmd.CommandTimeout = 30;
                             cmd.Parameters.AddWithValue("@productId", ProductId);
 
                             using (SqlDataAdapter da = new SqlDataAdapter(cmd))

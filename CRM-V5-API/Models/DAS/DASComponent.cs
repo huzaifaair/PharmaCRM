@@ -1107,6 +1107,7 @@ namespace CRM_V5_API.Models.DAS
 
     public class GET_DAS_DD_DAS
     {
+        public int DasId { get; set; }
         public string TerritoryId { get; set; } = string.Empty;
         public string TeamId { get; set; }
         public string TeamName { get; set; } = string.Empty;
@@ -1118,7 +1119,6 @@ namespace CRM_V5_API.Models.DAS
         public string Beneficiary { get; set; } = string.Empty;
         public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
-        public int DasId { get; set; }
         public string TitleAccount { get; set; }
         public string BankName { get; set; }
         public string IBAN { get; set; }
