@@ -212,13 +212,42 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
+        public static DataTable GetIncentiveProcessMonthProductData(string compCode, string TeamID, 
+            string MonthYear, string EmpCode, int MasterID, string ConnectionString)
+
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveProcessProductGrid";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", compCode),
+                        new SqlParameter("@TeamID", TeamID),
+                        new SqlParameter("@MonthYear", MonthYear),
+                        new SqlParameter("@EmpCode", EmpCode),
+                        new SqlParameter("@MasterID", MasterID),
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessProductGrid");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
 
 
-<<<<<<< HEAD
-        public static DataTable GetIncentiveReportMonth(string companyid,string SelectedFiscalYear,string ConnectionString)
-=======
+
+
         public static DataTable GetIncentiveReportMonth(string compCode, string SelectedFiscalYear, string ConnectionString)
->>>>>>> 460633f240df5e831bacd9bb0aca253e7db13503
+
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -228,15 +257,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_GetIncentiveReportMonth";
                 GeneralStoredProc.AddParameterRange(
-<<<<<<< HEAD
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid),
-                    new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear)    
-=======
                     new SqlParameter[] {
                         new SqlParameter("@compCode", compCode),
-                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear),
-
->>>>>>> 460633f240df5e831bacd9bb0aca253e7db13503
+                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear)
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "IncentiveReportMonth");
                 if (GeneralDataSet.Tables.Count > 0)
@@ -1462,6 +1485,9 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? TeamName { get; set; }
             public string? EmployeeCode { get; set; }
             public string? EmployeeName { get; set; }
+            public string? EmployeeType { get; set; }
+            public string? Role { get; set; }
+            public string? Designation { get; set; }
             public string? DateofJoining { get; set; }
             public decimal TargetRs { get; set; }
             public decimal SalesRs { get; set; }
@@ -1469,7 +1495,34 @@ namespace CRM_V5_API.Models.Modules.Master
             public decimal IncentiveAmount { get; set; }
 
         }
-        public class IncentiveReportData
+
+        public class IncentiveProcessMonthTeamWiseProductModel
+       {
+        public int ID { get; set; }
+        public string? TeamID { get; set; }
+        public string? ProductID { get; set; }
+        public string? ProductName { get; set; }
+        public string? SalesType { get; set; }
+        public string? EmpCode { get; set; }
+        public int? EmpID { get; set; }
+        public string? BrandID { get; set; }
+        public string? BrandName { get; set; }
+        public string? BrandGroupID { get; set; }
+        public string? BrandGroupName { get; set; }
+
+        public decimal MonthTP { get; set; }
+        public decimal MonthAP { get; set; }
+        public decimal TargetRs { get; set; }
+        public decimal SalesRs { get; set; }
+        public decimal AchievementPer { get; set; }
+
+      }
+
+
+
+
+
+    public class IncentiveReportData
         {
             public string compCode { get; set; }
             public string MonthYear { get; set; }

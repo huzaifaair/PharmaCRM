@@ -25,6 +25,8 @@ using System.Reflection;
 using FirebaseAdmin.Messaging;
 using Pipelines.Sockets.Unofficial.Arenas;
 using static CRM_V5_API.Models.Modules.Master.IncentivePolicyManagement;
+using System.Security.Cryptography;
+using System.Collections;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -39,6 +41,537 @@ namespace CRM_V5_API.Controllers.Modules.Master
         public IncentiveApprovalController(IConfiguration configuration)
         {
             _configuration = configuration;
+        }
+
+        [HttpPost("UpdateIncentiveApprovalProduct")]
+        public IActionResult UpdateIncentiveApprovalProduct([FromBody] List<IncentiveApprovalProductModel> IncentiveApprovalProductList,
+        string TeamID, string FiscalYearCode, string IncentiveMonthValue, int IncentiveMonthValueID,int MasterID, int LoginEmpID, string LoginUserRole, string TerritoryID, int ParentID, 
+        string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode, string EmpCode, int EmpID)
+
+        {
+            APIResponse response = new APIResponse();
+            string Message = "";
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            if (IncentiveApprovalProductList == null || IncentiveApprovalProductList.Count == 0)
+            {
+                return BadRequest("No data received.");
+            }
+            List<IncentiveApprovalProductModel> filteredList = null;
+            filteredList = IncentiveApprovalProductList;
+
+            //if (Text == "SUBMIT CHANGES FOR APPROVAL" || Text == "SUBMIT CHANGES AND APPROVED")
+            //{
+            //    filteredList = TeamDistrictTerritories.Where(item => item.Status == "" && item.Territory != "" && item.ApprovedByBUH == 0).ToList();
+            //}
+            //else if (Text == "APPROVE")
+            //{
+            //    filteredList = TeamDistrictTerritories.Where(item => item.Status == "P" && item.Territory != "" && (item.ApprovedByBUH == 2 || item.ApprovedByBUH == 3)).ToList();
+            //}
+            //else
+            //{
+            //    response.Message = "Invalid User";
+            //    response.IsValid = false;
+            //    return Ok("Failed");
+            //}
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            //  UserRole = "BUH";
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("FiscalYearFrom", typeof(string));
+            dataTable.Columns.Add("FiscalYearTo", typeof(string));
+            dataTable.Columns.Add("IncentiveStartDate", typeof(string));
+            dataTable.Columns.Add("IncentiveEndDate", typeof(string));
+            dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("EmpCode", typeof(string));
+            dataTable.Columns.Add("EmpID", typeof(string));
+            dataTable.Columns.Add("Territoryid", typeof(string));
+            dataTable.Columns.Add("ProductID", typeof(string));
+            dataTable.Columns.Add("SalesType", typeof(string));
+            dataTable.Columns.Add("TargetMonthQty", typeof(decimal));
+            dataTable.Columns.Add("MonthQty", typeof(decimal));
+            dataTable.Columns.Add("AchPer", typeof(decimal));
+            dataTable.Columns.Add("RevisedTargetMonthQty", typeof(decimal));
+            dataTable.Columns.Add("RevisedAchPer", typeof(decimal));
+            dataTable.Columns.Add("MasterID", typeof(int));
+            dataTable.Columns.Add("ParentID", typeof(int));
+            dataTable.Columns.Add("CurrentWorkFlowCode", typeof(string));
+            dataTable.Columns.Add("PreviousWorkFlowCode", typeof(string));
+            dataTable.Columns.Add("LoginEmpID", typeof(int));
+            dataTable.Columns.Add("LoginUserRole", typeof(string));
+            dataTable.Columns.Add("RevisedBy", typeof(string));
+            dataTable.Columns.Add("RevisedOn", typeof(string));
+            
+
+
+
+
+            // Add rows to the DataTable
+            foreach (var Flist in filteredList)
+            {
+
+                DataRow row = dataTable.NewRow();
+                row["Compcode"] = Compcode;
+                row["FiscalYearFrom"] = Flist.FiscalYearFrom;
+                row["FiscalYearTo"] = Flist.FiscalYearTo;
+                row["IncentiveStartDate"] = Flist.IncentiveStartDate;
+                row["IncentiveEndDate"] = Flist.IncentiveEndDate;
+                row["TeamID"] = Flist.TeamID;
+                row["EmpCode"] = EmpCode;
+                row["EmpID"] = EmpID;
+                row["Territoryid"] =TerritoryID;
+                row["ProductID"] = Flist.ProductID;
+                row["SalesType"] = Flist.SalesType;
+                row["TargetMonthQty"] = Flist.TargetMonthQty;
+                row["MonthQty"] = Flist.MonthQty;
+                row["AchPer"] = Flist.AchPer;
+                row["RevisedTargetMonthQty"] = Flist.RevisedTargetMonthQty;
+                row["RevisedAchPer"] = Flist.RevisedAchPer;
+                row["CurrentWorkFlowCode"] = Flist.CurrentWorkFlowCode;
+                row["PreviousWorkFlowCode"] = Flist.PreviousWorkFlowCode;
+                row["MasterID"] = Flist.MasterID;
+                row["ParentID"] = Flist.ParentID;
+                row["LoginEmpID"] = EntUserEmpID;
+                row["LoginUserRole"] = LoginUserRole;
+                row["RevisedBy"] = EntUserEmpName;
+                row["RevisedOn"] = "" ;
+
+
+                //row["EntUser"] = EntUser;
+                //row["EntTerm"] = EntTerm;
+                //row["EntUserEmpID"] = EntUserEmpID;
+                //row["EntTermIP"] = EntTermIP;
+                //row["EntUserCode"] = EntUserCode;
+                //row["UserRole"] = UserRole;
+                //row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
+                //row["Approvallevel"] = Convert.ToInt16(Flist.ApprovalLevel);
+                dataTable.Rows.Add(row);
+
+            }
+            DataSet IncentiveDataSet = IncentiveApprovalManagement.UpdateIncentiveApprovalProduct(dataTable,Compcode,TeamID, FiscalYearCode, IncentiveMonthValue, IncentiveMonthValueID,
+                MasterID, LoginEmpID, LoginUserRole, TerritoryID, ParentID, Status, CurrentWorkFlowCode, PreviousWorkFlowCode, EmpCode, EmpID,
+                EntUserEmpName, EntTerm, EntTermIP,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+
+            //List<IncentiveApprovalProductModel> IncentiveApprovalProductList = new List<IncentiveApprovalProductModel>();
+            List<IncentiveApprovalParentModel> IncentiveApprovalParentList = new List<IncentiveApprovalParentModel>();
+            if (IncentiveDataSet.Tables.Count >= 2)
+            {
+                DataTable IncentiveApprovalProduct = IncentiveDataSet.Tables[0];
+                for (int i = 0; i < IncentiveApprovalProduct.Rows.Count; i++)
+                {
+                    IncentiveApprovalProductModel ObjIncentiveApprovalProduct = new IncentiveApprovalProductModel();
+                    ObjIncentiveApprovalProduct.Compcode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["Compcode"]);
+                    ObjIncentiveApprovalProduct.FiscalYearFrom = Convert.ToString(IncentiveApprovalProduct.Rows[i]["FiscalYearFrom"]);
+                    ObjIncentiveApprovalProduct.FiscalYearTo = Convert.ToString(IncentiveApprovalProduct.Rows[i]["FiscalYearTo"]);
+
+                    ObjIncentiveApprovalProduct.IncentiveStartDate = Convert.ToString(IncentiveApprovalProduct.Rows[i]["IncentiveStartDate"]);
+                    ObjIncentiveApprovalProduct.IncentiveEndDate = Convert.ToString(IncentiveApprovalProduct.Rows[i]["IncentiveEndDate"]);
+                    ObjIncentiveApprovalProduct.TeamID = Convert.ToString(IncentiveApprovalProduct.Rows[i]["TeamID"]);
+                    ObjIncentiveApprovalProduct.ProductID = Convert.ToString(IncentiveApprovalProduct.Rows[i]["ProductID"]);
+                    ObjIncentiveApprovalProduct.ProductName = Convert.ToString(IncentiveApprovalProduct.Rows[i]["ProductName"]);
+                    ObjIncentiveApprovalProduct.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["TargetMonthQty"]);
+                    ObjIncentiveApprovalProduct.MonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["MonthQty"]);
+                    ObjIncentiveApprovalProduct.AchPer = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["AchPer"]);
+                    ObjIncentiveApprovalProduct.RevisedTargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["RevisedTargetMonthQty"]);
+                    ObjIncentiveApprovalProduct.RevisedAchPer = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["RevisedAchPer"]);
+                    ObjIncentiveApprovalProduct.PreviousTargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["PreviousTargetMonthQty"]);
+                    ObjIncentiveApprovalProduct.ParentID = Convert.ToInt32(IncentiveApprovalProduct.Rows[i]["ParentID"]);
+                    ObjIncentiveApprovalProduct.MasterID = Convert.ToInt32(IncentiveApprovalProduct.Rows[i]["MasterID"]);
+                    ObjIncentiveApprovalProduct.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["CurrentWorkFlowCode"]);
+                    ObjIncentiveApprovalProduct.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["PreviousWorkFlowCode"]);
+                    ObjIncentiveApprovalProduct.RevisedBy = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedBy"]);
+                    ObjIncentiveApprovalProduct.RevisedOn = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedOn"]);
+                    IncentiveApprovalProductList.Add(ObjIncentiveApprovalProduct);
+                }
+                DataTable IncentiveApprovalParent = IncentiveDataSet.Tables[1];
+                for (int i = 0; i < IncentiveApprovalParent.Rows.Count; i++)
+                {
+                    IncentiveApprovalParentModel ObjIncentiveApprovalParent = new IncentiveApprovalParentModel();
+                    ObjIncentiveApprovalParent.Compcode = Convert.ToString(IncentiveApprovalParent.Rows[i]["Compcode"]);
+                    ObjIncentiveApprovalParent.FiscalYearFrom = Convert.ToString(IncentiveApprovalParent.Rows[i]["FiscalYearFrom"]);
+                    ObjIncentiveApprovalParent.FiscalYearTo = Convert.ToString(IncentiveApprovalParent.Rows[i]["FiscalYearTo"]);
+
+                    ObjIncentiveApprovalParent.IncentiveStartDate = Convert.ToString(IncentiveApprovalParent.Rows[i]["IncentiveStartDate"]);
+                    ObjIncentiveApprovalParent.IncentiveEndDate = Convert.ToString(IncentiveApprovalParent.Rows[i]["IncentiveEndDate"]);
+                    ObjIncentiveApprovalParent.TeamID = Convert.ToString(IncentiveApprovalParent.Rows[i]["TeamID"]);
+                    ObjIncentiveApprovalParent.EmpCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["EmpCode"]);
+                    ObjIncentiveApprovalParent.EmpName = Convert.ToString(IncentiveApprovalParent.Rows[i]["EmpName"]);
+                    ObjIncentiveApprovalParent.EmpID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["EmpID"]);
+                    ObjIncentiveApprovalParent.Territoryid = Convert.ToString(IncentiveApprovalParent.Rows[i]["Territoryid"]);
+                    ObjIncentiveApprovalParent.TerritoryName = Convert.ToString(IncentiveApprovalParent.Rows[i]["TerritoryName"]);
+                    ObjIncentiveApprovalParent.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["TargetMonthQty"]);
+                    ObjIncentiveApprovalParent.MonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["MonthQty"]);
+                    ObjIncentiveApprovalParent.AchPer = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["AchPer"]);
+                    ObjIncentiveApprovalParent.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["CurrentWorkFlowCode"]);
+                    ObjIncentiveApprovalParent.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["PreviousWorkFlowCode"]);
+                    ObjIncentiveApprovalParent.Closed = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["Closed"]);
+                    ObjIncentiveApprovalParent.Disabled = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["Disabled"]);
+                    ObjIncentiveApprovalParent.MasterID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["MasterID"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority1Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority1Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority2Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority2Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority3Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority4Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority1Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority1Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority2Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority2Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority3Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority4Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Name"]);
+                    ObjIncentiveApprovalParent.Status = Convert.ToString(IncentiveApprovalParent.Rows[i]["Status"]);
+                    ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
+                    ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
+                    ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
+
+
+                    IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
+                }
+                if (IncentiveApprovalProductList.Count >= 0 || IncentiveApprovalParentList.Count >= 0)
+                {
+
+                    return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+                }
+                else
+                {
+                    return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+                }
+
+
+            }
+            else
+            {
+                return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+            }
+
+
+        }
+
+        [HttpPost("UpdateApprovalStatusPendingApproval")]
+        public IActionResult UpdateApprovalStatusPendingApproval([FromBody] List<IncentiveApprovalParentModel> IncentiveApprovalParentList,int Operation)
+
+        {
+            APIResponse response = new APIResponse();
+            string Message = "";
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            if (IncentiveApprovalParentList == null || IncentiveApprovalParentList.Count == 0)
+            {
+                return BadRequest("No data received.");
+            }
+            List<IncentiveApprovalParentModel> filteredList = null;
+            filteredList = IncentiveApprovalParentList;
+            
+            //if (Text == "SUBMIT CHANGES FOR APPROVAL" || Text == "SUBMIT CHANGES AND APPROVED")
+            //{
+            //    filteredList = TeamDistrictTerritories.Where(item => item.Status == "" && item.Territory != "" && item.ApprovedByBUH == 0).ToList();
+            //}
+            //else if (Text == "APPROVE")
+            //{
+            //    filteredList = TeamDistrictTerritories.Where(item => item.Status == "P" && item.Territory != "" && (item.ApprovedByBUH == 2 || item.ApprovedByBUH == 3)).ToList();
+            //}
+            //else
+            //{
+            //    response.Message = "Invalid User";
+            //    response.IsValid = false;
+            //    return Ok("Failed");
+            //}
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            //  UserRole = "BUH";
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("FiscalYearFrom", typeof(string));
+            dataTable.Columns.Add("FiscalYearTo", typeof(string));
+
+            dataTable.Columns.Add("IncentiveStartDate", typeof(string));
+            dataTable.Columns.Add("IncentiveEndDate", typeof(string));
+            dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("EmpCode", typeof(string));
+            dataTable.Columns.Add("EmpID", typeof(string));
+            dataTable.Columns.Add("Territoryid", typeof(string));
+            dataTable.Columns.Add("TargetMonthQty", typeof(decimal));
+            dataTable.Columns.Add("MonthQty", typeof(decimal));
+            dataTable.Columns.Add("AchPer", typeof(decimal));
+            dataTable.Columns.Add("CurrentWorkFlowCode", typeof(string));
+            dataTable.Columns.Add("PreviousWorkFlowCode", typeof(string));
+            dataTable.Columns.Add("Closed", typeof(bool));
+            dataTable.Columns.Add("Disabled", typeof(bool));
+            dataTable.Columns.Add("MasterID", typeof(string));
+            dataTable.Columns.Add("ApprovalLevel", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority1Empid", typeof(int));
+            dataTable.Columns.Add("ApprovalAuthority2Empid", typeof(int));
+            dataTable.Columns.Add("ApprovalAuthority3Empid", typeof(int));
+            dataTable.Columns.Add("ApprovalAuthority4Empid", typeof(int));
+            
+            dataTable.Columns.Add("ApprovalAuthority1Name", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority2Name", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority3Name", typeof(string));
+            dataTable.Columns.Add("ApprovalAuthority4Name", typeof(string));
+            dataTable.Columns.Add("Status", typeof(string));
+            dataTable.Columns.Add("DID", typeof(int));
+            dataTable.Columns.Add("ApprovalDID", typeof(int));
+            
+            dataTable.Columns.Add("LoginEmpID", typeof(int));
+            dataTable.Columns.Add("LoginUserRole", typeof(string));
+            //dataTable.Columns.Add("EntTerm", typeof(string));
+            //dataTable.Columns.Add("EntTermIP", typeof(string));
+            //dataTable.Columns.Add("EntUserCode", typeof(string));
+
+            //dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            //dataTable.Columns.Add("ApprovalLevel", typeof(int));
+
+
+
+
+            // Add rows to the DataTable
+            foreach (var Flist in filteredList)
+            {
+
+                DataRow row = dataTable.NewRow();
+                row["Compcode"] = Flist.Compcode;
+                row["FiscalYearFrom"] = Flist.FiscalYearFrom;
+                row["FiscalYearTo"] = Flist.FiscalYearTo;
+                row["IncentiveStartDate"] = Flist.IncentiveStartDate;
+                row["IncentiveEndDate"] = Flist.IncentiveEndDate;
+                row["TeamID"] = Flist.TeamID;
+                row["EmpCode"] = Flist.EmpCode;
+                row["EmpID"] = Flist.EmpID;
+                row["Territoryid"] = Flist.Territoryid;
+                row["TargetMonthQty"] = Flist.TargetMonthQty;
+                row["MonthQty"] = Flist.MonthQty;
+                row["AchPer"] = Flist.AchPer;
+                row["CurrentWorkFlowCode"] = Flist.CurrentWorkFlowCode;
+                row["PreviousWorkFlowCode"] = Flist.PreviousWorkFlowCode;
+                row["Closed"] = Flist.Closed;
+                row["MasterID"] = Flist.MasterID;
+                row["ApprovalLevel"] = Flist.ApprovalLevel;
+
+                row["ApprovalAuthority1Empid"] = Flist.ApprovalAuthority1Empid;
+                row["ApprovalAuthority1Name"] = Flist.ApprovalAuthority1Name;
+                row["ApprovalAuthority2Empid"] = Flist.ApprovalAuthority2Empid;
+                row["ApprovalAuthority2Name"] = Flist.ApprovalAuthority2Name;
+
+                row["ApprovalAuthority3Empid"] = Flist.ApprovalAuthority3Empid;
+                row["ApprovalAuthority3Name"] = Flist.ApprovalAuthority3Name;
+                row["ApprovalAuthority4Empid"] = Flist.ApprovalAuthority4Empid;
+                row["ApprovalAuthority4Name"] = Flist.ApprovalAuthority4Name;
+                row["Status"] = Flist.Status;
+                row["DID"] = Flist.DID;
+                row["ApprovalDID"] = Flist.ApprovalDID;
+                
+                row["Disabled"] = Flist.Disabled;
+                row["LoginEmpID"] = EntUserEmpID;
+                row["LoginUserRole"] = UserRole;
+
+
+                //row["EntUser"] = EntUser;
+                //row["EntTerm"] = EntTerm;
+                //row["EntUserEmpID"] = EntUserEmpID;
+                //row["EntTermIP"] = EntTermIP;
+                //row["EntUserCode"] = EntUserCode;
+                //row["UserRole"] = UserRole;
+                //row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
+                //row["Approvallevel"] = Convert.ToInt16(Flist.ApprovalLevel);
+                dataTable.Rows.Add(row);
+
+            }
+            if (IncentiveApprovalManagement.UpdateApprovalStatusPendingApproval(dataTable,Operation,_configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+
+            {
+                response.IsValid = true;
+                response.Message = "SuccessFul";
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+
+
+        }
+
+        [HttpGet("GetIncentiveApprovalProductGridData/{compCode}/{TeamID}/{FiscalYearCode}/{IncentiveMonthValue}/{MasterID}/{LoginEmpID}/{LoginUserRole}/{TerritoryID}/{ParentID}/{Status}/{CurrentWorkFlowCode}/{PreviousWorkFlowCode}")]
+
+        public IActionResult GetIncentiveApprovalParentGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, int MasterID, int LoginEmpID, string LoginUserRole,string TerritoryID,int ParentID, string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode)
+        {
+            DataSet IncentiveDataSet = IncentiveApprovalManagement.GetIncentiveApprovalProductGridData(compCode, TeamID, FiscalYearCode, IncentiveMonthValue, MasterID, LoginEmpID, LoginUserRole, TerritoryID,Status, ParentID, CurrentWorkFlowCode, PreviousWorkFlowCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveApprovalProductModel> IncentiveApprovalProductList = new List<IncentiveApprovalProductModel>();
+            List<IncentiveApprovalParentModel> IncentiveApprovalParentList = new List<IncentiveApprovalParentModel>();
+            if (IncentiveDataSet.Tables.Count >= 2)
+            {
+                DataTable IncentiveApprovalProduct = IncentiveDataSet.Tables[0];
+                for (int i = 0; i < IncentiveApprovalProduct.Rows.Count; i++)
+                {
+                    IncentiveApprovalProductModel ObjIncentiveApprovalProduct = new IncentiveApprovalProductModel();
+                    ObjIncentiveApprovalProduct.Compcode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["Compcode"]);
+                    ObjIncentiveApprovalProduct.FiscalYearFrom = Convert.ToString(IncentiveApprovalProduct.Rows[i]["FiscalYearFrom"]);
+                    ObjIncentiveApprovalProduct.FiscalYearTo = Convert.ToString(IncentiveApprovalProduct.Rows[i]["FiscalYearTo"]);
+
+                    ObjIncentiveApprovalProduct.IncentiveStartDate = Convert.ToString(IncentiveApprovalProduct.Rows[i]["IncentiveStartDate"]);
+                    ObjIncentiveApprovalProduct.IncentiveEndDate = Convert.ToString(IncentiveApprovalProduct.Rows[i]["IncentiveEndDate"]);
+                    ObjIncentiveApprovalProduct.TeamID = Convert.ToString(IncentiveApprovalProduct.Rows[i]["TeamID"]);
+                    ObjIncentiveApprovalProduct.ProductID = Convert.ToString(IncentiveApprovalProduct.Rows[i]["ProductID"]);
+                    ObjIncentiveApprovalProduct.ProductName = Convert.ToString(IncentiveApprovalProduct.Rows[i]["ProductName"]);
+                    ObjIncentiveApprovalProduct.SalesType = Convert.ToString(IncentiveApprovalProduct.Rows[i]["SalesType"]);
+                    ObjIncentiveApprovalProduct.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["TargetMonthQty"]);
+                    ObjIncentiveApprovalProduct.MonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["MonthQty"]);
+                    ObjIncentiveApprovalProduct.AchPer = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["AchPer"]);
+                    ObjIncentiveApprovalProduct.RevisedTargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["RevisedTargetMonthQty"]);
+                    ObjIncentiveApprovalProduct.RevisedAchPer = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["RevisedAchPer"]);
+                    ObjIncentiveApprovalProduct.PreviousTargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["PreviousTargetMonthQty"]);
+                    ObjIncentiveApprovalProduct.ParentID = Convert.ToInt32(IncentiveApprovalProduct.Rows[i]["ParentID"]);
+                    ObjIncentiveApprovalProduct.MasterID = Convert.ToInt32(IncentiveApprovalProduct.Rows[i]["MasterID"]);
+                    ObjIncentiveApprovalProduct.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["CurrentWorkFlowCode"]);
+                    ObjIncentiveApprovalProduct.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["PreviousWorkFlowCode"]);
+                    ObjIncentiveApprovalProduct.RevisedBy = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedBy"]);
+                    ObjIncentiveApprovalProduct.RevisedOn = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedOn"]);
+                    IncentiveApprovalProductList.Add(ObjIncentiveApprovalProduct);
+                }
+                DataTable IncentiveApprovalParent = IncentiveDataSet.Tables[1];
+                for (int i = 0; i < IncentiveApprovalParent.Rows.Count; i++)
+                {
+                    IncentiveApprovalParentModel ObjIncentiveApprovalParent = new IncentiveApprovalParentModel();
+                    ObjIncentiveApprovalParent.Compcode = Convert.ToString(IncentiveApprovalParent.Rows[i]["Compcode"]);
+                    ObjIncentiveApprovalParent.FiscalYearFrom = Convert.ToString(IncentiveApprovalParent.Rows[i]["FiscalYearFrom"]);
+                    ObjIncentiveApprovalParent.FiscalYearTo = Convert.ToString(IncentiveApprovalParent.Rows[i]["FiscalYearTo"]);
+
+                    ObjIncentiveApprovalParent.IncentiveStartDate = Convert.ToString(IncentiveApprovalParent.Rows[i]["IncentiveStartDate"]);
+                    ObjIncentiveApprovalParent.IncentiveEndDate = Convert.ToString(IncentiveApprovalParent.Rows[i]["IncentiveEndDate"]);
+                    ObjIncentiveApprovalParent.TeamID = Convert.ToString(IncentiveApprovalParent.Rows[i]["TeamID"]);
+                    ObjIncentiveApprovalParent.EmpCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["EmpCode"]);
+                    ObjIncentiveApprovalParent.EmpName = Convert.ToString(IncentiveApprovalParent.Rows[i]["EmpName"]);
+                    ObjIncentiveApprovalParent.EmpID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["EmpID"]);
+                    ObjIncentiveApprovalParent.Territoryid = Convert.ToString(IncentiveApprovalParent.Rows[i]["Territoryid"]);
+                    ObjIncentiveApprovalParent.TerritoryName = Convert.ToString(IncentiveApprovalParent.Rows[i]["TerritoryName"]);
+                    ObjIncentiveApprovalParent.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["TargetMonthQty"]);
+                    ObjIncentiveApprovalParent.MonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["MonthQty"]);
+                    ObjIncentiveApprovalParent.AchPer = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["AchPer"]);
+                    ObjIncentiveApprovalParent.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["CurrentWorkFlowCode"]);
+                    ObjIncentiveApprovalParent.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["PreviousWorkFlowCode"]);
+                    ObjIncentiveApprovalParent.Closed = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["Closed"]);
+                    ObjIncentiveApprovalParent.Disabled = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["Disabled"]);
+                    ObjIncentiveApprovalParent.MasterID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["MasterID"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority1Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority1Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority2Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority2Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority3Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority4Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority1Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority1Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority2Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority2Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority3Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority4Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Name"]);
+                    ObjIncentiveApprovalParent.Status = Convert.ToString(IncentiveApprovalParent.Rows[i]["Status"]);
+                    ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
+                    ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
+                    ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
+
+
+                    IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
+                }
+                if (IncentiveApprovalProductList.Count >= 0 || IncentiveApprovalParentList.Count >= 0)
+                {
+
+                    return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+                }
+                else
+                {
+                    return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+                }
+                
+
+            }
+            else
+            {
+                return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+            }
+        }
+        [HttpGet("GetIncentiveApprovalParentGridData/{compCode}/{TeamID}/{FiscalYearCode}/{IncentiveMonthValue}/{MasterID}/{LoginEmpID}/{LoginUserRole}")]
+
+        public IActionResult GetIncentiveApprovalParentGridData(string compCode,string TeamID, string FiscalYearCode,string IncentiveMonthValue,int MasterID,int LoginEmpID,string LoginUserRole)
+        {
+            DataTable IncentiveApprovalParent = IncentiveApprovalManagement.GetIncentiveApprovalParentGridData(compCode, TeamID, FiscalYearCode, IncentiveMonthValue, MasterID, LoginEmpID, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveApprovalParentModel> IncentiveApprovalParentList = new List<IncentiveApprovalParentModel>();
+            if (IncentiveApprovalParent.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveApprovalParent.Rows.Count; i++)
+                {
+                    IncentiveApprovalParentModel ObjIncentiveApprovalParent = new IncentiveApprovalParentModel();
+                    ObjIncentiveApprovalParent.Compcode = Convert.ToString(IncentiveApprovalParent.Rows[i]["Compcode"]);
+                    ObjIncentiveApprovalParent.FiscalYearFrom = Convert.ToString(IncentiveApprovalParent.Rows[i]["FiscalYearFrom"]);
+                    ObjIncentiveApprovalParent.FiscalYearTo = Convert.ToString(IncentiveApprovalParent.Rows[i]["FiscalYearTo"]);
+
+                    ObjIncentiveApprovalParent.IncentiveStartDate = Convert.ToString(IncentiveApprovalParent.Rows[i]["IncentiveStartDate"]);
+                    ObjIncentiveApprovalParent.IncentiveEndDate = Convert.ToString(IncentiveApprovalParent.Rows[i]["IncentiveEndDate"]);
+                    ObjIncentiveApprovalParent.TeamID = Convert.ToString(IncentiveApprovalParent.Rows[i]["TeamID"]);
+                    ObjIncentiveApprovalParent.EmpCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["EmpCode"]);
+                    ObjIncentiveApprovalParent.EmpName = Convert.ToString(IncentiveApprovalParent.Rows[i]["EmpName"]);
+                    ObjIncentiveApprovalParent.EmpID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["EmpID"]);
+                    ObjIncentiveApprovalParent.Territoryid = Convert.ToString(IncentiveApprovalParent.Rows[i]["Territoryid"]);
+                    ObjIncentiveApprovalParent.TerritoryName = Convert.ToString(IncentiveApprovalParent.Rows[i]["TerritoryName"]);
+                    ObjIncentiveApprovalParent.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["TargetMonthQty"]);
+                    ObjIncentiveApprovalParent.MonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["MonthQty"]);
+
+                    ObjIncentiveApprovalParent.AchPer = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["AchPer"]);
+
+                    ObjIncentiveApprovalParent.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["CurrentWorkFlowCode"]);
+                    ObjIncentiveApprovalParent.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["PreviousWorkFlowCode"]);
+                    ObjIncentiveApprovalParent.Closed = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["Closed"]);
+                    ObjIncentiveApprovalParent.Disabled = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["Disabled"]);
+                    ObjIncentiveApprovalParent.MasterID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["MasterID"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority1Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority1Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority2Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority2Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority3Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority4Empid = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Empid"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority1Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority1Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority2Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority2Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority3Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Name"]);
+                    ObjIncentiveApprovalParent.ApprovalAuthority4Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Name"]);
+                    ObjIncentiveApprovalParent.Status = Convert.ToString(IncentiveApprovalParent.Rows[i]["Status"]);
+                    ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
+                    ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
+                    ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
+
+
+                    IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
+                }
+                if (IncentiveApprovalParentList.Count > 0)
+
+                    return Ok(IncentiveApprovalParentList);
+
+                else
+                {
+                    return Ok(IncentiveApprovalParentList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveApprovalParentList);
+
+
         }
 
 
