@@ -25,6 +25,7 @@ using System.Reflection;
 using FirebaseAdmin.Messaging;
 using Pipelines.Sockets.Unofficial.Arenas;
 using static CRM_V5_API.Models.Modules.Master.IncentivePolicyManagement;
+using Google.Apis.Util;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -48,10 +49,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             DataSet IncentiveDisbursement = IncentiveProcessManagement.GetIncentiveDisbursementData(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveDisbursementMonthModel> IncentiveDisbursementMonthList = new List<IncentiveDisbursementMonthModel>();
             List<IncentivePayrollMonthModel> IncentivePayrollMonthLIst = new List<IncentivePayrollMonthModel>();
-            
+
             if (IncentiveDisbursement.Tables.Count > 0)
             {
-                DataTable IncentiveDisbursementMonths=IncentiveDisbursement.Tables[0];
+                DataTable IncentiveDisbursementMonths = IncentiveDisbursement.Tables[0];
                 for (int i = 0; i < IncentiveDisbursementMonths.Rows.Count; i++)
                 {
                     IncentiveDisbursementMonthModel ObjIncentiveDisbursementMonth = new IncentiveDisbursementMonthModel();
@@ -82,7 +83,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     IncentivePayrollMonthLIst.Add(ObjIncentivePayrollMonth);
 
                 }
-                
+
 
             }
             return Ok(new { IncentiveDisbursementMonthList, IncentivePayrollMonthLIst });
@@ -141,7 +142,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        
+
 
         [HttpGet("GetIncentiveProcessMonth/{compCode}")]
 
@@ -265,7 +266,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
         //}
 
         [HttpGet("GetReportArea/{CompCode}/{FiscalYearCode}")]
-        public IActionResult GetReportArea(string CompCode,string FiscalYearCode)
+        public IActionResult GetReportArea(string CompCode, string FiscalYearCode)
         {
             DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, FiscalYearCode, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
@@ -374,7 +375,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             row["ApprovalAuthority2Changed"] = IncentiveApprovalAuthority.ApprovalAuthority2Changed;
             row["ApprovalAuthority3Changed"] = IncentiveApprovalAuthority.ApprovalAuthority3Changed;
             row["ApprovalAuthority4Changed"] = IncentiveApprovalAuthority.ApprovalAuthority4Changed;
-            
+
             row["EntUser"] = EntUser;
             row["EntTerm"] = EntTerm;
             row["EntUserEmpID"] = EntUserEmpID;
@@ -469,7 +470,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         [HttpPost("SaveIncentiveDisbursementData")]
-        public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID,string selectedPayrollMonth)
+        public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID, string selectedPayrollMonth)
 
         {
             APIResponse response = new APIResponse();
@@ -507,7 +508,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("EntTermIP", typeof(string));
             dataTable.Columns.Add("EntUserCode", typeof(string));
             dataTable.Columns.Add("EntUserEmpName", typeof(string));
-            
+
             DataRow row = dataTable.NewRow();
             row["Compcode"] = Compcode;
             row["ID"] = SelectedID;
@@ -519,7 +520,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             row["EntUserCode"] = EntUserCode;
             row["EntUserEmpName"] = EntUserEmpName;
             dataTable.Rows.Add(row);
-            if (IncentiveProcessManagement.SaveIncentiveDisbursementData(dataTable,_configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            if (IncentiveProcessManagement.SaveIncentiveDisbursementData(dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
             {
                 response.IsValid = true;
                 response.Message = "SuccessFul";
@@ -551,7 +552,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
             DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
-            
+
             List<IncentiveProcessMonthDataForGraph> incentiveProcessMonthList = new List<IncentiveProcessMonthDataForGraph>();
 
             List<IncentiveProcessMonthTeamCountModel> IncentiveProcessMonthTeamCountList = new List<IncentiveProcessMonthTeamCountModel>();
@@ -624,9 +625,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
 
                 // Excel Report Generation
-                
 
-                return Ok(new { incentiveProcessMonthList, IncentiveProcessMonthTeamCountList, IncentiveProcessMonthTeamWiseEmployeeList});
+
+                return Ok(new { incentiveProcessMonthList, IncentiveProcessMonthTeamCountList, IncentiveProcessMonthTeamWiseEmployeeList });
             }
             else
             {
@@ -677,7 +678,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 IncentiveReportDataModel incentiveData = JsonConvert.DeserializeObject<IncentiveReportDataModel>(Json.ToString());
-               
+
                 // Extract data from the deserialized object
                 string compCode = incentiveData.compCode;
                 string FiscalYearCode = incentiveData.FiscalYearCode;
@@ -686,8 +687,24 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 string RoleIDs = incentiveData.RoleIDs;
                 string AreaIDs = incentiveData.AreaIDs;
                 string GroupByIDs = incentiveData.GroupByIDs;
+                string SelectedMonth = incentiveData.SelectedMonth;
+                string SelectedFiscalYear = incentiveData.SelectedFiscalYear;
+                string SelectedRoleName = incentiveData.SelectedRoleName;
+                string selectedAreaName = incentiveData.SelectedAreaName;
 
-                DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode,MonthYear, TeamIDs, RoleIDs, AreaIDs,GroupByIDs, connectionString);
+
+                string EntUser = "", EntTerm = "", EntTermIP = "", companyName = "";
+                Utilities Utilities = new Utilities(_configuration);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+
+
+
+                DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode, MonthYear, TeamIDs, RoleIDs, AreaIDs, GroupByIDs, connectionString);
 
                 DataTable incentiveProcessDataTable = incentiveProcessDataSet.Tables[0];
                 DataTable incentiveProcessDataTableGrpupByTeamRole = incentiveProcessDataSet.Tables[1];
@@ -697,7 +714,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
                 {
-                    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam);
+                    fileBytes = ExcelReportServices.GenerateExcelReports(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
                 }
 
                 if (fileBytes == null)
@@ -727,13 +744,13 @@ namespace CRM_V5_API.Controllers.Modules.Master
         {
             try
             {
-                
+
                 if (dataList == null)
                 {
                     return BadRequest("No data received.");
                 }
 
-               
+
                 DataTable incentiveProcessDataTable = ConvertToDataTable(dataList);
                 DataTable incentiveProcessDataTableGrpupByTeamRole = ConvertToDataTableTeamRole(dataList);
                 DataTable incentiveProcessDataTableGrpupByTeam = ConvertToDataTableTeam(dataList);
@@ -762,7 +779,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
             catch (Exception ex)
             {
-                
+
                 return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
             }
         }
@@ -789,7 +806,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             foreach (var item in list)
             {
                 var row = dataTable.NewRow();
-               // row["TeamID"] = item.TeamID;
+                // row["TeamID"] = item.TeamID;
                 row["TeamName"] = item.TeamName;
                 row["EmployeeCode"] = item.EmployeeCode;
                 row["EmployeeName"] = item.EmployeeName;

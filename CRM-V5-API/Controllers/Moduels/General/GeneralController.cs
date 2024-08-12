@@ -206,7 +206,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
         {
 
            DataTable Teams = GeneralComponent.GetTeams(companyId, selectedEmployee, Type, LoginEmpID, LoginUserRole,_configuration.GetConnectionString("ConnectionString").ToString());
-            if (Type == 4 || Type == 5 || Type == 6)
+            if (Type == 4 || Type == 5 || Type == 6 || Type == 15)
             {
                 List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
                 if (Teams.Rows.Count > 0)
