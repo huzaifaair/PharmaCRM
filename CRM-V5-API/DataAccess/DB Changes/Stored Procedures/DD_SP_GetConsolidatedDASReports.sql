@@ -198,7 +198,11 @@ SELECT
     CASE
         WHEN GETDATE() >= PD.DasDurationEndDate THEN 'completed'
         ELSE 'in-progress'
-    END AS DASCompletionStatus
+    END AS DASCompletionStatus,
+    CASE 
+        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = PD.ProjectId) = 0 THEN CAST(1 AS BIT)
+        ELSE CAST(0 AS BIT)
+	END AS IsSingleTeam
 FROM 
     #DASDetails PD
 LEFT JOIN 

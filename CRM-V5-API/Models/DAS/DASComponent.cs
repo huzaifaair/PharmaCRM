@@ -646,7 +646,9 @@ namespace CRM_V5_API.Models.DAS
                             das.DASID = reader.TryGetValue<int>("DasId");
                             das.ProjectId = reader.TryGetValue<int>("ProjectId");
                             das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
-                            das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                            //das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                            int approvalStatusValue = (int)reader["ApprovalStatus"];
+                            das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
                             das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
@@ -675,11 +677,11 @@ namespace CRM_V5_API.Models.DAS
                                     Product = reader.TryGetValue<string>("Product")
                                 };
                                 das.products.Add(product);
-                                das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
+                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
                             das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
                             das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
-                            if ((int)das.ApprovalStatus == PendingDASStatusByRole(CreaterRole))
+                            if (approvalStatusValue == PendingDASStatusByRole(CreaterRole))
                             {
                                 if (!dasList.Any(i => i.DASID == das.DASID))
                                 {
@@ -827,7 +829,7 @@ namespace CRM_V5_API.Models.DAS
                                     Product = reader.TryGetValue<string>("Product"),
                                 };
                                 das.products.Add(product);
-                                das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
+                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
                             das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
                             das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
@@ -1190,7 +1192,7 @@ namespace CRM_V5_API.Models.DAS
         public string CreatedBy { get; set; }
         public decimal TeamShare { get; set; } = 0.0M;
         public string CreaterEmployeeStatus { get; set; }
-        public enProjectStatus ApprovalStatus { get; set; }
+        public string ApprovalStatus { get; set; }
         public string CreatedRole { get; set; } = string.Empty;
         public string TerritoryName { get; set; } = string.Empty;
         public string Team { get; set; } = string.Empty;
