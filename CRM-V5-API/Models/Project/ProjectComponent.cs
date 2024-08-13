@@ -541,7 +541,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public ProjectDetails GetProjectById(int ProjectId)
+        public async Task<ProjectDetails> GetProjectById(int ProjectId)
         {
             ProjectDetails projectDetails = new ProjectDetails();
             ProductComponent pc = new ProductComponent(_configuration);
@@ -609,7 +609,7 @@ namespace CRM_V5_API.Models.Project
             {
                 foreach (var product in projectDetails.ProductLists)
                 {
-                    var unitsAndRate = pc.GetUnitsAndRate(product.ProductId);
+                    var unitsAndRate = await  pc.GetUnitsAndRateAsync(product.ProductId);
 
                     if (unitsAndRate != null)
                     {

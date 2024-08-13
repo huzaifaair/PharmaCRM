@@ -115,6 +115,30 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
                     }
                 }
             }
+            else if (modules == 4 && type == 3)
+            {
+                var result = new PORController(_configuration, _tokenService, _logger).uploadedRefusedPOR(1);
+                if (result is OkObjectResult okObjectResult)
+                {
+                    var value = okObjectResult.Value;
+                    if (value is List<UploadedPORData> uploadedPORData)
+                    {
+                        count = uploadedPORData.Count;
+                    }
+                }
+            }
+            else if (modules == 4 && type == 4)
+            {
+                var result = new PORController(_configuration, _tokenService, _logger).uploadedRefusedPOR(2);
+                if (result is OkObjectResult okObjectResult)
+                {
+                    var value = okObjectResult.Value;
+                    if (value is List<UploadedPORData> uploadedPORData)
+                    {
+                        count = uploadedPORData.Count;
+                    }
+                }
+            }
             else if(modules == 5 && type == 1){
                 count = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
             }
