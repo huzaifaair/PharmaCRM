@@ -79,14 +79,15 @@ public class DASController : ControllerBase
             notificationStatus = $"Error sending notification: {ex.Message}";
             Console.WriteLine(notificationStatus);
         }
-        email.SendDASCreationEmail(data.EmployeeId,data.UserId,1, createProject.DasId);
+        bool emailSent = await email.SendDASCreationEmail(data.EmployeeId,data.UserId,1, createProject.DasId);
         if (createProject != null)
             return Ok(new
             {
                 createProject = createProject,
                 successMessage = ConstantMessages.CREATE_DAS_SUCCESS,
                 NotificationStatus = notificationStatus,
-                NotificationModel = notificationModel
+                NotificationModel = notificationModel,
+                EmailSent = emailSent
             });
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);

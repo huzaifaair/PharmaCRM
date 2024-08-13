@@ -27,7 +27,7 @@ namespace CRM_V5_API.Models.Email
             string Param_EntTerminal = "DESKTOP-89B0T5V";
             string Param_EntTerminalIP = "::1";
             string Param_FormId = "Dascreationandapproval";
-            int Param_WorkflowCode = 1002;
+            int Param_WorkflowCode = 209;
             int Param_ParentRecordId = DASId;
             int Param_RequestForEmpId = 292;
 
@@ -70,11 +70,6 @@ namespace CRM_V5_API.Models.Email
 
                     // Retrieve the output value
                     string returnVal = outputParam.Value.ToString();
-
-                    // Retrieve the return value
-                    int returnCode = (int)cmd.Parameters[""].Value;
-
-                    Console.WriteLine($"ReturnVal: {returnVal}, Return Value: {returnCode}");
 
                     var response =  returnVal;
                     if (response != null) {
