@@ -198,7 +198,7 @@ namespace CRM_V5_API.Models.MedicalStore
             return angle * (Math.PI / 180);
         }
 
-        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp()
+        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "")
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
             List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
@@ -242,11 +242,28 @@ namespace CRM_V5_API.Models.MedicalStore
                 }
                 SPODetailsReader.Close();
             }
-
+            if (!string.IsNullOrEmpty(DoctorCode))
+            {
+                MoveDoctorToFirst(spoDataList , DoctorCode);
+            }
             return spoDataList;
         }
 
+        private void MoveDoctorToFirst(List<CustomerDetailForWeb> doctors, string id)
+        {
+            // Find the territory with the specified ID
+            var doctor = doctors.FirstOrDefault(t => t.DoctorCode.ToString() == id);
 
+            // Check if the territory with the specified ID exists
+            if (doctor != null)
+            {
+                // Remove the territory from its current position
+                doctors.Remove(doctor);
+
+                // Insert the territory at the beginning of the list
+                doctors.Insert(0, doctor);
+            }
+        }
         public int GetApprovedRequestCount(int code)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");

@@ -67,11 +67,11 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
         [HttpGet("GetDoctorDetailForApp")]
         [Service.Authorize]
-        public IActionResult GetDoctorDetailForApp()
+        public IActionResult GetDoctorDetailForApp(string DoctorCode = "")
         {
             _logger.LogInformation("In GetDoctorDetailForApp");
             MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);
-            var teamlist = MSC.GetDoctorDetailForDasApp();
+            var teamlist = MSC.GetDoctorDetailForDasApp(DoctorCode);
             if (teamlist != null)
             {
                 return Ok(teamlist);
