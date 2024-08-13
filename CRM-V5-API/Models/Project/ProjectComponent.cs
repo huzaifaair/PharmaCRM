@@ -629,31 +629,63 @@ namespace CRM_V5_API.Models.Project
         public EDIT_DAS_DD_Project EditProject(int projectId, EDIT_DAS_DD_Project projectData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string XmlProjectData = string.Empty;
+            string XmlProductData = string.Empty;
+            string XmlProductDetailData = string.Empty;
+
+
+            string[] ProjectDataParameters = { "SPO_Name", "TerritoryId"  };
+            string[] ProjectDataValues = { nValidateValue(projectData.SPO_Name , "") , nValidateValue(projectData.TerritoryId, "") };
+
+            XmlProjectData = "<Insert1>" + CreateXML(ProjectDataParameters , ProjectDataValues , "DAS_DD_Project") + "</Insert1>";
+
+
+            if (projectData.Products.Count() > 0)
+            {
+
+                foreach (var product in projectData.Products)
+                {
+
+                    string[] ProductDataParameters = { "ProjectId", "ProductId", "Units", "Value" };
+                    string[] ProductDataValues = { projectId.ToString(), product.ProductId, nValidateValue(product.ExpectedSalesUnits.ToString(), "0"), nValidateValue(product.ExpectedSalesValue.ToString(), "0") };
+
+                    XmlProductData += CreateXML(ProductDataParameters, ProductDataValues, "DAS_DD_ProjProduct");
+
+                    if (product.ProductUnitList.Count > 0) { 
+                        foreach (var item in product.ProductUnitList)
+                        {
+
+                            string[] ProductDetailDataParameters = { "ProductId", "ProductName", "Units", "projectId" };
+                            string[] ProductDetailDataValues = { product.ProductId , nValidateValue(item.Name , "") , nValidateValue(item.Units.ToString(), "0"), projectId.ToString() };
+
+                            XmlProductDetailData += CreateXML(ProductDetailDataParameters, ProductDetailDataValues, "DAS_DD_CompetitorProduct");
+
+                        }
+                    }
+                }
+
+                XmlProductData = "<Insert1>" + XmlProductData + "</Insert1>";
+                XmlProductDetailData = "<Insert1>" + XmlProductDetailData + "</Insert1>";
+            }
+
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string updateProject = "DD_SP_UpdateProject";
+                string updateProject = "DAS_DD_ProjectEditXMLSP";
 
                 SqlCommand cmd = new SqlCommand(updateProject, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
 
-                cmd.Parameters.AddWithValue("@SPO_Name", projectData.SPO_Name);
-                cmd.Parameters.AddWithValue("@TerritoryId", projectData.TerritoryId);
-                cmd.Parameters.AddWithValue("@ProjectId", projectId);
+                cmd.Parameters.AddWithValue("@XmlProjectData", XmlProjectData);
+                cmd.Parameters.AddWithValue("@XmlProductData", XmlProductData);
+                cmd.Parameters.AddWithValue("@XmlProductDetailData", XmlProductDetailData);
+                cmd.Parameters.AddWithValue("@xmlProjectId", projectId);
 
                 con.Open();
+
                 cmd.ExecuteNonQuery();
 
-                projectData.ProjectId = projectId;
-
-
-                if (projectData.Products.Count() > 0)
-                {
-                    foreach (var product in projectData.Products)
-                    {
-                        UpdateProjectProducts(con, projectData.ProjectId, projectData.Products);
-                    }
-                }
             }
             return projectData;
         }
@@ -671,6 +703,35 @@ namespace CRM_V5_API.Models.Project
                     }
                 }
             }
+        }
+
+        public string nValidateValue(string Val , string RetVal)
+        {
+            if (string.IsNullOrEmpty(Val)) {
+                return RetVal;
+            }
+            return Val;
+        }
+        public string CreateXML(string[] parameters , string[] values , string SP_param)
+        {
+            if (parameters.Length != values.Length)
+            {
+                throw new ArgumentException("The number of parameters must match the number of values.");
+            }
+
+            // Start the XML with the root element
+            string XML = "<" + SP_param;
+
+            // Append each parameter and value as an attribute
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                XML += $" {parameters[i]}=\"{values[i]}\"";
+            }
+
+            // Close the root element
+            XML += " />";
+
+            return XML;
         }
         private string UpdateProduct(SqlConnection con, int projectId, ProjProd product)
         {
