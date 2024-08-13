@@ -8,16 +8,16 @@ CREATE PROCEDURE DD_SP_ConsolidatedCYvsLY
 AS
 BEGIN
 WITH date_ranges AS (
-    SELECT
-        'CY' AS period,
-        CAST(DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) AS VARCHAR) + '-01-01' AS DATE)) AS DATE) AS start_date,
-        CAST(DATEADD(DAY, -1, DATEADD(YEAR, 1, DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) AS VARCHAR) + '-01-01' AS DATE)))) AS DATE) AS end_date
-    UNION ALL
-    SELECT
-        'LY' AS period,
-        CAST(DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) - 1 AS VARCHAR) + '-01-01' AS DATE)) AS DATE) AS start_date,
-        CAST(DATEADD(DAY, -1, DATEADD(YEAR, 1, DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) - 1 AS VARCHAR) + '-01-01' AS DATE)))) AS DATE) AS end_date
-),
+        SELECT
+            'CY' AS period,
+            CAST(DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) AS VARCHAR(4)) + '-01-01' AS DATE)) AS DATE) AS start_date,
+            CAST(DATEADD(DAY, -1, DATEADD(YEAR, 1, DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) AS VARCHAR(4)) + '-01-01' AS DATE)))) AS DATE) AS end_date
+        UNION ALL
+        SELECT
+            'LY' AS period,
+            CAST(DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) - 1 AS VARCHAR(4)) + '-01-01' AS DATE)) AS DATE) AS start_date,
+            CAST(DATEADD(DAY, -1, DATEADD(YEAR, 1, DATEADD(MONTH, 6, CAST(CAST(YEAR(GETDATE()) - 1 AS VARCHAR(4)) + '-01-01' AS DATE)))) AS DATE) AS end_date
+    ),
 business_totals AS (
     SELECT
         P.ProjectDuration,
@@ -46,9 +46,17 @@ monthly_totals AS (
 )
 
 SELECT
-    DATENAME(MONTH, DATEADD(MONTH, month, 0) - 1) AS Month,
-    CAST(ISNULL(MAX(CASE WHEN period = 'CY' THEN total_overall_honorarium / total_honorarium ELSE NULL END), 0) AS INT) AS CY,
-    CAST(ISNULL(MAX(CASE WHEN period = 'LY' THEN total_overall_honorarium / total_honorarium ELSE NULL END), 0) AS INT) AS LY
+    DATENAME(MONTH, DATEADD(MONTH, month - 1, 0)) AS Month,
+    CASE 
+        WHEN ISNULL(MAX(CASE WHEN period = 'CY' THEN total_honorarium ELSE NULL END), 0) = 0 THEN 0
+        ELSE ISNULL(CAST(MAX(CASE WHEN period = 'CY' THEN total_overall_honorarium ELSE 0 END) AS INT), 0) / 
+             NULLIF(ISNULL(CAST(MAX(CASE WHEN period = 'CY' THEN total_honorarium ELSE 0 END) AS INT), 0), 0)
+    END AS CY,
+    CASE 
+        WHEN ISNULL(MAX(CASE WHEN period = 'LY' THEN total_honorarium ELSE NULL END), 0) = 0 THEN 0
+        ELSE ISNULL(CAST(MAX(CASE WHEN period = 'LY' THEN total_overall_honorarium ELSE 0 END) AS INT), 0) / 
+             NULLIF(ISNULL(CAST(MAX(CASE WHEN period = 'LY' THEN total_honorarium ELSE 0 END) AS INT), 0), 0)
+    END AS LY
 FROM monthly_totals
 GROUP BY month
 ORDER BY month;
