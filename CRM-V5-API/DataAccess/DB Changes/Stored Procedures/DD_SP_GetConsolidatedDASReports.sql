@@ -27,7 +27,7 @@ CREATE TABLE #DASDetails (
     ProjectId INT,
     CreatedBy NVARCHAR(255),
     CreatedByRole NVARCHAR(255),
-    CreatedOnMonth NVARCHAR(255),
+	CreatedOnMonth NVARCHAR(255),
     CreatedOnMonthShortName NVARCHAR(255),
 	CreatedOnYear NVARCHAR(255),
     Team NVARCHAR(255),
@@ -55,7 +55,7 @@ DECLARE @SQL NVARCHAR(MAX);
         DP.ProjectId,
         (SELECT Name FROM vEmployeeAll WHERE EmpId = P.CreatedBy) AS CreatedBy,
         P.UserRole AS CreatedByRole,
-        DATENAME(MONTH, P.CreatedOn) AS CreatedOnMonth,
+		DATENAME(MONTH, P.CreatedOn) AS CreatedOnMonth,
 		FORMAT(CONVERT(DATETIME, P.CreatedOn, 100), ''MMM'') AS CreatedOnMonthShortName,
 		DATENAME(YEAR, P.CreatedOn) AS CreatedOnYear,
         (SELECT Name FROM SS_Team WHERE TeamId = DP.TeamId) AS Team,
@@ -66,9 +66,13 @@ DECLARE @SQL NVARCHAR(MAX);
         DP.CustomerSpeciality AS Speciality,
         P.Honorarium,
         CASE 
-        WHEN ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium > 100 
-            THEN 100
-        ELSE ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium
+            WHEN P.Honorarium = 0 THEN 0
+            ELSE 
+                CASE
+                    WHEN ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium > 100 
+                        THEN 100
+                    ELSE ((SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = P.ProjectId) * P.MonthlyInstallments) / P.Honorarium
+                END
         END AS HonorariumRatio,
         FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US''), ''MMM-yyyy'') AS DasDurationStart,
         FORMAT(DATEADD(MONTH, P.NoofMonths, TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING ''en-US'')), ''MMM-yyyy'') AS DasDurationEnd,
@@ -102,16 +106,16 @@ DECLARE @SQL NVARCHAR(MAX);
     IF @Doctor IS NOT NULL
         SET @SQL = @SQL + ' AND DP.CustomerCode = @Doctor';
     IF @HonorariumAmount IS NOT NULL
-    BEGIN
-        IF @HonorariumAmount = 'Greater Than'
-            SET @SQL = @SQL + ' AND P.Honorarium > @Amount';
-        ELSE IF @HonorariumAmount = 'Less Than'
-            SET @SQL = @SQL + ' AND P.Honorarium < @Amount';
-    END
+	BEGIN
+		IF @HonorariumAmount = 'Greater Than'
+			SET @SQL = @SQL + ' AND P.Honorarium > @Amount';
+		ELSE IF @HonorariumAmount = 'Less Than'
+			SET @SQL = @SQL + ' AND P.Honorarium < @Amount';
+	END
 
-    EXEC sp_executesql @SQL,
-        N'@TrackingStartDate DATETIMEOFFSET, @TrackingEndDate DATETIMEOFFSET, @TeamId NVARCHAR(MAX), @Region NVARCHAR(255), @District NVARCHAR(255), @TerritoryId NVARCHAR(255), @ProductIds NVARCHAR(MAX), @DASType NVARCHAR(255), @DASDuration NVARCHAR(255), @Doctor NVARCHAR(255), @HonorariumAmount NVARCHAR(255), @Amount DECIMAL(18, 2)',
-        @TrackingStartDate, @TrackingEndDate, @TeamId, @Region, @District, @TerritoryId, @ProductIds, @DASType, @DASDuration, @Doctor, @HonorariumAmount, @Amount;
+	EXEC sp_executesql @SQL,
+		N'@TrackingStartDate DATETIMEOFFSET, @TrackingEndDate DATETIMEOFFSET, @TeamId NVARCHAR(MAX), @Region NVARCHAR(255), @District NVARCHAR(255), @TerritoryId NVARCHAR(255), @ProductIds NVARCHAR(MAX), @DASType NVARCHAR(255), @DASDuration NVARCHAR(255), @Doctor NVARCHAR(255), @HonorariumAmount NVARCHAR(255), @Amount DECIMAL(18, 2)',
+		@TrackingStartDate, @TrackingEndDate, @TeamId, @Region, @District, @TerritoryId, @ProductIds, @DASType, @DASDuration, @Doctor, @HonorariumAmount, @Amount;
 
 -- Create temporary table for product associations
 CREATE TABLE #DASProductAccociation (
@@ -146,7 +150,7 @@ SELECT
     PD.ProjectId,
     PD.CreatedBy,
     PD.CreatedByRole,
-    PD.CreatedOnMonth,
+	PD.CreatedOnMonth,
 	PD.CreatedOnMonthShortName,
 	PD.CreatedOnYear,
     PD.Team,
@@ -169,22 +173,31 @@ SELECT
         WHEN DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) = 0 THEN 0
         ELSE 
             CASE 
-                WHEN (DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) < 0 THEN 0
-                WHEN (DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) > 100 THEN 100
-                ELSE CAST((DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) * 100.0) / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) AS INT)
+                WHEN DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) <= 0 THEN 0
+                WHEN DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) <= 0 THEN 0
+                ELSE 
+                    CASE 
+                        WHEN (DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) < 0 THEN 0
+                        WHEN (DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) > 100 THEN 100
+                        ELSE CAST((DATEDIFF(MONTH, PD.DasDurationStartDate, GETDATE()) * 100.0) / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) AS INT)
+                    END
             END
     END AS DurationPassedPercentage,
     CASE 
         WHEN DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) < 0 THEN 0
         ELSE DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate)
     END AS TimeLeftMonths,
-    CASE 
-        WHEN DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) = 0 THEN 0
+     CASE   WHEN DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) = 0 THEN 0
         ELSE 
             CASE 
-                WHEN (DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) < 0 THEN 0
-                WHEN (DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) > 100 THEN 100
-                ELSE CAST((DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) * 100.0) / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) AS INT)
+                WHEN DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) <= 0 THEN 0
+                WHEN DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) <= 0 THEN 0
+                ELSE 
+                    CASE 
+                        WHEN (DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) < 0 THEN 0
+                        WHEN (DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) * 100.0 / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate)) > 100 THEN 100
+                        ELSE CAST((DATEDIFF(MONTH, GETDATE(), PD.DasDurationEndDate) * 100.0) / DATEDIFF(MONTH, PD.DasDurationStartDate, PD.DasDurationEndDate) AS INT)
+                    END
             END
     END AS TimeLeftPercentage,
     CASE 
@@ -199,9 +212,9 @@ SELECT
         WHEN GETDATE() >= PD.DasDurationEndDate THEN 'completed'
         ELSE 'in-progress'
     END AS DASCompletionStatus,
-    CASE 
-        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = PD.ProjectId) = 0 THEN CAST(1 AS BIT)
-        ELSE CAST(0 AS BIT)
+	CASE 
+		 WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = PD.ProjectId) = 0 THEN CAST(1 AS BIT)
+		 ELSE CAST(0 AS BIT)
 	END AS IsSingleTeam
 FROM 
     #DASDetails PD

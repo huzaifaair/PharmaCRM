@@ -1429,7 +1429,7 @@ namespace CRM_V5_API.Models.Reports
                             {
                                 PlannedVsActual model = new PlannedVsActual();
                                 model.Month = reader["Month"].ToString();
-                                model.Month = reader["Year"].ToString();
+                                model.Year = reader["Year"].ToString();
                                 model.Actual = reader.IsDBNull(reader.GetOrdinal("Actual")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Actual"));
                                 model.Planned = reader.IsDBNull(reader.GetOrdinal("Planned")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Planned"));
                                 team.Add(model);

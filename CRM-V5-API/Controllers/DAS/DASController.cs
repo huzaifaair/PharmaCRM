@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
@@ -37,11 +38,13 @@ public class DASController : ControllerBase
     {
         ProjectComponent PC = new ProjectComponent(_configuration);
         NotificationsServices notification = new NotificationsServices(_configuration);
+        EmailComponent email = new EmailComponent(_configuration);
+
 
         var data = _tokenService.GetUserData();
         var userRole = data.UserRole;
         var teamId = data.TeamId;
-        var empId = data.EmployeeId;        
+        var empId = data.EmployeeId;
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
@@ -50,7 +53,7 @@ public class DASController : ControllerBase
         var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
 
         templateKey = enNotificationLabel.NewDASRequest;
-        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId) , TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
+        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
         redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
 
         var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
@@ -76,14 +79,15 @@ public class DASController : ControllerBase
             notificationStatus = $"Error sending notification: {ex.Message}";
             Console.WriteLine(notificationStatus);
         }
-
+        bool emailSent = await email.SendDASCreationEmail(data.EmployeeId,data.UserId,1, createProject.DasId);
         if (createProject != null)
             return Ok(new
             {
                 createProject = createProject,
                 successMessage = ConstantMessages.CREATE_DAS_SUCCESS,
                 NotificationStatus = notificationStatus,
-                NotificationModel = notificationModel
+                NotificationModel = notificationModel,
+                EmailSent = emailSent
             });
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
