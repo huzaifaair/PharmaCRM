@@ -98,7 +98,7 @@ SELECT
         AND (
             @ProductIds IS NULL 
             OR DP.ProjectId IN (SELECT ProjectId FROM DAS_DD_ProjProduct WHERE ProductId IN (@ProductIds))
-        );
+        )
     GROUP BY 
         DP.TeamId,P.TerritoryId,P.DASId, P.MonthlyInstallments, P.Honorarium, DP.TrackingRequest, P.NoofMonths, P.ProjectId, P.CreatedOn,P.CustomerCode,P.CustomerName,P.CustomerSpeciality
 

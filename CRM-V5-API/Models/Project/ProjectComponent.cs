@@ -400,6 +400,7 @@ namespace CRM_V5_API.Models.Project
                             Speciality = row.SafeGetValue<string>("SpecialiityName"),
                         },
                         LastClosingMonth = row.SafeGetValue<DateTime>("LastClosingMonth"),
+                        RequestCreatedOn = row.SafeGetValue<DateTime>("RequestCreatedOn"),
                         TrackingRequest = row.SafeGetValue<string>("TrackingRequest"),
                         ProjectDuration = row.SafeGetValue<int>("ProjectDuration"),
                         MedicalStores = new List<ProjectMedicalStore>(),
@@ -473,10 +474,12 @@ namespace CRM_V5_API.Models.Project
                     {
                         string TeamId = Teamsitem.SafeGetValue<string>("TeamId");
                         string FellowApproverId = Teamsitem.SafeGetValue<string>("FellowApproverId");
+                        string TeamName = Teamsitem.SafeGetValue<string>("TeamName");
 
                         projectDetails.Teams.Add(new ProjectTeam()
                         {
                             TeamId = TeamId,
+                            TeamName = TeamName,
                             FellowApproverId = FellowApproverId
                         });
 
@@ -525,7 +528,6 @@ namespace CRM_V5_API.Models.Project
                             products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
                             products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
                             products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
-
                             existingProject.SumOfProducts.UpdateWithProduct(products);
                         }
                     }
@@ -539,7 +541,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public ProjectDetails GetProjectById(int ProjectId)
+        public async Task<ProjectDetails> GetProjectById(int ProjectId)
         {
             ProjectDetails projectDetails = new ProjectDetails();
             ProductComponent pc = new ProductComponent(_configuration);
@@ -607,7 +609,7 @@ namespace CRM_V5_API.Models.Project
             {
                 foreach (var product in projectDetails.ProductLists)
                 {
-                    var unitsAndRate = pc.GetUnitsAndRate(product.ProductId);
+                    var unitsAndRate = await  pc.GetUnitsAndRateAsync(product.ProductId);
 
                     if (unitsAndRate != null)
                     {
@@ -1691,6 +1693,7 @@ namespace CRM_V5_API.Models.Project
                 string _sp = "DD_SP_GetDASTeamDetails";
                 using (SqlCommand cmd = new SqlCommand(_sp, con))
                 {
+                    cmd.CommandTimeout = 0;
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@TeamId", request.TeamId);
                     cmd.Parameters.AddWithValue("@Year", request.Year);
@@ -1702,12 +1705,12 @@ namespace CRM_V5_API.Models.Project
                             monthlySales.Dasid = (int)reader["DASId"];
                             monthlySales.TeamId = reader["TeamId"] != DBNull.Value ? (int?)reader["TeamId"] : null;
                             monthlySales.Honorarium = (decimal)reader["Honorarium"];
-                            monthlySales.TotalSalesTarget = reader["TotalSalesTarget"] != DBNull.Value ? (decimal?)reader["TotalSalesTarget"] : null;
+                            monthlySales.TotalSalesTarget = reader["PlannedBusiness"] != DBNull.Value ? (decimal?)reader["PlannedBusiness"] : null;
                             monthlySales.SalesAchieved = reader["SalesAchieved"] != DBNull.Value ? (decimal?)reader["SalesAchieved"] : null;
-                            monthlySales.SalesAchievedPercentage = reader["SalesAchievedPercentage"] != DBNull.Value ? (int?)reader["SalesAchievedPercentage"] : null;
-                            monthlySales.DASDuration = reader["DsDuration"].ToString();
-                            monthlySales.DASDurationPassed = reader["DurationPercentage"].ToString();
-                            monthlySales.Approvedon = reader["Approvedon"] != DBNull.Value ? ParseDateTime(reader["Approvedon"].ToString()) : null;
+                            monthlySales.SalesAchievedPercentage = reader["SalesAchievedPercentage"] != DBNull.Value ? (decimal?)reader["SalesAchievedPercentage"] : null;
+                            monthlySales.DASDuration = reader["DasDuration"].ToString();
+                            monthlySales.DASDurationPassed = reader["DasDurationPassedPercent"].ToString();
+                            monthlySales.Approvedon = reader["TrackingRequest"] != DBNull.Value ? ParseDateTime(reader["TrackingRequest"].ToString()) : null;
 
                             monthlySalesList.Add(monthlySales);
                         }
@@ -1824,8 +1827,8 @@ namespace CRM_V5_API.Models.Project
         public int ProjectId { get; set; }
         public string Product { get; set; }
         public decimal SalesLastSixMonthsValue { get; set; } = 0;
-        public int ExpectedSalesUnits { get; set; }
-        public decimal ExpectedSalesValue { get; set; }
+        public int? ExpectedSalesUnits { get; set; }
+        public decimal? ExpectedSalesValue { get; set; }
 
         public decimal? LastSixMnthAvgRate { get; set; }
         public decimal? LastMnthRate { get; set; }
@@ -1862,6 +1865,7 @@ namespace CRM_V5_API.Models.Project
     public class ProjectTeam
     {
         public string TeamId { get; set; }
+        public string TeamName { get; set; }
         public string FellowApproverId { get; set; }
     }
 
@@ -1916,6 +1920,8 @@ namespace CRM_V5_API.Models.Project
             LastMnthUnit = (LastMnthUnit ?? 0) + (product.LastMnthUnit ?? 0);
             LastSixMnthAvgRate = (LastSixMnthAvgRate ?? 0) + (product.LastSixMnthAvgRate ?? 0);
             LastSixMnthAvgUnit = (LastSixMnthAvgUnit ?? 0) + (product.LastSixMnthAvgUnit ?? 0);
+            NextSixMnthRate = (NextSixMnthRate ?? 0) + (product.ExpectedSalesValue ?? 0);
+            NextMnthUnit = (NextMnthUnit ?? 0) + Convert.ToDecimal((product.ExpectedSalesUnits ?? 0));
         }
     }
 
@@ -2075,7 +2081,7 @@ namespace CRM_V5_API.Models.Project
         public DateTime? Approvedon { get; set; }
         public decimal? TotalSalesTarget { get; set; }
         public decimal? SalesAchieved { get; set; }
-        public int? SalesAchievedPercentage { get; set; }
+        public decimal? SalesAchievedPercentage { get; set; }
         public string? DASDuration { get; set; }
         public string DASDurationPassed { get; set; }
     }

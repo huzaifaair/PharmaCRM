@@ -18,9 +18,9 @@ BEGIN
 		From DAS_DD_Project AS Proj
 		LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 		LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-		LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
+		--LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
 		WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
-		and t.FK_TeamId = @TeamId 
+		--and t.FK_TeamId = @TeamId 
 		Order By Proj.ProjectId desc
 
 

@@ -191,7 +191,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("GetProjectById")]
         [Service.Authorize]
-        public IActionResult GetProjectById(int ProjectId)
+        public async Task<IActionResult> GetProjectById(int ProjectId)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             var pendingProjects = PC.GetProjectById(ProjectId);
@@ -256,7 +256,7 @@ namespace CRM_V5_API.Controllers.Project
             ProjectComponent pc = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
             var userData = _tokenService.GetUserData();
-            var projectData = pc.GetProjectById(projectId);
+            var projectData = await pc.GetProjectById(projectId);
 
             if (projectData == null)
             {

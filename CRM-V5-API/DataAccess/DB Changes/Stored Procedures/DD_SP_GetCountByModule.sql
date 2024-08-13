@@ -19,32 +19,15 @@ BEGIN
         BEGIN
             IF (@Type = 1)
             BEGIN
-               -- Pending projects at my end				
-				WITH ProjectData AS (
-				 SELECT 
-				P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID, cp.ProductId AS CP_ID, cp.ProductName AS CP_NAME, cp.Units AS CP_Units, 
-				tr.TerritoryName, P.SPO_Name, P.RequestCreatedOn, P.CustomerName, P.CustomerSpeciality, P.CustomerCity, 
-				SS_Product_Setup.Product, Pr.Units AS Pr_Units, Pr.Value, st.Name,
-				ROW_NUMBER() OVER (PARTITION BY P.ProjectId ORDER BY SS_Product_Setup.FiscalYearToDate DESC) AS row_num
-				FROM DAS_DD_Project AS P
-				LEFT JOIN DAS_DD_ProjProduct Pr ON P.ProjectId = Pr.ProjectId
-				LEFT JOIN DAS_DD_ProjTeams Prt ON P.ProjectId = Prt.FK_DAS_DD_ProjectId
-				LEFT JOIN DAS_DD_CompetitorProduct cp ON cp.ProductId = Pr.ProductId AND cp.ProjectId = Pr.ProjectId
-				LEFT JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-				LEFT JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
-				LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
-				LEFT JOIN SS_Team St ON t.FK_TeamId = St.TeamId
-				WHERE P.ProjectStatusId = @Status
-				AND SS_Product_Setup.FiscalYearToDate = (
-					SELECT MAX(FiscalYearToDate) 
-					FROM SS_Product_Setup 
-					WHERE SS_Product_Setup.ProductID = Pr.ProductId
-					)
-				)
-				SELECT 
-					COUNT(*) AS TotalCount
-				FROM ProjectData
-				WHERE row_num = 1;            
+				  Select 
+					COUNT(Proj.ProjectId) AS TotalCount
+				From DAS_DD_Project AS Proj
+				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
+				LEFT JOIN [AtcoCRM_V2].dbo.Doctors Doc ON Proj.CustomerCode = Doc.DoctorCode
+				LEFT JOIN [AtcoCRM_V2].dbo.DoctorSpeciality docSpecFK ON Doc.DoctorId = docSpecFK.DoctorId
+				LEFT JOIN [AtcoCRM_V2].dbo.Speciality Speciality ON docSpecFK.SpecialityId = Speciality.SpecialityId
+				Where Proj.ProjectStatusId = @Status    
             END
             ELSE IF (@Type = 2)
             BEGIN
@@ -64,32 +47,20 @@ BEGIN
             ELSE IF (@Type = 3)
             BEGIN
                 -- Approved Projects Count
-                SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
-                FROM DAS_DD_Project P
-                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-                JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-                JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-                LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-                WHERE P.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
-                AND t.FK_TeamId = @TeamId
-                AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+				Select COUNT(DISTINCT Proj.ProjectId) AS TotalCount
+				From DAS_DD_Project AS Proj
+				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
+				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
             END
-            ELSE IF (@Type = 4)
+            ELSE IF (@Type = 4)	
             BEGIN
                 -- Reject Projects Count
-                SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
-                FROM DAS_DD_Project P
-                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-                JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-                JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-                LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-                WHERE P.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
-                AND t.FK_TeamId = @TeamId
-                AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+				Select  Count(Proj.ProjectId) AS TotalCount
+				From DAS_DD_Project AS Proj
+				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
+				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
             END
         END
         ELSE IF (@Module = 2)
@@ -137,8 +108,7 @@ BEGIN
                 LEFT JOIN DAS_DD_Project pro ON d.ProjectId = pro.ProjectId
                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                WHERE team.TeamId = @TeamId
-                AND d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
+                WHERE  d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
             END
         END
         ELSE IF (@Module = 3)

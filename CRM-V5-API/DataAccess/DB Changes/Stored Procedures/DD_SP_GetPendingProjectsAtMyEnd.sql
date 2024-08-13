@@ -33,11 +33,13 @@ AS
 		Select ProductId , ProductName as Name, Units , projectId  From DAS_DD_CompetitorProduct
 		Where ProductId <> ''
 
-		Select FK_DAS_DD_ProjectId as ProjectId , FK_TeamId as TeamId , EmployeeId as FellowApproverId From DAS_DD_ProjTeams
 
+		Select FK_DAS_DD_ProjectId as ProjectId , FK_TeamId as TeamId , 
+				EmployeeId as FellowApproverId , team.Name as TeamName
+		From DAS_DD_ProjTeams ProjTeam
+		INNER JOIN SS_Team team On team.TeamId = ProjTeam.FK_TeamId 
 
-
-
+		
 		--WITH ProjectData AS (
 		--SELECT 
 		--	P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID, cp.ProductId AS CP_ID, cp.ProductName AS CP_NAME, cp.Units AS CP_Units, 
