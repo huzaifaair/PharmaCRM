@@ -745,7 +745,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 string TeamIDs = incentiveData.TeamIDs;
                 string RoleIDs = incentiveData.RoleIDs;
                 string AreaIDs = incentiveData.AreaIDs;
-                string GroupByIDs = incentiveData.GroupByIDs;
+                int GroupByIDs = incentiveData.GroupByIDs;
                 string SelectedMonth = incentiveData.SelectedMonth;
                 string SelectedFiscalYear = incentiveData.SelectedFiscalYear;
                 string SelectedRoleName = incentiveData.SelectedRoleName;
@@ -765,15 +765,39 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                 DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode, MonthYear, TeamIDs, RoleIDs, AreaIDs, GroupByIDs, connectionString);
 
-                DataTable incentiveProcessDataTable = incentiveProcessDataSet.Tables[0];
-                DataTable incentiveProcessDataTableGrpupByTeamRole = incentiveProcessDataSet.Tables[1];
-                DataTable incentiveProcessDataTableGrpupByTeam = incentiveProcessDataSet.Tables[2];
+                DataTable incentiveProcessDataTable = null;
+                DataTable incentiveProcessDataTableGrpupByTeamRole = null;
+                DataTable incentiveProcessDataTableGrpupByTeam = null;
+
+                
+                if (GroupByIDs == 1)
+                {
+                    incentiveProcessDataTableGrpupByTeam = incentiveProcessDataSet.Tables[2];
+                }
+                else if (GroupByIDs == 2)
+                {
+                    incentiveProcessDataTableGrpupByTeamRole = incentiveProcessDataSet.Tables[1];
+                }
+                else if (GroupByIDs == 3)
+                {
+                    incentiveProcessDataTable = incentiveProcessDataSet.Tables[0];
+                }
 
                 byte[] fileBytes = null;
 
-                if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                
+                if (GroupByIDs == 1 && incentiveProcessDataTableGrpupByTeam != null && incentiveProcessDataTableGrpupByTeam.Rows.Count > 0)
                 {
-                    fileBytes = ExcelReportServices.GenerateExcelReports(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+                    fileBytes = ExcelReportServicesWithGroupbyTeam.GenerateExcelReports(incentiveProcessDataTableGrpupByTeam, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+                }
+                else if (GroupByIDs == 2 && incentiveProcessDataTableGrpupByTeamRole != null && incentiveProcessDataTableGrpupByTeamRole.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServicesWithGrpupByTeamRole.GenerateExcelReports(incentiveProcessDataTableGrpupByTeamRole, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+                }
+                else if (GroupByIDs == 3 && incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                {
+                    
+                    fileBytes = ExcelReportServicesWithAll.GenerateExcelReports(incentiveProcessDataTable, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
                 }
 
                 if (fileBytes == null)

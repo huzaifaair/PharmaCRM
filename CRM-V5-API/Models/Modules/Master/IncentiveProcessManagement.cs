@@ -212,7 +212,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        public static DataTable GetIncentiveProcessMonthProductData(string compCode, string TeamID, 
+        public static DataTable GetIncentiveProcessMonthProductData(string compCode, string TeamID,
             string MonthYear, string EmpCode, int MasterID, string ConnectionString)
 
         {
@@ -323,7 +323,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
         public static DataSet GetIncentiveProcessReport(string Compcode, string FiscalYearCode, string MonthYear, string TeamIDs,
-            string RoleIDs, string AreaIDs, string GroupByIDs, string ConnectionString)
+            string RoleIDs, string AreaIDs, int GroupByIDs, string ConnectionString)
         {
 
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -520,27 +520,21 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public class ExcelReportServices
+        public class ExcelReportServicesWithGroupbyTeam
         {
-            public static byte[] GenerateExcelReports(DataTable IncenTiveDT, DataTable incentiveProcessDataTableGrpupByTeamRole, DataTable incentiveProcessDataTableGrpupByTeam, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+            public static byte[] GenerateExcelReports( DataTable incentiveProcessDataTableGrpupByTeam, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
             {
                 string query = string.Empty;
 
-                System.Data.DataTable table = IncenTiveDT;
-                System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
                 System.Data.DataTable tableGrpupByTeam = incentiveProcessDataTableGrpupByTeam;
 
 
                 DataTable Groups = new DataTable();
                 int StartRow = 1;
-                int EndRow = table.Rows.Count;
-                int EndRowTeamRole = tableGrpupByTeamRole.Rows.Count;
                 int EndRowTeam = tableGrpupByTeam.Rows.Count;
 
                 int StartColumn = 1;
                 int startRew = 0;
-                int EndColumn = table.Columns.Count;
-                int EndColumnTeamRole = tableGrpupByTeamRole.Columns.Count;
                 int EndColumnTeam = tableGrpupByTeam.Columns.Count;
 
 
@@ -548,27 +542,104 @@ namespace CRM_V5_API.Models.Modules.Master
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 using (var pck = new ExcelPackage())
                 {
-                    ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
-                    ExcelWorksheet ws1 = pck.Workbook.Worksheets.Add("Group by Team Role");
                     ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Group by Team");
+
+
+
+                    DataTable dtReportDataTeam = incentiveProcessDataTableGrpupByTeam;
+                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam);
+
+
+
+
+                    AddDetailDataGrpupByTeamWithHeader(ws2, dtReportDataTeam, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+
+        }
+
+        public class ExcelReportServicesWithGrpupByTeamRole
+        {
+            public static byte[] GenerateExcelReports( DataTable incentiveProcessDataTableGrpupByTeamRole, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+
+
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRowTeamRole = tableGrpupByTeamRole.Rows.Count;
+
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumnTeamRole = tableGrpupByTeamRole.Columns.Count;
+
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws1 = pck.Workbook.Worksheets.Add("Group by Team Role");
+
+
+
+                    DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalTeamRole(dtReportDataTeamRole);
+
+
+
+
+                    AddDetailDataGrpupByTeamRoleWithHeader(ws1, dtReportDataTeamRole, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+
+        }
+
+        public class ExcelReportServicesWithAll
+        {
+            public static byte[] GenerateExcelReports(DataTable IncenTiveDT, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable table = IncenTiveDT;
+
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRow = table.Rows.Count;
+
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumn = table.Columns.Count;
+
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
 
 
                     DataTable dtHeader = GetReportHeader(ws);
                     DataTable dtReportData = IncenTiveDT;
-                    DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
-                    DataTable dtReportDataTeam = incentiveProcessDataTableGrpupByTeam;
                     dtReportData = ManipulateReportColsAndAddNetTotal(dtReportData);
-                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalTeamRole(dtReportDataTeamRole);
-                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam);
 
 
 
 
                     // Apply formatting
                     AddDetailDataWithHeader(ws, dtReportData, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
-                    AddDetailDataGrpupByTeamRoleWithHeader(ws1, dtReportDataTeamRole, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
-                    AddDetailDataGrpupByTeamWithHeader(ws2, dtReportDataTeam, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
 
 
 
@@ -873,7 +944,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             var uniqueMonths = IncenTiveDT.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
-                .Select(c => new {
+                .Select(c => new
+                {
                     Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
                     FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
                     Index = c.Ordinal
@@ -1036,7 +1108,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             var uniqueMonths = IncenTiveDT.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
-                .Select(c => new {
+                .Select(c => new
+                {
                     Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
                     FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
                     Index = c.Ordinal
@@ -1231,7 +1304,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             var uniqueMonths = dtReportDataTeamRole.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
-                .Select(c => new {
+                .Select(c => new
+                {
                     Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
                     FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
                     Index = c.Ordinal
@@ -1392,7 +1466,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             var uniqueMonths = dtReportDataTeamRole.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
-                .Select(c => new {
+                .Select(c => new
+                {
                     Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
                     FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
                     Index = c.Ordinal
@@ -1589,7 +1664,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             var uniqueMonths = dtReportDataTeam.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
-                .Select(c => new {
+                .Select(c => new
+                {
                     Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
                     FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
                     Index = c.Ordinal
@@ -1755,7 +1831,8 @@ namespace CRM_V5_API.Models.Modules.Master
 
             var uniqueMonths = dtReportDataTeam.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
-                .Select(c => new {
+                .Select(c => new
+                {
                     Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
                     FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
                     Index = c.Ordinal
@@ -2247,7 +2324,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
     }
     public class IncentiveProcessMonthTeamCountModel
-<<<<<<< HEAD
+
     {
         public int ID { get; set; }
         public string? TeamID { get; set; }
@@ -2256,20 +2333,7 @@ namespace CRM_V5_API.Models.Modules.Master
         public decimal IncentiveAmount { get; set; }
 
     }
-    public class IncentiveProcessMonthTeamWiseEmployeeModel
-    {
-        public int ID { get; set; }
-        public string? TeamID { get; set; }
-        public string? TeamName { get; set; }
-        public string? EmployeeCode { get; set; }
-        public string? EmployeeName { get; set; }
-        public string? DateofJoining { get; set; }
-        public decimal TargetRs { get; set; }
-        public decimal SalesRs { get; set; }
-        public decimal AchievementPer { get; set; }
-        public decimal IncentiveAmount { get; set; }
 
-    }
     public class IncentiveReportData
     {
         public string compCode { get; set; }
@@ -2286,41 +2350,33 @@ namespace CRM_V5_API.Models.Modules.Master
         public string? TeamIDs { get; set; }
         public string? RoleIDs { get; set; }
         public string? AreaIDs { get; set; }
-        public string? GroupByIDs { get; set; }
+        public int GroupByIDs { get; set; }
         public string? SelectedMonth { get; set; }
         public string? SelectedFiscalYear { get; set; }
         public string? SelectedRoleName { get; set; }
         public string? SelectedAreaName { get; set; }
+    }
 
-=======
-        {
-            public int ID { get; set; }
-            public string? TeamID { get; set; }
-            public string? TeamName { get; set; }
-            public int? EmployeeCount { get; set; }
-            public decimal IncentiveAmount { get; set; }
-            
-        }
-        public class IncentiveProcessMonthTeamWiseEmployeeModel
-        {
-            public int ID { get; set; }
-            public string? TeamID { get; set; }
-            public string? TeamName { get; set; }
-            public string? EmployeeCode { get; set; }
-            public string? EmployeeName { get; set; }
-            public string? EmployeeType { get; set; }
-            public string? Role { get; set; }
-            public string? Designation { get; set; }
-            public string? DateofJoining { get; set; }
-            public decimal TargetRs { get; set; }
-            public decimal SalesRs { get; set; }
-            public decimal AchievementPer { get; set; }
-            public decimal IncentiveAmount { get; set; }
+    public class IncentiveProcessMonthTeamWiseEmployeeModel
+    {
+        public int ID { get; set; }
+        public string? TeamID { get; set; }
+        public string? TeamName { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? EmployeeName { get; set; }
+        public string? EmployeeType { get; set; }
+        public string? Role { get; set; }
+        public string? Designation { get; set; }
+        public string? DateofJoining { get; set; }
+        public decimal TargetRs { get; set; }
+        public decimal SalesRs { get; set; }
+        public decimal AchievementPer { get; set; }
+        public decimal IncentiveAmount { get; set; }
 
-        }
+    }
 
-        public class IncentiveProcessMonthTeamWiseProductModel
-       {
+    public class IncentiveProcessMonthTeamWiseProductModel
+    {
         public int ID { get; set; }
         public string? TeamID { get; set; }
         public string? ProductID { get; set; }
@@ -2339,22 +2395,14 @@ namespace CRM_V5_API.Models.Modules.Master
         public decimal SalesRs { get; set; }
         public decimal AchievementPer { get; set; }
 
-      }
-
-
-
-
-
-    public class IncentiveReportData
-        {
-            public string compCode { get; set; }
-            public string MonthYear { get; set; }
-            public string FiscalYearCode { get; set; }
-            public int Quarter { get; set; }
-        }
->>>>>>> 651bb8c615bb295eddea96cec1797a32ac830994
-
     }
+
+
+
+
+
+
+
 
 
     public class IncentiveProcessRequest
