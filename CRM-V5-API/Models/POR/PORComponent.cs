@@ -208,17 +208,9 @@ namespace CRM_V5_API.Models.POR
                                 {
                                     string Image = reader.TryGetValue<string>("Proof");
 
-                                    string ImageUrl = Image;
+                                    string ImageUrl = GetUrlByAttachmentPath(Image);
 
-                                    if (!string.IsNullOrEmpty(ImageUrl))
-                                    {
-                                        if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
-                                        {
-                                            ImageUrl = ImageUrl.Substring(2);
-                                        }
-                                        ImageUrl = ImageUrl.Replace("\\", "/");
-                                    }
-                                    ImageUrl = baseUrl + ImageUrl;
+                                    
                                     DateList dateList = new DateList
                                     {
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
@@ -254,17 +246,7 @@ namespace CRM_V5_API.Models.POR
 
                                     string Image = reader.TryGetValue<string>("Proof");
 
-                                    string ImageUrl = Image;
-
-                                    if (!string.IsNullOrEmpty(ImageUrl))
-                                    {
-                                        if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
-                                        {
-                                            ImageUrl = ImageUrl.Substring(2);
-                                        }
-                                        ImageUrl = ImageUrl.Replace("\\", "/");
-                                    }
-                                    ImageUrl = baseUrl + ImageUrl;
+                                    string ImageUrl = GetUrlByAttachmentPath(Image);
 
                                     DateList dateList = new DateList
                                     {
@@ -329,7 +311,22 @@ namespace CRM_V5_API.Models.POR
             return pendingSinglePORs;
         }
        
+        private string GetUrlByAttachmentPath(string ImagePath)
+        {
 
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
+            string ImageUrl = ImagePath;
+
+            if (!string.IsNullOrEmpty(ImageUrl))
+            {
+                if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
+                {
+                    ImageUrl = ImageUrl.Substring(2);
+                }
+                ImageUrl = ImageUrl.Replace("\\", "/");
+            }
+            return  baseUrl + ImageUrl;
+        }
         public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type)
         {
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
@@ -386,22 +383,12 @@ namespace CRM_V5_API.Models.POR
                                 {
                                     string Image = reader.TryGetValue<string>("Proof");
 
-                                    string ImageUrl = Image;
-
-                                    if (!string.IsNullOrEmpty(ImageUrl))
-                                    {
-                                        if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
-                                        {
-                                            ImageUrl = ImageUrl.Substring(2);
-                                        }
-                                        ImageUrl = ImageUrl.Replace("\\", "/");
-                                    }
-                                    ImageUrl = baseUrl + ImageUrl;
+                                    string ImageUrl = GetUrlByAttachmentPath(Image);
 
                                     DateList dateList = new DateList
                                     {
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
-                                        UploadedImage = Image
+                                        UploadedImage = ImageUrl
                                     };
                                     existingData.ProofUploaded.Add(dateList);
                                 }
