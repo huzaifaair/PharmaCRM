@@ -752,12 +752,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 string selectedAreaName = incentiveData.SelectedAreaName;
 
 
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
 
                 //var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
                 string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
-                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty;
                 Utilities Utilities = new Utilities(_configuration);
                 companyName = Utilities.GetCompanyName(clientIP);
                 string Prefix = Utilities.GetPrefix(clientIP);
