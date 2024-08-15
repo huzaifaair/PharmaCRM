@@ -191,6 +191,7 @@ namespace CRM_V5_API.Models.Reports
                             {
                                 IndividualDASReportResponse model = new IndividualDASReportResponse();
                                 model.DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0;
+                                model.DASCode = reader["DASCode"] != DBNull.Value ? reader["DASCode"].ToString() : string.Empty;
                                 model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
                                 model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
                                 model.Team = reader["Team"].ToString();
@@ -276,6 +277,7 @@ namespace CRM_V5_API.Models.Reports
                             {
                                 CombinedDASReportResponse model = new CombinedDASReportResponse();
                                 model.DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0;
+                                model.DASCode = reader["DASCode"] != DBNull.Value ? reader["DASCode"].ToString() : string.Empty;
                                 model.ProjectId = reader["ProjectId"] != DBNull.Value ? (int)reader["ProjectId"] : 0;
                                 model.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
                                 model.Team = reader["Team"].ToString();

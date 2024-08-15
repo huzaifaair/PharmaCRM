@@ -11,6 +11,7 @@ BEGIN
 WITH DateParsed AS (
     SELECT 
     P.DASId,
+    P.DASCode,
     P.ProjectId,
     P.IsDASClosed AS IsDasClosed,
     (select Name from SS_Team Where TeamId = DP.TeamId) as Team,
@@ -59,7 +60,7 @@ INTO #DateParsed
 FROM DateParsed AS P
 GROUP BY 
     DASId, IsDasClosed, Team, CustomerName, CreatedBy, SPO, Territory, City, Region, District, DasApprovedDate,
-	TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate, P.ProjectId, TeamId;
+	TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate, P.ProjectId, TeamId,DASCode;
 
 
 -- Create temporary table for product associations

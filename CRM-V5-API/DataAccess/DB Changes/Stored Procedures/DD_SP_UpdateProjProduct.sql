@@ -14,11 +14,7 @@ CREATE PROCEDURE dbo.DD_SP_UpdateProjProduct
     @ProjectId INT
 AS
 BEGIN
-	UPDATE DAS_DD_ProjProduct
-    SET ProductId = @ProductId,
-        Units = @Units,
-        Value = @Value
-    WHERE ProjectId = @ProjectId;
+	Insert DAS_DD_ProjProduct (ProductId , Units , Value , ProjectId) Values(@ProductId, @Units, @Value, @ProjectId)
 END
 GO
 
