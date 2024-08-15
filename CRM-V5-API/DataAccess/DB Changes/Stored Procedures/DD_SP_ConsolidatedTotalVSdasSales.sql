@@ -54,7 +54,7 @@ CREATE TABLE #DASAssocitedProductSales (
 -- Insert sales data into the temporary table for DAS SALES
 INSERT INTO #DASAssocitedProductSales
 SELECT S.[3S ProductID], SUM(S.Rate), S.InvoiceDate AS TotalSalesAchieved
-FROM SS_Vw_Sales S 
+FROM #TempSalesReportTable S 
 WHERE S.InvoiceDate BETWEEN @MinDate AND @MaxDate
 GROUP BY S.[3S ProductID], S.InvoiceDate;
 
