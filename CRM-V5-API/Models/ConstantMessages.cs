@@ -14,6 +14,7 @@
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
         public static readonly string CLIENTIP_FETCH_DETAIL_FAILED = "Unable to fetch the Client IP";
         public static readonly string RESTRICTED_MSG = "Unauthorized Access. Please contact Admin Department";
+        public static readonly string DELEGATERESTRICTED_MSG = "You have no Rights for Delegate this Role";
         public static readonly string NOTIFICATION_MSG = "Unable to send Notifiations.";
 
 
