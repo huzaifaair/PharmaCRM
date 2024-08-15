@@ -89,7 +89,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);           
             var isCheck  = under.IsRoleMatch(policies.Settings, role.ToUpper());
             var policiesForEmailIntimation = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy);
-            var projectData = PC.GetProjectById(request.ProjectId);
+            var projectData = await PC.GetProjectById(request.ProjectId);
 
             if (isCheck)
             {

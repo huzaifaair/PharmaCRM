@@ -37,7 +37,8 @@ SELECT
     tp.ProductID,
 	(select Product from SS_Product_Setup Where ProductID = tp.ProductID group by Product) as ProductName,
     lm.month_year,
-    SUM(s.Units) AS total_units
+    SUM(s.Units) AS total_units,
+    SUM(s.Rate) AS total_rate
 FROM 
     Last6Months lm
 CROSS JOIN 
