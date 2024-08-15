@@ -313,6 +313,7 @@ namespace CRM_V5_API.Models.DAS
                             das.CustomerDetail = new CustomerDetail
                             {
 
+                                CustomerCode = reader.TryGetValue<string>("CustomerCode"),
                                 CustomerName = reader.TryGetValue<string>("CustomerName"),
                                 Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
                                 City = reader.TryGetValue<string>("CustomerCity"),
@@ -494,7 +495,27 @@ namespace CRM_V5_API.Models.DAS
             }
             return das;
         }
+        public void UpdateQuotations(Quotation quotations, int id)
+        {
+            //var file = FileHelper.SaveImageWeb(quotation.File);
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                using (SqlCommand cmd = new SqlCommand("DD_SP_UpdateQuotation", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
 
+                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
+                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
+                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
+                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("@DASId", id);
+
+                    cmd.ExecuteNonQuery();
+                }
+                con.Close();
+            }
+        }
         public void SaveQuotations(Quotation quotations, int id)
         {
             //var file = FileHelper.SaveImageWeb(quotation.File);
@@ -625,7 +646,9 @@ namespace CRM_V5_API.Models.DAS
                             das.DASID = reader.TryGetValue<int>("DasId");
                             das.ProjectId = reader.TryGetValue<int>("ProjectId");
                             das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
-                            das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                            //das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
+                            int approvalStatusValue = (int)reader["ApprovalStatus"];
+                            das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
                             das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
@@ -654,11 +677,11 @@ namespace CRM_V5_API.Models.DAS
                                     Product = reader.TryGetValue<string>("Product")
                                 };
                                 das.products.Add(product);
-                                das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
+                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
                             das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
                             das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
-                            if ((int)das.ApprovalStatus == PendingDASStatusByRole(CreaterRole))
+                            if (approvalStatusValue == PendingDASStatusByRole(CreaterRole))
                             {
                                 if (!dasList.Any(i => i.DASID == das.DASID))
                                 {
@@ -806,7 +829,7 @@ namespace CRM_V5_API.Models.DAS
                                     Product = reader.TryGetValue<string>("Product"),
                                 };
                                 das.products.Add(product);
-                                das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
+                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
                             das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
                             das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
@@ -971,7 +994,7 @@ namespace CRM_V5_API.Models.DAS
                     }
 
                     if (editRequest.Quotations!=null)
-                        SaveQuotations(editRequest.Quotations, DasId);
+                        UpdateQuotations(editRequest.Quotations, DasId);
 
                     cmd.ExecuteNonQuery();
 
@@ -1086,6 +1109,7 @@ namespace CRM_V5_API.Models.DAS
 
     public class GET_DAS_DD_DAS
     {
+        public int DasId { get; set; }
         public string TerritoryId { get; set; } = string.Empty;
         public string TeamId { get; set; }
         public string TeamName { get; set; } = string.Empty;
@@ -1097,7 +1121,6 @@ namespace CRM_V5_API.Models.DAS
         public string Beneficiary { get; set; } = string.Empty;
         public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
-        public int DasId { get; set; }
         public string TitleAccount { get; set; }
         public string BankName { get; set; }
         public string IBAN { get; set; }
@@ -1169,7 +1192,7 @@ namespace CRM_V5_API.Models.DAS
         public string CreatedBy { get; set; }
         public decimal TeamShare { get; set; } = 0.0M;
         public string CreaterEmployeeStatus { get; set; }
-        public enProjectStatus ApprovalStatus { get; set; }
+        public string ApprovalStatus { get; set; }
         public string CreatedRole { get; set; } = string.Empty;
         public string TerritoryName { get; set; } = string.Empty;
         public string Team { get; set; } = string.Empty;

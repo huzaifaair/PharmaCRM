@@ -73,7 +73,7 @@ namespace CRM_V5_API.Models.MedicalStore
         }
 
 
-        public List<CustomerDetail> GetCustomerDetailsForApp()
+        public List<CustomerDetail> GetCustomerDetailsForApp(string CustomerCode)
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
@@ -99,10 +99,29 @@ namespace CRM_V5_API.Models.MedicalStore
                     };
                     doctorDetailsList.Add(doctorData);
                 }
-            }          
+            }
+            if (!string.IsNullOrEmpty(CustomerCode))
+            {
+                MoveCustomerToFirst(doctorDetailsList , CustomerCode);
+            }
             return doctorDetailsList;
         }
 
+        private void MoveCustomerToFirst(List<CustomerDetail> doctorDetailsList, string id)
+        {
+            // Find the territory with the specified ID
+            var customer = doctorDetailsList.FirstOrDefault(t => t.CustomerCode == id);
+
+            // Check if the territory with the specified ID exists
+            if (customer != null)
+            {
+                // Remove the territory from its current position
+                doctorDetailsList.Remove(customer);
+
+                // Insert the territory at the beginning of the list
+                doctorDetailsList.Insert(0, customer);
+            }
+        }
 
         public List<CustomerDetail> GetCustomersForApp(decimal latitude, decimal longitude)
         {
@@ -179,7 +198,7 @@ namespace CRM_V5_API.Models.MedicalStore
             return angle * (Math.PI / 180);
         }
 
-        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp()
+        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "")
         {
             string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
             List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
@@ -223,11 +242,28 @@ namespace CRM_V5_API.Models.MedicalStore
                 }
                 SPODetailsReader.Close();
             }
-
+            if (!string.IsNullOrEmpty(DoctorCode))
+            {
+                MoveDoctorToFirst(spoDataList , DoctorCode);
+            }
             return spoDataList;
         }
 
+        private void MoveDoctorToFirst(List<CustomerDetailForWeb> doctors, string id)
+        {
+            // Find the territory with the specified ID
+            var doctor = doctors.FirstOrDefault(t => t.DoctorCode.ToString() == id);
 
+            // Check if the territory with the specified ID exists
+            if (doctor != null)
+            {
+                // Remove the territory from its current position
+                doctors.Remove(doctor);
+
+                // Insert the territory at the beginning of the list
+                doctors.Insert(0, doctor);
+            }
+        }
         public int GetApprovedRequestCount(int code)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
@@ -319,7 +355,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                     medicalStores = FilteredResponseList(medicalStores, request);
                     _logger.LogInformation("GetDASChemistList Method end");
-                    return medicalStores;
+                    return medicalStores.OrderByDescending(x => x.CreatedOn).ToList();
                 }
             }
             catch (Exception ex)

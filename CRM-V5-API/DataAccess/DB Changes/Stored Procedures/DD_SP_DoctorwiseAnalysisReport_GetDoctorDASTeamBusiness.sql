@@ -9,101 +9,101 @@ CREATE PROCEDURE DD_SP_DoctorwiseAnalysisReport_GetDoctorDASTeamBusiness
     @DASCompletionStatus INT
 AS
 BEGIN
-	-- Create temporary table
-CREATE TABLE #DoctorAssocitedDASTeams (
-    DASId INT,
-    ProjectId INT,
-    TeamId INT,
-	TeamName NVARCHAR(MAX),
-    DasDurationStartDate DATETIMEOFFSET,
-	DasDurationEndDate DATETIMEOFFSET
-);
 
--- Insert data into temporary table
-INSERT INTO #DoctorAssocitedDASTeams
-SELECT	DP.DASId,DP.ProjectId, P.TeamId, T.Name,
-TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') AS DasDurationStartDate,
-DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')) AS DasDurationEndDate
+
+DECLARE @StartDateTime DATETIME = NULL
+
+
+Select top 1 @StartDateTime = TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') from DAS_DD_Project P
+INNER JOIN DAS_DD_DASProject DP ON  P.ProjectId = DP.ProjectId
+Where DP.CustomerCode = @DoctorCode
+ AND (
+      (@DASCompletionStatus = 1 AND GETDATE() <= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')))
+      OR (@DASCompletionStatus = 2 AND GETDATE() >= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')))
+  )
+Order By RequestCreatedOn DESC
+-- Step 1: Create DASData Temporary Table
+SELECT 
+    DP.DASId,
+    DP.ProjectId,
+    P.TeamId,
+    T.Name AS TeamName,
+    TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') AS DasDurationStartDate,
+    DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')) AS DasDurationEndDate
+INTO #DASData
 FROM DAS_DD_DASProject DP
 INNER JOIN DAS_DD_Project P ON P.ProjectId = DP.ProjectId
 INNER JOIN SS_Team T ON T.TeamId = P.TeamId
 WHERE P.CustomerCode = @DoctorCode
- AND 
-    (
-        (@DASCompletionStatus = 1 AND GETDATE() <= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))) --running
-        OR 
-        (@DASCompletionStatus = 2 AND GETDATE() >= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))) --completed
-    );
+  AND (
+      (@DASCompletionStatus = 1 AND GETDATE() <= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')))
+      OR (@DASCompletionStatus = 2 AND GETDATE() >= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')))
+  );
 
-
--- Create temporary table for team products
-CREATE TABLE #TeamProducts (
-    TeamId INT,
-    ProductId NVARCHAR(MAX)
-);
-
--- Insert data into temporary table for team products
-INSERT INTO #TeamProducts
-SELECT T.TeamId, EPA.ProductId
-FROM #DoctorAssocitedDASTeams T
+-- Step 2: Create TeamProducts Temporary Table
+SELECT 
+    T.TeamId, 
+    EPA.ProductId
+INTO #TeamProducts
+FROM #DASData T
 INNER JOIN SS_Employee_Product_AssociationNew EPA ON T.TeamId = EPA.TeamId;
 
--- Create temporary table for project products
-CREATE TABLE #ProjProducts (
-    ProjectId INT,
-    ProductId NVARCHAR(MAX)
-);
-
--- Insert data into temporary table for project products
-INSERT INTO #ProjProducts
-SELECT DP.ProjectId, PP.ProductId
+-- Step 3: Create ProjProducts Temporary Table
+SELECT 
+    DP.ProjectId, 
+    PP.ProductId
+INTO #ProjProducts
 FROM DAS_DD_DASProject DP
 INNER JOIN DAS_DD_ProjProduct PP ON DP.ProjectId = PP.ProjectId
-WHERE DP.ProjectId IN (SELECT P.ProjectId FROM DAS_DD_Project P WHERE P.CustomerCode = @DoctorCode);
--- Create temporary table for product sales
-CREATE TABLE #ProductSales (
-    TeamId INT,
-    TotalSales DECIMAL(18, 2)
-);
+WHERE DP.ProjectId IN (SELECT ProjectId FROM DAS_DD_Project WHERE CustomerCode = @DoctorCode);
 
--- Insert sales data into the temporary table
-INSERT INTO #ProductSales
-SELECT T.TeamId, SUM(S.Rate) AS TotalSales
-FROM SS_Vw_Sales S
+
+Select * into #SalesOverall  from SS_Vw_Sales as S WHERE S.InvoiceDate BETWEEN @StartDateTime AND GETDATE()
+-- Step 4: Combine Products and Calculate Sales
+SELECT 
+    T.TeamId, 
+    SUM(S.Rate) AS TotalSales
+INTO #ProductSales
+FROM #SalesOverall S
 INNER JOIN (
     SELECT TeamId, ProductId FROM #TeamProducts
     UNION ALL
     SELECT T.TeamId, PP.ProductId 
     FROM #ProjProducts PP
-    INNER JOIN #DoctorAssocitedDASTeams T ON PP.ProjectId = T.ProjectId
-) TP ON S.[3S ProductID] = TP.ProductId
-INNER JOIN #DoctorAssocitedDASTeams T ON TP.TeamId = T.TeamId
-WHERE S.InvoiceDate BETWEEN T.DasDurationStartDate AND T.DasDurationEndDate
+    INNER JOIN #DASData T ON PP.ProjectId = T.ProjectId
+) CP ON S.[3S ProductID] = CP.ProductId
+INNER JOIN #DASData T ON CP.TeamId = T.TeamId
+WHERE S.InvoiceDate BETWEEN T.DasDurationStartDate AND GETDATE()
 GROUP BY T.TeamId;
 
--- Calculate the total business for all teams
+-- Step 5: Calculate Total Business
 WITH TotalBusinessCTE AS (
-    SELECT SUM(PS.TotalSales) AS TotalBusiness
-    FROM #ProductSales PS
+    SELECT SUM(TotalSales) AS TotalBusiness
+    FROM #ProductSales
 ),
--- Calculate each team's total business and their percentage of the total business
 TeamBusinessCTE AS (
     SELECT 
         T.TeamName, 
         SUM(PS.TotalSales) AS TeamTotalBusiness,
-        (SUM(PS.TotalSales) * 100.0 / (SELECT TotalBusiness FROM TotalBusinessCTE)) AS BusinessPercentage
-    FROM #DoctorAssocitedDASTeams T
+        (SUM(PS.TotalSales) * 100.0 / TB.TotalBusiness) AS BusinessPercentage
+    FROM #DASData T
     LEFT JOIN #ProductSales PS ON T.TeamId = PS.TeamId
-    GROUP BY T.TeamName
+    CROSS JOIN TotalBusinessCTE TB
+    GROUP BY T.TeamName, TB.TotalBusiness
 )
--- Select the final results
-SELECT TeamName, TeamTotalBusiness, BusinessPercentage
+-- Normalize Business Percentages
+SELECT 
+    TeamName, 
+    TeamTotalBusiness, 
+    (BusinessPercentage * 100.0 / SUM(BusinessPercentage) OVER ()) AS BusinessPercentage
 FROM TeamBusinessCTE;
 
--- Drop the temporary tables
-DROP TABLE #DoctorAssocitedDASTeams;
+-- Drop Temporary Tables
+DROP TABLE #DASData;
 DROP TABLE #TeamProducts;
 DROP TABLE #ProjProducts;
+DROP TABLE #SalesOverall;
 DROP TABLE #ProductSales;
+
 END
 GO

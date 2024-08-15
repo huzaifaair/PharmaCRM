@@ -569,7 +569,7 @@ namespace CRM_V5_API.Models.Policies
     public class DASChemistChangeAuthority
     {
         public string Role { get; set; }
-        public string Intimiation { get; set; }
+        public string Intimation { get; set; }
         public bool IsCreateDAS { get; set; }
         public string Email { get; set; }
     }
@@ -600,7 +600,7 @@ namespace CRM_V5_API.Models.Policies
 
     public class EmailIntimationPolicy
     {
-        public ProjectAndDas projectAndDAS { get; set; }
+        public ProjectAndDas ProjectAndDAS { get; set; }
         public string UnderperformingReviews { get; set; }
         public ConsentAndProofOfReceipt ConsentFormAndPOR { get; set; }
         public DasVerification DASVerificationSummary { get; set; }
@@ -623,7 +623,7 @@ namespace CRM_V5_API.Models.Policies
     {
         public string Role { get; set; }
         public string Email { get; set; }
-        public DateTime IntimationTime { get; set; }
+        public string IntimationTime { get; set; }
     }
 
 

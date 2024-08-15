@@ -207,7 +207,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 return Ok(fellowData);
             }
             else
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.DELEGATERESTRICTED_MSG);
         }
 
 
