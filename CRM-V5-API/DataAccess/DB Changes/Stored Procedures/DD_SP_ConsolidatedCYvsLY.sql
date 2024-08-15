@@ -59,6 +59,6 @@ SELECT
     END AS LY
 FROM monthly_totals
 GROUP BY month
-ORDER BY month;
+ORDER BY month DESC;
 END
 GO
