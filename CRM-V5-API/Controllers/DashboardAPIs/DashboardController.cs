@@ -105,7 +105,20 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
                 ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
             }
             int count = 0;
-            if (modules == 4 && type == 2){
+            if (modules == 4 && type == 1)
+            {
+
+                var result = new PORController(_configuration, _tokenService, _logger).pendingPORInstallments(1);
+                if (result is OkObjectResult okObjectResult)
+                {
+                    var value = okObjectResult.Value;
+                    if (value is List<pendingPORData> pendingPORList)
+                    {
+                        count = pendingPORList.Count;
+                    }
+                }
+            }
+            else if (modules == 4 && type == 2){
 
                 var result = new PORController(_configuration, _tokenService, _logger).pendingPORInstallments(2);
                 if (result is OkObjectResult okObjectResult) {

@@ -17,10 +17,10 @@ BEGIN
     BEGIN
         PRINT 'Executing ProofType 1 Query';
         SELECT das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 			
-			das.Honorarium, por.uploadedOn, por.UploadConsent AS Proof,
-			(SELECT TOP 1 trans.DataEntryDateTime 
+			das.Honorarium, por.uploadedOn as UploadedOn , por.UploadConsent AS Proof,
+			(SELECT TOP 1 trans.DataEntryDateTime f
 			FROM DAS_DD_TransactionLogTAB trans
-			WHERE trans.Code = das.DASId and  trans.FormId = 5
+			WHERE trans.Code = das.DASId and  trans.FormId = 2 And trans.Status = 3
 			ORDER BY trans.DataEntryDateTime DESC) AS DataEntryDateTime,		
 			(SELECT TOP 1 B.Brick
 				 FROM DAS_DD_ProjMedical AS PM
@@ -34,7 +34,7 @@ BEGIN
         LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId 
         WHERE 
             das.ProjectStatusId = 3
-		ORDER BY das.DASId DESC;
+		ORDER BY das.DASId DESC
     END
     ELSE
     BEGIN

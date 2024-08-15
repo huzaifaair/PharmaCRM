@@ -60,24 +60,45 @@ BEGIN
 
 		UNION ALL
 
+		--Commented Code For Shoaib 15082024
+		--SELECT 'PendingUnderperforming' AS DashboardType,
+		--	   COUNT(DISTINCT pr.ProjectId) AS Count
+		--FROM DAS_DD_Project pr
+		--INNER JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
+		--INNER JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
+		--INNER JOIN SS_TEAM t ON pr.TeamId = t.TeamId
+		--INNER JOIN tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
+		--LEFT JOIN DAS_DD_InsertUnderperformingComment cm ON pr.ProjectId = cm.ProjectId
+		--LEFT JOIN DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID 
+		--LEFT JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId AND rcm.AddedBy = emp.EmpId
+		--WHERE pr.ProjectId IN (
+		--	SELECT pr.ProjectId
+		--	FROM DAS_DD_Project pr
+		--	INNER JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId 
+		--	WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+		--	GROUP BY pr.ProjectId
+		--	HAVING COUNT(team.FK_TeamId) = 1
+		--);
+
 		SELECT 'PendingUnderperforming' AS DashboardType,
 			   COUNT(DISTINCT pr.ProjectId) AS Count
 		FROM DAS_DD_Project pr
-		INNER JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
-		INNER JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
-		INNER JOIN SS_TEAM t ON pr.TeamId = t.TeamId
-		INNER JOIN tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
+		LEFT JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
+		LEFT JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
+		LEFT JOIN SS_TEAM t ON pr.TeamId = t.TeamId
+		LEFT JOIN tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
 		LEFT JOIN DAS_DD_InsertUnderperformingComment cm ON pr.ProjectId = cm.ProjectId
-		LEFT JOIN DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID 
-		LEFT JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId AND rcm.AddedBy = emp.EmpId
+		LEFT JOIN DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID
+		LEFT JOIN vEmployeeAll emp1 ON cm.AddedBy = emp1.EmpId
+		LEFT JOIN vEmployeeAll emp2 ON rcm.AddedBy = emp2.EmpId
 		WHERE pr.ProjectId IN (
 			SELECT pr.ProjectId
 			FROM DAS_DD_Project pr
-			INNER JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId 
+			LEFT JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
 			WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
 			GROUP BY pr.ProjectId
 			HAVING COUNT(team.FK_TeamId) = 1
-		);
+		)
 
         END        
     END TRY
