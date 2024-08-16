@@ -16,5 +16,6 @@ Insert into TblStartupUtilitySetups values ('1006', 'DAS Approval',85,'Work Flow
 
 --just 1 entry needed
 Insert into TblHRPolicyDetail values(1,100001,4,47,1,292,0,NULL,NULL,1,NULL,0,1,1,'','',0,1,0,NULL,'WorkFlowSetup',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'PharmaCRMV2',0,0,1,1,1,NULL,NULL,25,NULL,NULL,NULL)
+Insert into TblHRPolicyDetail values(1,100002,4,47,1,292,0,NULL,NULL,1,NULL,0,1,1,'','',0,1,0,NULL,'WorkFlowSetup',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'PharmaCRMV2',0,0,1,1,1,NULL,NULL,25,NULL,NULL,NULL)
 
 
