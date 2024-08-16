@@ -336,6 +336,7 @@ namespace CRM_V5_API.Models.DAS
                             das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
                             das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
                             das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
+                            das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
                             das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
                             das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
 
