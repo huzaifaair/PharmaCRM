@@ -204,7 +204,7 @@ namespace CRM_V5_API.Models.POR
                             {
                                 var existingData = dataDictionary[dasId];
 
-                                if (reader["UploadedOn"] != DBNull.Value)
+                                if (reader["UploadedOn"] != DBNull.Value && type == 1)
                                 {
                                     string Image = reader.TryGetValue<string>("Proof");
 
@@ -240,8 +240,11 @@ namespace CRM_V5_API.Models.POR
                                 };
                                 newData.FormattedDASApprovedOn = DateHelper.FormatDate(newData.DASApprovedOn);
                                 newData.FormattedUploaded = DateHelper.FormatDate(newData.UploadedOn);
-
-                                if (reader.TryGetValue<DateTime?>("UploadedOn") != null)
+                                if(type == 2)
+                                {
+                                    newData.Refusal = reader.TryGetValue<string>("Proof");
+                                }
+                                if (reader.TryGetValue<DateTime?>("UploadedOn") != null && type == 1)
                                 {
 
                                     string Image = reader.TryGetValue<string>("Proof");
@@ -337,7 +340,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {

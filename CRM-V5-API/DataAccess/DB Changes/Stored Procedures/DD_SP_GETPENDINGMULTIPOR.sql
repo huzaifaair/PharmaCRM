@@ -14,7 +14,7 @@ BEGIN
     
 	SELECT 
         das.DASId, das.TeamId,tm.Name as TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 
-		das.Honorarium,  das.NoofMonths, p.ProjectId,
+		das.Honorarium,  das.MonthlyInstallments as NoofMonths, p.ProjectId,
 		(SELECT TOP 1 trans.DataEntryDateTime 
 		 FROM DAS_DD_TransactionLogTAB trans
 		 WHERE trans.Code = das.DASId 
@@ -32,8 +32,8 @@ BEGIN
     LEFT JOIN   DAS_DD_Project p ON das.ProjectId = p.ProjectId 
     WHERE 
         das.ProjectStatusId = 3 
-        AND das.NoofMonths > 1 		
-		AND das.NoofMonths > ( SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId AND UploadConsent IS NOT NULL)
+        AND das.MonthlyInstallments > 1 		
+		AND (das.NoofMonths > (SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId AND UploadConsent IS NOT NULL) OR NOT EXISTS (Select DASId FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId ) )
 	ORDER BY das.DASId DESC
 
 
