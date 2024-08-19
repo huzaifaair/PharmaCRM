@@ -140,7 +140,6 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@ParentID", ParentID),
                     new SqlParameter("@EntUserEmpID", LoginEmpID),
                     new SqlParameter("@EntUserEmpName", LoginEmpName),
-                    new SqlParameter("@EntUserEmpName", LoginEmpName),
                     new SqlParameter("@EntTerm", EntTerm),
                     new SqlParameter("@EntTermIP",EntTermIP),
                     new SqlParameter("@Status", Status),

@@ -45,8 +45,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         [HttpPost("UpdateIncentiveApprovalProduct")]
         public IActionResult UpdateIncentiveApprovalProduct([FromBody] List<IncentiveApprovalProductModel> IncentiveApprovalProductList,
-        string TeamID, string FiscalYearCode, string IncentiveMonthValue, int IncentiveMonthValueID,int MasterID, int LoginEmpID, string LoginUserRole, string TerritoryID, int ParentID, 
-        string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode, string EmpCode, int EmpID)
+        [FromQuery] string TeamID, [FromQuery] string FiscalYear, [FromQuery] string IncentiveMonthValue, 
+        [FromQuery] int IncentiveMonthValueID, [FromQuery] int MasterID, [FromQuery] int LoginEmpID, [FromQuery] string LoginUserRole,
+        [FromQuery] string TerritoryID, [FromQuery] int ParentID, [FromQuery] string Status,
+        [FromQuery] int CurrentWorkFlowCode, [FromQuery] int PreviousWorkFlowCode, [FromQuery] string EmpCode, [FromQuery] int EmpID)
 
         {
             APIResponse response = new APIResponse();
@@ -57,7 +59,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
             List<IncentiveApprovalProductModel> filteredList = null;
-            filteredList = IncentiveApprovalProductList;
+            filteredList = IncentiveApprovalProductList.Where(item => item.RevisedTargetMonthQty >0).ToList();
+            
+            
+            
+            //filteredList = IncentiveApprovalProductList;
 
             //if (Text == "SUBMIT CHANGES FOR APPROVAL" || Text == "SUBMIT CHANGES AND APPROVED")
             //{
@@ -161,11 +167,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 dataTable.Rows.Add(row);
 
             }
-            DataSet IncentiveDataSet = IncentiveApprovalManagement.UpdateIncentiveApprovalProduct(dataTable,Compcode,TeamID, FiscalYearCode, IncentiveMonthValue, IncentiveMonthValueID,
+            DataSet IncentiveDataSet = IncentiveApprovalManagement.UpdateIncentiveApprovalProduct(dataTable,Compcode,TeamID, FiscalYear, IncentiveMonthValue, IncentiveMonthValueID,
                 MasterID, LoginEmpID, LoginUserRole, TerritoryID, ParentID, Status, CurrentWorkFlowCode, PreviousWorkFlowCode, EmpCode, EmpID,
-                EntUserEmpName, EntTerm, EntTermIP,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
+                EntTerm, EntTermIP, EntUserEmpName,_configuration.GetConnectionString("ConnectionString").ToString(), out Message);
 
-            //List<IncentiveApprovalProductModel> IncentiveApprovalProductList = new List<IncentiveApprovalProductModel>();
+            IncentiveApprovalProductList = new List<IncentiveApprovalProductModel>();
             List<IncentiveApprovalParentModel> IncentiveApprovalParentList = new List<IncentiveApprovalParentModel>();
             if (IncentiveDataSet.Tables.Count >= 2)
             {
@@ -232,25 +238,29 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
-
-
                     IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
                 }
-                if (IncentiveApprovalProductList.Count >= 0 || IncentiveApprovalParentList.Count >= 0)
+                response.IsValid = true;
+                response.Message = "Successful";
+                return Ok(new
                 {
-
-                    return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
-                }
-                else
-                {
-                    return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
-                }
-
+                    Response = response,
+                    IncentiveApprovalProductList = IncentiveApprovalProductList,
+                    IncentiveApprovalParentList = IncentiveApprovalParentList
+                });
 
             }
             else
             {
-                return Ok(new { IncentiveApprovalProductList, IncentiveApprovalParentList });
+                response.IsValid = false;
+                response.Message = "Failed";
+                return Ok(new
+                {
+                    Response = response,
+                    IncentiveApprovalProductList = IncentiveApprovalProductList,
+                    IncentiveApprovalParentList = IncentiveApprovalParentList
+                });
+                //return Ok("Failed to insert/update District");
             }
 
 

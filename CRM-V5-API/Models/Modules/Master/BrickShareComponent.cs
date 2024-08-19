@@ -284,7 +284,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
                 DataSet DSGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDSM";
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDSMReplica";
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@LoginEmpid", LoginEmpid),
