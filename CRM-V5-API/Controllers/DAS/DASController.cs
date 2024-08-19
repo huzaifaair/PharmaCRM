@@ -221,8 +221,9 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
+        var EmpId = data.EmployeeId;
 
-        var das = new DASComponent(_configuration).GeDASInMyTerritories(teamId);
+        var das = new DASComponent(_configuration).GeDASInMyTerritories(EmpId);
 
         if (das != null)
             return Ok(das);
