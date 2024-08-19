@@ -23,6 +23,7 @@ using CRM_V5_API.Models.UnderPerformingDASComponent;
 using System.Transactions;
 using CRM_V5_API.ExceptionHandler;
 using CRM_V5_API.Service;
+using System.ComponentModel.Design;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -172,8 +173,17 @@ namespace CRM_V5_API.Models.Security
                         else
                         {
                             string JSONresultGenerateMenu = JsonConvert.SerializeObject(dtMenu);
-                            Utilities.SetUserRightsInRedis("GenerateMenu", JSONresultGenerateMenu, _UserId + "1" + Utilities.GetApplicationId() + _CompanyId);
+                            Utilities.SetUserRightsInRedis("GenerateMenu", JSONresultGenerateMenu, _UserId + Utilities.GetApplicationId() + _CompanyId + "1");
                             Utilities.SetUserRightsInRedis("GenerateMenuTotalChunks", "1", _UserId + Utilities.GetApplicationId() + _CompanyId);
+
+
+                            //string JSONresultGenerateMenu = JsonConvert.SerializeObject(dtMenu);
+                            //Utilities.SetUserRightsInRedis("GenerateMenu", JSONresultGenerateMenu, _UserId + "1" + Utilities.GetApplicationId() + _CompanyId);
+                            //Utilities.SetUserRightsInRedis("GenerateMenuTotalChunks", "1", _UserId + Utilities.GetApplicationId() + _CompanyId);
+
+
+
+
                         }
                     }
                 }

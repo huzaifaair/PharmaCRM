@@ -21,6 +21,11 @@ using System.Reflection.Emit;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
+using System.Reflection;
+using FirebaseAdmin.Messaging;
+using Pipelines.Sockets.Unofficial.Arenas;
+using static CRM_V5_API.Models.Modules.Master.IncentivePolicyManagement;
+using Google.Apis.Util;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -44,10 +49,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             DataSet IncentiveDisbursement = IncentiveProcessManagement.GetIncentiveDisbursementData(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveDisbursementMonthModel> IncentiveDisbursementMonthList = new List<IncentiveDisbursementMonthModel>();
             List<IncentivePayrollMonthModel> IncentivePayrollMonthLIst = new List<IncentivePayrollMonthModel>();
-            
+
             if (IncentiveDisbursement.Tables.Count > 0)
             {
-                DataTable IncentiveDisbursementMonths=IncentiveDisbursement.Tables[0];
+                DataTable IncentiveDisbursementMonths = IncentiveDisbursement.Tables[0];
                 for (int i = 0; i < IncentiveDisbursementMonths.Rows.Count; i++)
                 {
                     IncentiveDisbursementMonthModel ObjIncentiveDisbursementMonth = new IncentiveDisbursementMonthModel();
@@ -78,7 +83,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     IncentivePayrollMonthLIst.Add(ObjIncentivePayrollMonth);
 
                 }
-                
+
 
             }
             return Ok(new { IncentiveDisbursementMonthList, IncentivePayrollMonthLIst });
@@ -137,7 +142,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        
+
 
         [HttpGet("GetIncentiveProcessMonth/{compCode}")]
 
@@ -155,6 +160,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveProcessMonth.LastMonthProcessed = Convert.ToString(IncentiveProcessMonths.Rows[i]["LastMonthProcessed"]);
                     ObjIncentiveProcessMonth.ProcessedBy = Convert.ToString(IncentiveProcessMonths.Rows[i]["ProcessedBy"]);
                     ObjIncentiveProcessMonth.Processed = Convert.ToBoolean(IncentiveProcessMonths.Rows[i]["Processed"]);
+                    ObjIncentiveProcessMonth.ID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["ID"]);
+
                     IncentiveProcessMonthList.Add(ObjIncentiveProcessMonth);
 
                 }
@@ -176,6 +183,180 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+
+        [HttpGet("GetIncentiveReportMonth/{compCode}/{SelectedFiscalYear}")]
+
+        public IActionResult GetIncentiveReportMonth(string compCode, string SelectedFiscalYear)
+        {
+            DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetIncentiveReportMonth(compCode, SelectedFiscalYear, _configuration.GetConnectionString("ConnectionString").ToString());
+
+            List<IncentiveProcessMonthModel> IncentiveProcessMonthList = new List<IncentiveProcessMonthModel>();
+            if (IncentiveProcessMonths.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveProcessMonths.Rows.Count; i++)
+                {
+                    IncentiveProcessMonthModel ObjIncentiveProcessMonth = new IncentiveProcessMonthModel();
+                    ObjIncentiveProcessMonth.IncentiveMonth = Convert.ToString(IncentiveProcessMonths.Rows[i]["IncentiveMonth"]);
+                    ObjIncentiveProcessMonth.IncentiveMonthValue = Convert.ToString(IncentiveProcessMonths.Rows[i]["IncentiveMonthValue"]);
+                    ObjIncentiveProcessMonth.LastMonthProcessed = Convert.ToString(IncentiveProcessMonths.Rows[i]["LastMonthProcessed"]);
+                    ObjIncentiveProcessMonth.ProcessedBy = Convert.ToString(IncentiveProcessMonths.Rows[i]["ProcessedBy"]);
+                    ObjIncentiveProcessMonth.Processed = Convert.ToBoolean(IncentiveProcessMonths.Rows[i]["Processed"]);
+                    ObjIncentiveProcessMonth.ID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["ID"]);
+
+                    IncentiveProcessMonthList.Add(ObjIncentiveProcessMonth);
+
+                }
+                if (IncentiveProcessMonthList.Count > 0)
+
+                    return Ok(IncentiveProcessMonthList);
+
+
+                else
+                {
+                    return Ok(IncentiveProcessMonthList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveProcessMonthList);
+
+
+        }
+        [HttpGet("GetIncentiveProcessMonthProductData/{compCode}/{TeamID}/{MonthYear}/{EmpCode}/{MasterID}")]
+
+        public IActionResult GetIncentiveProcessMonthProductData(string compCode,string TeamID,string MonthYear,string EmpCode,int MasterID)
+        {
+            DataTable IncentiveProcessMonthTeamWiseProduct = IncentiveProcessManagement.GetIncentiveProcessMonthProductData(compCode, TeamID, MonthYear, EmpCode, MasterID, _configuration.GetConnectionString("ConnectionString").ToString());
+
+            List<IncentiveProcessMonthTeamWiseProductModel> IncentiveProcessMonthTeamWiseProductList = new List<IncentiveProcessMonthTeamWiseProductModel>();
+            if (IncentiveProcessMonthTeamWiseProduct.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveProcessMonthTeamWiseProduct.Rows.Count; i++)
+                {
+                    IncentiveProcessMonthTeamWiseProductModel ObjIncentiveProcessMonth = new IncentiveProcessMonthTeamWiseProductModel();
+                    ObjIncentiveProcessMonth.ID = Convert.ToInt32(IncentiveProcessMonthTeamWiseProduct.Rows[i]["ID"]);
+                    ObjIncentiveProcessMonth.TeamID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TeamID"]);
+                    ObjIncentiveProcessMonth.ProductID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["ProductID"]);
+                    ObjIncentiveProcessMonth.ProductName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["ProductName"]);
+
+                    ObjIncentiveProcessMonth.SalesType = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["SalesType"]);
+                    ObjIncentiveProcessMonth.EmpCode = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["EmpCode"]);
+                    ObjIncentiveProcessMonth.EmpID = Convert.ToInt32(IncentiveProcessMonthTeamWiseProduct.Rows[i]["EmpID"]);
+                    ObjIncentiveProcessMonth.BrandID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandID"]);
+                    ObjIncentiveProcessMonth.BrandName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandName"]);
+                    ObjIncentiveProcessMonth.BrandGroupID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandGroupID"]);
+                    ObjIncentiveProcessMonth.BrandGroupName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrandGroupName"]);
+
+                    ObjIncentiveProcessMonth.MonthTP = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["MonthTP"]);
+                    ObjIncentiveProcessMonth.MonthAP = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["MonthAP"]);
+                    ObjIncentiveProcessMonth.TargetRs = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TargetRs"]);
+                    ObjIncentiveProcessMonth.SalesRs = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["SalesRs"]);
+                    ObjIncentiveProcessMonth.AchievementPer = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["AchievementPer"]);
+                    IncentiveProcessMonthTeamWiseProductList.Add(ObjIncentiveProcessMonth);
+
+                }
+                if (IncentiveProcessMonthTeamWiseProductList.Count > 0)
+
+                    return Ok(IncentiveProcessMonthTeamWiseProductList);
+
+
+                else
+                {
+                    return Ok(IncentiveProcessMonthTeamWiseProductList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveProcessMonthTeamWiseProductList);
+
+
+        }
+
+
+        //[HttpGet("GetReportArea/{CompCode}/{FiscalYearCode}/{SelectedMonth}")]
+
+        //public IActionResult GetReportArea(string CompCode, string FiscalYearCode, string SelectedMonth)
+        //{
+        //    DataTable IncentiveProcessMonths = IncentiveProcessManagement.GetReportArea(CompCode, FiscalYearCode, SelectedMonth, _configuration.GetConnectionString("ConnectionString").ToString());
+        //    List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
+        //    if (IncentiveProcessMonths.Rows.Count > 0)
+        //    {
+        //        for (int i = 0; i < IncentiveProcessMonths.Rows.Count; i++)
+        //        {
+        //            IncentiveReportAreaModel ObjIncentiveReportAreaMonth = new IncentiveReportAreaModel();
+        //            ObjIncentiveReportAreaMonth.CompCode = Convert.ToString(IncentiveProcessMonths.Rows[i]["CompCode"]);
+        //            ObjIncentiveReportAreaMonth.TeamID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["TeamID"]);
+        //            ObjIncentiveReportAreaMonth.AreaID = Convert.ToInt32(IncentiveProcessMonths.Rows[i]["AreaID"]);
+        //            ObjIncentiveReportAreaMonth.AreaName = Convert.ToString(IncentiveProcessMonths.Rows[i]["AreaName"]);
+        //            ObjIncentiveReportAreaMonth.Role = Convert.ToBoolean(IncentiveProcessMonths.Rows[i]["Role"]);
+
+        //            IncentiveReportAreaList.Add(ObjIncentiveReportAreaMonth);
+
+        //        }
+        //        if (IncentiveReportAreaList.Count > 0)
+
+        //            return Ok(IncentiveReportAreaList);
+
+
+        //        else
+        //        {
+        //            return Ok(IncentiveReportAreaList);
+
+
+        //        }
+
+        //    }
+        //    else
+        //        return Ok(IncentiveReportAreaList);
+
+
+        //}
+
+        [HttpGet("GetReportArea/{CompCode}/{FiscalYearCode}")]
+        public IActionResult GetReportArea(string CompCode, string FiscalYearCode)
+        {
+            DataTable IncentiveReportArea = IncentiveProcessManagement.GetReportArea(CompCode, FiscalYearCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IncentiveReportAreaModel> IncentiveReportAreaList = new List<IncentiveReportAreaModel>();
+            if (IncentiveReportArea.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveReportArea.Rows.Count; i++)
+                {
+                    IncentiveReportAreaModel ObjIncentiveReportAreaMonth = new IncentiveReportAreaModel();
+                    ObjIncentiveReportAreaMonth.CompCode = Convert.ToString(IncentiveReportArea.Rows[i]["CompCode"]);
+                    ObjIncentiveReportAreaMonth.TeamID = Convert.ToInt32(IncentiveReportArea.Rows[i]["TeamID"]);
+                    ObjIncentiveReportAreaMonth.id = Convert.ToInt32(IncentiveReportArea.Rows[i]["ID"]);
+                    ObjIncentiveReportAreaMonth.itemName = Convert.ToString(IncentiveReportArea.Rows[i]["Name"]);
+                    ObjIncentiveReportAreaMonth.Role = Convert.ToString(IncentiveReportArea.Rows[i]["Role"]);
+
+                    IncentiveReportAreaList.Add(ObjIncentiveReportAreaMonth);
+
+                }
+                if (IncentiveReportAreaList.Count > 0)
+
+                    return Ok(IncentiveReportAreaList);
+
+
+                else
+                {
+                    return Ok(IncentiveReportAreaList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveReportAreaList);
+
+
+        }
+
+
+
+
         [HttpPost("SaveIncentiveApprovalAuthority")]
         public IActionResult SaveIncentiveApprovalAuthority([FromBody] IncentiveApprovalAuthorityModel IncentiveApprovalAuthorityList)
 
@@ -245,7 +426,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             row["ApprovalAuthority2Changed"] = IncentiveApprovalAuthority.ApprovalAuthority2Changed;
             row["ApprovalAuthority3Changed"] = IncentiveApprovalAuthority.ApprovalAuthority3Changed;
             row["ApprovalAuthority4Changed"] = IncentiveApprovalAuthority.ApprovalAuthority4Changed;
-            
+
             row["EntUser"] = EntUser;
             row["EntTerm"] = EntTerm;
             row["EntUserEmpID"] = EntUserEmpID;
@@ -268,8 +449,79 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
         }
+        [HttpPost("TransactionNoLookupSearch")]
+        public async Task<ActionResult<List<object>>> TransactionNoLookupSearch([FromBody] object value, string FiscalYearCode)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                dynamic serializeObject = JsonConvert.DeserializeObject<LookupSearchModel>(value.ToString());
+
+                //string CompanyID = serializeObject.CompanyID.ToString();
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                string ColumnsToHide = "";
+
+                string WhereClause = " 1=1 ";
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetTransactionNoLookupIncentiveProcess(" + LoginCompanyId + ",'" + FiscalYearCode + "')"
+                             , ColumnsToHide
+                             , "ID", "IncentiveMonth", "LastSavedon", "LastSavedBy", "Finalized,FinalizedUserEmpName,FinalizeddateTime"
+                             , "Compcode"
+                            );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+        [HttpPost("TransactionNoLookup")]
+        public async Task<ActionResult<List<object>>> TransactionNoLookup([FromBody] object value, string FiscalYearCode)
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                dynamic serializeObject = JsonConvert.DeserializeObject<dynamic>(value.ToString());
+
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetLookupQuery("1=1", "PharmaCRM_fn_GetTransactionNoLookupIncentiveProcess(" + LoginCompanyId + ",'" + FiscalYearCode + "')"
+                          , "ID", "IncentiveMonth", "LastSavedon", "LastSavedBy", "Finalized,FinalizedUserEmpName,FinalizeddateTime"
+                          , "Compcode"
+                          );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
+
+
+
         [HttpPost("SaveIncentiveDisbursementData")]
-        public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID,string selectedPayrollMonth)
+        public IActionResult SaveIncentiveDisbursementData(int SelectedID, string selectedPayrollMonthID, string selectedPayrollMonth)
 
         {
             APIResponse response = new APIResponse();
@@ -307,7 +559,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("EntTermIP", typeof(string));
             dataTable.Columns.Add("EntUserCode", typeof(string));
             dataTable.Columns.Add("EntUserEmpName", typeof(string));
-            
+
             DataRow row = dataTable.NewRow();
             row["Compcode"] = Compcode;
             row["ID"] = SelectedID;
@@ -319,7 +571,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             row["EntUserCode"] = EntUserCode;
             row["EntUserEmpName"] = EntUserEmpName;
             dataTable.Rows.Add(row);
-            if (IncentiveProcessManagement.SaveIncentiveDisbursementData(dataTable,_configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            if (IncentiveProcessManagement.SaveIncentiveDisbursementData(dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
             {
                 response.IsValid = true;
                 response.Message = "SuccessFul";
@@ -351,7 +603,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
             DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
-            
+
             List<IncentiveProcessMonthDataForGraph> incentiveProcessMonthList = new List<IncentiveProcessMonthDataForGraph>();
 
             List<IncentiveProcessMonthTeamCountModel> IncentiveProcessMonthTeamCountList = new List<IncentiveProcessMonthTeamCountModel>();
@@ -371,13 +623,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ID = 0,
                         TeamID = row["TeamID"].ToString(),
                         TeamName = row["TeamName"].ToString(),
+                        EmployeeCode = row["EmployeeCode"].ToString(),
+                        EmployeeName = row["EmployeeName"].ToString(),
                         Role = row["Role"].ToString(),
+                        Area = row["Area"].ToString(),
                     };
 
                     // Populate dynamic columns
                     foreach (DataColumn column in tableGraph.Columns)
                     {
-                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "Role")
+                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "EmployeeCode" && column.ColumnName != "EmployeeName" && column.ColumnName != "Role" && column.ColumnName != "Area")
                         {
                             item.DynamicColumns[column.ColumnName] = row[column.ColumnName];
                         }
@@ -410,6 +665,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjIncentiveProcessMonthTeamWiseEmployee.TeamName = Convert.ToString(tableEmployee.Rows[i]["TeamName"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeCode = Convert.ToString(tableEmployee.Rows[i]["EmployeeCode"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeName = Convert.ToString(tableEmployee.Rows[i]["EmployeeName"]);
+
+                        ObjIncentiveProcessMonthTeamWiseEmployee.EmployeeType = Convert.ToString(tableEmployee.Rows[i]["EmployeeType"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.Role = Convert.ToString(tableEmployee.Rows[i]["Role"]);
+                        ObjIncentiveProcessMonthTeamWiseEmployee.Designation = Convert.ToString(tableEmployee.Rows[i]["Designation"]);
+
+
                         ObjIncentiveProcessMonthTeamWiseEmployee.DateofJoining = Convert.ToString(tableEmployee.Rows[i]["DateofJoining"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.TargetRs = Convert.ToDecimal(tableEmployee.Rows[i]["TargetRs"]);
                         ObjIncentiveProcessMonthTeamWiseEmployee.SalesRs = Convert.ToDecimal(tableEmployee.Rows[i]["SalesRs"]);
@@ -421,9 +682,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
 
                 // Excel Report Generation
-                
 
-                return Ok(new { incentiveProcessMonthList, IncentiveProcessMonthTeamCountList, IncentiveProcessMonthTeamWiseEmployeeList});
+
+                return Ok(new { incentiveProcessMonthList, IncentiveProcessMonthTeamCountList, IncentiveProcessMonthTeamWiseEmployeeList });
             }
             else
             {
@@ -433,69 +694,114 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        //[HttpGet("GetIncentiveProcessDataReport/{compCode}/{MonthYear}/{FiscalYearCode}/{Quarter}")]
-        //public IActionResult GetIncentiveProcessDataReport(string compCode, string MonthYear, string FiscalYearCode, int Quarter)
-        //{
-        //    string connectionString = _configuration.GetConnectionString("ConnectionString");
-        //    DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, connectionString);
+        [HttpPost("FinalizedIncentiveProcess")]
+        public IActionResult FinalizedIncentiveProcess(string compCode, string IncentiveMonthValue, bool Processed, int ID, IncentiveApprovalAuthorityModel IncentiveApprovalAuthorityList)
+        {
+            APIResponse response = new APIResponse();
+            string Message = "";
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-        //    if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
-        //    {
-        //        DataTable IncenTiveDT = incentiveProcessData.Tables[0];
-        //        byte[] fileContents = ExcelReportService.GenerateExcelReport(IncenTiveDT);
+            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
+            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            Utilities Utilities = new Utilities(_configuration);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
-        //        return File(fileContents, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "IncentiveProcessData.xlsx");
-        //    }
-        //    else
-        //    {
-        //        return NotFound("No data found for the specified parameters.");
-        //    }
-        //}
+            if (IncentiveProcessManagement.FinalizedIncentiveProcess(compCode, IncentiveMonthValue, Processed, ID, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+
+            {
+                response.IsValid = true;
+                response.Message = Message;
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+        }
 
 
-
-
-        [HttpPost("GetIncentiveProcessDataReport")]
-        public IActionResult GetIncentiveProcessDataReport([FromBody] JsonObject json)
+        [HttpPost("GetIncentiveProcessReport")]
+        public IActionResult GetIncentiveProcessReport([FromBody] JsonObject Json)
         {
             try
             {
-               
-            // Decode the JSON string
-        
-            IncentiveReportData incentiveData = JsonConvert.DeserializeObject<IncentiveReportData>(json.ToString());
+                
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                IncentiveReportDataModel incentiveData = JsonConvert.DeserializeObject<IncentiveReportDataModel>(Json.ToString());
 
                 // Extract data from the deserialized object
                 string compCode = incentiveData.compCode;
-                string MonthYear = incentiveData.MonthYear;
                 string FiscalYearCode = incentiveData.FiscalYearCode;
-                int Quarter = incentiveData.Quarter;
+                string MonthYear = incentiveData.MonthYear;
+                string TeamIDs = incentiveData.TeamIDs;
+                string RoleIDs = incentiveData.RoleIDs;
+                string AreaIDs = incentiveData.AreaIDs;
+                int GroupByIDs = incentiveData.GroupByIDs;
+                string SelectedMonth = incentiveData.SelectedMonth;
+                string SelectedFiscalYear = incentiveData.SelectedFiscalYear;
+                string SelectedRoleName = incentiveData.SelectedRoleName;
+                string selectedAreaName = incentiveData.SelectedAreaName;
 
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
 
                 //var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
                 string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
-                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty;
                 Utilities Utilities = new Utilities(_configuration);
+                companyName = Utilities.GetCompanyName(clientIP);
                 string Prefix = Utilities.GetPrefix(clientIP);
                 EntUser = Utilities.GetUserid(Prefix);
-                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
-                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
                 EntTerm = Utilities.GetTerminalId(HttpContext);
                 EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
-                DataSet incentiveProcessData = IncentiveProcessManagement.GetIncentiveProcessData(compCode, MonthYear, FiscalYearCode, Quarter, EntUser, EntUserEmpID, EntUserEmpName, EntTerm, EntTermIP, connectionString);
+
+
+
+                DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode, MonthYear, TeamIDs, RoleIDs, AreaIDs, GroupByIDs, connectionString);
+
+                DataTable incentiveProcessDataTable = null;
+                DataTable incentiveProcessDataTableGrpupByTeamRole = null;
+                DataTable incentiveProcessDataTableGrpupByTeam = null;
+
+                
+                if (GroupByIDs == 1)
+                {
+                    incentiveProcessDataTableGrpupByTeam = incentiveProcessDataSet.Tables[2];
+                }
+                else if (GroupByIDs == 2)
+                {
+                    incentiveProcessDataTableGrpupByTeamRole = incentiveProcessDataSet.Tables[1];
+                }
+                else if (GroupByIDs == 3)
+                {
+                    incentiveProcessDataTable = incentiveProcessDataSet.Tables[0];
+                }
+
                 byte[] fileBytes = null;
 
-                if (incentiveProcessData != null && incentiveProcessData.Tables.Count > 0)
+                
+                if (GroupByIDs == 1 && incentiveProcessDataTableGrpupByTeam != null && incentiveProcessDataTableGrpupByTeam.Rows.Count > 0)
                 {
-                    DataTable IncenTiveDT = incentiveProcessData.Tables[0];
-
-                    fileBytes = ExcelReportService.GenerateExcelReport(IncenTiveDT);
-
+                    fileBytes = ExcelReportServicesWithGroupbyTeam.GenerateExcelReports(incentiveProcessDataTableGrpupByTeam, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+                }
+                else if (GroupByIDs == 2 && incentiveProcessDataTableGrpupByTeamRole != null && incentiveProcessDataTableGrpupByTeamRole.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServicesWithGrpupByTeamRole.GenerateExcelReports(incentiveProcessDataTableGrpupByTeamRole, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+                }
+                else if (GroupByIDs == 3 && incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                {
+                    
+                    fileBytes = ExcelReportServicesWithAll.GenerateExcelReports(incentiveProcessDataTable, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
                 }
 
                 if (fileBytes == null)
@@ -507,15 +813,202 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                 content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
                 {
-                    FileName = "RespondentsReport.xlsx"
+                    FileName = "incentiveProcessReport.xlsx"
                 };
 
                 return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
             }
             catch (Exception ex)
             {
+
                 return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
             }
+        }
+
+
+        [HttpPost("GetIncentiveProcessDataReport")]
+        public IActionResult GetIncentiveProcessDataReport([FromBody] List<IncentiveProcessMonthDataForGraph> dataList)
+        {
+            try
+            {
+
+                if (dataList == null)
+                {
+                    return BadRequest("No data received.");
+                }
+
+
+                DataTable incentiveProcessDataTable = ConvertToDataTable(dataList);
+                DataTable incentiveProcessDataTableGrpupByTeamRole = ConvertToDataTableTeamRole(dataList);
+                DataTable incentiveProcessDataTableGrpupByTeam = ConvertToDataTableTeam(dataList);
+
+
+                byte[] fileBytes = null;
+
+                if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "incentiveProcessReport.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
+        private DataTable ConvertToDataTable(List<IncentiveProcessMonthDataForGraph> list)
+        {
+            var dataTable = new DataTable();
+            //dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("TeamName", typeof(string));
+            dataTable.Columns.Add("EmployeeCode", typeof(string));
+            dataTable.Columns.Add("EmployeeName", typeof(string));
+            dataTable.Columns.Add("Role", typeof(string));
+            dataTable.Columns.Add("Area", typeof(string));
+
+            if (list.Count > 0)
+            {
+                foreach (var property in list[0].DynamicColumns.Keys)
+                {
+                    dataTable.Columns.Add(property, typeof(decimal));
+                }
+            }
+
+            foreach (var item in list)
+            {
+                var row = dataTable.NewRow();
+                // row["TeamID"] = item.TeamID;
+                row["TeamName"] = item.TeamName;
+                row["EmployeeCode"] = item.EmployeeCode;
+                row["EmployeeName"] = item.EmployeeName;
+                row["Role"] = item.Role;
+                row["Area"] = item.Area;
+
+                foreach (var column in item.DynamicColumns)
+                {
+                    if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+                    {
+                        row[column.Key] = decimalValue;
+                    }
+                    else
+                    {
+                        row[column.Key] = DBNull.Value;
+                    }
+                }
+
+                dataTable.Rows.Add(row);
+            }
+
+            return dataTable;
+        }
+
+
+        private DataTable ConvertToDataTableTeamRole(List<IncentiveProcessMonthDataForGraph> list)
+        {
+            var dataTable = new DataTable();
+            //dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("TeamName", typeof(string));
+            //dataTable.Columns.Add("EmployeeCode", typeof(string));
+            //dataTable.Columns.Add("EmployeeName", typeof(string));
+            dataTable.Columns.Add("Role", typeof(string));
+            //dataTable.Columns.Add("Area", typeof(string));
+
+            if (list.Count > 0)
+            {
+                foreach (var property in list[0].DynamicColumns.Keys)
+                {
+                    dataTable.Columns.Add(property, typeof(decimal));
+                }
+            }
+
+            foreach (var item in list)
+            {
+                var row = dataTable.NewRow();
+                //row["TeamID"] = item.TeamID;
+                row["TeamName"] = item.TeamName;
+                //row["EmployeeCode"] = item.EmployeeCode;
+                //row["EmployeeName"] = item.EmployeeName;
+                row["Role"] = item.Role;
+                //row["Area"] = item.Area;
+
+                foreach (var column in item.DynamicColumns)
+                {
+                    if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+                    {
+                        row[column.Key] = decimalValue;
+                    }
+                    else
+                    {
+                        row[column.Key] = DBNull.Value;
+                    }
+                }
+
+                dataTable.Rows.Add(row);
+            }
+
+            return dataTable;
+        }
+
+        private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
+        {
+            var dataTable = new DataTable();
+            //dataTable.Columns.Add("TeamID", typeof(string));
+            dataTable.Columns.Add("TeamName", typeof(string));
+            //dataTable.Columns.Add("EmployeeCode", typeof(string));
+            //dataTable.Columns.Add("EmployeeName", typeof(string));
+            //dataTable.Columns.Add("Role", typeof(string));
+            //dataTable.Columns.Add("Area", typeof(string));
+
+            if (list.Count > 0)
+            {
+                foreach (var property in list[0].DynamicColumns.Keys)
+                {
+                    dataTable.Columns.Add(property, typeof(decimal));
+                }
+            }
+
+            foreach (var item in list)
+            {
+                var row = dataTable.NewRow();
+                //row["TeamID"] = item.TeamID;
+                row["TeamName"] = item.TeamName;
+                //row["EmployeeCode"] = item.EmployeeCode;
+                //row["EmployeeName"] = item.EmployeeName;
+                //row["Role"] = item.Role;
+                //row["Area"] = item.Area;
+
+                foreach (var column in item.DynamicColumns)
+                {
+                    if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+                    {
+                        row[column.Key] = decimalValue;
+                    }
+                    else
+                    {
+                        row[column.Key] = DBNull.Value;
+                    }
+                }
+
+                dataTable.Rows.Add(row);
+            }
+
+            return dataTable;
         }
 
 

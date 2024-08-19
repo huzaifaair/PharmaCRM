@@ -283,7 +283,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        public static DataTable GetTerritories(string companyid, string teamId, string DistrictID, string TerritoryID, string ConnectionString)
+        public static DataTable GetTerritories(string companyid, string teamId, string DistrictID, string TerritoryID,int SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -296,7 +296,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
-                    new SqlParameter("@TerritoryID", TerritoryID)
+                    new SqlParameter("@TerritoryID", TerritoryID),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
 
             });
                 objStoredProc.Execute(TerritoriesDataSet, "TerritoriesData");
@@ -393,7 +394,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamDistrictDSMReplica(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamDistrictDSMReplica(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, int SelectedEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -407,7 +408,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(GetTeamDistrictDSM, "GetTeamDistrictDSM");
                 if (GetTeamDistrictDSM.Tables.Count > 0)
@@ -421,7 +423,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
         
-        public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel, string ConnectionString)
+        public static DataTable GetTeamDistrictDSM(string companyid, string teamId, string DistrictID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -435,7 +437,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@TeamId", teamId),
                     new SqlParameter("@DistrictID", DistrictID),
                     new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel)
+                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
                     });
                 GeneralStoredProc.Execute(GetTeamDistrictDSM, "GetTeamDistrictDSM");
                 if (GetTeamDistrictDSM.Tables.Count > 0)

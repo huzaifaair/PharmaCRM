@@ -10,6 +10,7 @@ D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Ou
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Blobs.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Azure.Storage.Common.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\BouncyCastle.Cryptography.dll
+D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\Coravel.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\EPPlus.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\EPPlus.Interfaces.dll
 D:\GitHub\SoftronicDev\CRM-V5-APICoreNew\CRM-V5-API\obj\Release\net6.0\PubTmp\Out\EPPlus.System.Drawing.dll

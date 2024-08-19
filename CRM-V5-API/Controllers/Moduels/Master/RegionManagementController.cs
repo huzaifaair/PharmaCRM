@@ -281,11 +281,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return Ok(TeamBUHModelList);
         }
 
-        [HttpGet("GetTeamRegionDistrictsSM/{companyId}/{teamId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}")]
-        public IActionResult GetTeamRegionDistrictsSM(string companyId, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole)
+        [HttpGet("GetTeamRegionDistrictsSM/{companyId}/{teamId}/{LoginEmpid}/{LoginUserid}/{LoginUserRole}/{SelectedEmpID}")]
+        public IActionResult GetTeamRegionDistrictsSM(string companyId, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole,int SelectedEmpID)
 
         {
-            DataSet TeamRegionDistrictSM = RegionManagement.GetTeamRegionDistrictsSM(companyId, teamId, LoginEmpid, LoginUserid, LoginUserRole, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataSet TeamRegionDistrictSM = RegionManagement.GetTeamRegionDistrictsSM(companyId, teamId, LoginEmpid, LoginUserid, LoginUserRole, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TeamRegionDistrictModel> TeamRegionDistrictSMList = new List<TeamRegionDistrictModel>();
             List<TeamRegionSMModel> TeamRegionSMList = new List<TeamRegionSMModel>();
 
@@ -302,6 +302,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamRegionDistrictModel TeamRegionDistrict = new TeamRegionDistrictModel();
                         TeamRegionDistrict.Compcode = Convert.ToString(District.Rows[i]["Compcode"]);
                         TeamRegionDistrict.Teamid = Convert.ToString(District.Rows[i]["Teamid"]);
+                        TeamRegionDistrict.EmpID = Convert.ToInt32(District.Rows[i]["EmpID"]);
                         TeamRegionDistrict.RegionID = Convert.ToString(District.Rows[i]["RegionID"]);
                         TeamRegionDistrict.RegionName = Convert.ToString(District.Rows[i]["RegionName"]);
                         TeamRegionDistrict.DistrictId = Convert.ToString(District.Rows[i]["DistrictId"]);
@@ -324,6 +325,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                             TeamRegionSMModel TeamRegionSM = new TeamRegionSMModel();
                             TeamRegionSM.Compcode = Convert.ToString(SM.Rows[i]["Compcode"]);
                             TeamRegionSM.Teamid = Convert.ToString(SM.Rows[i]["Teamid"]);
+                            TeamRegionSM.EmpID = Convert.ToInt32(District.Rows[i]["EmpID"]);
                             TeamRegionSM.RegionID = Convert.ToString(SM.Rows[i]["RegionID"]);
                             TeamRegionSM.RegionName = Convert.ToString(SM.Rows[i]["RegionName"]);
                             TeamRegionSM.SMId = Convert.ToString(SM.Rows[i]["SMId"]);
@@ -365,12 +367,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
-        [HttpGet("GetTeamRegionDistricts/{companyId}/{teamId}/{RegionID}/{Operation}")]
-        public IActionResult GetTeamRegionDistricts(string companyId, string teamId, string RegionID, string Operation)
+        [HttpGet("GetTeamRegionDistricts/{companyId}/{teamId}/{RegionID}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamRegionDistricts(string companyId, string teamId, string RegionID, string Operation,int SelectedEmpID)
         {
 
 
-            DataTable TeamRegionDistrict = RegionManagement.GetTeamRegionDistricts(companyId, teamId, RegionID, Operation, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamRegionDistrict = RegionManagement.GetTeamRegionDistricts(companyId, teamId, RegionID, Operation, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<RegionDistrictsModel> TeamRegionDistrictsList = new List<RegionDistrictsModel>();
             if (TeamRegionDistrict.Rows.Count > 0)
             {
@@ -379,6 +381,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     RegionDistrictsModel ObjTeamRegionDistricts = new RegionDistrictsModel();
                     ObjTeamRegionDistricts.Compcode = Convert.ToString(TeamRegionDistrict.Rows[i]["Compcode"]);
                     ObjTeamRegionDistricts.Teamid = Convert.ToString(TeamRegionDistrict.Rows[i]["Teamid"]);
+                    ObjTeamRegionDistricts.EmpID = Convert.ToInt32(TeamRegionDistrict.Rows[i]["Empid"]);
                     ObjTeamRegionDistricts.RegionID = Convert.ToString(TeamRegionDistrict.Rows[i]["RegionID"]);
                     ObjTeamRegionDistricts.DistrictId = Convert.ToString(TeamRegionDistrict.Rows[i]["DistrictId"]);
                     ObjTeamRegionDistricts.BUHComments = Convert.ToString(TeamRegionDistrict.Rows[i]["BUHComments"]);
@@ -416,8 +419,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetTeamRegionSM/{companyId}/{teamId}/{RegionID}/{Operation}")]
-        public IActionResult GetTeamRegionSM(string companyId, string teamId, string RegionID, string Operation)
+        [HttpGet("GetTeamRegionSM/{companyId}/{teamId}/{RegionID}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamRegionSM(string companyId, string teamId, string RegionID, string Operation,int SelectedEmpID)
         {
             //string apiKey = HttpContext.Request.Headers["ApiKey"];
             // string Message = "";
@@ -426,7 +429,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             //{
             //    return Unauthorized("Unauthorized access.");
             //}
-            DataTable TeamRegionSM = RegionManagement.GetTeamRegionSM(companyId, teamId, RegionID, Operation, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TeamRegionSM = RegionManagement.GetTeamRegionSM(companyId, teamId, RegionID, Operation, SelectedEmpID,_configuration.GetConnectionString("ConnectionString").ToString());
             List<RegionSMsModel> TeamRegionSMsList = new List<RegionSMsModel>();
             if (TeamRegionSM.Rows.Count > 0)
             {
@@ -440,7 +443,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                     ObjTeamRegionSMs.Teamid = Convert.ToString(TeamRegionSM.Rows[i]["Teamid"]);
                     ObjTeamRegionSMs.RegionID = Convert.ToString(TeamRegionSM.Rows[i]["RegionID"]);
-
+                    ObjTeamRegionSMs.EmpID = Convert.ToInt32(TeamRegionSM.Rows[i]["Empid"]);
                     ObjTeamRegionSMs.Allocatedwef = Convert.ToString(TeamRegionSM.Rows[i]["Allocatedwef"]);
                     ObjTeamRegionSMs.Deallocatedwef = Convert.ToString(TeamRegionSM.Rows[i]["Deallocatedwef"]);
                     ObjTeamRegionSMs.EntUser = Convert.ToString(TeamRegionSM.Rows[i]["EntUser"]);
@@ -603,6 +606,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("EmpID", typeof(int));
             dataTable.Columns.Add("RegionID", typeof(string));
             dataTable.Columns.Add("DistrictId", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
@@ -631,6 +635,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = Compcode;
                 row["Teamid"] = regionDistricts.Teamid;
+                row["EmpID"] = regionDistricts.EmpID;
                 row["RegionID"] = regionDistricts.RegionID;
                 row["DistrictId"] = regionDistricts.DistrictId;
                 row["DID"] = regionDistricts.DID;
@@ -662,6 +667,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     RegionDistrictsModel ObjTeamRegionDistricts = new RegionDistrictsModel();
                     ObjTeamRegionDistricts.Compcode = Convert.ToString(TeamRegionDistrict.Rows[i]["Compcode"]);
                     ObjTeamRegionDistricts.Teamid = Convert.ToString(TeamRegionDistrict.Rows[i]["Teamid"]);
+                    ObjTeamRegionDistricts.EmpID = Convert.ToInt16(TeamRegionDistrict.Rows[i]["EmpID"]);
                     ObjTeamRegionDistricts.RegionID = Convert.ToString(TeamRegionDistrict.Rows[i]["RegionID"]);
                     ObjTeamRegionDistricts.DistrictId = Convert.ToString(TeamRegionDistrict.Rows[i]["DistrictId"]);
                     ObjTeamRegionDistricts.BUHComments = Convert.ToString(TeamRegionDistrict.Rows[i]["BUHComments"]);
@@ -731,6 +737,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("EmpID", typeof(int));
             dataTable.Columns.Add("RegionID", typeof(string));
             dataTable.Columns.Add("SMEmpCode", typeof(string));
             dataTable.Columns.Add("SMEmpName", typeof(string));
@@ -761,6 +768,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = Compcode;
                 row["Teamid"] = regionSMs.Teamid;
+                row["EmpID"] = regionSMs.EmpID;
                 row["RegionID"] = regionSMs.RegionID;
                 row["SMEmpCode"] = regionSMs.SMEmpCode;
                 row["SMEmpName"] = regionSMs.SMEmpName;
@@ -799,6 +807,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamRegionSMs.Compcode = Convert.ToString(TeamRegionSM.Rows[i]["Compcode"]);
                     ObjTeamRegionSMs.SMEmpCode = Convert.ToString(TeamRegionSM.Rows[i]["SMEmpCode"]);
                     ObjTeamRegionSMs.SMEmpName = Convert.ToString(TeamRegionSM.Rows[i]["SMEmpName"]);
+                    ObjTeamRegionSMs.EmpID = Convert.ToInt16(TeamRegionSM.Rows[i]["EmpID"]);
 
                     ObjTeamRegionSMs.Teamid = Convert.ToString(TeamRegionSM.Rows[i]["Teamid"]);
                     ObjTeamRegionSMs.RegionID = Convert.ToString(TeamRegionSM.Rows[i]["RegionID"]);
@@ -837,9 +846,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
-        [HttpGet("GetDistricts/{companyId}/{teamId}/{RegionID}/{DistrictID}")]
+        [HttpGet("GetDistricts/{companyId}/{teamId}/{RegionID}/{DistrictID}/{SelectedEmpID}")]
 
-        public IActionResult GetDistricts(string companyId, string teamId, string RegionID, string DistrictID)
+        public IActionResult GetDistricts(string companyId, string teamId, string RegionID, string DistrictID,int SelectedEmpID)
         {
             //string apiKey = HttpContext.Request.Headers["ApiKey"];
             //string Message = "";
@@ -848,7 +857,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             //{
             //    return Unauthorized("Unauthorized access.");
             //}
-            DataTable Districts = RegionManagement.GetDistricts(companyId, teamId, RegionID, DistrictID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Districts = RegionManagement.GetDistricts(companyId, teamId, RegionID, DistrictID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistrictModel> DistrictsList = new List<DistrictModel>();
             if (Districts.Rows.Count > 0)
             {

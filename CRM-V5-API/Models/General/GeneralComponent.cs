@@ -62,6 +62,59 @@ namespace CRM_V5_API.Models.General
             }
         }
 
+
+        public static DataTable GetRole(string Compcode, string Teams, string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamsDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetRole";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
+                    new SqlParameter("@Teams", Teams),
+                    });
+                ObjStoredProc.Execute(TeamsDataSet, "Teams");
+                if (TeamsDataSet.Tables.Count > 0)
+                {
+                    return TeamsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetArea(string Compcode, string Teams, string Role,string ConnectionString)
+        {
+            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (ObjStoredProc.Connection == null)
+                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet TeamsDataSet = new DataSet();
+                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetArea";
+                ObjStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
+                    new SqlParameter("@Teams", Teams),
+                    new SqlParameter("@Role", Role),
+                    });
+                ObjStoredProc.Execute(TeamsDataSet, "Teams");
+                if (TeamsDataSet.Tables.Count > 0)
+                {
+                    return TeamsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetVacantTeams(string companyid,string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole,string ConnectionString)
         {
             using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -224,6 +277,54 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
+        
+        public static DataTable GetFiscalYearApproval(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYearReport";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+        public static DataTable GetFiscalYearReport(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYearReport";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetFiscalYear(string companyid, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -247,6 +348,10 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
+
+
+        
+
 
         public static DataTable GetDesignation(string companyid, int Type, string TeamId, string Empid, string ConnectionString)
         {
