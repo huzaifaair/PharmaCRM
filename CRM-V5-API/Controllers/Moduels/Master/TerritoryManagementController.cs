@@ -206,112 +206,140 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
             }
         }
+        [HttpGet("GetTeamBricksBrickWithoutTerritory/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
+        public IActionResult GetTeamBricksBrickWithoutTerritory(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
+        {
+            try
+            {
+                DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamBricksBrickWithoutTerritory(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+
+                //var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
+                var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+
+                    //DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[0];
+                    DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[0];
+
+                    //if (TeamBricksWithoutSharing.Rows.Count > 0)
+                    //{
+                    //    foreach (DataRow row in TeamBricksWithoutSharing.Rows)
+                    //    {
+                    //        var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
+                    //        {
+                    //            BrickID = row["BrickID"]?.ToString(),
+                    //            Territories = row["Territories"]?.ToString(),
+                    //            CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                    //        };
+
+                    //        TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
+                    //    }
+                    //}
+
+                    if (TeamBricksWithoutTerritory.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
+                        {
+                            var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
+                            {
+                                BrickID = row["BrickID"]?.ToString(),
+                                BrickName = row["BrickName"]?.ToString(),
+                                DistributorName = row["DistributorName"]?.ToString(),
+                                CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                            };
+
+                            TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
+                        }
+                    }
+                    _logger.LogInformation("Successfully fetched team territories and bricks.");
+                    return Ok(new { TeamBricksWithoutTerritoryList });
+                }
+                else
+                {
+                    _logger.LogInformation("No data found for team territories and bricks.");
+                    return Ok(new { TeamBricksWithoutTerritoryList});
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error
+                _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
+
+
+                // Return a user-friendly error message
+                return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
+            }
+        }
 
 
 
 
+        [HttpGet("GetTeamBricksWithoutSharingOnly/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
+        public IActionResult GetTeamBricksWithoutSharingOnly(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
+        {
+            try
+            {
+                DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamBricksWithoutSharingOnly(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
 
-        //[HttpGet("GetTeamTerritoriesBricksParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
-        //public IActionResult GetTeamTerritoriesBricksParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
-        //{
-        //    try
-        //    {
-        //        DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+                var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
+                var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
 
-        //        var TeamTerritoriesList = new List<TeamTerritoriesModel>();
-        //        var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
-        //        var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
+                if (GeneralDataSet.Tables.Count > 0)
+                {
 
-        //        if (GeneralDataSet.Tables.Count > 0)
-        //        {
-        //            DataTable Territories = GeneralDataSet.Tables[0];
-        //            DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[1];
-        //            DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[2];
+                    DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[0];
+                    //DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[1];
 
-        //            if (Territories.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in Territories.Rows)
-        //                {
-        //                    var TeamTerritories = new TeamTerritoriesModel
-        //                    {
-        //                        Compcode = row["Compcode"]?.ToString(),
-        //                        Teamid = row["Teamid"]?.ToString(),
-        //                        TerritoryID = row["TerritoryID"]?.ToString(),
-        //                        TerritoryName = row["TerritoryName"]?.ToString(),
-        //                        BrickId = row["BrickId"]?.ToString(),
-        //                        Brick = row["Brick"]?.ToString(),
-        //                        BrickAssignedto = row["BrickAssignedto"]?.ToString(),
-        //                        ChangeDescriptionSystemGenerated = row["ChangeDescriptionSystemGenerated"]?.ToString(),
-        //                        DSMComments = row["DSMComments"]?.ToString(),
-        //                        RequestCreatedByDSMName = row["RequestCreatedByDSMName"]?.ToString(),
-        //                        RequestCreatedOn = row["RequestCreatedOn"]?.ToString(),
-        //                        ApprovedBySM = row["ApprovedBySM"] != DBNull.Value ? Convert.ToInt32(row["ApprovedBySM"]) : 0,
-        //                        ApprovedDisapprovedOnSM = row["ApprovedDisapprovedOnSM"]?.ToString(),
-        //                        SMComments = row["SMComments"]?.ToString(),
-        //                        SMName = row["SMName"]?.ToString(),
-        //                        ApprovedByBUH = row["ApprovedByBUH"] != DBNull.Value ? Convert.ToInt32(row["ApprovedByBUH"]) : 0,
-        //                        ApprovedDisapprovedOnBUH = row["ApprovedDisapprovedOnBUH"]?.ToString(),
-        //                        BUHComments = row["BUHComments"]?.ToString(),
-        //                        BUHName = row["BUHName"]?.ToString(),
-        //                        Approvallevel = row["Approvallevel"] != DBNull.Value ? Convert.ToInt32(row["Approvallevel"]) : 0,
-        //                        DID = row["DID"] != DBNull.Value ? Convert.ToInt32(row["DID"]) : 0,
-        //                        Active = row["Active"]?.ToString(),
-        //                        Status = row["Status"]?.ToString()
-        //                    };
+                    if (TeamBricksWithoutSharing.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in TeamBricksWithoutSharing.Rows)
+                        {
+                            var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
+                            {
+                                BrickID = row["BrickID"]?.ToString(),
+                                Territories = row["Territories"]?.ToString(),
+                                CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                            };
 
-        //                    TeamTerritoriesList.Add(TeamTerritories);
-        //                }
-        //            }
+                            TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
+                        }
+                    }
 
-        //            if (TeamBricksWithoutSharing.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in TeamBricksWithoutSharing.Rows)
-        //                {
-        //                    var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
-        //                    {
-        //                        BrickID = row["BrickID"]?.ToString(),
-        //                        Territories = row["Territories"]?.ToString(),
-        //                        CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-        //                    };
+                    //if (TeamBricksWithoutTerritory.Rows.Count > 0)
+                    //{
+                    //    foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
+                    //    {
+                    //        var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
+                    //        {
+                    //            BrickID = row["BrickID"]?.ToString(),
+                    //            BrickName = row["BrickName"]?.ToString(),
+                    //            DistributorName = row["DistributorName"]?.ToString(),
+                    //            CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                    //        };
 
-        //                    TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
-        //                }
-        //            }
-
-        //            if (TeamBricksWithoutTerritory.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
-        //                {
-        //                    var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
-        //                    {
-        //                        BrickID = row["BrickID"]?.ToString(),
-        //                        BrickName = row["BrickName"]?.ToString(),
-        //                        DistributorName = row["DistributorName"]?.ToString(),
-        //                        CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-        //                    };
-
-        //                    TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
-        //                }
-        //            }
-        //            _logger.LogInformation("Successfully fetched team territories and bricks.");
-        //            return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
-        //        }
-        //        else
-        //        {
-        //            _logger.LogInformation("No data found for team territories and bricks.");
-        //            return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Log the error
-        //        _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
+                    //        TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
+                    //    }
+                    //}
+                    _logger.LogInformation("Successfully fetched team territories and bricks.");
+                    return Ok(new { TeamBricksWithoutSharingList});
+                }
+                else
+                {
+                    _logger.LogInformation("No data found for team territories and bricks.");
+                    return Ok(new {TeamBricksWithoutSharingList});
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error
+                _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
 
 
-        //        // Return a user-friendly error message
-        //        return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
-        //    }
-        //}
+                // Return a user-friendly error message
+                return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
+            }
+        }
 
         [HttpGet("GetTeamTerritoriesSPOsParentReplica/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
         public IActionResult GetTeamTerritoriesSPOsParentReplica(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
