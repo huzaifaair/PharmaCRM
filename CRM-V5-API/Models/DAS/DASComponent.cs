@@ -324,7 +324,7 @@ namespace CRM_V5_API.Models.DAS
                             das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
 
                             das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
-                            das.PlannedExecutionDate = DateHelper.FormatDate(reader.TryGetValue<DateTime>("PlannedExecutionDate"));
+                            das.PlannedExecutionDate = reader.TryGetValue<DateTime>("PlannedExecutionDate").ToString("yyyy-MMM");
                             
                             if(status == enDASStatus.Pending)
                             {
@@ -1017,7 +1017,6 @@ namespace CRM_V5_API.Models.DAS
 
                     cmd.Parameters.AddWithValue("@DASId", DasId);
                     cmd.Parameters.AddWithValue("@AcademicSpeciality", editRequest.AcademicSpeciality);
-                    cmd.Parameters.AddWithValue("@PlannedExecutionDate", editRequest.PlannedExecutionDate);
                     cmd.Parameters.AddWithValue("@Honorarium", editRequest.Honorarium);
                     cmd.Parameters.AddWithValue("@MonthlyInstallments", editRequest.MonthlyInstallments);
                     cmd.Parameters.AddWithValue("@PaymentMode", editRequest.PaymentMode);
@@ -1098,7 +1097,7 @@ namespace CRM_V5_API.Models.DAS
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT p.projectId, p.ProjectDuration , , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
+                string _sp = "SELECT p.projectId, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
 
@@ -1149,7 +1148,7 @@ namespace CRM_V5_API.Models.DAS
         public string SPO_Name { get; set; } = string.Empty;
         public CustomerDetailForWeb CustomerDetail { get; set; }
         public string AcademicSpeciality { get; set; } = string.Empty;
-        public DateTime PlannedExecutionDate { get; set; }
+        public string PlannedExecutionDate { get; set; }
         public decimal Honorarium { get; set; }
         public int NoofMonths { get; set; }
         public decimal MonthlyInstallments { get; set; }
@@ -1368,7 +1367,7 @@ namespace CRM_V5_API.Models.DAS
     {
         public int DasId { get; set; }
         public string AcademicSpeciality { get; set; }
-        public DateTime PlannedExecutionDate { get; set; }
+        public string PlannedExecutionDate { get; set; }
         public decimal Honorarium { get; set; }
         public decimal MonthlyInstallments { get; set; }
         public enBeneficiary Beneficiary { get; set; }
