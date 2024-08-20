@@ -1098,7 +1098,7 @@ namespace CRM_V5_API.Models.DAS
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT p.projectId, p.ProjectDuration , , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
+                string _sp = "SELECT p.projectId, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
 
