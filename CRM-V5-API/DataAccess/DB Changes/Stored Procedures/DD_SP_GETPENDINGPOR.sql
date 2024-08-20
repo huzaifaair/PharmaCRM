@@ -26,7 +26,7 @@ BEGIN
 		LEFT JOIN  SS_TEAM tm ON das.TeamId = tm.TeamId
 		LEFT JOIN  tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
 		LEFT JOIN  DAS_DD_Project p ON das.ProjectId = p.ProjectId 		
-	WHERE das.ProjectStatusId = 3  AND das.NoofMonths = 1 
+	WHERE das.ProjectStatusId = 3  AND das.MonthlyInstallments = 1 
 	AND Not Exists (Select DAS_ID from DAS_DD_InsertProofOfReceipt Where DAS_ID = Das.DASId)
 	AND trans.DataEntryDateTime = (Select MAX(DataEntryDateTime) from DAS_DD_TransactionLogTAB Where Code = das.DASId)
 	ORDER BY das.DASId DESC
