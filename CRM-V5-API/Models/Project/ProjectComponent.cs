@@ -394,8 +394,7 @@ namespace CRM_V5_API.Models.Project
                             CustomerCode = row.SafeGetValue<string>("CustomerCode"),
                             CustomerName = row.SafeGetValue<string>("CustomerName"),
                             CustomerId = row.SafeGetValue<string>("CustomerId"),
-                            Address1 = row.SafeGetValue<string>("Address1"),
-                            Address2 = row.SafeGetValue<string>("Address2"),
+                            Address1 = row.SafeGetValue<string>("Address"),
                             City = row.SafeGetValue<string>("City"),
                             Speciality = row.SafeGetValue<string>("SpecialiityName"),
                         },
@@ -2123,7 +2122,6 @@ namespace CRM_V5_API.Models.Project
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
         public string Address1 { get; set; }
-        public string Address2 { get; set; }
         public decimal Distance { get; set; }
     }
 

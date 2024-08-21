@@ -24,9 +24,8 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				LEFT JOIN [AtcoCRM_V2].dbo.Doctors Doc ON Proj.CustomerCode = Doc.DoctorCode
-				LEFT JOIN [AtcoCRM_V2].dbo.DoctorSpeciality docSpecFK ON Doc.DoctorId = docSpecFK.DoctorId
-				LEFT JOIN [AtcoCRM_V2].dbo.Speciality Speciality ON docSpecFK.SpecialityId = Speciality.SpecialityId
+				INNER JOIN DAS_Doctor Doc ON Proj.CustomerCode = Doc.Code
+				INNER JOIN Speciality Speciality ON Doc.SId = Speciality.SId
 				Where Proj.ProjectStatusId = @Status    
             END
             ELSE IF (@Type = 2)
@@ -51,7 +50,7 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
+				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) AND tr.TerritoryId <> ''
             END
             ELSE IF (@Type = 4)	
             BEGIN
