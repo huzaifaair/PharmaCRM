@@ -10,6 +10,7 @@ using System.Security.Cryptography;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using CRM_V5_API.Service;
 using CRM_V5_API.Models;
+using MimeKit.Tnef;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -44,6 +45,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
                     TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                    TeamTerritories.Empid = Convert.ToInt32(Territories.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(Territories.Rows[i]["TerritoryID"]);
                     TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
                     TeamTerritories.BrickId = Convert.ToString(Territories.Rows[i]["BrickId"]);
@@ -98,6 +100,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritoriesModel TeamTerritories = new TeamTerritoriesModel();
                     TeamTerritories.Compcode = Convert.ToString(Territories.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(Territories.Rows[i]["Teamid"]);
+                    TeamTerritories.Empid = Convert.ToInt32(Territories.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(Territories.Rows[i]["TerritoryID"]);
                     TeamTerritories.TerritoryName = Convert.ToString(Territories.Rows[i]["TerritoryName"]);
                     TeamTerritories.BrickId = Convert.ToString(Territories.Rows[i]["BrickId"]);
@@ -324,6 +327,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
                         TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
                         TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                        TeamTerritories.Empid = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Empid"]);
                         TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                         TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
                         TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
@@ -391,6 +395,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritoriesSPOsModel TeamTerritories = new TeamTerritoriesSPOsModel();
                         TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
                         TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                        TeamTerritories.Empid = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Empid"]);
                         TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                         TeamTerritories.TerritoryName = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryName"]);
                         TeamTerritories.SPOId = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOId"]);
@@ -542,11 +547,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
-        [HttpGet("GetTeamTerritoriesBricksReplica/{companyId}/{teamId}/{TerritoryID}/{Operation}/{ApprovalLevel}")]
-        public IActionResult GetTeamTerritoriesBricksReplica(string companyId, string teamId, string TerritoryID, string Operation, int ApprovalLevel)
+        [HttpGet("GetTeamTerritoriesBricksReplica/{companyId}/{teamId}/{TerritoryID}/{Operation}/{ApprovalLevel}/{SelectedEmpID}")]
+        public IActionResult GetTeamTerritoriesBricksReplica(string companyId, string teamId, string TerritoryID, string Operation, int ApprovalLevel, int SelectedEmpID)
         {
 
-            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricksReplica(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricksReplica(companyId, teamId, TerritoryID, Operation, ApprovalLevel, SelectedEmpID,_configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritoryBricksModel> TeamTerritoriesBricksList = new List<TerritoryBricksModel>();
             if (TerritoriesBricks.Rows.Count > 0)
             {
@@ -555,6 +560,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritoryBricksModel TeamTerritories = new TerritoryBricksModel();
                     TeamTerritories.Compcode = Convert.ToString(TerritoriesBricks.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(TerritoriesBricks.Rows[i]["Teamid"]);
+                    TeamTerritories.Empid = Convert.ToInt32(TerritoriesBricks.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesBricks.Rows[i]["TerritoryID"]);
                     TeamTerritories.DistributoriId = Convert.ToString(TerritoriesBricks.Rows[i]["DistributoriId"]);
                     TeamTerritories.Distributor = Convert.ToString(TerritoriesBricks.Rows[i]["Distributor"]);
@@ -628,11 +634,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        [HttpGet("GetTeamTerritoriesBricks/{companyId}/{teamId}/{TerritoryID}/{Operation}/{ApprovalLevel}")]
-        public IActionResult GetTeamTerritoriesBricks(string companyId, string teamId, string TerritoryID, string Operation, int ApprovalLevel)
+        [HttpGet("GetTeamTerritoriesBricks/{companyId}/{teamId}/{TerritoryID}/{Operation}/{ApprovalLevel}/{SelectedEmpID}")]
+        public IActionResult GetTeamTerritoriesBricks(string companyId, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID)
         {
 
-            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricks(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TerritoriesBricks = TerritoryManagementComponent.GetTeamTerritoriesBricks(companyId, teamId, TerritoryID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritoryBricksModel> TeamTerritoriesBricksList = new List<TerritoryBricksModel>();
             if (TerritoriesBricks.Rows.Count > 0)
             {
@@ -641,6 +647,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritoryBricksModel TeamTerritories = new TerritoryBricksModel();
                     TeamTerritories.Compcode = Convert.ToString(TerritoriesBricks.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(TerritoriesBricks.Rows[i]["Teamid"]);
+                    TeamTerritories.Empid = Convert.ToInt32(TerritoriesBricks.Rows[i]["Empid"]);
+
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesBricks.Rows[i]["TerritoryID"]);
                     TeamTerritories.DistributoriId = Convert.ToString(TerritoriesBricks.Rows[i]["DistributoriId"]);
                     TeamTerritories.Distributor = Convert.ToString(TerritoriesBricks.Rows[i]["Distributor"]);
@@ -711,10 +719,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         }
 
-        [HttpGet("GetTeamTerritoriesSPOsReplica/{companyId}/{teamId}/{TerritoryID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamTerritoriesSPOsReplica(string companyId, string teamId, string TerritoryID, int ApprovalLevel, string Operation)
+        [HttpGet("GetTeamTerritoriesSPOsReplica/{companyId}/{teamId}/{TerritoryID}/{ApprovalLevel}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamTerritoriesSPOsReplica(string companyId, string teamId, string TerritoryID, int ApprovalLevel, string Operation,int SelectedEmpID)
         {
-            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOsReplica(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOsReplica(companyId, teamId, TerritoryID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritorySPOModel> TeamTerritoriesSPOsList = new List<TerritorySPOModel>();
             if (TerritoriesSPOs.Rows.Count > 0)
             {
@@ -723,6 +731,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritorySPOModel TeamTerritories = new TerritorySPOModel();
                     TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                    TeamTerritories.Empid = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                     TeamTerritories.SPOEmpCode = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOEmpCode"]);
                     TeamTerritories.SPOEmpName = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOEmpName"]);
@@ -790,10 +799,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        [HttpGet("GetTeamTerritoriesSPOs/{companyId}/{teamId}/{TerritoryID}/{ApprovalLevel}/{Operation}")]
-        public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID, int ApprovalLevel, string Operation)
+        [HttpGet("GetTeamTerritoriesSPOs/{companyId}/{teamId}/{TerritoryID}/{ApprovalLevel}/{Operation}/{SelectedEmpID}")]
+        public IActionResult GetTeamTerritoriesSPOs(string companyId, string teamId, string TerritoryID, int ApprovalLevel, string Operation,int SelectedEmpID)
         {
-            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOs(companyId, teamId, TerritoryID, Operation, ApprovalLevel, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable TerritoriesSPOs = TerritoryManagementComponent.GetTeamTerritoriesSPOs(companyId, teamId, TerritoryID, Operation, ApprovalLevel, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<TerritorySPOModel> TeamTerritoriesSPOsList = new List<TerritorySPOModel>();
             if (TerritoriesSPOs.Rows.Count > 0)
             {
@@ -802,6 +811,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritorySPOModel TeamTerritories = new TerritorySPOModel();
                     TeamTerritories.Compcode = Convert.ToString(TerritoriesSPOs.Rows[i]["Compcode"]);
                     TeamTerritories.Teamid = Convert.ToString(TerritoriesSPOs.Rows[i]["Teamid"]);
+                    TeamTerritories.Empid = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesSPOs.Rows[i]["TerritoryID"]);
                     TeamTerritories.SPOEmpCode = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOEmpCode"]);
                     TeamTerritories.SPOEmpName = Convert.ToString(TerritoriesSPOs.Rows[i]["SPOEmpName"]);
@@ -900,6 +910,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("DistributoriId", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
@@ -926,6 +937,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = territoryBrick.Compcode;
                 row["Teamid"] = territoryBrick.Teamid;
+                row["Empid"] = territoryBrick.Empid;
                 row["TerritoryID"] = territoryBrick.TerritoryID;
                 row["DistributoriId"] = territoryBrick.DistributoriId;
                 row["DID"] = territoryBrick.DID;
@@ -960,6 +972,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritoryBricksModel ObjTeamTerritoryBrick = new TerritoryBricksModel();
                     ObjTeamTerritoryBrick.Compcode = Convert.ToString(TeamDistrictTerritory.Rows[i]["Compcode"]);
                     ObjTeamTerritoryBrick.Teamid = Convert.ToString(TeamDistrictTerritory.Rows[i]["Teamid"]);
+                    ObjTeamTerritoryBrick.Empid = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["Empid"]);
                     ObjTeamTerritoryBrick.TerritoryID = Convert.ToString(TeamDistrictTerritory.Rows[i]["TerritoryID"]);
                     ObjTeamTerritoryBrick.DistributoriId = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributoriId"]);
                     ObjTeamTerritoryBrick.Distributor = Convert.ToString(TeamDistrictTerritory.Rows[i]["Distributor"]);
@@ -1059,6 +1072,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("DistributoriId", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
@@ -1085,6 +1099,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = territoryBrick.Compcode;
                 row["Teamid"] = territoryBrick.Teamid;
+                row["Empid"] = territoryBrick.Empid;
                 row["TerritoryID"] = territoryBrick.TerritoryID;
                 row["DistributoriId"] = territoryBrick.DistributoriId;
                 row["DID"] = territoryBrick.DID;
@@ -1119,6 +1134,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritoryBricksModel ObjTeamTerritoryBrick = new TerritoryBricksModel();
                     ObjTeamTerritoryBrick.Compcode = Convert.ToString(TeamDistrictTerritory.Rows[i]["Compcode"]);
                     ObjTeamTerritoryBrick.Teamid = Convert.ToString(TeamDistrictTerritory.Rows[i]["Teamid"]);
+                    ObjTeamTerritoryBrick.Empid = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["Empid"]);
                     ObjTeamTerritoryBrick.TerritoryID = Convert.ToString(TeamDistrictTerritory.Rows[i]["TerritoryID"]);
                     ObjTeamTerritoryBrick.DistributoriId = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributoriId"]);
                     ObjTeamTerritoryBrick.Distributor = Convert.ToString(TeamDistrictTerritory.Rows[i]["Distributor"]);
@@ -1218,6 +1234,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("SPOEmpCode", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
@@ -1242,6 +1259,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = TerritorySPO.Compcode;
                 row["Teamid"] = TerritorySPO.Teamid;
+                row["Empid"] = TerritorySPO.Empid;
                 row["TerritoryID"] = TerritorySPO.TerritoryID;
                 row["SPOEmpCode"] = TerritorySPO.SPOEmpCode;
                 row["DID"] = TerritorySPO.DID;
@@ -1273,6 +1291,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritorySPOModel ObjTerritoryBricks = new TerritorySPOModel();
                     ObjTerritoryBricks.Compcode = Convert.ToString(TeamTerritorySPO.Rows[i]["Compcode"]);
                     ObjTerritoryBricks.Teamid = Convert.ToString(TeamTerritorySPO.Rows[i]["Teamid"]);
+                    ObjTerritoryBricks.Empid = Convert.ToInt32(TeamTerritorySPO.Rows[i]["Empid"]);
                     ObjTerritoryBricks.TerritoryID = Convert.ToString(TeamTerritorySPO.Rows[i]["TerritoryID"]);
                     ObjTerritoryBricks.SPOEmpCode = Convert.ToString(TeamTerritorySPO.Rows[i]["SPOEmpCode"]);
                     ObjTerritoryBricks.SPOEmpName = Convert.ToString(TeamTerritorySPO.Rows[i]["SPOEmpName"]);
@@ -1370,6 +1389,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("SPOEmpCode", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
@@ -1394,6 +1414,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = TerritorySPO.Compcode;
                 row["Teamid"] = TerritorySPO.Teamid;
+                row["Empid"] = TerritorySPO.Empid;
                 row["TerritoryID"] = TerritorySPO.TerritoryID;
                 row["SPOEmpCode"] = TerritorySPO.SPOEmpCode;
                 row["DID"] = TerritorySPO.DID;
@@ -1425,6 +1446,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TerritorySPOModel ObjTerritoryBricks = new TerritorySPOModel();
                     ObjTerritoryBricks.Compcode = Convert.ToString(TeamTerritorySPO.Rows[i]["Compcode"]);
                     ObjTerritoryBricks.Teamid = Convert.ToString(TeamTerritorySPO.Rows[i]["Teamid"]);
+                    ObjTerritoryBricks.Empid = Convert.ToInt32(TeamTerritorySPO.Rows[i]["Empid"]);
                     ObjTerritoryBricks.TerritoryID = Convert.ToString(TeamTerritorySPO.Rows[i]["TerritoryID"]);
                     ObjTerritoryBricks.SPOEmpCode = Convert.ToString(TeamTerritorySPO.Rows[i]["SPOEmpCode"]);
                     ObjTerritoryBricks.SPOEmpName = Convert.ToString(TeamTerritorySPO.Rows[i]["SPOEmpName"]);
@@ -1542,6 +1564,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("TerritoryName", typeof(string));
             dataTable.Columns.Add("SPOId", typeof(string));
@@ -1579,6 +1602,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = TeamDistrictTerritory.Compcode;
                 row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["Empid"] = TeamDistrictTerritory.Empid;
                 row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
                 row["TerritoryName"] = TeamDistrictTerritory.TerritoryName;
                 row["SPOId"] = TeamDistrictTerritory.SPOId;
@@ -1677,6 +1701,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("TerritoryName", typeof(string));
             dataTable.Columns.Add("SPOId", typeof(string));
@@ -1714,6 +1739,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = TeamDistrictTerritory.Compcode;
                 row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["Empid"] = TeamDistrictTerritory.Empid;
                 row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
                 row["TerritoryName"] = TeamDistrictTerritory.TerritoryName;
                 row["SPOId"] = TeamDistrictTerritory.SPOId;
@@ -1812,6 +1838,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("TerritoryName", typeof(string));
             dataTable.Columns.Add("BrickId", typeof(string));
@@ -1850,6 +1877,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = TeamDistrictTerritory.Compcode;
                 row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["Empid"] = TeamDistrictTerritory.Empid;
                 row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
                 row["TerritoryName"] = TeamDistrictTerritory.TerritoryName;
                 row["BrickId"] = TeamDistrictTerritory.BrickId;
@@ -1948,6 +1976,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add columns to DataTable
             dataTable.Columns.Add("Compcode", typeof(string));
             dataTable.Columns.Add("Teamid", typeof(string));
+            dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("TerritoryName", typeof(string));
             dataTable.Columns.Add("BrickId", typeof(string));
@@ -1986,6 +2015,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = TeamDistrictTerritory.Compcode;
                 row["Teamid"] = TeamDistrictTerritory.Teamid;
+                row["Empid"] = TeamDistrictTerritory.Empid;
                 row["TerritoryID"] = TeamDistrictTerritory.TerritoryID;
                 row["TerritoryName"] = TeamDistrictTerritory.TerritoryName;
                 row["BrickId"] = TeamDistrictTerritory.BrickId;
@@ -2131,11 +2161,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return Ok(TeamDSMModelList);
         }
 
-        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}")]
-        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID)
+        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}")]
+        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID)
         {
 
-            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorModel> DistributorList = new List<DistributorModel>();
             if (Distributors.Rows.Count > 0)
             {
@@ -2167,11 +2197,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetDistributorBricks/{companyId}/{TeamId}/{TerritoryID}/{DistributorID}/{BrickID}")]
-        public IActionResult GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID)
+        [HttpGet("GetDistributorBricks/{companyId}/{TeamId}/{TerritoryID}/{DistributorID}/{BrickID}/{SelectedEmpID}")]
+        public IActionResult GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID, int SelectedEmpID)
         {
 
-            DataTable DistributorBricks = TerritoryManagementComponent.GetDistributorBricks(companyId, TeamId, TerritoryID, DistributorID, BrickID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable DistributorBricks = TerritoryManagementComponent.GetDistributorBricks(companyId, TeamId, TerritoryID, DistributorID, BrickID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBricksModel> DistributorBricksList = new List<DistributorBricksModel>();
             if (DistributorBricks.Rows.Count > 0)
             {

@@ -10,7 +10,6 @@ CREATE PROCEDURE DD_SP_UpdateDAS
 (
     @DASId INT,
     @AcademicSpeciality NVARCHAR(MAX),
-    @PlannedExecutionDate DATE,
     @Honorarium DECIMAL,
     @MonthlyInstallments INT,
     @PaymentMode INT,
@@ -24,7 +23,6 @@ BEGIN
     UPDATE DAS_DD_DASProject 
     SET 
         AcademicSpeciality = @AcademicSpeciality,
-        PlannedExecutionDate = @PlannedExecutionDate,
         Honorarium = @Honorarium,
         MonthlyInstallments = @MonthlyInstallments,
         PaymentMode = @PaymentMode,
