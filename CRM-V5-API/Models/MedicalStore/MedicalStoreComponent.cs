@@ -238,7 +238,7 @@ namespace CRM_V5_API.Models.MedicalStore
                         Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
                         Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
                         SpecialityId = SPODetailsReader.TryGetValue<int>("SpecialityId"),
-                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialiityName"),
+                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
                         Addresses = new List<Address>
                         {
                             new Address

@@ -771,6 +771,33 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
+        public static int NextApprovalUserTeamwise(int ProjectId, string Role)
+        {
+            int empId = 0;
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string updateCompetitorProductQuery = "DD_SP_GetEmployeeByTeamAndRole";
+
+                using (SqlCommand cmd = new SqlCommand(updateCompetitorProductQuery, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@ProjectId", ProjectId);
+                    cmd.Parameters.AddWithValue("@Role", Role);
+
+                    object result = cmd.ExecuteScalar();
+
+                    // Check if result is not null and cast it to int
+                    if (result != null)
+                    {
+                        empId = Convert.ToInt32(result);
+                    }
+                }
+            }
+            return empId;
+        }
+
         public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
         {
             ProductComponent pc = new ProductComponent(_configuration);
