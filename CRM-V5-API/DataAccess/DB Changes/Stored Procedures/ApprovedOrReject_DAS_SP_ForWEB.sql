@@ -15,7 +15,7 @@ BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY
 			Declare @ProjectId int
-			Set @ProjectId = (Select ProjectId From DAS_DD_DASProject)
+			Set @ProjectId = (Select ProjectId From DAS_DD_DASProject Where DASId = @DasId)
 
 			Update DAS_DD_DASProject
 			Set ProjectStatusId = @ProjectStatus
