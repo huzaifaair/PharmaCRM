@@ -332,12 +332,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.Team = reader["TeamName"].ToString()!;
                                 response.Doctor = reader["CustomerName"].ToString()!;
                                 response.City = reader["CustomerCity"].ToString()!;
-                                response.Brick = reader["Brick"].ToString()!;
                                 response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
                                 response.HonorariumAmount = (decimal)reader["Honorarium"];
                                 response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
                                 response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
-                                response.Products = reader["ProductNames"].ToString()!;
                                 response.DASDuration = reader["DsDuration"].ToString()!;
                                 response.DurationPassed = reader["DurationPassed"].ToString()!;
                                 response.TrackingStartedFrom = reader["TrackingRequest"] != DBNull.Value ? reader["TrackingRequest"].ToString()! : string.Empty;
@@ -349,6 +347,8 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.isClosed = reader["IsDASClosed"] != DBNull.Value ? (bool)reader["IsDASClosed"] : false;
                                 response.Territory = reader["Territory"].ToString()!;
                                 response.CustomerCode = reader["CustomerCode"].ToString()!;
+                                response.Brick = reader["Bricks"].ToString()!;
+                                response.Products = reader["ProductNames"].ToString()!;
                                 ClosingDASList.Add(response);
                             }
                         }
