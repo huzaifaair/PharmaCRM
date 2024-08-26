@@ -80,6 +80,7 @@ public class DASController : ControllerBase
             Console.WriteLine(notificationStatus);
         }
         bool emailSent = await email.SendDASCreationEmail(data.EmployeeId,data.UserId,1, createProject.DasId);
+        bool emailSentFellowApprover = await email.SendDASCreationEmailFellowApprover(data.EmployeeId,data.UserId,1, createProject.DasId);
         if (createProject != null)
             return Ok(new
             {
@@ -124,6 +125,8 @@ public class DASController : ControllerBase
         NotificationsServices notification = new NotificationsServices(_configuration);
         DASComponent dasComponent = new DASComponent(_configuration);
         ProjectComponent projectComponent = new ProjectComponent(_configuration);
+        EmailComponent email = new EmailComponent(_configuration);
+
         var dasData = dasComponent.GetDAS(DasId);
         var userData = _tokenService.GetUserData();
         int projectStatus = 0;
@@ -142,6 +145,10 @@ public class DASController : ControllerBase
 
             projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
+          
+            if (projectStatus == (int)enProjectStatus.PendingAtPM || projectStatus == (int)enProjectStatus.PendingAtBUH || projectStatus == (int)enProjectStatus.PendingAtTH || projectStatus == (int)enProjectStatus.PendingAtTD) {
+                bool emailSentFellowApprover = await email.SendDASCreationEmailPMOrHigherAuthority(userData.EmployeeId, userData.UserId, 1, DasId);
+            }
         }
         else
         {

@@ -43,7 +43,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    string getMedicalStoresQuery = @"SELECT R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
+                    string getMedicalStoresQuery = @"SELECT top(20) R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
 
                     SqlCommand cmd = new SqlCommand(getMedicalStoresQuery, con);
                     cmd.CommandTimeout = 0;
@@ -238,7 +238,7 @@ namespace CRM_V5_API.Models.MedicalStore
                         Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
                         Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
                         SpecialityId = SPODetailsReader.TryGetValue<int>("SpecialityId"),
-                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialiityName"),
+                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
                         Addresses = new List<Address>
                         {
                             new Address

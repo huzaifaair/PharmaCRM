@@ -12,6 +12,7 @@ using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using System.Numerics;
 using CRM_V5_API.Models.Policies;
 using Org.BouncyCastle.Crypto;
+using CRM_V5_API.Models.Email;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -37,6 +38,8 @@ namespace CRM_V5_API.Controllers.Project
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
+            EmailComponent email = new EmailComponent(_configuration);
+
             enNotificationLabel templateKey = 0;
             object responseValue = null;
             object redirectionDetails = null;
@@ -93,6 +96,8 @@ namespace CRM_V5_API.Controllers.Project
                             notificationStatus = $"Error sending notification: {ex.Message}";
                             Console.WriteLine(notificationStatus);
                         }
+                        bool emailSent = await email.SendProjectCreationEmail(data.EmployeeId, data.UserId, 1, createProject.ProjectId);
+                        bool emailSentFellowApprover = await email.SendProjectCreationEmailFellowApprover(data.EmployeeId, data.UserId, 1, createProject.ProjectId);
 
                         if (createProject != null)
                         {
@@ -102,7 +107,9 @@ namespace CRM_V5_API.Controllers.Project
                                 CreateProject = createProject,
                                 SuccessMessage = successMessage,
                                 NotificationStatus = notificationStatus,
-                                NotificationModel = notificationModel
+                                NotificationModel = notificationModel,
+                                SendProjectEmail = emailSent,
+                                SendFellowApproverEmail = emailSentFellowApprover
                             });
                         }
                         else
@@ -255,6 +262,8 @@ namespace CRM_V5_API.Controllers.Project
         {
             ProjectComponent pc = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
+            EmailComponent email = new EmailComponent(_configuration);
+
             var userData = _tokenService.GetUserData();
             var projectData = await pc.GetProjectById(projectId);
 
@@ -290,6 +299,14 @@ namespace CRM_V5_API.Controllers.Project
                 projectStatus = ProjectComponent.ApprovedStatusByRole(userRole);
                 ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
+                if (userRole.ToUpper() == "DSM")
+                {
+                    string nextRole = ProjectComponent.GetApprovalAuthorityNextRole(userRole);
+                    if (!String.IsNullOrEmpty(nextRole)) {
+                        int nextEmp = ProjectComponent.NextApprovalUserTeamwise(projectData.ProjectId ,nextRole);
+                        bool emailSentFellowApprover = await email.SendProjectApprovalEmailDSM(userData.EmployeeId, userData.UserId, 1, projectId, nextEmp);
+                    }
+                }
             }
             else
             {

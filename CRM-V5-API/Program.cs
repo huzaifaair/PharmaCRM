@@ -196,7 +196,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
 app.UseGlobalExceptionHandlerMiddleware();
-app.UseStaticFiles();
+
 
 
 app.UseStaticFiles(new StaticFileOptions
@@ -212,6 +212,9 @@ app.UseStaticFiles(new StaticFileOptions
                 Path.Combine("D:\\Attachment\\001\\incentivepolicy", "documents")),
     RequestPath = "/Attachment/001/incentivepolicy/documents"
 });
+
+
+app.UseStaticFiles();
 
 // Create histogram for measuring the duration of HTTP requests
 var httpRequestDuration = Metrics.CreateHistogram(
