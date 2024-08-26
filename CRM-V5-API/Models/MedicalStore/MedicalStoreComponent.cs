@@ -9,6 +9,8 @@ using CRM_V5_API.Helper;
 using CRM_V5_API.Controllers.MedicalStore;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 using Org.BouncyCastle.Ocsp;
+using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
+using System.Security.Cryptography;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -44,6 +46,7 @@ namespace CRM_V5_API.Models.MedicalStore
                     string getMedicalStoresQuery = @"SELECT top(20) R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
 
                     SqlCommand cmd = new SqlCommand(getMedicalStoresQuery, con);
+                    cmd.CommandTimeout = 0;
                     con.Open();
 
                     SqlDataReader reader = cmd.ExecuteReader();
@@ -75,12 +78,13 @@ namespace CRM_V5_API.Models.MedicalStore
 
         public List<CustomerDetail> GetCustomerDetailsForApp(string CustomerCode)
         {
-            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
-            string GetDoctorDetails = "SELECT top(20) d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
-                                          "FROM Doctors d INNER JOIN DoctorSpeciality ds ON d.DoctorId = ds.DoctorId " +
-                                          "INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId " +
-                                          "INNER JOIN tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID;";
+            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
+                                           "FROM DAS_Doctor doc " +
+                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId "+
+                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId "+
+                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
@@ -93,9 +97,13 @@ namespace CRM_V5_API.Models.MedicalStore
                     CustomerDetail doctorData = new CustomerDetail
                     {
                         CustomerCode = SPODetailsReader.TryGetValue<string>("DoctorCode"),                        
+                        CustomerId = SPODetailsReader.TryGetValue<string>("DoctorId"),                        
                         CustomerName = SPODetailsReader.TryGetValue<string>("FirstName"),
-                        City = SPODetailsReader.TryGetValue<string>("City"),                       
-                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialiityName")
+                        City = SPODetailsReader.TryGetValue<string>("City"),                      
+                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
+                        Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
+                        Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
+                        Address1 = SPODetailsReader.TryGetValue<string>("Address")
                     };
                     doctorDetailsList.Add(doctorData);
                 }
@@ -125,14 +133,15 @@ namespace CRM_V5_API.Models.MedicalStore
 
         public List<CustomerDetail> GetCustomersForApp(decimal latitude, decimal longitude)
         {
-            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
             decimal radius = Convert.ToDecimal(_configuration.GetSection("CorsSettings:DistanceRadius").Value);
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
 
-            string GetDoctorDetails = "SELECT d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
-                                      "FROM Doctors d INNER JOIN DoctorSpeciality ds ON d.DoctorId = ds.DoctorId " +
-                                      "INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId " +
-                                      "INNER JOIN tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID;";
+            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
+                                           "FROM DAS_Doctor doc " +
+                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
+                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
+                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -144,11 +153,13 @@ namespace CRM_V5_API.Models.MedicalStore
                 {
                     CustomerDetail doctorData = new CustomerDetail
                     {
+                        CustomerId = reader.TryGetValue<string>("DoctorId"),
                         CustomerCode = reader.TryGetValue<string>("DoctorCode"),
                         CustomerName = reader.TryGetValue<string>("FirstName"),
                         City = reader.TryGetValue<string>("City"),
-                        Speciality = reader.TryGetValue<string>("SpecialiityName"),
+                        Speciality = reader.TryGetValue<string>("SpecialityName"),
                         Latitude = reader.TryGetValue<decimal>("Latitude"),
+                        Address1 = reader.TryGetValue<string>("Address"),
                         Longitude = reader.TryGetValue<decimal>("Longitude")
                     };
                     doctorDetailsList.Add(doctorData);
@@ -200,15 +211,16 @@ namespace CRM_V5_API.Models.MedicalStore
 
         public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "")
         {
-            string connectionString = _configuration.GetConnectionString("DoctorConnectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string GetDoctorDetails = "SELECT top(20) d.DoctorCode, ds.DoctorId, d.FirstName, d.LastName, d.MiddleName, d.City, ds.SpecialityId, s.SpecialiityName, a.Latitude, a.Longitude, d.Address1, d.Address2 " +
-                                          "FROM Doctors d INNER JOIN DoctorSpeciality ds ON d.DoctorId = ds.DoctorId " +
-                                          "INNER JOIN Speciality s ON ds.SpecialityId = s.SpecialityId " +
-                                          "INNER JOIN tbl_Doctortaggingwithmultipleaddress a ON d.DoctorId = a.Fk_DoctorID;";
+                string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
+                                           "FROM DAS_Doctor doc " +
+                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
+                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
+                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
 
                 SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
 
@@ -226,12 +238,12 @@ namespace CRM_V5_API.Models.MedicalStore
                         Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
                         Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
                         SpecialityId = SPODetailsReader.TryGetValue<int>("SpecialityId"),
-                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialiityName"),
+                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
                         Addresses = new List<Address>
                         {
                             new Address
                             {
-                                Address1 = SPODetailsReader.TryGetValue<string>("Address1"),
+                                Address1 = SPODetailsReader.TryGetValue<string>("Address"),
                                 Address2 = SPODetailsReader.TryGetValue<string>("Address2")
                             }
                         }

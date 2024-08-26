@@ -16,6 +16,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Models.POR;
 using Microsoft.Extensions.Configuration.UserSecrets;
+using CRM_V5_API.Models.Email;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -92,15 +93,20 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
                 if (consentFormType == (int)enConsentForm.uploadConsent)
                 {
+
                     templateKey = enNotificationLabel.ConsentFormhasbeenUploaded;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                     redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                    //SendEmail on upload consent
+                    bool emailUploadConsentDAS = new EmailComponent(_configuration).SendConsentUploadedEmail(user.EmployeeId, "pharmacrm.user", 1, ConsentData.DasId);
                 }
                 else if (consentFormType == (int)enConsentForm.RefusualComments)
                 {
                     templateKey = enNotificationLabel.ConsentFormRefusedbyDoctor;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                     redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                    bool emailUploadConsentDAS = new EmailComponent(_configuration).SendConsentRefusalEmail(user.EmployeeId, "pharmacrm.user", 1, ConsentData.DasId);
+
                 }
                 else if (consentFormType == (int)enConsentForm.DelegateThisTask)
                 {
@@ -112,8 +118,10 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
                     responseValue = new { DAS_ID = dasData.DasId, NOTIFICATION_LABEL = templateKey.ToString(), DASID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName, ROLE = designation, EMP_NAME = Name, TEAM = teamName };
                     redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                    bool emailUploadConsentDAS = new EmailComponent(_configuration).SendConsentDelegateEmail(user.EmployeeId, "pharmacrm.user", 1, ConsentData.DasId, employeeId);
+
                 }
-                
+
 
                 var responsiblePerson = cfc.getRole(policies.Settings);
                 var role = PC.getRolesByCharacters(responsiblePerson);

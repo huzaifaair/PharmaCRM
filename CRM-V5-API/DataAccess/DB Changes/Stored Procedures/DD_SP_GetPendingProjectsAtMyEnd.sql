@@ -11,15 +11,17 @@ AS
 	BEGIN
 		Select 
 			Proj.ProjectId , tr.TerritoryId , tr.TerritoryName , 
-			Proj.SPO_Name , Doc.DoctorCode as CustomerCode , Doc.FirstName as CustomerName	 , Doc.DoctorId  as CustomerId, Doc.Address1 , Doc.Address2,
-			Doc.City , Speciality.SpecialiityName ,  Proj.LastClosingMonth , Proj.TrackingRequest , Proj.ProjectDuration , Proj.ProjectStatusId
+			Proj.SPO_Name , Doc.Code as CustomerCode , Doc.Name  as CustomerName	 , Doc.DoctorId  as CustomerId, Loc.Address as Address ,
+			city.City , Speciality.Name as SpecialiityName ,  Proj.LastClosingMonth , Proj.TrackingRequest , Proj.ProjectDuration , Proj.ProjectStatusId
 			,Proj.RequestCreatedOn , Proj.CreatedBy ,	Proj.UserRole , Proj.TeamId , team.Name
 		From DAS_DD_Project AS Proj
 		LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 		LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-		LEFT JOIN [AtcoCRM_V2].dbo.Doctors Doc ON Proj.CustomerCode = Doc.DoctorCode
-		LEFT JOIN [AtcoCRM_V2].dbo.DoctorSpeciality docSpecFK ON Doc.DoctorId = docSpecFK.DoctorId
-		LEFT JOIN [AtcoCRM_V2].dbo.Speciality Speciality ON docSpecFK.SpecialityId = Speciality.SpecialityId
+		INNER JOIN DAS_Doctor Doc ON Proj.CustomerCode = Doc.Code
+		INNER JOIN Speciality Speciality ON Doc.SId = Speciality.SId
+		INNER JOIN DAS_DoctorLocation Loc ON Doc.DoctorId = Loc.DoctorId
+		INNER JOIN SS_City city ON Loc.CityId = city.CityID
+
 		Where Proj.ProjectStatusId = @projectStatusId
 		Order By Proj.ProjectId desc
 
