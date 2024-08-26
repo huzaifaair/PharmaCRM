@@ -11,7 +11,7 @@ AS
 	BEGIN
 		Select 
 			Proj.ProjectId , tr.TerritoryId , tr.TerritoryName , 
-			Proj.SPO_Name , Doc.Code as CustomerCode , Doc.Name  as CustomerName	 , Doc.DoctorId  as CustomerId, Loc.Address as Address1 ,
+			Proj.SPO_Name , Doc.Code as CustomerCode , Doc.Name  as CustomerName	 , Doc.DoctorId  as CustomerId, Loc.Address as Address ,
 			city.City , Speciality.Name as SpecialiityName ,  Proj.LastClosingMonth , Proj.TrackingRequest , Proj.ProjectDuration , Proj.ProjectStatusId
 			,Proj.RequestCreatedOn , Proj.CreatedBy ,	Proj.UserRole , Proj.TeamId , team.Name
 		From DAS_DD_Project AS Proj
