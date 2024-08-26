@@ -18,7 +18,7 @@ BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY
 			DECLARE @constId INT
-			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID, UploadedOn) VALUES(@Upload, @DasId, GETDATE())
+			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID, UploadedOn , IsRefused) VALUES(@Upload, @DasId, GETDATE() , 0)
 
 			 SET @constId = SCOPE_IDENTITY();
 
@@ -36,4 +36,4 @@ BEGIN
 		ROLLBACK TRANSACTION
 	END CATCH
 END 
-GO;
+GO

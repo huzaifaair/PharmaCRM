@@ -33,7 +33,7 @@ BEGIN
     WHERE 
         das.ProjectStatusId = 3 
         AND das.MonthlyInstallments > 1 		
-		AND (das.NoofMonths > (SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId AND UploadConsent IS NOT NULL) OR NOT EXISTS (Select DASId FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId ) )
+		AND (das.MonthlyInstallments > (SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId) OR NOT EXISTS (Select DASId FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId ) )
 	ORDER BY das.DASId DESC
 
 

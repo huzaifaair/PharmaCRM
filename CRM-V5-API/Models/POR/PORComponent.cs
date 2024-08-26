@@ -479,7 +479,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
@@ -510,7 +510,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
