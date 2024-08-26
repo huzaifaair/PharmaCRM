@@ -271,9 +271,16 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             if (!string.IsNullOrEmpty(refusedData.ImageUrl))
                             {
-                                if (refusedData.ImageUrl.Length > 2 && refusedData.ImageUrl[1] == ':')
+                                if (refusedData.ImageUrl.Contains("wwwroot"))
                                 {
-                                    refusedData.ImageUrl = refusedData.ImageUrl.Substring(2);
+                                    refusedData.ImageUrl = "/" + Path.GetFileName(refusedData.ImageUrl);
+                                }
+                                else
+                                {
+                                    if (refusedData.ImageUrl.Length > 2 && refusedData.ImageUrl[1] == ':')
+                                    {
+                                        refusedData.ImageUrl = refusedData.ImageUrl.Substring(2);
+                                    }
                                 }
                                 refusedData.ImageUrl = refusedData.ImageUrl.Replace("\\", "/");
                             }

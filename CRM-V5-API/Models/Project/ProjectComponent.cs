@@ -394,8 +394,7 @@ namespace CRM_V5_API.Models.Project
                             CustomerCode = row.SafeGetValue<string>("CustomerCode"),
                             CustomerName = row.SafeGetValue<string>("CustomerName"),
                             CustomerId = row.SafeGetValue<string>("CustomerId"),
-                            Address1 = row.SafeGetValue<string>("Address1"),
-                            Address2 = row.SafeGetValue<string>("Address2"),
+                            Address1 = row.SafeGetValue<string>("Address"),
                             City = row.SafeGetValue<string>("City"),
                             Speciality = row.SafeGetValue<string>("SpecialiityName"),
                         },
@@ -770,6 +769,33 @@ namespace CRM_V5_API.Models.Project
                     cmd.ExecuteNonQuery();
                 }
             }
+        }
+
+        public static int NextApprovalUserTeamwise(int ProjectId, string Role)
+        {
+            int empId = 0;
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string updateCompetitorProductQuery = "DD_SP_GetEmployeeByTeamAndRole";
+
+                using (SqlCommand cmd = new SqlCommand(updateCompetitorProductQuery, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@ProjectId", ProjectId);
+                    cmd.Parameters.AddWithValue("@Role", Role);
+
+                    object result = cmd.ExecuteScalar();
+
+                    // Check if result is not null and cast it to int
+                    if (result != null)
+                    {
+                        empId = Convert.ToInt32(result);
+                    }
+                }
+            }
+            return empId;
         }
 
         public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
@@ -2123,7 +2149,6 @@ namespace CRM_V5_API.Models.Project
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
         public string Address1 { get; set; }
-        public string Address2 { get; set; }
         public decimal Distance { get; set; }
     }
 
