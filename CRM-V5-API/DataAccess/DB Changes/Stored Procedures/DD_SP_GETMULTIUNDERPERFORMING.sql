@@ -70,6 +70,8 @@ BEGIN
 					emp2.Name AS ReplyAddedByName, 
 					das.NoofMonths , 
 					pr.TrackingRequest  ,
+					CAST(CONCAT(TrackingRequest, '-01') AS DATE) as FromDate,
+					DATEADD(MONTH, das.NoofMonths, CAST(TrackingRequest + '-01' AS DATE)) as ToDate,
 					ROW_NUMBER() OVER (PARTITION BY pr.ProjectId ORDER BY pr.ProjectId) AS RowCounts 
 				FROM 
 					DAS_DD_Project pr
@@ -122,7 +124,7 @@ BEGIN
 		FROM SS_Vw_Sales S
 		Left JOIN #ProjectCTE p ON S.[3S ProductID] = p.ProductId
 		LEFT JOIN #DASTargetSalesProduct sales On p.ProjectId = sales.ProjectId
-		WHERE S.InvoiceDate BETWEEN CAST(CONCAT(TrackingRequest, '-01') AS DATE) AND DATEADD(MONTH, p.NoofMonths, CAST(TrackingRequest + '-01' AS DATE)) And p.RowCounts = 1
+		WHERE S.InvoiceDate BETWEEN p.FromDate AND p.ToDate And p.RowCounts = 1
 		GROUP BY p.ProjectId , sales.SalesTarget
 
 
