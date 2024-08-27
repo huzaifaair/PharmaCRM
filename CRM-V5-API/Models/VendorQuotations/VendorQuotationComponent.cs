@@ -272,13 +272,21 @@ namespace CRM_V5_API.Models.VendorQuotations
                     vendor.DasId = reader.TryGetValue<int>("DASId");
 
                     vendor.fileUrl = vendor.Attacthments;
-
                     if (!string.IsNullOrEmpty(vendor.fileUrl))
                     {
-                        if (vendor.fileUrl.Length > 2 && vendor.fileUrl[1] == ':')
+                        if (vendor.fileUrl.Contains("wwwroot"))
                         {
-                            vendor.fileUrl = vendor.fileUrl.Substring(2);
+                            vendor.fileUrl = Path.Combine("/" , Path.GetFileName(vendor.fileUrl));
                         }
+                        else
+                        {
+                            if (vendor.fileUrl.Length > 2 && vendor.fileUrl[1] == ':')
+                            {
+                                vendor.fileUrl = vendor.fileUrl.Substring(2);
+                            }
+
+                        }
+
                         vendor.fileUrl = vendor.fileUrl.Replace("\\", "/");
                     }
                     vendor.fileUrl = baseUrl + vendor.fileUrl;

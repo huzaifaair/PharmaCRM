@@ -585,9 +585,16 @@ namespace CRM_V5_API.Models.DAS
 
             if (!string.IsNullOrEmpty(ImageUrl))
             {
-                if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
+                if (ImageUrl.Contains("wwwroot"))
                 {
-                    ImageUrl = ImageUrl.Substring(2);
+                    ImageUrl = "/" + Path.GetFileName(ImageUrl);
+                }
+                else
+                {
+                    if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
+                    {
+                        ImageUrl = ImageUrl.Substring(2);
+                    }
                 }
                 ImageUrl = ImageUrl.Replace("\\", "/");
             }
@@ -1023,7 +1030,7 @@ namespace CRM_V5_API.Models.DAS
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.HonoriumAmount) && !string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs))
             {
-                if (dD_DAS_Filters_ApprovedOrReject.HonoriumAmount == "Greater Than")
+                if (dD_DAS_Filters_ApprovedOrReject.HonoriumAmount == ((int)enGreaterLessType.GreaterThan).ToString())
                 {
                     dasList = dasList.Where(i => i.Honorarium > Convert.ToDecimal(dD_DAS_Filters_ApprovedOrReject.HonoriumAmountInRs)).ToList();
                 }

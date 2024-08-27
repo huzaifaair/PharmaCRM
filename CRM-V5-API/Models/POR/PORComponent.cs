@@ -322,9 +322,16 @@ namespace CRM_V5_API.Models.POR
 
             if (!string.IsNullOrEmpty(ImageUrl))
             {
-                if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
+                if (ImageUrl.Contains("wwwroot"))
                 {
-                    ImageUrl = ImageUrl.Substring(2);
+                    ImageUrl = "/" + Path.GetFileName(ImageUrl);
+                }
+                else
+                {
+                    if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
+                    {
+                        ImageUrl = ImageUrl.Substring(2);
+                    }
                 }
                 ImageUrl = ImageUrl.Replace("\\", "/");
             }
@@ -472,7 +479,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
@@ -503,7 +510,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
