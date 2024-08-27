@@ -24,7 +24,7 @@ BEGIN
 		LEFT JOIN 
 			tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
 		LEFT JOIN 
-			DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code And trans.Status = 3 aNd trans.FormId = 2
+			DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code And trans.Status = 3 aNd trans.FormId = 6
 		LEFT JOIN 
 			vEmployeeAll em ON trans.EmpId = em.EmpId
 		WHERE 
