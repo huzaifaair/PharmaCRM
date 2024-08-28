@@ -1,3 +1,13 @@
+USE [PharmaCRM]
+GO
+
+IF OBJECT_ID('dbo.Sp_Workflow_GenerateEmailBody_1001', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1001
+END
+GO
+
 CREATE PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1001]
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
@@ -65,7 +75,7 @@ Begin
 		Set @EmailFormat = (Select dbo.fn_WorkFlow_GetEmailBody(@Param_LoginCulture, @Param_WorkFlowCode, @Param_EmailType))
 		Print '@EmailFormat: ' + isNull(@EmailFormat, '')
 		Set @EmailFormat =  REPLACE ( @EmailFormat , '</body>' , '' )
-		Set @EmailFormat='<table style="font-family:Verdana; font-size:8.5pt;">'
+		Set @EmailFormat='<table style=''font-family:Verdana; font-size:8.5pt;''>'
 		Print '@EmailFormat1: ' + isNull(@EmailFormat, '')
 
 				Print '@Param_ParentRecordId: ' +cast(@Param_ParentRecordId as varchar)
@@ -106,7 +116,7 @@ Begin
 					ProjectDuration, 
 					FORMAT(TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy')  AS TrackingRequest 
 				FROM DAS_DD_Project WHERE ProjectId = @Param_ParentRecordId;
-
+				
 				OPEN Email    
 				FETCH NEXT FROM Email INTO @ProjectId , @RequestCreatedBy , @RequestCreatedByRole , @Team , @Territory , @CurrentSPO , @CustomerName , @CustomerSpeciality ,
 				@City , @LastClosingMonthOfSales , @ProjectDuration , @StartTrackingFrom;
@@ -157,20 +167,24 @@ Begin
 
 					OPEN BrickCursor;
 					FETCH NEXT FROM BrickCursor INTO @Brick, @Retailer, @SalesShare;
+					Print '++++++++++++++++++++++++++++++++++++++++'  
+					Print 'Brick'  + @Brick 
+					Print 'Brick'  +@Retailer
+					Print 'Brick'  +CAST(@SalesShare AS VARCHAR(50))
+					Print '++++++++++++++++++++++++++++++++++++++++'  
 
 					-- Add table header for the Brick, Retailer, SalesShare details
 					SET @EmailFormat = @EmailFormat + 
-					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+					'<tr style=''height: 18px;text-align:left;color: black; background-color: white;''>
 						<th>Brick Name</th>
 						<th>Medical Store</th>
 						<th>Sales Share %</th>
 					</tr>';
-
 					WHILE @@FETCH_STATUS = 0
 					BEGIN
 						-- Add each row of data
 						SET @EmailFormat = @EmailFormat + 
-						'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						'<tr style=''height: 18px;text-align:left;color: black; background-color: white;''>
 							<td>' + @Brick + '</td>
 							<td>' + @Retailer + '</td>
 							<td>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
@@ -178,6 +192,7 @@ Begin
 
 						FETCH NEXT FROM BrickCursor INTO @Brick, @Retailer, @SalesShare;
 					END
+					
 
 					CLOSE BrickCursor;
 					DEALLOCATE BrickCursor;
@@ -260,11 +275,13 @@ Begin
 								</tr>';
 
 					Set @SNo=@SNo+1
+
 					FETCH NEXT FROM Email INTO @ProjectId , @RequestCreatedBy , @RequestCreatedByRole , @Team , @Territory , @CurrentSPO , @CustomerName , @CustomerSpeciality ,
 				@City , @LastClosingMonthOfSales , @ProjectDuration , @StartTrackingFrom ;       
 				END     
 				CLOSE Email  
 				DEALLOCATE Email
+					
 
 		DROP TABLE #ProductMetricsTable;
 		Set @EmailFormat = @EmailFormat +  '</table>'
@@ -284,3 +301,5 @@ Begin
 	--End Catch
 	Print '--------------------------------------- Sp_Workflow_GenerateEmailBody_1001 End ---------------------------------------'
 END
+
+GO

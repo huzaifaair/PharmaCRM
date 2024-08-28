@@ -1,8 +1,13 @@
+Use PharmaCRM
+GO 
 
-SET ANSI_NULLS ON
+IF OBJECT_ID('dbo.Sp_Workflow_GenerateEmailBody_1027', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1027
+END
 GO
-SET QUOTED_IDENTIFIER ON
-GO
+
 CREATE PROCEDURE Sp_Workflow_GenerateEmailBody_1027
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
@@ -34,20 +39,6 @@ Begin
 	
 		
 		-- Now you can use the variables as needed
-
-DECLARE 
-	@PORUploadedBy NVARCHAR(255),
-	@PORUploadedOn DATETIME,
-    @Territory NVARCHAR(255),
-    @SPO_Name NVARCHAR(255),
-    @CustomerName NVARCHAR(255),
-    @CustomerSpeciality NVARCHAR(255),
-    @City NVARCHAR(255),
-    @AcademicService NVARCHAR(255),
-    @Honorarium DECIMAL(18,2),
-    @MonthlyInstallments INT,
-	@ProjectDuration NVARCHAR(225),
-	@StartTrackingFrom  NVARCHAR(225);
 
 			-- Fetch email format
 			SET @EmailFormat = ISNULL(dbo.fn_WorkFlow_GetEmailBody(@Param_LoginCulture, @Param_WorkFlowCode, @Param_EmailType), '');
