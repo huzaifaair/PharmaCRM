@@ -1,8 +1,14 @@
 
-SET ANSI_NULLS ON
+USE [PharmaCRM]
 GO
-SET QUOTED_IDENTIFIER ON
+
+IF OBJECT_ID('dbo.Sp_Workflow_GenerateEmailBody_1024', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1024
+END
 GO
+
 CREATE PROCEDURE Sp_Workflow_GenerateEmailBody_1024
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
