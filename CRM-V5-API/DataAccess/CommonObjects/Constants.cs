@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Localization;
 public class Constants
 {
@@ -1647,6 +1648,11 @@ public class Constants
 
     public const string DateFormat = "MMM-yyyy";
 
+    #region Email
+    public const string Param_LoginCulture = "en-GB";
+    public const string Param_LoginApplication = "PharmaCRMv2";
+    public const string Param_Module = "DAS";
+    #endregion
 
 }
 

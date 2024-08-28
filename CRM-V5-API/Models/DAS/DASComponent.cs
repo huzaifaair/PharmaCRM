@@ -835,10 +835,9 @@ namespace CRM_V5_API.Models.DAS
                         if (lastRole == item.CreaterRole)
                         {
                             ProjectStatusId = (int)enProjectStatus.Approved;
-                            bool emailDAS = new EmailComponent(_configuration).SendDASApprovalByFinalAuthorityEmail(item.EmpId, "pharmacrm.user", 1, item.DasId);
-                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendUploadConsentEmail(item.EmpId, "pharmacrm.user", 1, item.DasId);
-                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendUploadedPOREmail(item.EmpId, "pharmacrm.user", 1, item.DasId);
-
+                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
+                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
+                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
                         }
                         else
                         {
@@ -852,8 +851,8 @@ namespace CRM_V5_API.Models.DAS
                             if (nextTrueRole == VendorPolicy.Role) {
                                 foreach (var employeeCode in VendorPolicy.EmployeeCodes)
                                 {
-                                 int EmployeeCode = GetEmployeeId(employeeCode);
-                                 bool emailDAS = new EmailComponent(_configuration).SendQuotationUploadEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, EmployeeCode);
+                                    int EmployeeCode = GetEmployeeId(employeeCode);
+                                    bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
                                 }
                             }
                         }
@@ -862,13 +861,15 @@ namespace CRM_V5_API.Models.DAS
                     {
                         ProjectStatusId = RejectDASStatusByRole(item.CreaterRole);
                         if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH ) {
-                            bool emailDAS = new EmailComponent(_configuration).SendDASRejectEmailFF(item.EmpId,"pharmacrm.user", 1, item.DasId);
                             int projectId = GetProjectId(item.DasId);
-                            bool emailDAS1 = new EmailComponent(_configuration).SendProjectRejectEmail(item.EmpId, "pharmacrm.user", 1, projectId);
+                            
+                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, item.EmpId);
+                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO,item.EmpId);
                         }
                         if (ProjectStatusId == (int)enProjectStatus.RejectBySM || ProjectStatusId == (int)enProjectStatus.RejectByDSM)
                         {
-                            bool emailDAS = new EmailComponent(_configuration).SendDASRejectEmailHO(item.EmpId, "pharmacrm.user", 1, item.DasId);
+                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, item.EmpId);
+
                         }
                         
                     }

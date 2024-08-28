@@ -1,3 +1,13 @@
+
+USE [PharmaCRM]
+GO
+
+IF OBJECT_ID('dbo.DD_SP_GetDASDetailsForEmail', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_GetDASDetailsForEmail
+END
+GO
 CREATE PROCEDURE [dbo].[DD_SP_GetDASDetailsForEmail]
     @DASId INT
 AS

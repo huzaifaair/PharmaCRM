@@ -76,7 +76,7 @@ namespace CRM_V5_API.Controllers.POR
                         templateKey = enNotificationLabel.ProofofReceiptUploaded;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadPorDAS = new EmailComponent(_configuration).SendPORUploadedEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID);
+                        bool emailUploadPorDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, "Dascreationandapproval", (int)enEmail_Notifications.PORUploaded, user.EmployeeId);
 
                     }
                     else if (type == (int)enConsentForm.RefusualComments)
@@ -84,7 +84,7 @@ namespace CRM_V5_API.Controllers.POR
                         templateKey = enNotificationLabel.ProofofReceiptRefusedbyDoctor;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadConsentDAS = new EmailComponent(_configuration).SendPORRefusalEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID);
+                        bool emailUploadPorRefusal = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, "Dascreationandapproval", (int)enEmail_Notifications.PORRefusal, user.EmployeeId);
 
                     }
                     else if (type == (int)enConsentForm.DelegateThisTask)
@@ -97,7 +97,7 @@ namespace CRM_V5_API.Controllers.POR
                         
                         responseValue = new { DAS_ID = porData.Das_ID, NOTIFICATION_LABEL = templateKey.ToString(), DASID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName ,ROLE = designation, EMP_NAME = Name, TEAM = teamName};
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadConsentDAS = new EmailComponent(_configuration).SendPORDelegateEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, employeeId);
+                        bool emailUploadPorDelegate = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, "Dascreationandapproval", (int)enEmail_Notifications.PORDelegate, employeeId);
 
                     }
 

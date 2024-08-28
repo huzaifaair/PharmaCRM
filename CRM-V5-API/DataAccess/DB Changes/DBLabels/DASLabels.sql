@@ -1,21 +1,42 @@
+
  ---------------------------------------------DAS Creation---------------------------------------------------------------------------
+USE [PharmaCRM]
+GO 
+ if not exists(select * from tblLabelMaster where Code='FellowApprover' and Culture='en-GB')
+	insert into tblLabelMaster (Code,LabelDescription,Culture,IsCustomizable) values ('FellowApprover','Fellow Approver','en-GB',null)
  
- if not exists(select * from tblLabelMaster where LabelDescription='FellowApprover' and Culture='en-GB')
- insert into tblLabelMaster (Code,LabelDescription,Culture,IsCustomizable) values ('FellowApprover','Fellow Approver','en-GB',null)
-if not exists(select * from tblLabelMaster where LabelDescription='FellowApprover' and Culture='ar-SA')
- insert into tblLabelMaster (Code,LabelDescription,Culture,IsCustomizable) values ('FellowApprover','Fellow Approver','ar-SA',null)
+GO
 
+USE [PharmaCRM]
+GO 
+if not exists(select * from tblLabelMaster where Code='FellowApprover' and Culture='ar-SA')
+	insert into tblLabelMaster (Code,LabelDescription,Culture,IsCustomizable) values ('FellowApprover','Fellow Approver','ar-SA',null)
+GO
 
+USE [PharmaCRM]
+GO 
  if not exists(select * from tbllabeldetailformwise where code='FellowApprover' and formid='dascreationandapproval')
- insert into tbllabeldetailformwise (Code,formid) values ('FellowApprover','dascreationandapproval')
-
+	insert into tbllabeldetailformwise (Code,formid) values ('FellowApprover','dascreationandapproval')
+GO
 
  ---------------------------------------------Chemist Change---------------------------------------------------------------------------
+ USE [PharmaCRM]
+GO 
  if not exists(select * from tbllabeldetailformwise where code='lblReset' and formid='chemistchange')
- insert into tbllabeldetailformwise (Code,formid) values ('lblReset','chemistchange')
+	insert into tbllabeldetailformwise (Code,formid) values ('lblReset','chemistchange')
+GO
 
+USE [PharmaCRM]
+GO 
  if not exists(select * from tbllabeldetailformwise where code='Share%' and formid='chemistchange')
  insert into tbllabeldetailformwise (Code,formid) values ('Share%','chemistchange')
 
+ GO
+
+USE [PharmaCRM]
+GO 
+
  if not exists(select * from tbllabeldetailformwise where code='lblReset' and formid='closingapproveddas')
-insert into tbllabeldetailformwise (Code,formid) values ('lblReset','closingapproveddas')
+	insert into tbllabeldetailformwise (Code,formid) values ('lblReset','closingapproveddas')
+
+GO

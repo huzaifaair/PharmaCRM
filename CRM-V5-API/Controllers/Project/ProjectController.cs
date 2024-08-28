@@ -96,9 +96,9 @@ namespace CRM_V5_API.Controllers.Project
                             notificationStatus = $"Error sending notification: {ex.Message}";
                             Console.WriteLine(notificationStatus);
                         }
-                        bool emailSent = await email.SendProjectCreationEmail(data.EmployeeId, data.UserId, 1, createProject.ProjectId);
-                        bool emailSentFellowApprover = await email.SendProjectCreationEmailFellowApprover(data.EmployeeId, data.UserId, 1, createProject.ProjectId);
-
+                        bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
+                        bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
+                        
                         if (createProject != null)
                         {
                             string successMessage = ConstantMessages.PROJECT_SUCCESS;
@@ -304,7 +304,8 @@ namespace CRM_V5_API.Controllers.Project
                     string nextRole = ProjectComponent.GetApprovalAuthorityNextRole(userRole);
                     if (!String.IsNullOrEmpty(nextRole)) {
                         int nextEmp = ProjectComponent.NextApprovalUserTeamwise(projectData.ProjectId ,nextRole);
-                        bool emailSentFellowApprover = await email.SendProjectApprovalEmailDSM(userData.EmployeeId, userData.UserId, 1, projectId, nextEmp);
+                        bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectApprovalDSM, nextEmp);
+
                     }
                 }
             }
