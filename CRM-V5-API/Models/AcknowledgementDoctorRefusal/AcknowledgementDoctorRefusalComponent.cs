@@ -317,7 +317,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     {
                         con.Open();
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.ExecuteNonQuery();
+                        cmd.CommandTimeout = 0;
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
@@ -325,6 +325,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             {
                                 ClosingApprovedDASResponse response = new ClosingApprovedDASResponse();
                                 response.DASId = (int)reader["DASId"];
+                                response.DASCode = reader["DASCode"].ToString()!;
                                 response.CreatedBy = reader["CreatedBy"].ToString()!;
                                 response.CreatedOn = reader["CreatedOn"] != DBNull.Value ? (DateTime)reader["CreatedOn"] : null;
                                 response.CreatorsEmployeeStatus = reader["Active"].ToString()!;
@@ -334,7 +335,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.City = reader["CustomerCity"].ToString()!;
                                 response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
                                 response.HonorariumAmount = (decimal)reader["Honorarium"];
-                                response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                                response.ProductSales = reader["TotalSalesAchieved"] != DBNull.Value ? (decimal)reader["TotalSalesAchieved"] : 0;
                                 response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
                                 response.DASDuration = reader["DsDuration"].ToString()!;
                                 response.DurationPassed = reader["DurationPassed"].ToString()!;
@@ -842,6 +843,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         }
         public class ClosingApprovedDASResponse
         {
+            public string DASCode { get; set; }
             public int DASId { get; set; }
             public DateTime? CreatedOn { get; set; }
             public string? CreatedBy { get; set; }
