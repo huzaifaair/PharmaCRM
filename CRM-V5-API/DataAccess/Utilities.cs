@@ -212,6 +212,7 @@ public class Utilities
 
             if (!string.IsNullOrEmpty(result))
             {
+                //Commented Code by Areeb 29092024 Shoaib Code Commented.
                 //string baseDirectory = _configuration["CorsSettings:AttachmentsPathForDD"];
                 //result = Path.Combine(baseDirectory, result);
                 result =   result;
@@ -363,6 +364,8 @@ public class Utilities
             {
                 case 1:
                     filpath = _configuration["CorsSettings:ImagesFromServer"]; // backSlash included in this
+
+                    //Commented Code by Areeb 29092024 Shoaib Code Commented.
                     //var imagesDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
                     var imagesDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot" , filpath);
                     if (!Directory.Exists(imagesDirectory))
@@ -371,6 +374,8 @@ public class Utilities
                     break;
                 case 2:
                     filpath = _configuration["CorsSettings:VideosFromServer"]; // backSlash included in this
+
+                    //Commented Code by Areeb 29092024 Shoaib Code Commented.
                     //var videosDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
                     var videosDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filpath);
                     if (!Directory.Exists(videosDirectory))
@@ -379,6 +384,8 @@ public class Utilities
                     break;
                 case 3:
                     filpath = _configuration["CorsSettings:DocumentsFomServer"]; // backSlash included in this
+
+                    //Commented Code by Areeb 29092024 Shoaib Code Commented.
                     //var documentsDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
                     var documentsDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filpath);
                     if (!Directory.Exists(documentsDirectory))
