@@ -1,3 +1,13 @@
+USE [PharmaCRM]
+GO
+
+IF OBJECT_ID('dbo.DD_SP_GetProjectDetailsWithRoles', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_GetProjectDetailsWithRoles
+END
+GO
+
 CREATE PROCEDURE DD_SP_GetProjectDetailsWithRoles
     @DASId INT
 AS

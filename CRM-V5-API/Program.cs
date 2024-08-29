@@ -198,22 +198,6 @@ app.UseHttpsRedirection();
 app.UseGlobalExceptionHandlerMiddleware();
 
 
-
-//app.UseStaticFiles(new StaticFileOptions
-//{
-//    FileProvider = new PhysicalFileProvider(
-//            Path.Combine("D:\\Attachment\\001\\incentivepolicy", "images")),
-//    RequestPath = "/Attachment/001/incentivepolicy/images"
-//});
-
-//app.UseStaticFiles(new StaticFileOptions
-//{
-//    FileProvider = new PhysicalFileProvider(
-//                Path.Combine("D:\\Attachment\\001\\incentivepolicy", "documents")),
-//    RequestPath = "/Attachment/001/incentivepolicy/documents"
-//});
-
-
 app.UseStaticFiles();
 
 // Create histogram for measuring the duration of HTTP requests

@@ -25,39 +25,42 @@ RETURNS @AllHeads TABLE (
 AS
 BEGIN
 	DECLARE @LoopBroken CHAR(1) = 'N', @_ReportTo INT = 0, @SNo INT = 0;
-    SET @SNo = @SNo + 1;
-
+    DECLARE @json NVARCHAR(MAX);
+    DECLARE @PORjson NVARCHAR(MAX);
+	SET @SNo = @SNo + 1;
+	SELECT @json = Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 3; --consent form policy
+	SELECT @PORjson = Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 5; --consent form policy
 	-- Fetch roles using the table-valued function
     DECLARE @roles TABLE (Role NVARCHAR(50));
     INSERT INTO @roles
     SELECT Role FROM dbo.GetApprovalAuthoritiesRole_DD(9);
 	IF(@Param_WorkFlowCode IN (1001,1002) )
 	BEGIN
-	IF EXISTS (SELECT 1 FROM @roles WHERE Role IN ('DSM', 'SM'))
-	BEGIN
-		-- 'DSM or SM role exists in @roles.';
-		     -- Insert data into @AllHeads by joining vEmployeeAll with SS_RoleDesignationMapping and filtering by roles
-		INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+		IF EXISTS (SELECT 1 FROM @roles WHERE Role IN ('DSM', 'SM'))
+		BEGIN
+			-- 'DSM or SM role exists in @roles.';
+				 -- Insert data into @AllHeads by joining vEmployeeAll with SS_RoleDesignationMapping and filtering by roles
+			INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
     
-		   SELECT 
-				_emp.EmpId, 
-				_emp.ReportTo, 
-				_emp.dsgId, 
-				_emp.FirstName, 
-				_emp.EmpId, 
-				'' AS MainDepartment, 
-				'' AS Department, 
-				_emp.EmpCode, 
-				'' AS Designation, 
-				 _emp.Active
-			FROM TblEmployee AS _emp
-			INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
-			INNER JOIN @roles AS r ON roleMap.Role = r.Role
-			INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
-			WHERE T.TeamId = @TeamID and  _emp.Active <> 0;
+			   SELECT 
+					_emp.EmpId, 
+					_emp.ReportTo, 
+					_emp.dsgId, 
+					_emp.FirstName, 
+					_emp.EmpId, 
+					'' AS MainDepartment, 
+					'' AS Department, 
+					_emp.EmpCode, 
+					'' AS Designation, 
+					 _emp.Active
+				FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN @roles AS r ON roleMap.Role = r.Role
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID and  _emp.Active <> 0;
+		END
 	END
-	END
-	IF(@Param_WorkFlowCode IN (1003) )
+	ELSE IF(@Param_WorkFlowCode IN (1003) )
 	BEGIN
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
 	 SELECT _emp.EmpId, 
@@ -74,7 +77,7 @@ BEGIN
 		INNER JOIN SS_RoleDesignationMapping AS roleMap ON  _emp.dsgId = roleMap.DsgIds
 		Where PT.FK_DAS_DD_ProjectId = @Param_ParentRecordID AND roleMap.Role IN ('SM', 'DSM')
 	END
-	IF(@Param_WorkFlowCode IN (1004) )
+	ELSE IF(@Param_WorkFlowCode IN (1004) )
 	BEGIN
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
 	 SELECT _emp.EmpId, 
@@ -91,7 +94,302 @@ BEGIN
 		INNER JOIN SS_RoleDesignationMapping AS roleMap ON  _emp.dsgId = roleMap.DsgIds
 		Where PT.FK_DAS_DD_ProjectId = @Param_ParentRecordID AND roleMap.Role IN ('Head Office')
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1005) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active from DAS_DD_ProjTeams as PT
+		INNER JOIN TblEmployee AS _emp ON _emp.EmpId = PT.EmployeeId
+		INNER JOIN SS_RoleDesignationMapping AS roleMap ON  _emp.dsgId = roleMap.DsgIds
+		Where PT.FK_DAS_DD_ProjectId = @Param_ParentRecordID
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1006) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active from TblEmployee as _emp
+		Where _emp.EmpId = @EmpId;
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1007) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role NOT IN ('SPO')
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1008) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN ('SM','DSM')
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1009) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN ('PM','BUH', 'Team Head', 'Team Director')
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1010) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN ('SM','DSM')
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1011) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN ('SM','DSM', 'PM','BUH', 'Team Head', 'Team Director')
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1016) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				WHERE _emp.EmpId = @EmpId
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1018,1023) )
+	BEGIN
+	
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+		SELECT 
+		_emp.EmpId, 
+		_emp.ReportTo, 
+		_emp.dsgId, 
+		_emp.FirstName, 
+		_emp.EmpId, 
+		'' AS MainDepartment, 
+		'' AS Department, 
+		_emp.EmpCode, 
+		'' AS Designation, 
+		_emp.Active
+		FROM TblEmployee AS _emp
+		INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+		INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+		WHERE T.TeamId = @TeamID AND _emp.Active <> 0;
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1019) )
+	BEGIN
+	
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+		SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.Role'))
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1020) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				WHERE _emp.EmpId = @EmpId
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1021) )
+	BEGIN
 
+	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.ConsentFormAndPOR.DoctorRefused'))
+
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1024) )
+	BEGIN
+	
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+		SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.Role'))
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1025) )
+	BEGIN
+	 SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.ConsentFormAndPOR.DoctorRefused'))
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1026) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				WHERE _emp.EmpId = @EmpId
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1028) )
+	BEGIN
+	 SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 7; --EmailIntemation policy
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.Role'))
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1029) )
+	BEGIN
+	 SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.UnderperformingReviews'))
+	END
 
     RETURN;
 END

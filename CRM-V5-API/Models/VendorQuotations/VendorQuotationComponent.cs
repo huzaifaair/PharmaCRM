@@ -276,7 +276,7 @@ namespace CRM_V5_API.Models.VendorQuotations
                     {
                         if (vendor.fileUrl.Contains("wwwroot"))
                         {
-                            vendor.fileUrl = "/" + Path.GetFileName(vendor.fileUrl);
+                            vendor.fileUrl = Path.Combine("/" , Path.GetFileName(vendor.fileUrl));
                         }
                         else
                         {
