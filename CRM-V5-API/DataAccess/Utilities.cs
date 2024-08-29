@@ -212,8 +212,9 @@ public class Utilities
 
             if (!string.IsNullOrEmpty(result))
             {
-                string baseDirectory = _configuration["CorsSettings:AttachmentsPathForDD"];
-                result = Path.Combine(baseDirectory, result);
+                //string baseDirectory = _configuration["CorsSettings:AttachmentsPathForDD"];
+                //result = Path.Combine(baseDirectory, result);
+                result =   result;
                 LogHelper.Info("Combine Path : " + result);
             }
         }
@@ -362,21 +363,24 @@ public class Utilities
             {
                 case 1:
                     filpath = _configuration["CorsSettings:ImagesFromServer"]; // backSlash included in this
-                    var imagesDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    //var imagesDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    var imagesDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot" , filpath);
                     if (!Directory.Exists(imagesDirectory))
                         Directory.CreateDirectory(imagesDirectory);
                     returnPath = imagesDirectory;
                     break;
                 case 2:
                     filpath = _configuration["CorsSettings:VideosFromServer"]; // backSlash included in this
-                    var videosDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    //var videosDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    var videosDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filpath);
                     if (!Directory.Exists(videosDirectory))
                         Directory.CreateDirectory(videosDirectory);
                     returnPath = videosDirectory;
                     break;
                 case 3:
                     filpath = _configuration["CorsSettings:DocumentsFomServer"]; // backSlash included in this
-                    var documentsDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    //var documentsDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    var documentsDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filpath);
                     if (!Directory.Exists(documentsDirectory))
                         Directory.CreateDirectory(documentsDirectory);
                     returnPath = documentsDirectory;
@@ -409,7 +413,7 @@ public class Utilities
                 {
                     htp.CopyTo(fs);
                 }
-                Result = strFilename;
+                Result = strPathRetrieval+strFilename;
             }
             else if (contentType == ContentType.Video)
             {
@@ -431,7 +435,7 @@ public class Utilities
                     {
                         convert.ConvertLiveMedia(htp.OpenReadStream(), strFileExt.Substring(1), fs, NReco.VideoConverter.Format.mp4, convertSettings);
                     }
-                    Result = strFilename + ".mp4";
+                    Result = strPathRetrieval + strFilename + ".mp4";
                 }
                 else
                 {
@@ -440,7 +444,7 @@ public class Utilities
                     {
                         htp.CopyTo(fs);
                     }
-                    Result = strFilename + ".mp4";
+                    Result = strPathRetrieval + strFilename + ".mp4";
                 }
             }
         }
