@@ -2,29 +2,38 @@ USE PharmaCRM
 GO
 
 --CONSTANT queries of DAS_DD_FormData
-INSERT INTO DAS_DD_FormData VALUES ('ApprovedOrReject_DAS_SP_ForWEB')
-INSERT INTO DAS_DD_FormData VALUES ('DAS')
-INSERT INTO DAS_DD_FormData VALUES ('ConsentForm')
-INSERT INTO DAS_DD_FormData VALUES ('Project')
-INSERT INTO DAS_DD_FormData VALUES ('ProofOfReceipt')
+SET IDENTITY_INSERT DAS_DD_FormData ON;
+INSERT INTO DAS_DD_FormData (ID, FormName) VALUES(1,'ApprovedOrReject_DAS_SP_ForWEB')
+INSERT INTO DAS_DD_FormData (ID, FormName) VALUES(2,'DAS')
+INSERT INTO DAS_DD_FormData (ID, FormName) VALUES(3,'ConsentForm')
+INSERT INTO DAS_DD_FormData (ID, FormName) VALUES(4,'Project')
+INSERT INTO DAS_DD_FormData (ID, FormName) VALUES(5,'ProofOfReceipt')
+INSERT INTO DAS_DD_FormData (ID, FormName) VALUES(6,'ApprovedOrReject_DAS_SP_ForMobile')
+SET IDENTITY_INSERT DAS_DD_FormData OFF;
 
 
 --CONSTANT queries of DAS_DD_PaymentMode
-INSERT INTO DAS_DD_PaymentMode VALUES ('Online')
-INSERT INTO DAS_DD_PaymentMode VALUES ('Cheque')
+Delete from DAS_DD_PaymentMode
+SET IDENTITY_INSERT DAS_DD_PaymentMode ON;
+INSERT INTO DAS_DD_PaymentMode (ID, Mode) VALUES(1,'Online')
+INSERT INTO DAS_DD_PaymentMode (ID, Mode) VALUES(2,'Cheque')
+SET IDENTITY_INSERT DAS_DD_PaymentMode OFF;
   
   
 --CONSTANT queries of DAS_DD_BankData
-INSERT INTO DAS_DD_BankData VALUES ('Habib Bank Limited')
-INSERT INTO DAS_DD_BankData VALUES ('National Bank of Pakistan')
-INSERT INTO DAS_DD_BankData VALUES ('Habib Metropolitan Bank')
-INSERT INTO DAS_DD_BankData VALUES ('Faysal Bank')
-INSERT INTO DAS_DD_BankData VALUES ('Allied Bank Limited')
-INSERT INTO DAS_DD_BankData VALUES ('Bank Islami')
-INSERT INTO DAS_DD_BankData VALUES ('Bank Alfalah')
-INSERT INTO DAS_DD_BankData VALUES ('Bank Al Habib')
-INSERT INTO DAS_DD_BankData VALUES ('Meezan Bank')
-INSERT INTO DAS_DD_BankData VALUES ('Standard Chartered')
+Delete from DAS_DD_BankData
+SET IDENTITY_INSERT DAS_DD_BankData ON;
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (1, 'Habib Bank Limited')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (2, 'National Bank of Pakistan')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (3, 'Habib Metropolitan Bank')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (4, 'Faysal Bank')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (5, 'Allied Bank Limited')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (6, 'Bank Islami')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (7, 'Bank Alfalah')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (8, 'Bank Al Habib')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (9, 'Meezan Bank')
+INSERT INTO DAS_DD_BankData (ID,BankName) VALUES (10, 'Standard Chartered')
+SET IDENTITY_INSERT DAS_DD_BankData OFF;
 
 
 --CONSTANT queries of DAS_DD_PoliciesMasterTAB
