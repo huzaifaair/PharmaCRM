@@ -38,6 +38,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
                     EmployeeModel ObjEmployee = new EmployeeModel();
                     ObjEmployee.EmpCode = Convert.ToString(Employees.Rows[i]["EmpCode"]);
                     ObjEmployee.EmpName = Convert.ToString(Employees.Rows[i]["EmpName"]);
+                    ObjEmployee.DOJ = Convert.ToString(Employees.Rows[i]["DOJ"]);
                     EmployeeList.Add(ObjEmployee);
 
                 }

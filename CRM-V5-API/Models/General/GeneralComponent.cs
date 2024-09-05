@@ -480,6 +480,7 @@ namespace CRM_V5_API.Models.General
         {
             public string? EmpCode { get; set; }
             public string? EmpName { get; set; }
+            public string? DOJ { get; set; }
         }
 
         public class DesignationModel
