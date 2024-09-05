@@ -70,8 +70,8 @@ BEGIN
 					emp2.Name AS ReplyAddedByName, 
 					das.NoofMonths , 
 					pr.TrackingRequest,
-					CAST(CONCAT(TrackingRequest, '-01') AS DATE) as FromDate,
-					DATEADD(MONTH, das.NoofMonths, CAST(TrackingRequest + '-01' AS DATE)) as ToDate,
+					TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') as FromDate,
+					DATEADD(MONTH, NoofMonths, TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')) as ToDate,
 					ROW_NUMBER() OVER (PARTITION BY pr.ProjectId ORDER BY pr.ProjectId) AS RowCounts 
 				FROM 
 					DAS_DD_Project pr
