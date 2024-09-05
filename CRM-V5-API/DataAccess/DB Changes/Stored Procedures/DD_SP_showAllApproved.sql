@@ -12,11 +12,10 @@ BEGIN
 		WITH LatestTransaction AS (
 			SELECT 
 				Code,
-				MAX(DataEntryDateTime) AS LatestDataEntryDateTime
-			FROM 
-				DAS_DD_TransactionLogTAB
-			GROUP BY 
-				Code
+				MAX(DataEntryDateTime) AS LatestDataEntryDateTime,
+				MAX(EmpId) AS RecentEmpId
+			FROM DAS_DD_TransactionLogTAB
+			GROUP BY Code
 		),
 		TransactionDetails AS (
 			SELECT
@@ -30,10 +29,11 @@ BEGIN
 				LatestTransaction lt ON trans.Code = lt.Code AND trans.DataEntryDateTime = lt.LatestDataEntryDateTime
 		)
 		SELECT 
-			ds.DASId,ds.DASCode, emp.Name AS CreatedBy,ds.CreatedOn, td.DataEntryDateTime,td.EmpId,td.EmpRole,ds.Honorarium, ds.TitleofAccount,
-			vn.Vendorname, vn.Amount, vn.LastSavedBy, vn.LastSavedOn
+			ds.DASId,ds.DASCode, emp.Name AS CreatedBy,ds.CreatedOn, td.DataEntryDateTime, ( select Name from vEmployeeAll Where EmpId = td.EmpId) AS FinalApprovalBy,td.EmpRole,ds.Honorarium, ds.TitleofAccount,
+			vn.Vendorname, vn.Amount,( select Name from vEmployeeAll Where EmpId = ds.UpdatedBy) as checquedUpdatedBy, ds.UpdatedOn as checquedUpdatedOn, vn.LastSavedBy, vn.LastSavedOn,
+			 (SELECT Amount FROM DAS_DD_DASVendorQuotation WHERE DASId = ds.DASId AND IsRecommended = 1) AS RecommendedAmount
 		FROM DAS_DD_DASProject ds
-		LEFT JOIN DAS_DD_DASVendorQuotation vn ON ds.DASId = vn.DASId
+		LEFT JOIN DAS_DD_DASVendorQuotation vn ON ds.DASId = vn.DASId 
 		LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId
 		LEFT JOIN vEmployeeAll emp ON ds.CreatedBy = emp.EmpId
 		LEFT JOIN TransactionDetails td ON ds.DASId = td.Code

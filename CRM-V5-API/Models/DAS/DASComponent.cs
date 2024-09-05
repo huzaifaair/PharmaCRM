@@ -753,7 +753,7 @@ namespace CRM_V5_API.Models.DAS
                             das.ProductSales = new List<ProductSales>();
                             string productId = reader.TryGetValue<string>("ProductId");
                             Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
-                            if (product == null)
+                            if (product == null && !string.IsNullOrEmpty(productId))
                             {
                                 product = new Products
                                 {
@@ -761,7 +761,7 @@ namespace CRM_V5_API.Models.DAS
                                     Product = reader.TryGetValue<string>("Product")
                                 };
                                 das.products.Add(product);
-                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
+                                das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
                             das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
                             das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
@@ -1070,6 +1070,7 @@ namespace CRM_V5_API.Models.DAS
                 using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
                     cmd.Parameters.AddWithValue("@productId", ProductId);
 
                     using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
