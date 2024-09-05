@@ -13,7 +13,7 @@ CREATE PROCEDURE DAS_DD_CreateProjChemistHistory
     @CityId VARCHAR(100) = NULL,
     @Brick VARCHAR(100) = NULL,
     @AddedBy NVARCHAR(255),
-    @AddedOn Datetime
+    @AddedOn Datetime = NULL
 AS
 BEGIN
   SET NOCOUNT ON;
@@ -37,7 +37,7 @@ BEGIN
         @SalesShare,
         @CityId,
         @Brick,
-        @AddedOn,
+        ISNULL(@AddedOn, GETDATE()),
         @AddedBy 
     );
 END
