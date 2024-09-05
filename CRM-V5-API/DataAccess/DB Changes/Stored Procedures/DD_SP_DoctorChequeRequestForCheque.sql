@@ -1,0 +1,33 @@
+
+IF OBJECT_ID('dbo.DD_SP_DoctorChequeRequestForCheque', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.DD_SP_DoctorChequeRequestForCheque
+END
+GO
+
+
+CREATE PROCEDURE DD_SP_DoctorChequeRequestForCheque
+AS
+BEGIN
+    WITH LatestTransaction AS (
+        SELECT trans.Code AS DASId, 
+               MAX(trans.DataEntryDateTime) AS RecentDataEntryDateTime,
+			   MAX(trans.EmpId) AS RecentEmpId
+        FROM DAS_DD_TransactionLogTAB trans
+        GROUP BY trans.Code
+    )
+    SELECT ds.DASId, emp.Name AS CreatedBy, pr.CreatedOn, lt.RecentDataEntryDateTime AS DataEntryDateTime, ( select Name from vEmployeeAll Where EmpId = lt.RecentEmpId) AS FinalApprovalBy, trans.EmpRole, 
+       ds.Honorarium, ds.TitleofAccount, vn.Vendorname, vn.Amount,( select Name from vEmployeeAll Where EmpId = ds.UpdatedBy) as checquedUpdatedBy, ds.UpdatedOn as checquedUpdatedOn,
+	   vn.LastSavedBy, vn.LastSavedOn , (SELECT Amount FROM DAS_DD_DASVendorQuotation WHERE DASId = ds.DASId AND IsRecommended = 1) AS RecommendedAmount
+	FROM DAS_DD_DASProject ds
+	LEFT JOIN DAS_DD_DASVendorQuotation vn ON ds.DASId = vn.DASId
+	LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId 
+	LEFT JOIN vEmployeeAll emp ON pr.CreatedBy = emp.EmpId 
+	LEFT JOIN LatestTransaction lt ON ds.DASId = lt.DASId
+	LEFT JOIN DAS_DD_TransactionLogTAB trans ON ds.DASId = trans.Code AND trans.DataEntryDateTime = lt.RecentDataEntryDateTime AND trans.EmpId = lt.RecentEmpId
+	WHERE ds.ProjectStatusId = 3
+	GROUP BY ds.DASId, emp.Name, pr.CreatedOn, lt.RecentDataEntryDateTime, lt.RecentEmpId,  trans.EmpRole, ds.Honorarium, 
+         ds.TitleofAccount, vn.Vendorname, vn.Amount,ds.UpdatedBy, ds.UpdatedOn,vn.LastSavedBy, vn.LastSavedOn;
+
+END;

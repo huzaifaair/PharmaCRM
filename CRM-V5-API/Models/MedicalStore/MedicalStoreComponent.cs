@@ -342,6 +342,7 @@ namespace CRM_V5_API.Models.MedicalStore
                             response.CreatedOn = reader["RequestCreatedOn"] != DBNull.Value ? (DateTime)reader["RequestCreatedOn"] : null;
                             response.CreatorsEmployeeStatus = reader["Active"].ToString()!;
                             response.CreatorsRole = reader["UserRole"].ToString()!;
+                            response.TeamId = (int)reader["EffectiveTeamId"];
                             response.Team = reader["Team"].ToString()!;
                             response.Doctor = reader["CustomerName"].ToString()!;
                             response.City = reader["CustomerCity"].ToString()!;
@@ -349,7 +350,7 @@ namespace CRM_V5_API.Models.MedicalStore
                             response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
                             response.HonorariumAmount = (decimal)reader["Honorarium"];
                             response.Products = reader["Products"].ToString()!;
-                            response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                            response.ProductSales = reader["TotalSalesAchieved"] != DBNull.Value ? (decimal)reader["TotalSalesAchieved"] : 0;
                             response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
                             response.DASDuration = reader["ProjectDuration"].ToString()!;
                             response.DurationPassed = reader["DurationPassed"].ToString()!;
@@ -554,7 +555,7 @@ namespace CRM_V5_API.Models.MedicalStore
             }
             if (!string.IsNullOrEmpty(filter.Team))
             {
-                query = query.Where(r => r.Team == filter.Team);
+                query = query.Where(r => r.TeamId == Convert.ToInt16(filter.Team));
             }
             if (!string.IsNullOrEmpty(filter.Territory))
             {
@@ -748,6 +749,7 @@ namespace CRM_V5_API.Models.MedicalStore
         public string? CreatedBy { get; set; }
         public string CreatorsEmployeeStatus { get; set; }
         public string CreatorsRole { get; set; }
+        public int TeamId { get; set; }
         public string Team { get; set; }
         public string Doctor { get; set; }
         public string City { get; set; }
