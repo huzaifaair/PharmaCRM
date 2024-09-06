@@ -448,6 +448,7 @@ namespace CRM_V5_API.Models.MedicalStore
         }
         public async Task<bool> AddChemist(ProjChemistHistoryRequest request) {
 
+            DateTime localDateTime = DateTime.Now.ToLocalTime();
             bool isCompleted = false;
             try
             {
@@ -465,6 +466,7 @@ namespace CRM_V5_API.Models.MedicalStore
                         cmd.Parameters.AddWithValue("@SalesShare", request.SalesShare);
                         cmd.Parameters.AddWithValue("@CityId", request.City);
                         cmd.Parameters.AddWithValue("@AddedBy", request.AddedBy);
+                        cmd.Parameters.AddWithValue("@AddedOn", localDateTime);
 
                         cmd.ExecuteNonQuery();
                         isCompleted = true;

@@ -12,8 +12,8 @@ SELECT
     P.DASId,  
     P.DASCode,  
     P.ProjectId,  
-     (Select Name From vEmployeeALL Where EmpId = P.CreatedBy) as CreatedBy ,
-    P.CreatedOn, 
+     (Select Name From vEmployeeALL Where EmpId = DP.CreatedBy) as CreatedBy ,
+    DP.CreatedOn, 
     E.Active, 
     DP.UserRole, 
     DP.TeamName,
@@ -24,7 +24,7 @@ SELECT
     (SELECT SUM(COALESCE(PP.Value, 0)) FROM DAS_DD_ProjProduct AS PP WHERE PP.ProjectId = P.ProjectId) AS Salestarget, 
     P.DsDuration,
     (SELECT DATEDIFF(MONTH, DP.RequestCreatedOn, GETDATE())) AS DurationPassed,
-    DP.TrackingRequest,
+    FORMAT(TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy')  AS TrackingRequest ,
     (SELECT Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP(1) EmpId FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC )) AS ApprovedBy,
     (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn,
     (Select Name From vEmployeeALL Where EmpId = P.ClosedBy) as ClosedBy, 
@@ -42,7 +42,7 @@ LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 LEFT JOIN DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
 LEFT JOIN vEmployeeAll AS E ON DP.CreatedBy = E.EmpId
 LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
-GROUP BY P.DASId, P.DASCode, P.ProjectId, P.CreatedBy, P.CreatedOn, DP.RequestCreatedOn, E.Active, DP.UserRole, DP.TeamName, P.TerritoryId, DP.CustomerName, DP.CustomerCity, 
+GROUP BY P.DASId, P.DASCode, P.ProjectId, DP.CreatedBy, DP.CreatedOn, DP.RequestCreatedOn, E.Active, DP.UserRole, DP.TeamName, P.TerritoryId, DP.CustomerName, DP.CustomerCity, 
     P.AcademicSpeciality, P.Honorarium, P.DsDuration, DP.TrackingRequest, P.ClosedBy, P.ClosedOn, P.ClosingReason, P.IsDASClosed, DP.CustomerCode,P.NoofMonths;
 
 -- Declare variables to store minimum and maximum DAS dates

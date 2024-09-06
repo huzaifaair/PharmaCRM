@@ -1059,42 +1059,51 @@ namespace CRM_V5_API.Models.DAS
 
         public List<ProductSales> GetUnitsAndRate(string ProductId)
         {
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
-            List<ProductSales> productList = new List<ProductSales>();
-
-            using (SqlConnection con = new SqlConnection(connectionString))
+             List<ProductSales> productList = new List<ProductSales>();
+            try
             {
-                con.Open();
-                string GetProductDataSP = "DD_SP_GetRateAndUnits";
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.CommandTimeout = 0;
-                    cmd.Parameters.AddWithValue("@productId", ProductId);
+                    con.Open();
+                    string GetProductDataSP = "DD_SP_GetRateAndUnits";
 
-                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                     {
-                        DataTable dataTable = new DataTable();
-                        adapter.Fill(dataTable);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandTimeout = 0;
+                        cmd.Parameters.AddWithValue("@productId", ProductId);
 
-                        foreach (DataRow row in dataTable.Rows)
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                         {
-                            ProductSales productData = new ProductSales
+                            DataTable dataTable = new DataTable();
+                            adapter.Fill(dataTable);
+
+                            foreach (DataRow row in dataTable.Rows)
                             {
-                                Units = row.Field<decimal>("Units"),
-                                Rate = row.Field<decimal>("Rate"),
-                                Months = row.Field<int>("Month"),
-                                Year = row.Field<int>("Year"),
-                                ProductId = ProductId
-                            };
-                            productList.Add(productData);
+                                ProductSales productData = new ProductSales
+                                {
+                                    Units = row.Field<decimal>("Units"),
+                                    Rate = row.Field<decimal>("Rate"),
+                                    Months = row.Field<int>("Month"),
+                                    Year = row.Field<int>("Year"),
+                                    ProductId = ProductId
+                                };
+                                productList.Add(productData);
+                            }
                         }
                     }
                 }
-            }
 
-            return productList;
+                return productList;
+            }
+            catch (Exception ex)
+            {
+
+                return productList;
+            }
+         
         }
 
         public List<string> GetBankNames()
