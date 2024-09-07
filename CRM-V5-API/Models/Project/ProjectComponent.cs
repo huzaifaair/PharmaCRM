@@ -1520,8 +1520,9 @@ namespace CRM_V5_API.Models.Project
 
 
 
-        public DASCreationForWeb DASCreationAndProject(DASCreationForWeb project, string UserRole, int? CreatedBy)
+        public DASCreationResponse DASCreationAndProject(DASCreationForWeb project, string UserRole, int? CreatedBy)
         {
+            int DASID = 0;
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -1580,7 +1581,7 @@ namespace CRM_V5_API.Models.Project
                 int projectId = (int)projectIdParam.Value;
                 project.ProjectId = projectId;
 
-                int DASID = SaveAcademicAndBeneficiaries(con, projectId, project.ProjectStatusId, project.AcademicServices, project.Benificiaries, project);
+                DASID = SaveAcademicAndBeneficiaries(con, projectId, project.ProjectStatusId, project.AcademicServices, project.Benificiaries, project);
 
                 if (project.vendorQuotations.Count() > 0)
                     dc.SaveQuotationForWeb(project.vendorQuotations, DASID);
@@ -1601,7 +1602,11 @@ namespace CRM_V5_API.Models.Project
                 }
                 EntryLogs(DASID, project.CreatedBy, project.ProjectStatusId, project.UserRole);
             }
-            return project;
+            return new DASCreationResponse
+            {
+                Project = project,
+                DASID = DASID
+            };
         }
 
         public static void EntryLogs(int DasId, int? EmpId, int StatusId, string EmpRole)
@@ -1820,7 +1825,11 @@ namespace CRM_V5_API.Models.Project
             }
         }
     }
-
+    public class DASCreationResponse
+    {
+        public DASCreationForWeb Project { get; set; }
+        public int DASID { get; set; }
+    }
     public class DAS_DD_Project
     {
         public int ProjectId { get; set; }

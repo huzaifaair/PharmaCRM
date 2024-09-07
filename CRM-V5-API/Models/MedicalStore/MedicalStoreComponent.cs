@@ -448,6 +448,7 @@ namespace CRM_V5_API.Models.MedicalStore
         }
         public async Task<bool> AddChemist(ProjChemistHistoryRequest request) {
 
+            DateTime localDateTime = DateTime.Now.ToLocalTime();
             bool isCompleted = false;
             try
             {
@@ -465,6 +466,7 @@ namespace CRM_V5_API.Models.MedicalStore
                         cmd.Parameters.AddWithValue("@SalesShare", request.SalesShare);
                         cmd.Parameters.AddWithValue("@CityId", request.City);
                         cmd.Parameters.AddWithValue("@AddedBy", request.AddedBy);
+                        cmd.Parameters.AddWithValue("@AddedOn", localDateTime);
 
                         cmd.ExecuteNonQuery();
                         isCompleted = true;
@@ -582,7 +584,13 @@ namespace CRM_V5_API.Models.MedicalStore
             }
             if (filter.StartDate.HasValue && filter.EndDate.HasValue)
             {
-                query = query.Where(r => r.CreatedOn.HasValue && (r.CreatedOn.Value >= filter.StartDate.Value && r.CreatedOn.Value <= filter.EndDate.Value));
+                DateTime startOfDay = filter.StartDate.Value.Date;
+                DateTime endOfDay = filter.EndDate.Value.Date.AddDays(1).AddTicks(-1);
+
+                query = query.Where(r => r.ApprovedOn.HasValue
+                                    && r.ApprovedOn.Value >= startOfDay
+                                    && r.ApprovedOn.Value <= endOfDay);
+                //query = query.Where(r => r.CreatedOn.HasValue && (r.CreatedOn.Value >= filter.StartDate.Value && r.CreatedOn.Value <= filter.EndDate.Value));
             }
 
             return query.ToList();
