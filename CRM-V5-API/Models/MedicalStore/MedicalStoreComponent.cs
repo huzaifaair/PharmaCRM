@@ -584,7 +584,13 @@ namespace CRM_V5_API.Models.MedicalStore
             }
             if (filter.StartDate.HasValue && filter.EndDate.HasValue)
             {
-                query = query.Where(r => r.CreatedOn.HasValue && (r.CreatedOn.Value >= filter.StartDate.Value && r.CreatedOn.Value <= filter.EndDate.Value));
+                DateTime startOfDay = filter.StartDate.Value.Date;
+                DateTime endOfDay = filter.EndDate.Value.Date.AddDays(1).AddTicks(-1);
+
+                query = query.Where(r => r.ApprovedOn.HasValue
+                                    && r.ApprovedOn.Value >= startOfDay
+                                    && r.ApprovedOn.Value <= endOfDay);
+                //query = query.Where(r => r.CreatedOn.HasValue && (r.CreatedOn.Value >= filter.StartDate.Value && r.CreatedOn.Value <= filter.EndDate.Value));
             }
 
             return query.ToList();

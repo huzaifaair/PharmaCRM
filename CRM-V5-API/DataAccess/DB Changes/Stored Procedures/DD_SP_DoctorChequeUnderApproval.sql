@@ -13,7 +13,7 @@ BEGIN
     SELECT trans.Code AS DASId, 
            MAX(trans.DataEntryDateTime) AS RecentDataEntryDateTime,
 		   MAX(trans.EmpId) AS RecentEmpId
-    FROM DAS_DD_TransactionLogTAB trans
+    FROM DAS_DD_TransactionLogTAB trans  Where Status = 3
     GROUP BY trans.Code
 	),
 	FilteredVendorQuotation AS (

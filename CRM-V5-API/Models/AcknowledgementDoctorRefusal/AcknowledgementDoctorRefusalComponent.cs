@@ -378,6 +378,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         {
             try
             {
+                DateTime localDateTime = DateTime.Now.ToLocalTime();
                 _logger.LogInformation("UpdateClosingDAS Method Start");
                 foreach (var item in request)
                 {
@@ -390,7 +391,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             cmd.CommandType = CommandType.StoredProcedure;
                             cmd.Parameters.AddWithValue("@IsDASClosed", item.closeDas);
                             cmd.Parameters.AddWithValue("@ClosingReason", item.closingReason);
-                            cmd.Parameters.AddWithValue("@ClosedOn", item.closedOn);
+                            cmd.Parameters.AddWithValue("@ClosedOn", localDateTime);
                             cmd.Parameters.AddWithValue("@ClosedBy", item.closedBy);
                             cmd.Parameters.AddWithValue("@DASId", item.dasId);
 
@@ -563,7 +564,13 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
             if (filter.To.HasValue && filter.From.HasValue)
             {
-                query = query.Where(r => r.DASApprovedOn.HasValue && (r.DASApprovedOn.Value >= filter.From.Value && r.DASApprovedOn.Value <= filter.To.Value));
+                DateTime startOfDay = filter.From.Value.Date;
+                DateTime endOfDay = filter.To.Value.Date.AddDays(1).AddTicks(-1);
+
+                query = query.Where(r => r.DASApprovedOn.HasValue
+                                    && r.DASApprovedOn.Value >= startOfDay
+                                    && r.DASApprovedOn.Value <= endOfDay);
+                //query = query.Where(r => r.DASApprovedOn.HasValue && (r.DASApprovedOn.Value >= filter.From.Value && r.DASApprovedOn.Value <= filter.To.Value));
             }
             
             return query.ToList();
@@ -756,13 +763,13 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         }
                     }
                 }
-                foreach (var PORItems in model)
-                {
-                    if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
-                    {
-                        PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
-                    }
-                }
+                //foreach (var PORItems in model)
+                //{
+                //    if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                //    {
+                //        PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                //    }
+                //}
                 return model;
             }
             catch (Exception ex)
