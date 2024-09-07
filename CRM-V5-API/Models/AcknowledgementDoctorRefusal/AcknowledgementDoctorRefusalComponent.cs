@@ -101,7 +101,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                     DoctorRefusalResponse response = new DoctorRefusalResponse();
                                     response.DASID = (int?)reader["DasId"];
                                     response.DASCreatedby = reader["CreatedBy"].ToString()!;
-                                    response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
+                                    response.DASApprovedOn = reader["ApprovedOn"] != DBNull.Value ? (DateTime?)reader["ApprovedOn"] : null;
                                     response.Honorarium = reader["Honorarium"].ToString()!;
                                     response.Doctor = reader["CustomerName"].ToString()!;
                                     response.Speciality = reader["CustomerSpeciality"].ToString()!;
@@ -193,6 +193,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             try
             {
                 _logger.LogInformation("UpdateProofOfReceiptAcknowlegement Method Start");
+                DateTime localDateTime = DateTime.Now.ToLocalTime();
                 foreach (var item in request)
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -203,7 +204,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", localDateTime);
                             cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
                             cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
                             cmd.Parameters.AddWithValue("@DASId", item.DASId);
@@ -228,6 +229,8 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             try
             {
                 _logger.LogInformation("UpdateProofOfReceiptAcknowlegementMultiple Method Start");
+                DateTime localDateTime = DateTime.Now.ToLocalTime();
+
                 foreach (var item in request)
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -238,7 +241,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", localDateTime);
                             cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
                             cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
                             cmd.Parameters.AddWithValue("@DASId", item.DASId);
@@ -816,7 +819,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         {
             public int? DASID { get; set; } = null;
             public string DASCreatedby { get; set; }
-            public DateTime DASApprovedOn { get; set; }
+            public DateTime? DASApprovedOn { get; set; }
             public string Honorarium { get; set; }
             public string Doctor { get; set; }
             public string Speciality { get; set; }
