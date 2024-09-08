@@ -101,7 +101,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                     DoctorRefusalResponse response = new DoctorRefusalResponse();
                                     response.DASID = (int?)reader["DasId"];
                                     response.DASCreatedby = reader["CreatedBy"].ToString()!;
-                                    response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
+                                    response.DASApprovedOn = reader["ApprovedOn"] != DBNull.Value ? (DateTime?)reader["ApprovedOn"] : null;
                                     response.Honorarium = reader["Honorarium"].ToString()!;
                                     response.Doctor = reader["CustomerName"].ToString()!;
                                     response.Speciality = reader["CustomerSpeciality"].ToString()!;
@@ -193,6 +193,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             try
             {
                 _logger.LogInformation("UpdateProofOfReceiptAcknowlegement Method Start");
+                DateTime localDateTime = DateTime.Now.ToLocalTime();
                 foreach (var item in request)
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -203,7 +204,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", localDateTime);
                             cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
                             cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
                             cmd.Parameters.AddWithValue("@DASId", item.DASId);
@@ -228,6 +229,8 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             try
             {
                 _logger.LogInformation("UpdateProofOfReceiptAcknowlegementMultiple Method Start");
+                DateTime localDateTime = DateTime.Now.ToLocalTime();
+
                 foreach (var item in request)
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -238,7 +241,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("@AcknowledgedOn", localDateTime);
                             cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
                             cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
                             cmd.Parameters.AddWithValue("@DASId", item.DASId);
@@ -317,7 +320,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     {
                         con.Open();
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.ExecuteNonQuery();
+                        cmd.CommandTimeout = 0;
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
@@ -325,6 +328,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             {
                                 ClosingApprovedDASResponse response = new ClosingApprovedDASResponse();
                                 response.DASId = (int)reader["DASId"];
+                                response.DASCode = reader["DASCode"].ToString()!;
                                 response.CreatedBy = reader["CreatedBy"].ToString()!;
                                 response.CreatedOn = reader["CreatedOn"] != DBNull.Value ? (DateTime)reader["CreatedOn"] : null;
                                 response.CreatorsEmployeeStatus = reader["Active"].ToString()!;
@@ -334,7 +338,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.City = reader["CustomerCity"].ToString()!;
                                 response.ActivityItem = reader["AcademicSpeciality"].ToString()!;
                                 response.HonorariumAmount = (decimal)reader["Honorarium"];
-                                response.ProductSales = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
+                                response.ProductSales = reader["TotalSalesAchieved"] != DBNull.Value ? (decimal)reader["TotalSalesAchieved"] : 0;
                                 response.Salestarget = reader["Salestarget"] != DBNull.Value ? (decimal)reader["Salestarget"] : 0;
                                 response.DASDuration = reader["DsDuration"].ToString()!;
                                 response.DurationPassed = reader["DurationPassed"].ToString()!;
@@ -377,6 +381,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         {
             try
             {
+                DateTime localDateTime = DateTime.Now.ToLocalTime();
                 _logger.LogInformation("UpdateClosingDAS Method Start");
                 foreach (var item in request)
                 {
@@ -389,7 +394,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             cmd.CommandType = CommandType.StoredProcedure;
                             cmd.Parameters.AddWithValue("@IsDASClosed", item.closeDas);
                             cmd.Parameters.AddWithValue("@ClosingReason", item.closingReason);
-                            cmd.Parameters.AddWithValue("@ClosedOn", item.closedOn);
+                            cmd.Parameters.AddWithValue("@ClosedOn", localDateTime);
                             cmd.Parameters.AddWithValue("@ClosedBy", item.closedBy);
                             cmd.Parameters.AddWithValue("@DASId", item.dasId);
 
@@ -480,7 +485,8 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.Brick = reader["Brick"].ToString();
                                 response.AcademicService = reader["AcademicSpeciality"].ToString();
                                 response.HonorariumRs = (decimal)reader["Honorarium"];
-                                response.Team = reader["TeamName"].ToString();
+                                response.Team = reader["Team"].ToString();
+                                response.TeamId = (int)reader["TeamId"];
                                 response.SPO = reader["SPO"].ToString();
                                 response.DSM = reader["DSM"].ToString();
                                 response.SM = reader["SM"].ToString();
@@ -555,13 +561,19 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         private List<DASVerificationResponse> FilteredResponse(List<DASVerificationResponse> responses, DASVerificationFilterModel filter) {
             var query = responses.AsQueryable();
 
-            if (!string.IsNullOrEmpty(filter.Team))
+            if (!string.IsNullOrEmpty(filter.Team) && filter.Team != "null")
             {
-                query = query.Where(r => r.Team == filter.Team);
+                query = query.Where(r => r.TeamId == Convert.ToInt16(filter.Team));
             }
             if (filter.To.HasValue && filter.From.HasValue)
             {
-                query = query.Where(r => r.DASApprovedOn.HasValue && (r.DASApprovedOn.Value >= filter.From.Value && r.DASApprovedOn.Value <= filter.To.Value));
+                DateTime startOfDay = filter.From.Value.Date;
+                DateTime endOfDay = filter.To.Value.Date.AddDays(1).AddTicks(-1);
+
+                query = query.Where(r => r.DASApprovedOn.HasValue
+                                    && r.DASApprovedOn.Value >= startOfDay
+                                    && r.DASApprovedOn.Value <= endOfDay);
+                //query = query.Where(r => r.DASApprovedOn.HasValue && (r.DASApprovedOn.Value >= filter.From.Value && r.DASApprovedOn.Value <= filter.To.Value));
             }
             
             return query.ToList();
@@ -575,6 +587,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
                     {
+                        DateTime localDateTime = DateTime.Now.ToLocalTime();
                         string _sp = "DD_SP_UpdateDASVerification";
                         con.Open();
                         using (SqlCommand cmd = new SqlCommand(_sp, con))
@@ -582,7 +595,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@VerificationDoneby", item.VerificationDoneby);
-                            cmd.Parameters.AddWithValue("@VerificationDoneon", item.VerificationDoneon);
+                            cmd.Parameters.AddWithValue("@VerificationDoneon", localDateTime);
                             cmd.Parameters.AddWithValue("@NotToBeVerified", item.NotToBeVerified);
                             cmd.Parameters.AddWithValue("@VerfierRemark", item.VerfierRemark);
                             cmd.Parameters.AddWithValue("@VerficationOutcome", item.VerficationOutcome);
@@ -753,13 +766,13 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         }
                     }
                 }
-                foreach (var PORItems in model)
-                {
-                    if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
-                    {
-                        PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
-                    }
-                }
+                //foreach (var PORItems in model)
+                //{
+                //    if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                //    {
+                //        PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                //    }
+                //}
                 return model;
             }
             catch (Exception ex)
@@ -806,7 +819,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         {
             public int? DASID { get; set; } = null;
             public string DASCreatedby { get; set; }
-            public DateTime DASApprovedOn { get; set; }
+            public DateTime? DASApprovedOn { get; set; }
             public string Honorarium { get; set; }
             public string Doctor { get; set; }
             public string Speciality { get; set; }
@@ -842,6 +855,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         }
         public class ClosingApprovedDASResponse
         {
+            public string DASCode { get; set; }
             public int DASId { get; set; }
             public DateTime? CreatedOn { get; set; }
             public string? CreatedBy { get; set; }
@@ -889,6 +903,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             public string AcademicService { get; set; }
             public decimal HonorariumRs { get; set; }
             public string Team { get; set; }
+            public int TeamId { get; set; }
             public string SPO { get; set; }
             public string DSM { get; set; }
             public string SM { get; set; }

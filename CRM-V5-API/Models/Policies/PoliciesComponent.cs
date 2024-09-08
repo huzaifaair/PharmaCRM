@@ -148,6 +148,7 @@ namespace CRM_V5_API.Models.Policies
         {
             try
             {
+                DateTime localDate = DateTime.Now.ToLocalTime();
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     string _sp = @"INSERT INTO DAS_DD_AnnualBudget_Teams (FiscalYear, TeamId, TeamName, BudgetRps, CanBudgetExceed, LastSavedBy, LastSavedOn) 
@@ -162,7 +163,7 @@ namespace CRM_V5_API.Models.Policies
                         cmd.Parameters.AddWithValue("@BudgetRps", request.BudgetRps);
                         cmd.Parameters.AddWithValue("@CanBudgetExceed", request.CanBudgetExceed);
                         cmd.Parameters.AddWithValue("@LastSavedBy", request.LastSavedBy);
-                        cmd.Parameters.AddWithValue("@LastSavedOn", request.LastSavedOn);
+                        cmd.Parameters.AddWithValue("@LastSavedOn", localDate);
                         cmd.ExecuteNonQuery();
                     }
                 }

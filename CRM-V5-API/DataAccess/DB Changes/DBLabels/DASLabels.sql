@@ -40,3 +40,19 @@ GO
 	insert into tbllabeldetailformwise (Code,formid) values ('lblReset','closingapproveddas')
 
 GO
+
+USE [PharmaCRM]
+GO 
+
+ if not exists(select * from tbllabeldetailformwise where code='RecordPerPage' and formid='closingapproveddas')
+	insert into tbllabeldetailformwise (Code,formid) values ('RecordPerPage','closingapproveddas')
+
+GO
+
+USE [PharmaCRM]
+GO 
+
+ if not exists(select * from tbllabeldetailformwise where code='RecordsPerPage' and formid='closingapproveddas')
+	insert into tbllabeldetailformwise (Code,formid) values ('RecordsPerPage','closingapproveddas')
+
+GO
