@@ -128,7 +128,7 @@ CREATE TABLE DAS_DD_DASProject (
 	DsDuration VARCHAR(50) NULL,
 	DASCode VARCHAR(100),
 	UpdatedOn DATETIME NULL,
-	UpdatedBy VARCHAR(50)	
+	UpdatedBy VARCHAR(50) NULL
 );
 END
 

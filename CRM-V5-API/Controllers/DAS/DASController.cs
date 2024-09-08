@@ -11,6 +11,7 @@ using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
+using Pipelines.Sockets.Unofficial.Arenas;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 
 namespace CRM_V5_API.Controllers.DAS;
@@ -79,8 +80,10 @@ public class DASController : ControllerBase
             notificationStatus = $"Error sending notification: {ex.Message}";
             Console.WriteLine(notificationStatus);
         }
-        bool emailSent = await email.SendDASCreationEmail(data.EmployeeId,data.UserId,1, createProject.DasId);
-        bool emailSentFellowApprover = await email.SendDASCreationEmailFellowApprover(data.EmployeeId,data.UserId,1, createProject.DasId);
+        bool emailDAS = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, data.EmployeeId);
+        bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, data.EmployeeId);
+
+
         if (createProject != null)
             return Ok(new
             {
@@ -88,7 +91,7 @@ public class DASController : ControllerBase
                 successMessage = ConstantMessages.CREATE_DAS_SUCCESS,
                 NotificationStatus = notificationStatus,
                 NotificationModel = notificationModel,
-                EmailSent = emailSent
+                EmailSent = emailDAS
             });
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
@@ -147,7 +150,7 @@ public class DASController : ControllerBase
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
           
             if (projectStatus == (int)enProjectStatus.PendingAtPM || projectStatus == (int)enProjectStatus.PendingAtBUH || projectStatus == (int)enProjectStatus.PendingAtTH || projectStatus == (int)enProjectStatus.PendingAtTD) {
-                bool emailSentFellowApprover = await email.SendDASCreationEmailPMOrHigherAuthority(userData.EmployeeId, userData.UserId, 1, DasId);
+                bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, "pharmacrm.user", 1, DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, userData.EmployeeId);
             }
         }
         else
