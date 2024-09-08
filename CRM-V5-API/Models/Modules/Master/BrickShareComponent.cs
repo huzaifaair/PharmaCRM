@@ -551,7 +551,10 @@ namespace CRM_V5_API.Models.Modules.Master
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
+
+
                     objStoredProc.ProcedureName = "SP_BrickShare_Insert";
+                    objStoredProc.CommandTimeout = 0;
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
@@ -609,6 +612,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SP_BrickShareReplica_Insert";
+                    objStoredProc.CommandTimeout = 0;
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
