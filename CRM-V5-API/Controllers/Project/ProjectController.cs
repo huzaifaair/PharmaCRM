@@ -13,6 +13,8 @@ using System.Numerics;
 using CRM_V5_API.Models.Policies;
 using Org.BouncyCastle.Crypto;
 using CRM_V5_API.Models.Email;
+using System.Reflection.Emit;
+using System.Net.Http;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -370,9 +372,16 @@ namespace CRM_V5_API.Controllers.Project
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
+                EmailComponent email = new EmailComponent(_configuration);
 
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
+                    var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                    Utilities Utilities = new Utilities(_configuration);
+                    string Prefix = Utilities.GetPrefix(clientIP);
+                    string EntUser = Utilities.GetUserid(Prefix);
+
                     var UserRole = PC.GetRoleByEmpId(DasData.CreatedBy);
                     UserRole = PC.GetInitials(UserRole);
 
@@ -382,7 +391,14 @@ namespace CRM_V5_API.Controllers.Project
 
                         if (DASCreationForWeb != null)
                         {
-                            var MedicalStore = new MedicalStoreComponent(_configuration).SaveMedicalStores(DASCreationForWeb.ProjectId, DASCreationForWeb.CreatedBy.Value, DASCreationForWeb.MedicalStores);
+                            var DASDetails = DASCreationForWeb.Project;
+                            var DASId = DASCreationForWeb.DASID;
+                            var MedicalStore = new MedicalStoreComponent(_configuration).SaveMedicalStores(DASDetails.ProjectId, DASDetails.CreatedBy.Value, DASDetails.MedicalStores);
+                        
+                            bool emailSent = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASDetails.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, DASDetails.CreatedBy.Value);
+                            bool emailDAS = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, DASDetails.CreatedBy.Value);
+                            bool emailSentFellowApprover = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, DASDetails.CreatedBy.Value);
+
                             string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
                             return Ok(new
                             {
