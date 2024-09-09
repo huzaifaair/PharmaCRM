@@ -115,7 +115,7 @@ DASAssocitedProductSales AS (
         PD.AddedBy,
 		PD.AddedOn,SA.TotalSalesAchieved
     FROM #ProjectDetails AS PD
-	INNER JOIN DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
+	LEFT JOIN DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
     WHERE PD.ProjectDuration > PD.DurationPassed
     GROUP BY 
         PD.DASId, PD.ProjectId, PD.CreatedBy, PD.RequestCreatedOn, PD.Active, PD.UserRole, PD.EffectiveTeamId,
