@@ -67,7 +67,8 @@
         pm,
         buh,
         th,
-        td
+        td,
+        sdsm
     }
 
     public enum enConsent

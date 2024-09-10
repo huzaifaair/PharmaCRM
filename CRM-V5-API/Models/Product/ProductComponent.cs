@@ -259,7 +259,7 @@ namespace CRM_V5_API.Models.Product
             catch (Exception ex)
             {
                 Console.WriteLine($"Exception occurred: {ex.Message}");
-                throw;
+                return null;
             }
 
             return new Product()
