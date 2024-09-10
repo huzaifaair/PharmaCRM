@@ -43,6 +43,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSMs_InsertReplica";
+                    objStoredProc.CommandTimeout = 0;
                     // oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
@@ -107,7 +108,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSMs_Insert";
-                    // oTransaction = objStoredProc.BeginTransaction();
+                    objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.AddParameterRange(
                         new SqlParameter[]
@@ -164,7 +165,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritories_InsertReplica";
                     // oTransaction = objStoredProc.BeginTransaction();
 
@@ -219,7 +220,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritories_Insert";
                     // oTransaction = objStoredProc.BeginTransaction();
 
@@ -341,7 +342,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet GeneralDSD = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictTerritoryReplica";
                 GeneralStoredProc.AddParameterRange(
@@ -372,6 +373,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                GeneralStoredProc.CommandTimeout = 0;
 
                 DataSet GeneralDSD = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictTerritory";
@@ -400,7 +402,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet GetTeamDistrictDSM = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictDSMReplica";
                 GeneralStoredProc.AddParameterRange(
@@ -429,7 +431,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet GetTeamDistrictDSM = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictDSM";
                 GeneralStoredProc.AddParameterRange(
@@ -459,7 +461,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet GetTeamDistrictTerritories = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictTerritoriesReplica";
                 GeneralStoredProc.AddParameterRange(
@@ -491,7 +493,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet GetTeamDistrictTerritories = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictTerritories";
                 GeneralStoredProc.AddParameterRange(
@@ -520,7 +522,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet DSGeneral = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictRequestCreation";
                 GeneralStoredProc.AddParameterRange(
@@ -549,7 +551,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet DSGeneral = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDistrictSM";
                 GeneralStoredProc.AddParameterRange(
@@ -587,7 +589,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSM_UpdateReplica";
                     oTransaction = objStoredProc.BeginTransaction();
 
@@ -645,6 +647,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictDSM_Update";
                     oTransaction = objStoredProc.BeginTransaction();
@@ -700,7 +703,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritory_UpdateReplica";
                     oTransaction = objStoredProc.BeginTransaction();
 
@@ -756,7 +759,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritory_Update";
                     oTransaction = objStoredProc.BeginTransaction();
 
