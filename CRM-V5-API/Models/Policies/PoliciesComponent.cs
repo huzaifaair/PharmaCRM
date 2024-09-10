@@ -549,6 +549,7 @@ namespace CRM_V5_API.Models.Policies
         public decimal HonorariumAmount { get; set; }
         public int SalesTarget { get; set; }
         public string UserRoles { get; set; }
+        public string EmployeeValue { get; set; }
         public List<ApprovalAuthorityList> Role { get; set; }
     }
     public class Metrics
