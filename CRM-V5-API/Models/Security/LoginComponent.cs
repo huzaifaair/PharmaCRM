@@ -24,6 +24,9 @@ using System.Transactions;
 using CRM_V5_API.ExceptionHandler;
 using CRM_V5_API.Service;
 using System.ComponentModel.Design;
+using System.Management;
+using CRM_V5_API.Models.Policies;
+using System.Collections.Generic;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -1491,6 +1494,36 @@ namespace CRM_V5_API.Models.Security
                     initials.Append(name[0]);
 
             return initials.ToString().ToLower();
+        }
+        public List<EmployeeDataResponse> GetRole()
+        {
+            List <EmployeeDataResponse> emp = new List<EmployeeDataResponse>();
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "DD_SP_GetUserDetails";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                con.Open();
+
+                using (SqlCommand selectCmd = new SqlCommand(_sp, con))
+                {
+                    using (SqlDataReader reader = selectCmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            EmployeeDataResponse model = new EmployeeDataResponse();
+                            model.EmployeeId = reader.TryGetValue<int>("EmpId").ToString();
+                            model.EmployeeName = reader.TryGetValue<string>("Name");
+                            model.EmployeeRole = reader.TryGetValue<string>("Role").ToLower();
+
+                            emp.Add(model);
+                        }
+                    }
+                }
+            }
+
+            return emp;
         }
         public void YourMethod()
         {
