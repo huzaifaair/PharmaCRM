@@ -50,6 +50,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SaveIncentiveApprovalAuthority";
+                    objStoredProc.CommandTimeout = 0;
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
@@ -125,7 +126,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "Sp_PharmaCRM_IncentiveProcessProduct";
 
                     objStoredProc.AddParameterRange(
@@ -196,6 +197,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "SP_IncentiveApproval_Update";
+                    objStoredProc.CommandTimeout = 0;
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
@@ -242,6 +244,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalProductGridData";
+                GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@compCode", compCode),
                     new SqlParameter("@TeamID", TeamID),
@@ -276,7 +279,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 if (GeneralStoredProc.Connection == null)
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
+                GeneralStoredProc.CommandTimeout = 0;
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalParentGridData";
                 GeneralStoredProc.AddParameterRange(
@@ -312,6 +315,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalMonth";
+                GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@compCode", companyid),
                     new SqlParameter("@FiscalYearCode", FiscalYearCode)
@@ -336,6 +340,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 DataSet TeamTerritories = new DataSet();
                 billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentiveApprovalAuthority";
+                billsStoredProc.CommandTimeout = 0;
                 billsStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@Compcode", loginCompanyID)
                     });
@@ -407,6 +412,7 @@ namespace CRM_V5_API.Models.Modules.Master
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
 
                     objStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcessFinalized";
+                    objStoredProc.CommandTimeout = 0;
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
@@ -1304,7 +1310,12 @@ namespace CRM_V5_API.Models.Modules.Master
         public bool Disabled { get; set; }
         public int DID { get; set; }
         public int ApprovalDID { get; set; }
-        
+        public decimal IncentiveAmount { get; set; }
+        public decimal InitialIncentiveAmount { get; set; }
+
+        public int TotalPending { get; set; }
+        public int TotalHold { get; set; }
+
 
     }
 
@@ -1338,6 +1349,9 @@ namespace CRM_V5_API.Models.Modules.Master
         public string? RevisedBy { get; set; }
 
         public string? RevisedOn { get; set; }
+
+        public decimal IncentiveAmount { get; set; }
+        public decimal InitialIncentiveAmount { get; set; }
 
 
     }

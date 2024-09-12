@@ -22,7 +22,7 @@ ProjectDetails AS (
     SELECT 
         P.DASId,
         (SELECT Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy, 
-        GETDATE() AS ApprovedOn, 
+        (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn,
         P.Honorarium, 
         DP.CustomerName, 
         DP.CustomerSpeciality,

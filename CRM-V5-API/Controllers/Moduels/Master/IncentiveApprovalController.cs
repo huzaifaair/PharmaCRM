@@ -200,6 +200,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalProduct.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["PreviousWorkFlowCode"]);
                     ObjIncentiveApprovalProduct.RevisedBy = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedBy"]);
                     ObjIncentiveApprovalProduct.RevisedOn = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedOn"]);
+                    ObjIncentiveApprovalProduct.InitialIncentiveAmount = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["InitialIncentiveAmount"]);
+                    ObjIncentiveApprovalProduct.IncentiveAmount = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["IncentiveAmount"]);
+
                     IncentiveApprovalProductList.Add(ObjIncentiveApprovalProduct);
                 }
                 DataTable IncentiveApprovalParent = IncentiveDataSet.Tables[1];
@@ -219,6 +222,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.Territoryid = Convert.ToString(IncentiveApprovalParent.Rows[i]["Territoryid"]);
                     ObjIncentiveApprovalParent.TerritoryName = Convert.ToString(IncentiveApprovalParent.Rows[i]["TerritoryName"]);
                     ObjIncentiveApprovalParent.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["TargetMonthQty"]);
+
+                    ObjIncentiveApprovalParent.InitialIncentiveAmount = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["InitialIncentiveAmount"]);
+
+                    ObjIncentiveApprovalParent.IncentiveAmount = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["IncentiveAmount"]);
+
                     ObjIncentiveApprovalParent.MonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["MonthQty"]);
                     ObjIncentiveApprovalParent.AchPer = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["AchPer"]);
                     ObjIncentiveApprovalParent.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["CurrentWorkFlowCode"]);
@@ -238,6 +246,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
+                    ObjIncentiveApprovalParent.TotalPending = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalPending"]);
+                    ObjIncentiveApprovalParent.TotalHold = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalHold"]);
+
+
                     IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
                 }
                 response.IsValid = true;
@@ -447,6 +459,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalProduct.ProductName = Convert.ToString(IncentiveApprovalProduct.Rows[i]["ProductName"]);
                     ObjIncentiveApprovalProduct.SalesType = Convert.ToString(IncentiveApprovalProduct.Rows[i]["SalesType"]);
                     ObjIncentiveApprovalProduct.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["TargetMonthQty"]);
+                    
                     ObjIncentiveApprovalProduct.MonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["MonthQty"]);
                     ObjIncentiveApprovalProduct.AchPer = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["AchPer"]);
                     ObjIncentiveApprovalProduct.RevisedTargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["RevisedTargetMonthQty"]);
@@ -458,6 +471,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalProduct.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["PreviousWorkFlowCode"]);
                     ObjIncentiveApprovalProduct.RevisedBy = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedBy"]);
                     ObjIncentiveApprovalProduct.RevisedOn = Convert.ToString(IncentiveApprovalProduct.Rows[i]["RevisedOn"]);
+                    ObjIncentiveApprovalProduct.InitialIncentiveAmount = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["InitialIncentiveAmount"]);
+                    ObjIncentiveApprovalProduct.IncentiveAmount = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["IncentiveAmount"]);
+
                     IncentiveApprovalProductList.Add(ObjIncentiveApprovalProduct);
                 }
                 DataTable IncentiveApprovalParent = IncentiveDataSet.Tables[1];
@@ -477,6 +493,17 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.Territoryid = Convert.ToString(IncentiveApprovalParent.Rows[i]["Territoryid"]);
                     ObjIncentiveApprovalParent.TerritoryName = Convert.ToString(IncentiveApprovalParent.Rows[i]["TerritoryName"]);
                     ObjIncentiveApprovalParent.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["TargetMonthQty"]);
+
+                    ObjIncentiveApprovalParent.IncentiveAmount = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["IncentiveAmount"]);
+
+                    ObjIncentiveApprovalParent.InitialIncentiveAmount = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["InitialIncentiveAmount"]);
+
+
+                    ObjIncentiveApprovalParent.TotalPending = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalPending"]);
+                    ObjIncentiveApprovalParent.TotalHold = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalHold"]);
+
+
+
                     ObjIncentiveApprovalParent.MonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["MonthQty"]);
                     ObjIncentiveApprovalParent.AchPer = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["AchPer"]);
                     ObjIncentiveApprovalParent.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalParent.Rows[i]["CurrentWorkFlowCode"]);
@@ -541,6 +568,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.Territoryid = Convert.ToString(IncentiveApprovalParent.Rows[i]["Territoryid"]);
                     ObjIncentiveApprovalParent.TerritoryName = Convert.ToString(IncentiveApprovalParent.Rows[i]["TerritoryName"]);
                     ObjIncentiveApprovalParent.TargetMonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["TargetMonthQty"]);
+
+                    ObjIncentiveApprovalParent.IncentiveAmount = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["IncentiveAmount"]);
+
+                    ObjIncentiveApprovalParent.InitialIncentiveAmount = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["InitialIncentiveAmount"]);
+
+                    ObjIncentiveApprovalParent.TotalPending = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalPending"]);
+                    
+                    ObjIncentiveApprovalParent.TotalHold = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalHold"]);
+
+
                     ObjIncentiveApprovalParent.MonthQty = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["MonthQty"]);
 
                     ObjIncentiveApprovalParent.AchPer = Convert.ToDecimal(IncentiveApprovalParent.Rows[i]["AchPer"]);

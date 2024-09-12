@@ -300,6 +300,10 @@ namespace CRM_V5_API.NotificationService
     {
         public string Name { get; set; }
         public List<string> TeamName { get; set; }
+        public GetTeamNames()
+        {
+            TeamName = new List<string>();
+        }
     }
 
 

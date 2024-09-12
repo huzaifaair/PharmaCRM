@@ -41,7 +41,7 @@ WITH DateParsed AS (
     END AS TrackingRequestDate
 FROM DAS_DD_DASProject AS P 
     LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-    WHERE P.DASId =1013 
+    WHERE P.DASId =@DASId 
 	)
 
 -- Insert results of CTE into a temporary table

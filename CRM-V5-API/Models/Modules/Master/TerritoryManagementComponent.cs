@@ -46,6 +46,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPOs_Insert";
                     objStoredProc.CommandTimeout = 0;
@@ -102,6 +103,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPOs_InsertReplica";
                     objStoredProc.CommandTimeout = 0;
@@ -156,6 +158,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
                     //objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBricks_Insert";
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritortBricks_Insert";
@@ -210,6 +213,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
                     //objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBricks_Insert";
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritortBricks_InsertReplica";
@@ -806,8 +810,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_UpdateCopy";
+                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_Update";
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
@@ -860,6 +865,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_UpdateReplica";
                     oTransaction = objStoredProc.BeginTransaction();
@@ -914,6 +920,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBrick_Update";
                     oTransaction = objStoredProc.BeginTransaction();
@@ -972,6 +979,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
+                        objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBrick_UpdateReplica";
                     oTransaction = objStoredProc.BeginTransaction();
