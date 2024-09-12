@@ -24,6 +24,11 @@ namespace CRM_V5_API.Models.Modules.Setup
 
         public string? itemName { get; set; }
     }
+    public class IDNameEmailPolicyModel
+    {
+        public string? id { get; set; }
+        public string? itemName { get; set; }
+    }
 
     public class APIResponse
     {
