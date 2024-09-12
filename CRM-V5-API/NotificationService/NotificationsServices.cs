@@ -157,7 +157,8 @@ namespace CRM_V5_API.NotificationService
 
                 if (reader.Read())
                 {
-                    policy.TemplateKey = reader.TryGetValue<enNotificationLabel>("NotificationLabel");
+                    var NotificationLabel = reader.TryGetValue<int>("NotificationLabel");
+                    policy.TemplateKey = (enNotificationLabel)NotificationLabel;
                     policy.Subject = reader.TryGetValue<string>("NotificationSubject");
                     policy.Message = reader.TryGetValue<string>("NotificationContent");
                 }

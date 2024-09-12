@@ -1153,7 +1153,7 @@ namespace CRM_V5_API.Models.Project
             role = role.ToLower();
             if (role == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
-            else if (role == enApproverAuthority.sm.ToString() || role == enApproverAuthority.sdsm.ToString())
+            else if (role == enApproverAuthority.sm.ToString() || role == enApproverAuthority.rsm.ToString())
                 return (int)enProjectStatus.PendingAtSM;
             else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
