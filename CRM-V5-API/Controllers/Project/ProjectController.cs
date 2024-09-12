@@ -172,31 +172,38 @@ namespace CRM_V5_API.Controllers.Project
         [Service.AuthorizeAttribute]
         public async Task<IActionResult> PendingRequestAtMyEnd()
         {
-            LogHelper.Info("In PendingRequestAtMyEnd ");
-            ProjectComponent PC = new ProjectComponent(_configuration);
-            var data = _tokenService.GetUserData();
-
-            if (data != null)
+            try
             {
-                var role = data.UserRole;
-                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);               
-                var pendingProjects = await PC.GetPendingProjectAtMyEnd(projectStatusId);
-                LogHelper.Info("Successfully execute Pending Request At My End : ");
-                if (pendingProjects != null)
+                LogHelper.Info("In PendingRequestAtMyEnd ");
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+
+                if (data != null)
                 {
-                    return Ok(new
+                    var role = data.UserRole;
+                    var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);               
+                    var pendingProjects = await PC.GetPendingProjectAtMyEnd(projectStatusId);
+                    LogHelper.Info("Successfully execute Pending Request At My End : ");
+                    if (pendingProjects != null)
                     {
-                        pendingProjects = pendingProjects
-                    });
+                        return Ok(new
+                        {
+                            PendingProjects = pendingProjects
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                    }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            else
+            catch (Exception ex)
             {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
             }
         }
 
