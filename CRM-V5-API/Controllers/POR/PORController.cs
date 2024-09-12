@@ -36,7 +36,7 @@ namespace CRM_V5_API.Controllers.POR
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type);
+            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type , user.EmployeeId);
             return Ok(pendingPORData);
         }
 

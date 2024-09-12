@@ -94,6 +94,7 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             var userData = _tokenService.GetUserData();
             int status = ProjectComponent.GetProjectStatusIdByPolicy(userData.UserRole);
             int teamId = userData.TeamId;
+            int EmpId = userData.EmployeeId;
             List<int> ids = new List<int>();
 
             if (type == (int)enCountStatusListing.RequestApproved)
@@ -157,7 +158,7 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             }
             else
             {
-                count = component.GetCountsByModule(modules, type, status, teamId, ids);
+                count = component.GetCountsByModule(modules, type, status, teamId, ids , EmpId);
             }
             return Ok(new
             {

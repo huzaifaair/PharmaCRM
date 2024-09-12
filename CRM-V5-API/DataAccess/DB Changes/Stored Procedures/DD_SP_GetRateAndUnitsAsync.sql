@@ -8,6 +8,7 @@ END
 GO
 
 CREATE PROCEDURE [dbo].[DD_SP_GetRateAndUnitsAsync]
+@ProductIds nvarchar(max) = ''
 AS
     BEGIN	
 	  SELECT 
@@ -25,6 +26,7 @@ AS
 		WHERE 
 			 SS_Vw_Sales.InvoiceDate >= DATEADD(MONTH,  - 6,GETDATE()) 
 			AND SS_Vw_Sales.InvoiceDate < DATEADD(MONTH,  0,GETDATE())
+			AND SS_Product_Setup.ProductID In (Select tuple From dbo.DD_Fn_split_string(@ProductIds , ','))
 		GROUP BY 
 		MONTH(SS_Vw_Sales.InvoiceDate), 
 			YEAR(SS_Vw_Sales.InvoiceDate), 

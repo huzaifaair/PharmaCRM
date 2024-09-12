@@ -28,7 +28,7 @@ namespace CRM_V5_API.Models.POR
             _tokenService = tokenService;
         }
 
-        public List<pendingPORData> GetPendingPORs(int type)
+        public List<pendingPORData> GetPendingPORs(int type , int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
@@ -48,6 +48,7 @@ namespace CRM_V5_API.Models.POR
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
+                    cmd.Parameters.AddWithValue("@EmpId" , EmpId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -337,12 +338,13 @@ namespace CRM_V5_API.Models.POR
             }
             return  baseUrl + ImageUrl;
         }
-        public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type)
+        public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type , int EmpId)
         {
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
             var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
             decimal policyAmount = roleData.Amount;
-            var pendingPORs = GetPendingPORs(type);
+
+            var pendingPORs = GetPendingPORs(type , EmpId);
             if (pendingPORs.Count > 0)
             {
                 foreach (var item in pendingPORs)

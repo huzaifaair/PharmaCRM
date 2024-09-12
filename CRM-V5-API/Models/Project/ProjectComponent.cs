@@ -383,137 +383,145 @@ namespace CRM_V5_API.Models.Project
                 foreach (DataRow row in pendingProjectsDataSet.Tables[0].Rows)
                 {
                     int ProjectId = Convert.ToInt32(row["ProjectId"]);
-                    DAS_DD_ProjectPendingAtMyEnd projectDetails = new DAS_DD_ProjectPendingAtMyEnd
-                    {
-                        ProjectId = Convert.ToInt32(row["ProjectId"]),
-                        TerritoryId = row.SafeGetValue<string>("TerritoryId"),
-                        TerritoryName = row.SafeGetValue<string>("TerritoryName"),
-                        SPO_Name = row.SafeGetValue<string>("SPO_Name"),
-                        CustomerDetail = new CustomerDetail
+                    if (!projectDetailsList.Any(i => i.ProjectId == ProjectId)) { 
+                        DAS_DD_ProjectPendingAtMyEnd projectDetails = new DAS_DD_ProjectPendingAtMyEnd
                         {
-                            CustomerCode = row.SafeGetValue<string>("CustomerCode"),
-                            CustomerName = row.SafeGetValue<string>("CustomerName"),
-                            CustomerId = row.SafeGetValue<string>("CustomerId"),
-                            Address1 = row.SafeGetValue<string>("Address"),
-                            City = row.SafeGetValue<string>("City"),
-                            Speciality = row.SafeGetValue<string>("SpecialiityName"),
-                        },
-                        LastClosingMonth = row.SafeGetValue<DateTime>("LastClosingMonth"),
-                        RequestCreatedOn = row.SafeGetValue<DateTime>("RequestCreatedOn"),
-                        TrackingRequest = row.SafeGetValue<string>("TrackingRequest"),
-                        ProjectDuration = row.SafeGetValue<int>("ProjectDuration"),
-                        MedicalStores = new List<ProjectMedicalStore>(),
-                        Products = new List<ProjProductPendingMyEnd>(),
-                        SumOfProducts = new SumOfProductsPendingAtMyEnd(),
-                        Teams = new List<ProjectTeam>()
-                    };
-
-                    //Medical Stores Get
-                    foreach (var Medicalitem in pendingProjectsDataSet.Tables[1].Select($"ProjectId = {ProjectId}"))
-                    {
-                        string CityId = Medicalitem.SafeGetValue<string>("CityId");
-                        string Brick = Medicalitem.SafeGetValue<string>("Brick");
-                        string MedicalStoreId = Medicalitem.SafeGetValue<string>("MedicalStoreId");
-                        decimal SalesShare = Medicalitem.SafeGetValue<decimal>("SalesShare");
-
-                        projectDetails.MedicalStores.Add(new ProjectMedicalStore()
-                        {
-                            CityId = CityId,
-                            Brick = Brick,
-                            MedicalStoreId = MedicalStoreId,
-                            SalesShare = SalesShare
-                        });
-
-                    }
-                    int productrowcount = 0;
-                    // Product List Get 
-                    foreach (var Productitem in pendingProjectsDataSet.Tables[2].Select($"ProjectId = {ProjectId}"))
-                    {
-                        string ProductId = Productitem.SafeGetValue<string>("ProductId");
-                        string Product = Productitem.SafeGetValue<string>("Product");
-                        decimal SalesLastSixMonthsValue = Productitem.SafeGetValue<decimal>("SalesLastSixMonthsValue");
-                        int ExpectedSalesUnits = Productitem.SafeGetValue<int>("ExpectedSalesUnits");
-                        decimal ExpectedSalesValue = decimal.Round(Productitem.SafeGetValue<decimal>("ExpectedSalesValue") , 0);
-                        projectDetails.Products.Add(new ProjProductPendingMyEnd()
-                        {
-                            ProjectId = ProjectId,
-                            Product = Product,
-                            ProductId = ProductId,
-                            ExpectedSalesUnits = ExpectedSalesUnits,
-                            ExpectedSalesValue = ExpectedSalesValue,
-                            SalesLastSixMonthsValue = SalesLastSixMonthsValue,
-                            ProductUnitList = new List<CompetitorListForEdit>()
-                        });
-                        if (!string.IsNullOrEmpty(ProductId))
-                        {
-                            // CompetitorProduct Get Project And Product Bassed
-                            string filterExpression = $"ProductId = {ProductId} AND projectId = {ProjectId}";
-                            DataView view = new DataView(pendingProjectsDataSet.Tables[3]);
-                            view.RowFilter = filterExpression;
-                            if (view.Count > 0)
+                            ProjectId = Convert.ToInt32(row["ProjectId"]),
+                            TerritoryId = row.SafeGetValue<string>("TerritoryId"),
+                            TerritoryName = row.SafeGetValue<string>("TerritoryName"),
+                            SPO_Name = row.SafeGetValue<string>("SPO_Name"),
+                            CustomerDetail = new CustomerDetail
                             {
-                                foreach (DataRowView  rowView in view)
+                                CustomerCode = row.SafeGetValue<string>("CustomerCode"),
+                                CustomerName = row.SafeGetValue<string>("CustomerName"),
+                                CustomerId = row.SafeGetValue<string>("CustomerId"),
+                                Address1 = row.SafeGetValue<string>("Address"),
+                                City = row.SafeGetValue<string>("City"),
+                                Speciality = row.SafeGetValue<string>("SpecialiityName"),
+                            },
+                            LastClosingMonth = row.SafeGetValue<DateTime>("LastClosingMonth"),
+                            RequestCreatedOn = row.SafeGetValue<DateTime>("RequestCreatedOn"),
+                            TrackingRequest = row.SafeGetValue<string>("TrackingRequest"),
+                            ProjectDuration = row.SafeGetValue<int>("ProjectDuration"),
+                            ProjectStatus = row.SafeGetValue<int>("ProjectStatusId"),
+                            MedicalStores = new List<ProjectMedicalStore>(),
+                            Products = new List<ProjProductPendingMyEnd>(),
+                            SumOfProducts = new SumOfProductsPendingAtMyEnd(),
+                            Teams = new List<ProjectTeam>(),
+
+                        };
+
+                        //Medical Stores Get
+                        foreach (var Medicalitem in pendingProjectsDataSet.Tables[1].Select($"ProjectId = {ProjectId}"))
+                        {
+                            string CityId = Medicalitem.SafeGetValue<string>("CityId");
+                            string Brick = Medicalitem.SafeGetValue<string>("Brick");
+                            string MedicalStoreId = Medicalitem.SafeGetValue<string>("MedicalStoreId");
+                            decimal SalesShare = Medicalitem.SafeGetValue<decimal>("SalesShare");
+
+                            projectDetails.MedicalStores.Add(new ProjectMedicalStore()
+                            {
+                                CityId = CityId,
+                                Brick = Brick,
+                                MedicalStoreId = MedicalStoreId,
+                                SalesShare = SalesShare
+                            });
+
+                        }
+                        int productrowcount = 0;
+                        // Product List Get 
+                        foreach (var Productitem in pendingProjectsDataSet.Tables[2].Select($"ProjectId = {ProjectId}"))
+                        {
+                            string ProductId = Productitem.SafeGetValue<string>("ProductId");
+                            string Product = Productitem.SafeGetValue<string>("Product");
+                            decimal SalesLastSixMonthsValue = Productitem.SafeGetValue<decimal>("SalesLastSixMonthsValue");
+                            int ExpectedSalesUnits = Productitem.SafeGetValue<int>("ExpectedSalesUnits");
+                            decimal ExpectedSalesValue = decimal.Round(Productitem.SafeGetValue<decimal>("ExpectedSalesValue") , 0);
+                            projectDetails.Products.Add(new ProjProductPendingMyEnd()
+                            {
+                                ProjectId = ProjectId,
+                                Product = Product,
+                                ProductId = ProductId,
+                                ExpectedSalesUnits = ExpectedSalesUnits,
+                                ExpectedSalesValue = ExpectedSalesValue,
+                                SalesLastSixMonthsValue = SalesLastSixMonthsValue,
+                                ProductUnitList = new List<CompetitorListForEdit>()
+                            });
+                            if (!string.IsNullOrEmpty(ProductId))
+                            {
+                                // CompetitorProduct Get Project And Product Bassed
+                                string filterExpression = $"ProductId = {ProductId} AND projectId = {ProjectId}";
+                                DataView view = new DataView(pendingProjectsDataSet.Tables[3]);
+                                view.RowFilter = filterExpression;
+                                if (view.Count > 0)
                                 {
-                                    DataRow CompetitorProductitem = rowView.Row;
-                                    string Name = CompetitorProductitem.SafeGetValue<string>("Name");
-                                    int Units = CompetitorProductitem.SafeGetValue<int>("Units");
-                                    projectDetails.Products[productrowcount].ProductUnitList.Add(new CompetitorListForEdit()
+                                    foreach (DataRowView  rowView in view)
                                     {
-                                        Name = Name,
-                                        Units = Units
-                                    });
+                                        DataRow CompetitorProductitem = rowView.Row;
+                                        string Name = CompetitorProductitem.SafeGetValue<string>("Name");
+                                        int Units = CompetitorProductitem.SafeGetValue<int>("Units");
+                                        projectDetails.Products[productrowcount].ProductUnitList.Add(new CompetitorListForEdit()
+                                        {
+                                            Name = Name,
+                                            Units = Units
+                                        });
+                                    }
                                 }
                             }
+                            productrowcount++;
+
                         }
-                        productrowcount++;
-
-                    }
-                    //Teams Get
-                    foreach (var Teamsitem in pendingProjectsDataSet.Tables[4].Select($"ProjectId = {ProjectId}"))
-                    {
-                        string TeamId = Teamsitem.SafeGetValue<string>("TeamId");
-                        string FellowApproverId = Teamsitem.SafeGetValue<string>("FellowApproverId");
-                        string TeamName = Teamsitem.SafeGetValue<string>("TeamName");
-
-                        projectDetails.Teams.Add(new ProjectTeam()
+                        //Teams Get
+                        foreach (var Teamsitem in pendingProjectsDataSet.Tables[4].Select($"ProjectId = {ProjectId}"))
                         {
-                            TeamId = TeamId,
-                            TeamName = TeamName,
-                            FellowApproverId = FellowApproverId
-                        });
+                            string TeamId = Teamsitem.SafeGetValue<string>("TeamId");
+                            string FellowApproverId = Teamsitem.SafeGetValue<string>("FellowApproverId");
+                            string TeamName = Teamsitem.SafeGetValue<string>("TeamName");
 
+                            projectDetails.Teams.Add(new ProjectTeam()
+                            {
+                                TeamId = TeamId,
+                                TeamName = TeamName,
+                                FellowApproverId = FellowApproverId
+                            });
+
+                        }
+                        projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
+
+                        //Comment Code By Areeb Shahid 01-AUG-2024 For Backup Shoaib Code
+
+                        //string productId = row["ProductId"] as string;
+                        //ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
+
+                        //if (product == null)
+                        //{
+                        //    product = new ProjectList
+                        //    {
+                        //        ProductId = row.SafeGetValue<string>("ProductId"),
+                        //        ProductName = row.SafeGetValue<string>("Product"),
+                        //        NextSixMnthRate = row.SafeGetValue<decimal>("Value"),
+                        //        NextMnthUnit = row.SafeGetValue<decimal?>("Pr_Units") ?? 0,
+                        //        CompetitorProducts = new List<CompititorList>(),
+                        //    };
+                        //    projectDetails.ProductLists.Add(product);
+                        //}
+
+                        //product.CompetitorProducts.Add(new CompititorList
+                        //{
+                        //    Name = row.SafeGetValue<string>("CP_NAME"),
+                        //    Units = row.SafeGetValue<decimal?>("CP_Units") ?? 0
+                        //});
+
+                        projectDetailsList.Add(projectDetails);
                     }
-                    projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
-
-                    //Comment Code By Areeb Shahid 01-AUG-2024 For Backup Shoaib Code
-
-                    //string productId = row["ProductId"] as string;
-                    //ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
-
-                    //if (product == null)
-                    //{
-                    //    product = new ProjectList
-                    //    {
-                    //        ProductId = row.SafeGetValue<string>("ProductId"),
-                    //        ProductName = row.SafeGetValue<string>("Product"),
-                    //        NextSixMnthRate = row.SafeGetValue<decimal>("Value"),
-                    //        NextMnthUnit = row.SafeGetValue<decimal?>("Pr_Units") ?? 0,
-                    //        CompetitorProducts = new List<CompititorList>(),
-                    //    };
-                    //    projectDetails.ProductLists.Add(product);
-                    //}
-
-                    //product.CompetitorProducts.Add(new CompititorList
-                    //{
-                    //    Name = row.SafeGetValue<string>("CP_NAME"),
-                    //    Units = row.SafeGetValue<decimal?>("CP_Units") ?? 0
-                    //});
-
-                    projectDetailsList.Add(projectDetails);
                 }
 
                 LogHelper.Info("pending projects bind successfully : ");
-
+                string ProductIds = string.Empty;
+                ProductIds = string.Join("," , projectDetailsList.SelectMany(project => project.Products)
+                    .Select(product => product.ProductId).Distinct()
+                    .Where(id => id != null)
+                    .ToArray());
                 //Update SumOfProducts for each project
                 foreach (var existingProject in projectDetailsList)
                 {
@@ -819,14 +827,18 @@ namespace CRM_V5_API.Models.Project
                     {
                         query = "DD_SP_GetPendingProjectsInMyTerritories";
                     }
-                    else if (roleUser == "dsm")
+                    else
                     {
                         query = "DD_SP_GetPendingProjectsInMyTerritories_For_DSM";
+
                     }
-                    else if (roleUser == "sm")
-                    {
-                        query = "DD_SP_GetPendingProjectsInMyTerritories_For_SM";
-                    }
+                    //else if (roleUser == "dsm")
+                    //{
+                    //}
+                    //else if (roleUser == "sm")
+                    //{
+                    //    query = "DD_SP_GetPendingProjectsInMyTerritories_For_SM";
+                    //}
                 }
                 else if (status == (int)enStatusList.Approved)
                 {
@@ -834,14 +846,17 @@ namespace CRM_V5_API.Models.Project
                     {
                         query = "DD_SP_GetApprovedProjects_For_SPO";
                     }
-                    else if (roleUser == "dsm")
+                    else
                     {
-                        query = "DD_SP_GetApprovedProjects_For_DSM";
+                       query = "DD_SP_GetApprovedProjects_For_DSM";
                     }
-                    else if (roleUser == "sm")
-                    {
-                        query = "DD_SP_GetApprovedProjects_For_SM";
-                    }
+                    //else if (roleUser == "dsm")
+                    //{
+                    //}
+                    //else if (roleUser == "sm")
+                    //{
+                    //    query = "DD_SP_GetApprovedProjects_For_SM";
+                    //}
                 }
                 else if (status == (int)enStatusList.Rejected)
                 {
@@ -849,14 +864,18 @@ namespace CRM_V5_API.Models.Project
                     {
                         query = "DD_SP_GetRejectProjects_For_SPO";
                     }
-                    else if (roleUser == "dsm")
+                    else
                     {
                         query = "DD_SP_GetRejectProjects_For_DSM";
                     }
-                    else if (roleUser == "sm")
-                    {
-                        query = "DD_SP_GetRejectProjects_For_SM";
-                    }
+                    //else if (roleUser == "dsm")
+                    //{
+                    //    query = "DD_SP_GetRejectProjects_For_DSM";
+                    //}
+                    //else if (roleUser == "sm")
+                    //{
+                    //    query = "DD_SP_GetRejectProjects_For_SM";
+                    //}
                 }
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
