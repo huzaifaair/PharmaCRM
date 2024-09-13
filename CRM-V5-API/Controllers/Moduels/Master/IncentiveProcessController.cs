@@ -449,6 +449,84 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
         }
+
+        [HttpPost("SaveApprovalAuthority")]
+        public IActionResult SaveApprovalAuthority([FromBody] SaveApprovalAuthorityModel SaveApprovalAuthorityModelList)
+        {
+            APIResponse response = new APIResponse();
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Message = "";
+
+            if (SaveApprovalAuthorityModelList == null)
+            {
+                return BadRequest("No data received.");
+            }
+
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            // Create a DataTable
+            DataTable dataTable = new DataTable();
+
+            // Add columns to DataTable
+            dataTable.Columns.Add("Compcode", typeof(string));
+            dataTable.Columns.Add("selectedTeamListRole", typeof(string));
+            dataTable.Columns.Add("Cc", typeof(string));
+            dataTable.Columns.Add("BCc", typeof(string));
+            dataTable.Columns.Add("ID", typeof(int));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserEmpID", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+
+
+            SaveApprovalAuthorityModel EmailApprovalAuthority = SaveApprovalAuthorityModelList; // Assuming SaveApprovalAuthorityModelList is now a single object
+
+            DataRow row = dataTable.NewRow();
+
+            row["Compcode"] = Compcode;
+            row["ID"] = EmailApprovalAuthority.ID;
+            row["selectedTeamListRole"] = EmailApprovalAuthority.selectedTeamListRole;
+            row["Cc"] = EmailApprovalAuthority.Cc;
+            row["BCc"] = EmailApprovalAuthority.BCc;
+
+
+            row["EntUser"] = EntUser;
+            row["EntTerm"] = EntTerm;
+            row["EntUserEmpID"] = EntUserEmpID;
+            row["EntTermIP"] = EntTermIP;
+            row["EntUserCode"] = EntUserCode;
+            row["EntUserEmpName"] = EntUserEmpName;
+
+            dataTable.Rows.Add(row);
+
+            if (IncentiveProcessManagement.SaveApprovalEmailPolicyData(dataTable, _configuration.GetConnectionString("ConnectionString").ToString(), out Message))
+            {
+                response.IsValid = true;
+                response.Message = Message;
+                return Ok(response);
+            }
+            else
+            {
+                response.IsValid = false;
+                return Ok("Failed");
+            }
+
+        }
+
+
         [HttpPost("TransactionNoLookupSearch")]
         public async Task<ActionResult<List<object>>> TransactionNoLookupSearch([FromBody] object value, string FiscalYearCode)
         {

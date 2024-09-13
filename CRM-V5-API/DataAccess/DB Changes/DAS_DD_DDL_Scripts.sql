@@ -405,6 +405,20 @@ END
 GO
 
 
+--added  by : Muhammad Areeb on 06 Sept 2024
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DDSecurityLogs')
+BEGIN
+	CREATE TABLE DAS_DDSecurityLogs(
+		Id int PRIMARY KEY IDENTITY(1,1),
+		LoginDateTime datetime Not null,
+		LogoutdateTime datetime Null,
+		IsLogin varchar(50) Not Null,
+		LoginUserId varchar(50) Not Null,
+		AppId varchar(50) Not Null
+	)
+END
+
+
 
 
 

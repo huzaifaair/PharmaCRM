@@ -287,109 +287,118 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, string projectStatus , string UserRole)
+        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole)
         {
-            List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
-            VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
+                List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
+                VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
 
-                string _query = string.Empty;
-                if (status == enDASStatus.Pending)
-                {
-                    _query = "DD_SP_GetPendingDAS";
-                }
-                else if (status == enDASStatus.Rejected)
-                {
-                    _query = "DD_SP_GetRejectedDAS";
-                }
-                else if (status == enDASStatus.Approved)
-                {
-                    _query = "DD_SP_GetApprovedDAS";
-                }
-
-                using (SqlCommand cmd = new SqlCommand(_query, con))
-                {
+                    string _query = string.Empty;
                     if (status == enDASStatus.Pending)
                     {
-                        cmd.Parameters.AddWithValue("@TeamId", teamId);
-                        cmd.Parameters.AddWithValue("@status", projectStatus);
+                        _query = "DD_SP_GetPendingDAS";
                     }
                     else if (status == enDASStatus.Rejected)
                     {
-                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                        _query = "DD_SP_GetRejectedDAS";
                     }
                     else if (status == enDASStatus.Approved)
                     {
-                        cmd.Parameters.AddWithValue("@ProjectStatusIds", projectStatus);
+                        _query = "DD_SP_GetApprovedDAS";
                     }
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+
+                    using (SqlCommand cmd = new SqlCommand(_query, con))
                     {
-                        while (reader.Read())
+                        if (status == enDASStatus.Pending)
                         {
-                            GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
-
-                            das.DasId = reader.TryGetValue<int>("DASId");
-                            das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
-                            das.TeamId = reader.TryGetValue<string>("Name");
-                            das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
-                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
-                            das.CustomerDetail = new CustomerDetail
-                            {
-
-                                CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                                CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                City = reader.TryGetValue<string>("CustomerCity"),
-                            };
-                            das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
-                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                            das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-
-                            das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
-                            das.PlannedExecutionDate = reader.TryGetValue<DateTime>("PlannedExecutionDate").ToString("yyyy-MMM");
-                            
-                            if(status == enDASStatus.Pending)
-                            {
-                                das.PendingCount = reader.TryGetValue<int>("PendingCount");
-                                das.ApprovedCount = reader.TryGetValue<int>("ApprovedCount");
-                            }
-                            das.NoOfMonths = reader.TryGetValue<int>("NoofMonths");
-                            das.BankName = reader.TryGetValue<string>("Bankname");
-                            das.IBAN = reader.TryGetValue<string>("IBAN");
-                            das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
-                            das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
-                            das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
-                            das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
-                            das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
-                            das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
-
-                            dasList.Add(das);
-
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@status", projectStatus);
                         }
-                        foreach (var item in dasList)
+                        else if (status == enDASStatus.Rejected)
                         {
-                            var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
-                            if (quotation.Count > 0)
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                        }
+                        else if (status == enDASStatus.Approved)
+                        {
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", projectStatus);
+                        }
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        con.Open();
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
                             {
-                                item.Quotations = quotation.Select(x => new Quotation
-                                {
-                                    Id = x.Id,
-                                    Vendorname = x.VenderName,
-                                    Amount = x.QuotationRPs,
-                                    File = x.Attacthments,
-                                    IsRecommended = x.IsRecommended,
-                                    FileUrl = x.fileUrl
+                                GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
 
-                                }).ToList();
+                                das.DasId = reader.TryGetValue<int>("DASId");
+                                das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
+                                das.TeamId = reader.TryGetValue<string>("Name");
+                                das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
+                                das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
+                                das.CustomerDetail = new CustomerDetail
+                                {
+
+                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                };
+                                das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
+                                das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+                                das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
+
+                                das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
+                                das.PlannedExecutionDate = reader.TryGetValue<DateTime>("PlannedExecutionDate").ToString("yyyy-MMM");
+
+                                if (status == enDASStatus.Pending)
+                                {
+                                    das.PendingCount = reader.TryGetValue<int>("PendingCount");
+                                    das.ApprovedCount = reader.TryGetValue<int>("ApprovedCount");
+                                }
+                                das.NoOfMonths = reader.TryGetValue<int>("NoofMonths");
+                                das.BankName = reader.TryGetValue<string>("Bankname");
+                                das.IBAN = reader.TryGetValue<string>("IBAN");
+                                das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
+                                das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
+                                das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
+                                das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
+                                das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
+                                das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
+
+                                dasList.Add(das);
+
+                            }
+                            foreach (var item in dasList)
+                            {
+                                var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
+                                if (quotation.Count > 0)
+                                {
+                                    item.Quotations = quotation.Select(x => new Quotation
+                                    {
+                                        Id = x.Id,
+                                        Vendorname = x.VenderName,
+                                        Amount = x.QuotationRPs,
+                                        File = x.Attacthments,
+                                        IsRecommended = x.IsRecommended,
+                                        FileUrl = x.fileUrl
+
+                                    }).ToList();
+                                }
                             }
                         }
                     }
                 }
+                return dasList;
             }
-            return dasList;
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+         
         }
 
         public List<GET_DAS_DD_DAS> GeDASInMyTerritories(int EmpId)

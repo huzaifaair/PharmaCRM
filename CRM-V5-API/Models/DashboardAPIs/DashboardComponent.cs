@@ -191,7 +191,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return $"{days} days";
         }
 
-        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids)
+        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids , int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = "DD_SP_GetCountByModule";
@@ -235,7 +235,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                         }
                         else if (type == (int)enCountStatusListing.RequestInTerritory)
                         {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@EmpID", EmpId);
                             cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                         }
                         else if (type == (int)enCountStatusListing.RequestApproved)

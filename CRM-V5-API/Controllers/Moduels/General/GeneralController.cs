@@ -310,6 +310,31 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
+        [HttpGet("GetApprovalAuthorites/{compCode}")]
+        public IActionResult GetApprovalAuthorites(string compCode)
+        {
+            DataTable teamsDb = GeneralComponent.GetApprovalAuthorites(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IDNameEmailPolicyModel> teamList = new List<IDNameEmailPolicyModel>();
+
+            foreach (DataRow row in teamsDb.Rows)
+            {
+                IDNameEmailPolicyModel objTeam = new IDNameEmailPolicyModel();
+                objTeam.id = Convert.ToString(row["Id"]);
+                objTeam.itemName = Convert.ToString(row["Name"]);
+                teamList.Add(objTeam);
+            }
+
+            if (teamList.Count > 0)
+            {
+                return Ok(teamList);
+            }
+            else
+            {
+                return NotFound(new { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+        }
+
+
 
         [HttpGet("GetArea/{compCode}/{Teams}/{Role}")]
         public IActionResult GetArea(string compCode, string Teams, string Role)

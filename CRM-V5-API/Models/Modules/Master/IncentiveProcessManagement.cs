@@ -140,18 +140,76 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
                             new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
 
-                            new SqlParameter("@ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]),
-                            new SqlParameter("@SuperviseDays", dataTable.Rows[0]["SuperviseDays"]),
+                            new SqlParameter("@Cc", dataTable.Rows[0]["Cc"]),
+                            new SqlParameter("@BCc", dataTable.Rows[0]["BCc"]),
 
-                            new SqlParameter("@ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]),
-                            new SqlParameter("@ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]),
-                            new SqlParameter("@ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]),
-                            new SqlParameter("@ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]),
+                            new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
+                            new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
+                            new SqlParameter("@EntTerm", dataTable.Rows[0]["EntTerm"]),
+                            new SqlParameter("@EntTermIP", dataTable.Rows[0]["EntTermIP"]),
+                            new SqlParameter("@EntUserCode", dataTable.Rows[0]["EntUserCode"]),
+                            new SqlParameter("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]),
 
-                            new SqlParameter("@ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]),
-                            new SqlParameter("@ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]),
-                            new SqlParameter("@ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]),
-                            new SqlParameter("@ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]),
+                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
+                         }
+                    );
+                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
+                    paramDepartment.Direction = ParameterDirection.Output;
+                    recordsAffected = objStoredProc.Execute();
+                    Message = paramDepartment.Value.ToString().Trim();
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                oTransaction.Rollback();
+                return false;
+            }
+
+
+        }
+
+
+
+
+
+        public static bool SaveApprovalEmailPolicyData(DataTable dataTable, string Connectionstring, out string Message)
+        {
+
+            Message = "";
+            int recordsAffected = 0;
+            SqlTransaction oTransaction = null;
+
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "SaveApprovalEmailPolicy";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+                            new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
+                            new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
+
+                            new SqlParameter("@Cc", dataTable.Rows[0]["Cc"]),
+                            new SqlParameter("@BCc", dataTable.Rows[0]["BCc"]),
+                            new SqlParameter("@selectedTeamListRole", dataTable.Rows[0]["selectedTeamListRole"]),
 
                             new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
                             new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
@@ -2321,6 +2379,19 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public string? LastSavedBy { get; set; }
         public string? LastSavedOn { get; set; }
+
+    }
+
+    public class SaveApprovalAuthorityModel
+    {
+        public string? Compcode { get; set; }
+        public int ID { get; set; }
+
+        public string? selectedTeamListRole { get; set; }
+        public string? Cc { get; set; }
+
+        public string? BCc { get; set; }
+
 
     }
     public class IncentiveProcessMonthTeamCountModel
