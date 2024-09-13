@@ -49,6 +49,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
 
+                    cmd.Parameters.AddWithValue("@EmpId" , empId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())

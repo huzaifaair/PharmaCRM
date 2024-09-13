@@ -39,7 +39,7 @@ BEGIN
 	)
 	SELECT 
 		das.DASId, 
-		das.TeamId,
+		tm.TeamId,
 		tm.Name as TeamName, 
 		das.TerritoryId, 
 		ter.TerritoryName, 
@@ -60,25 +60,31 @@ BEGIN
 			WHERE PM.ProjectId = p.ProjectId ) AS Brick 
 	FROM 
 		DAS_DD_DASProject das
-	LEFT JOIN SS_TEAM tm ON das.TeamId = tm.TeamId
-	LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
 	LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+	LEFT JOIN SS_TEAM tm ON ISNULL(das.TeamId , p.TeamId) = tm.TeamId
+	LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
 	WHERE 
 		das.ProjectStatusId = 3 
 		AND das.MonthlyInstallments > 1 		
-		AND (das.MonthlyInstallments > (SELECT COUNT(*) FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId) 
-			OR NOT EXISTS (SELECT DASId FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId))
+		AND (das.MonthlyInstallments > (SELECT COUNT(*) FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId  AND EmpId Is Null) 
+			OR NOT EXISTS (SELECT DASId FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId  AND EmpId Is Null))
 	ORDER BY das.DASId DESC;
 
 	WITH TopDelegateRecord AS (
-		Select top(1)* from DAS_DD_InsertProofOfReceipt
-		WHERE EmpId IS Not NULL
-		Order By Id desc
+		SELECT 
+        * ,
+        ROW_NUMBER() OVER (PARTITION BY Das_Id ORDER BY Id DESC) AS rn
+    FROM 
+        DAS_DD_InsertProofOfReceipt
+    WHERE 
+        EmpId IS NOT NULL
+		
 	)
+
 	-- Query the temporary table to verify the data
-	SELECT tempdas.* FROM #TempDASProject as tempdas
-	LEFT JOIN TopDelegateRecord as POR On tempdas.DASId = POR.DAS_ID AND POR.EmpId Is Not Null
-	Where POR.EmpId = @EmpId OR POR.EmpId IS NULL
+	SELECT tempdas.*   FROM #TempDASProject as tempdas
+	LEFT JOIN TopDelegateRecord as POR On tempdas.DASId = POR.DAS_ID
+	Where (POR.EmpId = @EmpId OR POR.EmpId IS NULL) AND (Por.rn = 1 OR POR.rn Is Null)
 
 	-- Drop the temporary table when done
 	 DROP TABLE #TempDASProject;

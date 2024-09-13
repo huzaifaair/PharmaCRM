@@ -5,12 +5,12 @@ BEGIN
 END
 GO
 
-
-CREATE PROCEDURE DD_SP_GetCountByModule
+CREATE PROCEDURE [dbo].[DD_SP_GetCountByModule]
 @Module INT,
 @Type INT,
 @Status INT = 0,
 @TeamId INT = 0,
+@EmpID INT = 0,
 @ProjectStatusIds VARCHAR(50) = ''
 AS
 BEGIN
@@ -85,7 +85,7 @@ BEGIN
                 INNER JOIN tblTerritoryMasterNew t ON pro.TerritoryId = t.TerritoryId
                 INNER JOIN SS_Team tm ON pro.TeamId = tm.TeamId
                 WHERE das.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-                AND pro.TeamId = @TeamId;
+                AND das.CreatedBy = @EmpID;
             END
             -- Approved DAS
             ELSE IF (@Type = 3)
@@ -107,7 +107,7 @@ BEGIN
                 LEFT JOIN DAS_DD_Project pro ON d.ProjectId = pro.ProjectId
                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                WHERE  d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
+                WHERE   d.ProjectStatusId IN (8, 9, 10, 11, 12, 13)
             END
         END
         ELSE IF (@Module = 3)
@@ -274,3 +274,5 @@ BEGIN
     END CATCH
 END
 GO
+
+
