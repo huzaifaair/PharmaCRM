@@ -112,6 +112,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("AchPer", typeof(decimal));
             dataTable.Columns.Add("RevisedTargetMonthQty", typeof(decimal));
             dataTable.Columns.Add("RevisedAchPer", typeof(decimal));
+            
+            
+            
+            
+            dataTable.Columns.Add("InitialIncentiveAmount", typeof(decimal));
+            dataTable.Columns.Add("IncentiveAmount", typeof(decimal));
+
+
+            
             dataTable.Columns.Add("MasterID", typeof(int));
             dataTable.Columns.Add("ParentID", typeof(int));
             dataTable.Columns.Add("CurrentWorkFlowCode", typeof(string));
@@ -145,6 +154,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["MonthQty"] = Flist.MonthQty;
                 row["AchPer"] = Flist.AchPer;
                 row["RevisedTargetMonthQty"] = Flist.RevisedTargetMonthQty;
+                row["InitialIncentiveAmount"] = Flist.InitialIncentiveAmount;
+                row["IncentiveAmount"] = Flist.IncentiveAmount;
+
                 row["RevisedAchPer"] = Flist.RevisedAchPer;
                 row["CurrentWorkFlowCode"] = Flist.CurrentWorkFlowCode;
                 row["PreviousWorkFlowCode"] = Flist.PreviousWorkFlowCode;
@@ -195,6 +207,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalProduct.RevisedAchPer = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["RevisedAchPer"]);
                     ObjIncentiveApprovalProduct.PreviousTargetMonthQty = Convert.ToDecimal(IncentiveApprovalProduct.Rows[i]["PreviousTargetMonthQty"]);
                     ObjIncentiveApprovalProduct.ParentID = Convert.ToInt32(IncentiveApprovalProduct.Rows[i]["ParentID"]);
+
+                    
                     ObjIncentiveApprovalProduct.MasterID = Convert.ToInt32(IncentiveApprovalProduct.Rows[i]["MasterID"]);
                     ObjIncentiveApprovalProduct.CurrentWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["CurrentWorkFlowCode"]);
                     ObjIncentiveApprovalProduct.PreviousWorkFlowCode = Convert.ToString(IncentiveApprovalProduct.Rows[i]["PreviousWorkFlowCode"]);
@@ -357,11 +371,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
             
             dataTable.Columns.Add("LoginEmpID", typeof(int));
             dataTable.Columns.Add("LoginUserRole", typeof(string));
-            //dataTable.Columns.Add("EntTerm", typeof(string));
-            //dataTable.Columns.Add("EntTermIP", typeof(string));
-            //dataTable.Columns.Add("EntUserCode", typeof(string));
-
-            //dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            dataTable.Columns.Add("EntTerm", typeof(string));
+            dataTable.Columns.Add("EntTermIP", typeof(string));
+            dataTable.Columns.Add("EntUser", typeof(string));
+            dataTable.Columns.Add("EntUserCode", typeof(string));
+            dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            
             //dataTable.Columns.Add("ApprovalLevel", typeof(int));
 
 
@@ -406,16 +421,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["Disabled"] = Flist.Disabled;
                 row["LoginEmpID"] = EntUserEmpID;
                 row["LoginUserRole"] = UserRole;
+                row["EntTerm"] = EntTerm;
+                row["EntTermIP"] = EntTermIP;
+                row["EntUser"] = EntUser;
+                row["EntUserCode"] = EntUserCode;
+                row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
 
-
-                //row["EntUser"] = EntUser;
-                //row["EntTerm"] = EntTerm;
-                //row["EntUserEmpID"] = EntUserEmpID;
-                //row["EntTermIP"] = EntTermIP;
-                //row["EntUserCode"] = EntUserCode;
-                //row["UserRole"] = UserRole;
-                //row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
-                //row["Approvallevel"] = Convert.ToInt16(Flist.ApprovalLevel);
                 dataTable.Rows.Add(row);
 
             }
@@ -423,7 +434,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             {
                 response.IsValid = true;
-                response.Message = "SuccessFul";
+                response.Message = "Successful";
                 return Ok(response);
             }
             else
@@ -437,7 +448,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         [HttpGet("GetIncentiveApprovalProductGridData/{compCode}/{TeamID}/{FiscalYearCode}/{IncentiveMonthValue}/{MasterID}/{LoginEmpID}/{LoginUserRole}/{TerritoryID}/{ParentID}/{Status}/{CurrentWorkFlowCode}/{PreviousWorkFlowCode}")]
 
-        public IActionResult GetIncentiveApprovalParentGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, int MasterID, int LoginEmpID, string LoginUserRole,string TerritoryID,int ParentID, string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode)
+        public IActionResult GetIncentiveApprovalProductGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, int MasterID, int LoginEmpID, string LoginUserRole,string TerritoryID,int ParentID, string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode)
         {
             DataSet IncentiveDataSet = IncentiveApprovalManagement.GetIncentiveApprovalProductGridData(compCode, TeamID, FiscalYearCode, IncentiveMonthValue, MasterID, LoginEmpID, LoginUserRole, TerritoryID,Status, ParentID, CurrentWorkFlowCode, PreviousWorkFlowCode, _configuration.GetConnectionString("ConnectionString").ToString());
             List<IncentiveApprovalProductModel> IncentiveApprovalProductList = new List<IncentiveApprovalProductModel>();
