@@ -264,7 +264,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     comment.ImageUrl = comment.Attachment;
                                     if (!string.IsNullOrEmpty(comment.ImageUrl))
                                     {
-                                        if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        if (comment.ImageUrl.Contains("wwwroot"))   
+                                        {
+                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                        }
+                                        else if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
                                         {
                                             comment.ImageUrl = comment.ImageUrl.Substring(2);
                                         }
