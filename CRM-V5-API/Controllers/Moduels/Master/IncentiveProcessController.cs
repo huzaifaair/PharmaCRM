@@ -1090,6 +1090,53 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
+
+
+        [HttpGet("GetEmailPolicyData/{compCode}/{selectedTeamListRole}")]
+
+        public IActionResult GetEmailPolicyData(string compCode, string selectedTeamListRole)
+        {
+            // Log the incoming values for debugging
+            Console.WriteLine("compCode: " + compCode);
+            Console.WriteLine("selectedTeamListRole: " + selectedTeamListRole);
+
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+
+            // Call the data retrieval function
+            DataTable EmailPolicyData = IncentiveProcessManagement.GetEmailPolicyData(compCode, selectedTeamListRole, EntUser, connectionString);
+
+            if (EmailPolicyData.Rows.Count > 0)
+            {
+                // Map the data
+                List<SaveApprovalAuthorityModel> ObjEmailPolicyList = new List<SaveApprovalAuthorityModel>();
+                for (int i = 0; i < EmailPolicyData.Rows.Count; i++)
+                {
+                    SaveApprovalAuthorityModel ObjEmailPolicy = new SaveApprovalAuthorityModel();
+                    ObjEmailPolicy.Cc = Convert.ToString(EmailPolicyData.Rows[i]["Cc"]);
+                    ObjEmailPolicy.BCc = Convert.ToString(EmailPolicyData.Rows[i]["BCc"]);
+                    ObjEmailPolicy.selectedTeamListRole = Convert.ToString(EmailPolicyData.Rows[i]["selectedTeamListRole"]);
+                    ObjEmailPolicy.ID = Convert.ToInt32(EmailPolicyData.Rows[i]["ID"]);
+                    ObjEmailPolicyList.Add(ObjEmailPolicy);
+                }
+                return Ok(ObjEmailPolicyList);
+            }
+            else
+            {
+                Console.WriteLine("No data found in the database for the given compCode and selectedTeamListRole.");
+                return Ok(new List<SaveApprovalAuthorityModel>());  // Return an empty list
+            }
+        }
+
+
+
     }
 
 
