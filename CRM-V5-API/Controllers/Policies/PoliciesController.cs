@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Security;
@@ -372,5 +373,32 @@ public class PoliciesController : ControllerBase
     }
     #endregion
 
+    [HttpGet("GetEmployeeData")]
+    public IActionResult GetEmployeeData()
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var employeeData = new PoliciesComponent(_configuration).GetEmployeeData();
+                if (employeeData != null)
+                {
+                    return Ok(employeeData);
+                }
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                }
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CLIENTIP_FETCH_DETAIL_FAILED);
+            }
 
+        }
+        catch (Exception)
+        {
+            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
 }

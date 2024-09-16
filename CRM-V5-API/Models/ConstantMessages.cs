@@ -16,6 +16,7 @@
         public static readonly string RESTRICTED_MSG = "Unauthorized Access. Please contact Admin Department";
         public static readonly string DELEGATERESTRICTED_MSG = "You have no Rights for Delegate this Role";
         public static readonly string NOTIFICATION_MSG = "Unable to send Notifiations.";
+        public static readonly string AlreadyExists = "Record Already Exists";
 
 
         public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";

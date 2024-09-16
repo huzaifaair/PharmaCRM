@@ -73,9 +73,9 @@ namespace CRM_V5_API.NotificationService
             var messaging = FirebaseMessaging.DefaultInstance;
             var data = JsonConvert.SerializeObject(notificationServiceRequest.RedirectionalDetails) ?? "";
 
-            var message = new MulticastMessage
+            var message = new Message
             {
-                Tokens = notificationServiceRequest.FcmDeviceToken,
+                Token = notificationServiceRequest.FcmDeviceToken,
                 Notification = new Notification
                 {
                     Title = notificationServiceRequest.Title,
@@ -85,15 +85,7 @@ namespace CRM_V5_API.NotificationService
             };
             try
             {
-                var response = await messaging.SendMulticastAsync(message);
-                if (response.FailureCount > 0)
-                {
-                    var errors = response.Responses
-                        .Where(r => !r.IsSuccess)
-                        .Select(r => r.Exception.ToString());
-                    Console.WriteLine($"Error sending push notification: {string.Join(", ", errors)}");
-                    throw new Exception($"Failed to send notifications to {response.FailureCount} tokens.");
-                }
+                var response = await messaging.SendAsync(message);
                 return "Success";
             }
             catch (Exception ex)
@@ -119,7 +111,7 @@ namespace CRM_V5_API.NotificationService
         }
 
 
-        public async Task<NotificationServiceRequest> SendNotificationToMultiple(List<string> FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
+        public async Task<NotificationServiceRequest> SendNotificationToMultiple(string FcmDeviceToken, enNotificationLabel templateKey, object? messageDetails, object? redirectionalDetails)
         {
             var template = GetTemplateByTemplateKey(templateKey);
 
@@ -157,7 +149,8 @@ namespace CRM_V5_API.NotificationService
 
                 if (reader.Read())
                 {
-                    policy.TemplateKey = reader.TryGetValue<enNotificationLabel>("NotificationLabel");
+                    var NotificationLabel = reader.TryGetValue<int>("NotificationLabel");
+                    policy.TemplateKey = (enNotificationLabel)NotificationLabel;
                     policy.Subject = reader.TryGetValue<string>("NotificationSubject");
                     policy.Message = reader.TryGetValue<string>("NotificationContent");
                 }
@@ -309,7 +302,7 @@ namespace CRM_V5_API.NotificationService
 
     public class NotificationServiceRequest
     {
-        public List<string> FcmDeviceToken { get; set; }
+        public string FcmDeviceToken { get; set; }
         public string Title { get; set; }
         public string Body { get; set; }
         public object RedirectionalDetails { get; set; }

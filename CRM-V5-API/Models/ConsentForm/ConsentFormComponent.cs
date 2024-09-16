@@ -49,6 +49,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
 
+                    cmd.Parameters.AddWithValue("@EmpId" , empId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -135,7 +136,13 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
+                    var reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
+                        request.Message = reader.TryGetValue<string>("Message");
+                    }
                 }
                 else if (type == (int)enConsentForm.RefusualComments)
                 {
@@ -149,13 +156,20 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
+                    var reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
+                        request.Message = reader.TryGetValue<string>("Message");
+                    }
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
                 {
                     if (request.delegateTaks.Count > 0)
                     {
                         SaveDelegateTask(request.delegateTaks, request.DasId, status);
+                        request.IsAlreadyExists = false;
                     }
                 }
             }
@@ -590,6 +604,8 @@ namespace CRM_V5_API.Models.ConsentForm
         public List<ConsentDelegateTask> delegateTaks { get; set; }
         public bool IsTitleOfAccount { get; set; }
         public string TitleOfAccount { get; set; }
+        public bool? IsAlreadyExists { get; set; }
+        public string? Message { get; set; }
     }
 
     public class ConsentDelegateTask

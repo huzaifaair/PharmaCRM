@@ -73,7 +73,10 @@ public class DASController : ControllerBase
 
         try
         {
-            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+            foreach (var token in fcmTokens)
+            {
+                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+            }
         }
         catch (Exception ex)
         {
@@ -171,7 +174,10 @@ public class DASController : ControllerBase
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
         try
         {
-            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+            foreach (var token in fcmTokens)
+            {
+                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+            }
         }
         catch (Exception ex)
         {

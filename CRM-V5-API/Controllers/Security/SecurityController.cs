@@ -1120,6 +1120,7 @@ namespace CRM_V5_API.Controllers.Security
 
             // Convert username to lowercase to handle case-insensitivity
             string usernameLower = user.Username.ToLower();
+            var empDetails = connectivity.GetRole();
 
             LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
             var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
@@ -1133,7 +1134,8 @@ namespace CRM_V5_API.Controllers.Security
                 if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
                 {
                     LogHelper.Info("In If condition when userData_ is not null");
-                    userData_.Designation = connectivity.GetRole(userData_.Designation);
+                    var employee = empDetails.FirstOrDefault(x => x.EmployeeId == userData_.EmployeeId.ToString());
+                    userData_.Designation = employee != null ? employee.EmployeeRole : null; 
                     LogHelper.Info("Designation : " + userData_.Designation);
                     var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId);
                     LogHelper.Info("JWT Token :  " + token);
