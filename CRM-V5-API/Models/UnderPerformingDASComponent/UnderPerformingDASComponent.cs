@@ -11,7 +11,7 @@ using System.Net.Mail;
 using System.Text.Json;
 using System.Xml.Linq;
 
-namespace CRM_V5_API.Models.UnderPerformingDASComponent
+namespace CRM_V5_API.Models.UnderPerformingDAS
 {
     public class UnderPerformingDASComponent
     {

@@ -23,15 +23,17 @@ BEGIN
 			LEFT JOIN DAS_DD_TransactionLogTAB Apptrans ON das.DASId = Apptrans.Code AND (Apptrans.FormId = 6 OR Apptrans.FormId = 1) AND Apptrans.Status = 3
 			LEFT JOIN DAS_DD_TransactionLogTAB reftrans ON cf.Id = reftrans.Code AND reftrans.FormId = 3 
 			LEFT JOIN vEmployeeAll em ON Apptrans.EmpId = em.EmpId
+			WHERE   Apptrans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = Apptrans.Code AND (FormId = 6 OR FormId = 1))
 		
-			ORDER BY das.DASId DESC
+			ORDER BY cf.Id desc
 
 	END
 	ELSE
 	BEGIN
 
 		SELECT das.DASId, das.SPO_Name, das.CustomerName,das.CustomerCity,das.TerritoryId,ISNULL(das.TeamId , proj.TeamId) AS TeamId ,t.Name as TeamName,tr.TerritoryName, das.Honorarium ,cf.UploadConsent
-		,Apptrans.DataEntryDateTime , em.Name, cf.IsRefused ,cf.UploadedOn AS UploadedDate
+		,Apptrans.DataEntryDateTime , em.Name
+		, cf.IsRefused ,cf.UploadedOn AS UploadedDate
 
 		FROM DAS_DD_DASProject das
 		INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.IsRefused = 0)
@@ -41,8 +43,8 @@ BEGIN
 		LEFT JOIN DAS_DD_TransactionLogTAB Apptrans ON das.DASId = Apptrans.Code AND(Apptrans.FormId = 6 OR Apptrans.FormId = 1) AND Apptrans.Status = 3
 		LEFT JOIN DAS_DD_TransactionLogTAB reftrans ON cf.Id = reftrans.Code AND reftrans.FormId = 3 
 		LEFT JOIN vEmployeeAll em ON Apptrans.EmpId = em.EmpId
-
-		ORDER BY das.DASId DESC
+		WHERE   Apptrans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = Apptrans.Code AND (FormId = 6 OR FormId = 1))
+		ORDER BY cf.Id desc
 
 	END
 END
