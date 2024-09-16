@@ -1,13 +1,11 @@
 ﻿using CRM_V5_API.Helper;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Drawing;
 using System.Reflection;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
+using CRM_V5_API.Models.UnderPerformingDAS;
 
 namespace CRM_V5_API.Models.DashboardAPIs
 {
@@ -27,7 +25,6 @@ namespace CRM_V5_API.Models.DashboardAPIs
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DashboardAPIResult result = new DashboardAPIResult();
-
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string countQuery = "DD_SP_DashboardAPIs";
@@ -53,7 +50,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             }
                             else if (dashboardType == "PendingUnderperforming")
                             {
-                                result.PendingUnderperforming = count;
+                                result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
                             }
                             else if (dashboardType == "PendingPOR")
                             {

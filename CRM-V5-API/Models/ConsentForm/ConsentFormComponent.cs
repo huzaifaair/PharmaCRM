@@ -4,7 +4,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Configuration.UserSecrets;
@@ -553,7 +553,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             try
             {
-                var roleData = JsonSerializer.Deserialize<UnderPerformingDASComponent.RoleData>(roleJson);
+                var roleData = JsonSerializer.Deserialize<UnderPerformingDAS.RoleData>(roleJson);
                 return roleData.Role == role;
             }
             catch (JsonException)
