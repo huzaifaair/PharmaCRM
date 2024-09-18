@@ -140,8 +140,18 @@ namespace CRM_V5_API.Models.Modules.Master
                             new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
                             new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
 
-                            new SqlParameter("@Cc", dataTable.Rows[0]["Cc"]),
-                            new SqlParameter("@BCc", dataTable.Rows[0]["BCc"]),
+                            new SqlParameter("@ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]),
+                            new SqlParameter("@SuperviseDays", dataTable.Rows[0]["SuperviseDays"]),
+
+                            new SqlParameter("@ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]),
+                            new SqlParameter("@ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]),
+                            new SqlParameter("@ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]),
+                            new SqlParameter("@ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]),
+
+                            new SqlParameter("@ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]),
+                            new SqlParameter("@ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]),
+                            new SqlParameter("@ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]),
+                            new SqlParameter("@ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]),
 
                             new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
                             new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
@@ -178,10 +188,6 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
         }
-
-
-
-
 
         public static bool SaveApprovalEmailPolicyData(DataTable dataTable, string Connectionstring, out string Message)
         {
