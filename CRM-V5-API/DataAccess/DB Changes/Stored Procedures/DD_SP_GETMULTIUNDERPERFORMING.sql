@@ -99,7 +99,6 @@ BEGIN
 	)
 
 	SELECT * INTO #ProjectCTE FROM ProjectCTE;
-
 	INSERT INTO #DASTargetSalesProduct
 	Select ProjectId ,ISNULL(SUM(Value),0) From DAS_DD_ProjProduct
 	GROUP By ProjectId
@@ -121,7 +120,6 @@ BEGIN
 	LEFT JOIN #ProjectCTE as pr on Acheived.ProjectId = pr.ProjectId
 	Where pr.RowCounts = 1
 
-	select FromDate, ToDate, * from #ProjectCTE
 
 	SELECT p.*, ISNULL(sales.SalesAchieved, 0.00) AS SalesAchieved , duration.DurationPercentage , duration.SalesTargetPercentage
 	FROM #ProjectCTE p

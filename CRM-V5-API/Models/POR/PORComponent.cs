@@ -3,7 +3,7 @@ using CRM_V5_API.Helper;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;

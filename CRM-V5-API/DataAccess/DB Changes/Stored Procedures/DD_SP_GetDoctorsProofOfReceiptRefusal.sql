@@ -38,7 +38,7 @@ ProjectDetails AS (
         (SELECT Name FROM vEmployeeAll WHERE EmpId = C.AcknowledgedBy) AS AcknowledgedBy, 
         C.AcknowledgedOn,
         CASE 
-            WHEN P.NoOfMonths > 1 THEN CAST(1 AS BIT)
+            WHEN P.MonthlyInstallments > 1 THEN CAST(1 AS BIT)
             ELSE CAST(0 AS BIT)
         END AS IsMultiple,
         ROW_NUMBER() OVER (PARTITION BY P.DASId ORDER BY (SELECT NULL)) AS RowNum
