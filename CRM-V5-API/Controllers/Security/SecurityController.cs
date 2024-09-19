@@ -1123,7 +1123,7 @@ namespace CRM_V5_API.Controllers.Security
             var empDetails = connectivity.GetRole();
 
             LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
-            var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
+            var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password , Convert.ToDateTime(user.loginDate));
             LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
             try
             {
@@ -1178,7 +1178,7 @@ namespace CRM_V5_API.Controllers.Security
 
         [Service.Authorize]
         [HttpDelete("LogOut")]
-        public IActionResult LogOut(string udid)
+        public IActionResult LogOut(string udid , string userId , string loginDate)
         {
             LoginComponent connectivity = new LoginComponent(_configuration);
 
@@ -1186,7 +1186,8 @@ namespace CRM_V5_API.Controllers.Security
             {
                 return BadRequest(new { message = "Invalid UDID" });
             }
-            connectivity.DeleteLogoutSession(udid);
+            connectivity.DeleteLogoutSession(udid , userId , loginDate);
+            
             return Ok(new { message = "Logout Successfully" });
         }
 
@@ -1202,6 +1203,7 @@ namespace CRM_V5_API.Controllers.Security
         {
             public string Username { get; set; }
             public string Password { get; set; }
+            public string loginDate { get; set; }
         }
 
         public class clsHeader
