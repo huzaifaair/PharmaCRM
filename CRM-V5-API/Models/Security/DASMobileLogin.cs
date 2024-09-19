@@ -17,6 +17,21 @@
         public DateTime LastCLosingMonth { get; set; }
         public string ErrorMessage { get; set; }
         public string FCMToken { get; set; }
+        public List<FormAttributes> formAttributes { get; set; }
+    }
+    public class FormAttributes
+    {
+        public string UserId {get; set;}
+        public string Ccode {get; set;}
+        public string FormId {get; set;}
+        public string Module {get; set;}
+        public string Description {get; set;}
+        public bool AddMode {get; set;}
+        public bool EditMode {get; set;}
+        public bool DeleteMode {get; set;}
+        public bool ViewMode {get; set;}
+        public string Exception_Message { get; set; }
+
     }
 }
 

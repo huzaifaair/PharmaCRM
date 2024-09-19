@@ -1328,6 +1328,7 @@ namespace CRM_V5_API.Models.Security
             LogHelper.Info("pharmaCRM ConnectionString : " + connectionString);
             
             DASMobileLogin securityUserData = new DASMobileLogin();
+            securityUserData.formAttributes = new List<FormAttributes>();
             password = SoftronicCrypto.Encrypt(password, password, username.ToLower());
 
             using (SqlConnection con = new SqlConnection(SecurityconnectionString))
@@ -1386,6 +1387,48 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.LastCLosingMonth = closingMonthReader.TryGetValue<DateTime>("FinalizationDate");
                         }
                         closingMonthReader.Close();
+
+                        //Get UserId Or Company Code
+                        string UserId = string.Empty;
+                        string CompCode = string.Empty;
+
+                        string _loginDetailSP = $"Select top 1 * From UserMapping Where EmployeeId = '{securityUserData.EmployeeId}'";
+                        SqlCommand _loginDetailcmd = new SqlCommand(_loginDetailSP, con);
+                        SqlDataReader _loginDetailReader = _loginDetailcmd.ExecuteReader();
+                        if (_loginDetailReader.Read())
+                        {
+                            UserId = _loginDetailReader.TryGetValue<string>("UserId");
+                            CompCode = _loginDetailReader.TryGetValue<string>("CCode");
+                        }
+                        _loginDetailReader.Close();
+
+                        //For User form Rights Bind
+                        string FormIdClause = "Fm.FormId in ('DAS', 'DASConsent', 'Projects', 'ProofofReceipt', 'UnderperformingDASReviews')";
+                        string _SPName = "SP_DD_GetFormMenuAndRights";
+                        SqlCommand rightsCmd = new SqlCommand(_SPName , con);
+                        rightsCmd.CommandType = CommandType.StoredProcedure;
+                        DataTable dt = new DataTable();
+                        rightsCmd.Parameters.AddWithValue("@FormIdClause", FormIdClause);
+                        rightsCmd.Parameters.AddWithValue("@UserId", UserId);
+                        rightsCmd.Parameters.AddWithValue("@CCode", CompCode);
+                        rightsCmd.Parameters.AddWithValue("@ApplicationCode", "PHARMACRMApp");
+                        SqlDataReader sda = rightsCmd.ExecuteReader();
+                        dt.Load(sda);
+                        if (dt != null && dt.Rows.Count > 0)
+                        {
+                            securityUserData.formAttributes = dt.AsEnumerable().Select(row => new FormAttributes
+                            {
+                                FormId = row.Field<string>("FormId"),
+                                Ccode = row.Field<string>("Ccode"),
+                                UserId = row.Field<string>("UserId"),
+                                Module = row.Field<string>("Module"),
+                                Description = row.Field<string>("Description"),
+                                AddMode = row.Field<string>("AddMode") == "0" ? false : true,
+                                EditMode = row.Field<string>("EditMode") == "0" ? false : true,
+                                DeleteMode = row.Field<string>("DeleteMode") == "0" ? false : true,
+                                ViewMode = row.Field<string>("ViewMode") == "0" ? false : true
+                            }).ToList();
+                        }
                     }
                     ProductComponent pc = new ProductComponent(_configuration);
                     var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
