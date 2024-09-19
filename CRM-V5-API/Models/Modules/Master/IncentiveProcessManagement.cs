@@ -518,6 +518,35 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
+
+        public static DataTable GetEmailPolicyData(string companyid,string selectedTeamListRole, string EntUser, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetEmailPolicyData";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", companyid),
+                        new SqlParameter("@selectedTeamListRole", selectedTeamListRole),
+                        new SqlParameter("@EntUser", EntUser),
+
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public class ExcelReportService
         {
             public static byte[] GenerateExcelReport(DataTable IncenTiveDT, DataTable incentiveProcessDataTableGrpupByTeamRole, DataTable incentiveProcessDataTableGrpupByTeam)
@@ -1274,6 +1303,12 @@ namespace CRM_V5_API.Models.Modules.Master
                 worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+                if (columnName.Contains("System Calculated"))
+                {
+                    worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Font.Color.SetColor(Color.Gray); 
+                }
+
                 colPos++;
             }
 
@@ -1288,7 +1323,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                     if (value is decimal decimalValue)
                     {
-                        if (IncenTiveDT.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (IncenTiveDT.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
                             cell.Value = Math.Round(decimalValue, 2);
                             cell.Style.Numberformat.Format = "#,##0.00";
@@ -1301,7 +1336,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     }
                     else if (value is double doubleValue)
                     {
-                        if (IncenTiveDT.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (IncenTiveDT.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
                             cell.Value = Math.Round(doubleValue, 2);
                             cell.Style.Numberformat.Format = "#,##0.00";
@@ -1450,7 +1485,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                     if (value is decimal decimalValue)
                     {
-                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(decimalValue, 2);
@@ -1464,7 +1499,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     }
                     else if (value is double doubleValue)
                     {
-                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(doubleValue, 2);
@@ -1633,6 +1668,13 @@ namespace CRM_V5_API.Models.Modules.Master
                 worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+
+                if (columnName.Contains("System Calculated"))
+                {
+                    worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Font.Color.SetColor(Color.Gray);
+                }
+
                 colPos++;
             }
 
@@ -1648,7 +1690,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                     if (value is decimal decimalValue)
                     {
-                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(decimalValue, 2);
@@ -1662,7 +1704,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     }
                     else if (value is double doubleValue)
                     {
-                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(doubleValue, 2);
@@ -1815,7 +1857,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                     if (value is decimal decimalValue)
                     {
-                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(decimalValue, 2);
@@ -1829,7 +1871,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     }
                     else if (value is double doubleValue)
                     {
-                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(doubleValue, 2);
@@ -1990,17 +2032,24 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 string columnName = dtReportDataTeam.Columns[i].ColumnName;
 
-
+                
                 if (columnName.Length >= 8 && DateTime.TryParseExact(columnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out _))
                 {
                     columnName = columnName.Substring(8);
                 }
 
                 worksheet2.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
+
                 worksheet2.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet2.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet2.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                 worksheet2.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+                if (columnName.Contains("System Calculated"))
+                {
+                    worksheet2.Cells[dtheaderRowCount + 2, colPos].Style.Font.Color.SetColor(Color.Gray);
+                }
+
                 colPos++;
             }
 
@@ -2016,7 +2065,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                     if (value is decimal decimalValue)
                     {
-                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(decimalValue, 2);
@@ -2030,7 +2079,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     }
                     else if (value is double doubleValue)
                     {
-                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" Achievement %"))
+                        if (dtReportDataTeam.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
                         {
 
                             cell.Value = Math.Round(doubleValue, 2);
@@ -2045,6 +2094,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     else
                     {
                         cell.Value = value;
+
                     }
 
                     cell.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
@@ -2111,11 +2161,11 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
                 string[] suffixes = {
-                    " Sales Target (Rs.)",
+                    " System Calculated Sales Target (Rs.)",
                     " Sales Achievement (Rs.)",
                     " Total Earned Incentive (Rs.)",
                     " Total Deduction (Rs.)",
-                    " Net Incentive (Rs.)"
+                    " System Calculated Net Incentive (Rs.)"
                 };
 
 
@@ -2128,11 +2178,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
                     }
-                    else if (colName.Contains(" Achievement %"))
+                    else if (colName.Contains(" System Calculated Achievement %"))
                     {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+                        string targetColumnName = colName.Replace(" System Calculated Achievement %", " System Calculated Sales Target (Rs.)");
+                        string achievementColumnName = colName.Replace(" System Calculated Achievement %", " Sales Achievement (Rs.)");
 
 
                         if (IncenTiveDT.Columns.Contains(targetColumnName) && IncenTiveDT.Columns.Contains(achievementColumnName))
@@ -2179,11 +2229,11 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
                 string[] suffixes = {
-                    " Sales Target (Rs.)",
+                    " System Calculated Sales Target (Rs.)",
                     " Sales Achievement (Rs.)",
                     " Total Earned Incentive (Rs.)",
                     " Total Deduction (Rs.)",
-                    " Net Incentive (Rs.)"
+                    " System Calculated Net Incentive (Rs.)"
                 };
 
 
@@ -2199,8 +2249,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     else if (colName.Contains(" Achievement %"))
                     {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+                        string targetColumnName = colName.Replace(" System Calculated Achievement %", " System Calculated Sales Target (Rs.)");
+                        string achievementColumnName = colName.Replace(" System Calculated Achievement %", " Sales Achievement (Rs.)");
 
 
                         if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
@@ -2247,11 +2297,11 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
                 string[] suffixes = {
-                    " Sales Target (Rs.)",
+                    " System Calculated Sales Target (Rs.)",
                     " Sales Achievement (Rs.)",
                     " Total Earned Incentive (Rs.)",
                     " Total Deduction (Rs.)",
-                    " Net Incentive (Rs.)"
+                    " System Calculated Net Incentive (Rs.)"
                 };
 
 
@@ -2267,8 +2317,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     else if (colName.Contains(" Achievement %"))
                     {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+                        string targetColumnName = colName.Replace(" System Calculated Achievement %", " System Calculated Sales Target (Rs.)");
+                        string achievementColumnName = colName.Replace(" System Calculated Achievement %", " Sales Achievement (Rs.)");
 
 
                         if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))

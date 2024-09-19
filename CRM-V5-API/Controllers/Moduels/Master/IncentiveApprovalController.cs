@@ -59,7 +59,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
             List<IncentiveApprovalProductModel> filteredList = null;
-            filteredList = IncentiveApprovalProductList.Where(item => item.RevisedTargetMonthQty >0).ToList();
+            filteredList = IncentiveApprovalProductList.Where(item => item.RevisedTargetMonthQty >0 || item.IncentiveAmount > 0).ToList();
             
             
             
