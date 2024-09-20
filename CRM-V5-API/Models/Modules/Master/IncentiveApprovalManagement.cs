@@ -1315,6 +1315,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public int TotalPending { get; set; }
         public int TotalHold { get; set; }
+        public string? OverAllStatus { get; set; }
 
 
     }

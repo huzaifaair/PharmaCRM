@@ -257,6 +257,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.ApprovalAuthority3Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Name"]);
                     ObjIncentiveApprovalParent.ApprovalAuthority4Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Name"]);
                     ObjIncentiveApprovalParent.Status = Convert.ToString(IncentiveApprovalParent.Rows[i]["Status"]);
+
+                    ObjIncentiveApprovalParent.OverAllStatus = Convert.ToString(IncentiveApprovalParent.Rows[i]["OverAllStatus"]);
+
                     ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
@@ -531,6 +534,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.ApprovalAuthority3Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Name"]);
                     ObjIncentiveApprovalParent.ApprovalAuthority4Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Name"]);
                     ObjIncentiveApprovalParent.Status = Convert.ToString(IncentiveApprovalParent.Rows[i]["Status"]);
+
+                    ObjIncentiveApprovalParent.OverAllStatus = Convert.ToString(IncentiveApprovalParent.Rows[i]["OverAllStatus"]);
+
                     ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
@@ -607,6 +613,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.ApprovalAuthority3Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority3Name"]);
                     ObjIncentiveApprovalParent.ApprovalAuthority4Name = Convert.ToString(IncentiveApprovalParent.Rows[i]["ApprovalAuthority4Name"]);
                     ObjIncentiveApprovalParent.Status = Convert.ToString(IncentiveApprovalParent.Rows[i]["Status"]);
+                    ObjIncentiveApprovalParent.OverAllStatus = Convert.ToString(IncentiveApprovalParent.Rows[i]["OverAllStatus"]);
+
+
+                    
                     ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
