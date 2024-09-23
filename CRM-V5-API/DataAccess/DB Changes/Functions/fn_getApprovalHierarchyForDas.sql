@@ -92,7 +92,7 @@ BEGIN
 				 _emp.Active from DAS_DD_ProjTeams as PT
 		INNER JOIN TblEmployee AS _emp ON _emp.EmpId = PT.EmployeeId
 		INNER JOIN SS_RoleDesignationMapping AS roleMap ON  _emp.dsgId = roleMap.DsgIds
-		Where PT.FK_DAS_DD_ProjectId = @Param_ParentRecordID AND roleMap.Role IN ('Head Office')
+		Where PT.FK_DAS_DD_ProjectId = @Param_ParentRecordID AND roleMap.Role IN ('PM','DSM','Team Head', 'Team Director')
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1005) )
 	BEGIN

@@ -1,14 +1,12 @@
 USE [PharmaCRM]
 GO
-
-IF OBJECT_ID('dbo.Sp_Workflow_GenerateEmailBody_1001', 'P') IS NOT NULL
-BEGIN
-    -- If it exists, drop it
-    DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1001
-END
+/****** Object:  StoredProcedure [dbo].[Sp_Workflow_GenerateEmailBody_1001]    Script Date: 23-Sep-24 11:44:28 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1001]
+ALTER PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1001]
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
 	@Param_WorkflowCode int, @Param_ParentRecordId int, 
@@ -154,7 +152,9 @@ Begin
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
 						<td>' + @City + '</td>
-					</tr>';
+					</tr></table>';
+
+					SET @EmailFormat = @EmailFormat + '<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>';
 
 					    -- Fetch Brick, Retailer, SalesShare details for the current ProjectId
 					DECLARE @Brick NVARCHAR(100), @Retailer NVARCHAR(100), @SalesShare FLOAT;
@@ -173,21 +173,22 @@ Begin
 					Print 'Brick'  +CAST(@SalesShare AS VARCHAR(50))
 					Print '++++++++++++++++++++++++++++++++++++++++'  
 
-					-- Add table header for the Brick, Retailer, SalesShare details
+						-- Add table header for the Brick, Retailer, SalesShare details
 					SET @EmailFormat = @EmailFormat + 
-					'<tr style=''height: 18px;text-align:left;color: black; background-color: white;''>
-						<th>Brick Name</th>
-						<th>Medical Store</th>
-						<th>Sales Share %</th>
+					'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
+						<th style=''border: 1px solid black; padding: 8px;''>Brick Name</th>
+						<th style=''border: 1px solid black; padding: 8px;''>Medical Store</th>
+						<th style=''border: 1px solid black; padding: 8px;''>Sales Share %</th>
 					</tr>';
+
 					WHILE @@FETCH_STATUS = 0
 					BEGIN
 						-- Add each row of data
 						SET @EmailFormat = @EmailFormat + 
-						'<tr style=''height: 18px;text-align:left;color: black; background-color: white;''>
-							<td>' + @Brick + '</td>
-							<td>' + @Retailer + '</td>
-							<td>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
+						'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
+							<td style=''border: 1px solid black; padding: 8px;''>' + @Brick + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + @Retailer + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
 						</tr>';
 
 						FETCH NEXT FROM BrickCursor INTO @Brick, @Retailer, @SalesShare;
@@ -196,6 +197,7 @@ Begin
 
 					CLOSE BrickCursor;
 					DEALLOCATE BrickCursor;
+					SET @EmailFormat = @EmailFormat + '</table>';
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Last Closing month of Sales: </th>
@@ -212,15 +214,16 @@ Begin
 					
 						 -- Modify email format to include a new section for product metrics
 						SET @EmailFormat = @EmailFormat + 
-							'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
-								<th>Product</th>
-								<th>Sales in last closing Month (Units)</th>
-								<th>Sales in last closing Month (Rs.)</th>
-								<th>Avg. Sales in last closing Month (Units)</th>
-								<th>Avg. Sales in last closing Month (Rs.)</th>
-								<th>Average Sales per month expected during Project Period (Units)</th>
-								<th>Average Sales per month expected during Project Period (Rs.)</th>
-								<th>Competitors </th>
+							'<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>
+							<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+								<th style=''border: 1px solid black; padding: 8px;''>Product</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Sales in last closing Month (Units)</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Sales in last closing Month (Rs.)</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Avg. Sales in last closing Month (Units)</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Avg. Sales in last closing Month (Rs.)</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Average Sales per month expected during Project Period (Units)</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Average Sales per month expected during Project Period (Rs.)</th>
+								<th style=''border: 1px solid black; padding: 8px;''>Competitors </th>
 							</tr>';
 
 						-- Loop through the data and add to the email format
@@ -234,7 +237,7 @@ Begin
 						BEGIN
 							-- Add each row of data
 							SET @EmailFormat = @EmailFormat + 
-								'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+								'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
 									<td>' + @Product + '</td>
 									<td> Rs. ' + CAST(@LastMnthUnit AS VARCHAR(50)) + '</td>
 									<td> Rs. ' + CAST(@LastMnthRate AS VARCHAR(50)) + '</td>
@@ -242,7 +245,7 @@ Begin
 									<td> Rs. ' + CAST(@LastSixMnthAvgRate AS VARCHAR(50)) + '</td>
 									<td> Rs. ' + CAST(@ExpectedSalesUnit AS VARCHAR(50)) + '</td>
 									<td> Rs. ' + CAST(@ExpectedSalesRate AS VARCHAR(50)) + '</td>
-									<td> Rs. ' + ISNULL(@CompetitorProducts, 'N/A') + '</td>
+									<td> ' + ISNULL(@CompetitorProducts, 'N/A') + '</td>
 								</tr>';
 
 							-- Accumulate sums
@@ -263,15 +266,15 @@ Begin
 						DEALLOCATE ProductMetricsCursor;
 							-- Add the summary row with totals
 							SET @EmailFormat = @EmailFormat + 
-								'<tr style=''height: 18px;text-align:left;color: black; background-color: #f2f2f2''>
+								'<tr style=''height: 18px;text-align:left;color: black; background-color: #f2f2f2;border: 1px solid black;''>
 									<th>Total</th>
-									<td> Rs.' + CAST(@TotalLastMnthUnit AS VARCHAR(50)) + '</td>
-									<td> Rs.' + CAST(@TotalLastMnthRate AS VARCHAR(50)) + '</td>
-									<td> Rs.' + CAST(@TotalLastSixMnthAvgUnit AS VARCHAR(50)) + '</td>
-									<td> Rs.' + CAST(@TotalLastSixMnthAvgRate AS VARCHAR(50)) + '</td>
-									<td> Rs.' + CAST(@TotalExpectedSalesUnit AS VARCHAR(50)) + '</td>
-									<td> Rs.' + CAST(@TotalExpectedSalesRate AS VARCHAR(50)) + '</td>
-									<td></td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastMnthUnit AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastMnthRate AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastSixMnthAvgUnit AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastSixMnthAvgRate AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalExpectedSalesUnit AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalExpectedSalesRate AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''></td>
 								</tr>';
 
 					Set @SNo=@SNo+1
@@ -302,4 +305,3 @@ Begin
 	Print '--------------------------------------- Sp_Workflow_GenerateEmailBody_1001 End ---------------------------------------'
 END
 
-GO
