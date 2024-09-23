@@ -1,14 +1,11 @@
 USE [PharmaCRM]
 GO
-
-IF OBJECT_ID('dbo.Sp_Workflow_GenerateEmailBody_1004', 'P') IS NOT NULL
-BEGIN
-    -- If it exists, drop it
-    DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1004
-END
+/****** Object:  StoredProcedure [dbo].[Sp_Workflow_GenerateEmailBody_1004]    Script Date: 23-Sep-24 1:59:11 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1004]
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1004]
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
 	@Param_WorkflowCode int, @Param_ParentRecordId int, 
@@ -151,7 +148,8 @@ Begin
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Payment Details: </th>
 						<td>' + CAST(0 AS VARCHAR(50)) + '</td>
-					</tr>';
+					</tr></table>';
+					Set @EmailFormat= @EmailFormat + '<table style="font-family:Verdana; font-size:8.5pt;">'
 					    -- Fetch Brick, Retailer, SalesShare details for the current ProjectId
 					DECLARE @Brick NVARCHAR(100), @Retailer NVARCHAR(100), @SalesShare FLOAT;
 
@@ -166,20 +164,20 @@ Begin
 
 					-- Add table header for the Brick, Retailer, SalesShare details
 					SET @EmailFormat = @EmailFormat + 
-					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
-						<th>Brick Name</th>
-						<th>Medical Store</th>
-						<th>Sales Share %</th>
+					'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
+						<th style=''border: 1px solid black; padding: 8px;''>Brick Name</th>
+						<th style=''border: 1px solid black; padding: 8px;''>Medical Store</th>
+						<th style=''border: 1px solid black; padding: 8px;''>Sales Share %</th>
 					</tr>';
 
 					WHILE @@FETCH_STATUS = 0
 					BEGIN
 						-- Add each row of data
 						SET @EmailFormat = @EmailFormat + 
-						'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
-							<td>' + @Brick + '</td>
-							<td>' + @Retailer + '</td>
-							<td>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
+						'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
+							<td style=''border: 1px solid black; padding: 8px;''>' + @Brick + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + @Retailer + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
 						</tr>';
 
 						FETCH NEXT FROM BrickCursor INTO @Brick, @Retailer, @SalesShare;
@@ -187,7 +185,7 @@ Begin
 
 					CLOSE BrickCursor;
 					DEALLOCATE BrickCursor;
-
+					Set @EmailFormat= @EmailFormat + '</table><table style="font-family:Verdana; font-size:8.5pt;">'
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Project Duration: </th>

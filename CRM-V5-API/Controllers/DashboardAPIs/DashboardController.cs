@@ -156,6 +156,9 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             else if(modules == 5 && type == 1){
                 count = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
             }
+            else if(modules == 5 && type == 2){
+                count = new UnderPerformingDASComponent(_configuration).GetMultipleUnderperformingDAS().Count;
+            }
             else
             {
                 count = component.GetCountsByModule(modules, type, status, teamId, ids , EmpId);

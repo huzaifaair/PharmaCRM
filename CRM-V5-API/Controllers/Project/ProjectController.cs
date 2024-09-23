@@ -338,6 +338,8 @@ namespace CRM_V5_API.Controllers.Project
 
                 projectStatus = ProjectComponent.RejectStatusByRole(userRole);
                 ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
+                bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, "pharmacrm.user", 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectReject, userData.EmployeeId);
+
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
 
