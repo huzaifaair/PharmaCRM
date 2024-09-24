@@ -414,10 +414,11 @@ BEGIN
 		LogoutdateTime datetime Null,
 		IsLogin varchar(50) Not Null,
 		LoginUserId varchar(50) Not Null,
-		AppId varchar(50) Not Null
+		AppId varchar(50) Not Null,
+		UdId nvarchar(Max) Not Null Default ''
+
 	)
 END
-
 
 
 

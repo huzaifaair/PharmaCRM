@@ -792,6 +792,34 @@ namespace CRM_V5_API.Models.DAS
             }
             return dasList;
         }
+
+        public int GetPendingDasCount(string CreaterRole)
+        {
+            int Count = 0;
+            DataTable dt = new DataTable();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "Get_DD_PendingDASCount";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandTimeout = 0;
+                cmd.CommandType = CommandType.StoredProcedure;
+                int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
+
+                cmd.Parameters.AddWithValue("@statusId", statusId);
+
+                con.Open();
+                using (SqlDataAdapter sda = new SqlDataAdapter(cmd))
+                {
+                    sda.Fill(dt);
+                    if(dt != null && dt.Rows.Count > 0)
+                    {
+                        Count = Convert.ToInt32(dt.Rows[0][0]);
+                    }
+                }
+
+            }
+            return Count;
+        }
         public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
         {
             int loggedInRoleIndex = roles.FindIndex(role => role.Role.Equals(loggedInRole, StringComparison.OrdinalIgnoreCase));

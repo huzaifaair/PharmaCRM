@@ -19,7 +19,7 @@
         public static readonly string AlreadyExists = "Record Already Exists";
 
 
-        public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
+        public static readonly string DAS_PROJECT_SUCCESS = "Successfully ";
 
         public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
         public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
