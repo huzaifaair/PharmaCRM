@@ -724,9 +724,10 @@ namespace CRM_V5_API.Models.DAS
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
                 int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
-
+                string UserFullRole = new ProjectComponent(_configuration).getRolesByCharacters(CreaterRole);
                 cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
                 cmd.Parameters.AddWithValue("@statusId", statusId);
+                cmd.Parameters.AddWithValue("@UserRole", UserFullRole);
 
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
@@ -742,6 +743,18 @@ namespace CRM_V5_API.Models.DAS
                             //das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
                             int approvalStatusValue = (int)reader["ApprovalStatus"];
                             das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
+
+                            string[] suffixes = { "SM", "PM", "DSM" , "BUH" , "TH" , "TD" };
+                                                                    
+                            // Find the suffix in the original string
+                            string foundSuffix = suffixes.FirstOrDefault(suffix => das.ApprovalStatus.EndsWith(suffix));
+
+                            if (!string.IsNullOrEmpty(foundSuffix))
+                            {
+                                // Insert the name before the found suffix
+                                das.ApprovalStatus = das.ApprovalStatus.Replace(foundSuffix, $" {reader.TryGetValue<string>("ApprovalUserName")} ({foundSuffix})");
+                            }
+
                             das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
