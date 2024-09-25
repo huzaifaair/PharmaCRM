@@ -25,6 +25,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         SalesResponse response = new SalesResponse();
         public SalesResponse  GetSalesInfo(SVTRequestBody requestBody)
         {
+            DataSet DsSalesVsTarget = new DataSet();
             response = new SalesResponse();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -43,40 +44,40 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                     cmd.Parameters.AddWithValue("@Param_RegionId", requestBody.RegionId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_DistrictId", requestBody.DistrictId ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Param_SalesChannel", requestBody.SaleChannel ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Param_IsActualPrice", requestBody.IsActualPrice);
                     cmd.Parameters.AddWithValue("@Param_InvoiceDate_From", DateTime.ParseExact(requestBody.DateFrom, "dd MMM yyyy", CultureInfo.InvariantCulture));
                     cmd.Parameters.AddWithValue("@Param_InvoiceDate_To", DateTime.ParseExact(requestBody.DateTo, "dd MMM yyyy", CultureInfo.InvariantCulture));
-
-                    cmd.CommandTimeout = 400;
+                    
+                    cmd.CommandTimeout = 0;
+                   
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        
-                        /*if (reader.Read())
-                        {*/
-                            if (reader.HasRows)
-                            {
-                                response.CurrentYearMonthlySales = new List<MonthWiseInfo>();
-                                response.CurrentYearMonthlySales = MapToList<MonthWiseInfo>(reader);
-                            }
-                        /*}*/
 
-                        if (reader.NextResult())
-                        {
-                            if (reader.HasRows)
-                            {
-                                response.LastYearMonthlySales = new List<MonthWiseInfo>();
-                                response.LastYearMonthlySales = MapToList<MonthWiseInfo>(reader);
-                            }
-                        }
+                          if (reader.HasRows)
+                          {
+                              response.CurrentYearMonthlySales = new List<MonthWiseInfo>();
+                              response.CurrentYearMonthlySales = MapToList<MonthWiseInfo>(reader);
+                          }
 
-                        if (reader.NextResult())
-                        {
-                            if (reader.HasRows)
-                            {
-                                response.CurrentYearMonthlyTarget = new List<MonthWiseInfo>();
-                                response.CurrentYearMonthlyTarget = MapToList<MonthWiseInfo>(reader);
-                            }
-                        }
 
+                      if (reader.NextResult())
+                      {
+                          if (reader.HasRows)
+                          {
+                              response.LastYearMonthlySales = new List<MonthWiseInfo>();
+                              response.LastYearMonthlySales = MapToList<MonthWiseInfo>(reader);
+                          }
+                      }
+
+                      if (reader.NextResult())
+                      {
+                          if (reader.HasRows)
+                          {
+                              response.CurrentYearMonthlyTarget = new List<MonthWiseInfo>();
+                              response.CurrentYearMonthlyTarget = MapToList<MonthWiseInfo>(reader);
+                          }
+                      }
+                       
                     }
                 }
                 
@@ -311,7 +312,10 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         public string? DateTo { get; set; }
 
         public string? SaleChannel { get; set; }
-        
+
+        public bool IsActualPrice { get; set; }
+
+
         public string? TeamId { get; set; }
 
         public string? BrandId { get; set; }
@@ -343,6 +347,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         public int Units { get; set; }
 
         public decimal? Amount { get; set; }
+
     }
 
     public static class SqlDataReaderExtensions
