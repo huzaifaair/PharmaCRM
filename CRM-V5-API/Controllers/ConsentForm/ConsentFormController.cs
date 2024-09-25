@@ -246,11 +246,26 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
-        #endregion
+
+		[HttpGet("ChangeReqTitleOfAccount")]
+		[Service.Authorize]
+		public IActionResult ChangeReqTitleOfAccount(int dasId , string RequestedAccountTitle)
+		{
+			var cfc = new ConsentFormComponent(_configuration).ChangeReqTitleOfAccount(dasId);
+			if (!string.IsNullOrEmpty(cfc))
+			{
+				return Ok(new { successMessage = cfc });
+			}
+			else
+			{
+				return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+			}
+		}
+		#endregion
 
 
-        #region WebAPIs
-        [HttpGet("GetRoles")]
+		#region WebAPIs
+		[HttpGet("GetRoles")]
         public IActionResult GetRoles()
         {
             try

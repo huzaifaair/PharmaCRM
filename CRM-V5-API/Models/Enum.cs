@@ -100,7 +100,8 @@
         quotation = 1,
         showAll = 2,
         finalApprovedBy = 3,
-        showAllApproved = 4
+        showAllApproved = 4,
+        showRequestedAccountTitle = 5,
     }
 
     public enum enRoles

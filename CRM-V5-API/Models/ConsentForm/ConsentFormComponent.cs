@@ -72,7 +72,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
-                                int beneficiaryValue = reader.GetOrdinal("Beneficiary");
+                                int beneficiaryValue = reader.TryGetValue<int>("Beneficiary");
                                 switch (beneficiaryValue)
                                 {
                                     case 0:
@@ -575,7 +575,31 @@ namespace CRM_V5_API.Models.ConsentForm
             }
         }
 
-    }
+        public string ChangeReqTitleOfAccount(int dasId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string ReturnStr = string.Empty;
+
+            string getEmpDataSP = "DD_SP_RequestToChangeTitleOfAccount";
+
+            SqlConnection con = new SqlConnection(connectionString);
+            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
+
+            con.Open();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@DasId", dasId);
+
+            int rowAffected = cmd.ExecuteNonQuery();
+            if (rowAffected > 0)
+            {
+                ReturnStr = "Request Submited SuccessFully";
+			}
+            return ReturnStr;
+
+		}
+
+
+	}
     public class Role
     {
         public string Name { get; set; }
