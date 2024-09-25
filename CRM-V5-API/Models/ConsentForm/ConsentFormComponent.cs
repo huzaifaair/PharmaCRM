@@ -4,7 +4,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Configuration.UserSecrets;
@@ -49,6 +49,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
 
+                    cmd.Parameters.AddWithValue("@EmpId" , empId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -135,7 +136,13 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
+                    var reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
+                        request.Message = reader.TryGetValue<string>("Message");
+                    }
                 }
                 else if (type == (int)enConsentForm.RefusualComments)
                 {
@@ -149,13 +156,20 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
+                    var reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
+                        request.Message = reader.TryGetValue<string>("Message");
+                    }
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
                 {
                     if (request.delegateTaks.Count > 0)
                     {
                         SaveDelegateTask(request.delegateTaks, request.DasId, status);
+                        request.IsAlreadyExists = false;
                     }
                 }
             }
@@ -221,6 +235,9 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
                             refusedData.ConsentRefusedOn = reader.TryGetValue<DateTime>("RefusalDate");
 
+                            refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
+                            refusedData.FormattedConsentOn = DateHelper.FormatDate(refusedData.ConsentRefusedOn);
+
                             ConsentData.Add(refusedData);
                         }
                     }
@@ -234,7 +251,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<ConsentFormPolicyData> consentData = new List<ConsentFormPolicyData>();
-
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -260,20 +277,37 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.City = reader.TryGetValue<string>("CustomerCity");
                             refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-
+                            refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
+                            
                             refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
-                            refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
+
+                            refusedData.ImageUrl = refusedData.UploadConsent;
+
+                            if (!string.IsNullOrEmpty(refusedData.ImageUrl))
+                            {
+                                if (refusedData.ImageUrl.Contains("wwwroot"))
+                                {
+                                    refusedData.ImageUrl = "/" + Path.GetFileName(refusedData.ImageUrl);
+                                }
+                                else
+                                {
+                                    if (refusedData.ImageUrl.Length > 2 && refusedData.ImageUrl[1] == ':')
+                                    {
+                                        refusedData.ImageUrl = refusedData.ImageUrl.Substring(2);
+                                    }
+                                }
+                                refusedData.ImageUrl = refusedData.ImageUrl.Replace("\\", "/");
+                            }
+                            refusedData.ImageUrl = baseUrl + refusedData.ImageUrl;
+
+
+                            //refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
 
                             refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
 
                             if (reader["UploadedDate"] != DBNull.Value)
                             {
-                                DateList dateList = new DateList
-                                {
-                                    UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedDate")),
-                                    UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")))
-                                };
-                                refusedData.ConsentReceived.Add(dateList);
+                                refusedData.FormattedConsentOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
                             }
 
                             consentData.Add(refusedData);
@@ -519,7 +553,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             try
             {
-                var roleData = JsonSerializer.Deserialize<RoleData>(roleJson);
+                var roleData = JsonSerializer.Deserialize<UnderPerformingDAS.RoleData>(roleJson);
                 return roleData.Role == role;
             }
             catch (JsonException)
@@ -570,6 +604,8 @@ namespace CRM_V5_API.Models.ConsentForm
         public List<ConsentDelegateTask> delegateTaks { get; set; }
         public bool IsTitleOfAccount { get; set; }
         public string TitleOfAccount { get; set; }
+        public bool? IsAlreadyExists { get; set; }
+        public string? Message { get; set; }
     }
 
     public class ConsentDelegateTask
@@ -611,21 +647,12 @@ namespace CRM_V5_API.Models.ConsentForm
         public decimal HonorariumAmount { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public string UploadConsent { get; set; }
+        public string ImageUrl { get; set; }
         public string Refusual { get; set; }
         public string AcknowledgedBy { get; set; }       
-        public DateTime ConsentRefusedOn { get; set; }
-        public List<DateList> ConsentReceived { get; set; }
-        public ConsentFormPolicyData()
-        {
-            ConsentReceived = new List<DateList>();
-        }
+        public DateTime ConsentRefusedOn { get; set; }      
+        public string dasDateFormat { get; set; }
+        public string FormattedConsentOn { get; set; }      
     }
-
-    public class DateList
-    {
-        public DateTime UploadedDate { get; set; }
-        public string UploadedDateFormatted { get; set; }
-    }
-
 
 }

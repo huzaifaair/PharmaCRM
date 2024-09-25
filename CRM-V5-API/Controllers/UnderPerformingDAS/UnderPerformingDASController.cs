@@ -2,9 +2,10 @@
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
@@ -42,6 +43,11 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             if (isCheck)
             {
                 var underPerformingSingleTeam = under.GetSingleUnderperformingDAS();
+                foreach (var item in underPerformingSingleTeam)
+                {
+                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, item.ProjectID, "Dascreationandapproval", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+
+                }
                 return Ok(underPerformingSingleTeam);
             }
             else
@@ -62,6 +68,10 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             if (isCheck)
             {
                 var underPerformingSingleTeam = under.GetMultipleUnderperformingDAS();
+                foreach (var item in underPerformingSingleTeam)
+                {
+                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, item.ProjectID, "Dascreationandapproval", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+                }
                 return Ok(underPerformingSingleTeam);
             }
             else
@@ -89,7 +99,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);           
             var isCheck  = under.IsRoleMatch(policies.Settings, role.ToUpper());
             var policiesForEmailIntimation = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy);
-            var projectData = PC.GetProjectById(request.ProjectId);
+            var projectData = await PC.GetProjectById(request.ProjectId);
 
             if (isCheck)
             {
@@ -99,7 +109,8 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     var Name = notification.getNameByEmpId(user.EmployeeId);
                     templateKey = enNotificationLabel.UnderperformingDASUpdate;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment};
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId, type = type };
+                    int notificationLabel = type == 1 ? (int)enNotificationLabel.UnderperformingAdded_single : (int)enNotificationLabel.UnderperformingAdded_multiple;
+                    redirectionDetails = new { notificationLabel = notificationLabel, Id = insertRequest.ProjectId };
 
                     var responsiblePerson = cfc.getRole(policies.Settings);
                     var userRole = PC.getRolesByCharacters(responsiblePerson);
@@ -111,13 +122,17 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
                     try
                     {
-                        notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                        foreach (var token in fcmTokens)
+                        {
+                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                        }
                     }
                     catch (Exception ex)
                     {
                         notificationStatus = $"Error sending notification: {ex.Message}";
                         Console.WriteLine(notificationStatus);
                     }
+                    bool emailCommentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, request.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.UnderperformingComment, user.EmployeeId);
 
                     return Ok(new
                     {
@@ -134,7 +149,8 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     var Name = notification.getNameByEmpId(user.EmployeeId);
                     templateKey = enNotificationLabel.UnderperformingDASUpdate;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment };
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = insertRequest.ProjectId, type = type};
+                    int notificationLabel = type == 1 ? (int)enNotificationLabel.UnderperformingAdded_single : (int)enNotificationLabel.UnderperformingAdded_multiple;
+                    redirectionDetails = new { notificationLabel = notificationLabel, Id = insertRequest.ProjectId};
 
                     var responsiblePerson = cfc.getRole(policies.Settings);
                     var userRole = PC.getRolesByCharacters(responsiblePerson);
@@ -146,13 +162,18 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
                     try
                     {
-                        notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                        foreach (var token in fcmTokens)
+                        {
+                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                        }
                     }
                     catch (Exception ex)
                     {
                         notificationStatus = $"Error sending notification: {ex.Message}";
                         Console.WriteLine(notificationStatus);
                     }
+                    bool emailCommentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, request.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.UnderperformingComment, user.EmployeeId);
+
                     return Ok(new
                     {
                         type = type,

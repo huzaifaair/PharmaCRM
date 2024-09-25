@@ -16,7 +16,7 @@ CREATE PROCEDURE DD_SP_InsertDASProject
     @PendingCount INT,
     @ApprovedCount INT,
     @AcademicSpeciality NVARCHAR(100),
-    @PlannedExecutionDate DATE,
+    @PlannedExecutionDate NVARCHAR(100),
     @Honorarium DECIMAL(18, 2),
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),

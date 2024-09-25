@@ -26,7 +26,7 @@ namespace CRM_V5_API.Models.AcademicService
                 VALUES (@Code, @Description, @ApprovedBy, @ApprovedOn);
                 SELECT SCOPE_IDENTITY();";
             int id = 0;
-            DateTime approvedOn = DateTime.Now;
+            DateTime approvedOn = DateTime.Now.ToLocalTime();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -120,7 +120,7 @@ namespace CRM_V5_API.Models.AcademicService
                 cmd.Parameters.AddWithValue("@Description", request.Description);
                 cmd.Parameters.AddWithValue("@Id", request.Id);
                 cmd.Parameters.AddWithValue("@ApprovedBy", request.UserId);
-                cmd.Parameters.AddWithValue("@ApprovedOn", DateTime.Now);
+                cmd.Parameters.AddWithValue("@ApprovedOn", DateTime.Now.ToLocalTime());
 
                 cmd.ExecuteNonQuery();
                 using (SqlDataReader reader = cmd.ExecuteReader())

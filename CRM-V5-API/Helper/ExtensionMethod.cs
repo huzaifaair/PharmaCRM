@@ -1,4 +1,5 @@
-﻿using System.Data.SqlClient;
+﻿using System.Data;
+using System.Data.SqlClient;
 
 namespace CRM_V5_API.Helper
 {
@@ -28,7 +29,28 @@ namespace CRM_V5_API.Helper
             {
                 return default(T);
             }
-        }    
+        }
 
-}
+        public static T SafeGetValue<T>(this DataRow row, string columnName)
+        {
+            if (row.IsNull(columnName))
+            {
+                return default; // Return default value for type T (null for reference types, 0 for numeric types, etc.)
+            }
+
+            var targetType = typeof(T);
+
+            // Handle nullable types
+            if (Nullable.GetUnderlyingType(targetType) != null)
+            {
+                // Get the underlying non-nullable type
+                targetType = Nullable.GetUnderlyingType(targetType);
+            }
+
+            // Use Convert.ChangeType to safely convert object to target type
+            return (T)Convert.ChangeType(row[columnName], targetType);
+        }
+
+
+    }
 }

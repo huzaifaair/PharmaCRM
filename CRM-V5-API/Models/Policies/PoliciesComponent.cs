@@ -1,5 +1,7 @@
 ﻿using CRM_V5_API.Controllers.DAS;
 using CRM_V5_API.Helper;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Ocsp;
@@ -148,6 +150,7 @@ namespace CRM_V5_API.Models.Policies
         {
             try
             {
+                DateTime localDate = DateTime.Now.ToLocalTime();
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     string _sp = @"INSERT INTO DAS_DD_AnnualBudget_Teams (FiscalYear, TeamId, TeamName, BudgetRps, CanBudgetExceed, LastSavedBy, LastSavedOn) 
@@ -162,7 +165,7 @@ namespace CRM_V5_API.Models.Policies
                         cmd.Parameters.AddWithValue("@BudgetRps", request.BudgetRps);
                         cmd.Parameters.AddWithValue("@CanBudgetExceed", request.CanBudgetExceed);
                         cmd.Parameters.AddWithValue("@LastSavedBy", request.LastSavedBy);
-                        cmd.Parameters.AddWithValue("@LastSavedOn", request.LastSavedOn);
+                        cmd.Parameters.AddWithValue("@LastSavedOn", localDate);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -234,6 +237,32 @@ namespace CRM_V5_API.Models.Policies
                 return IsDeleted;
             }
         }
+
+        public List<EmployeeDataResponse> GetEmployeeData() {
+            try
+            {
+                List<EmployeeDataResponse> empData = new List<EmployeeDataResponse>();
+                LoginComponent login = new LoginComponent(_configuration);
+                var empDetails = login.GetRole();
+
+                foreach (var empDetail in empDetails)
+                {
+                    EmployeeDataResponse emp = new EmployeeDataResponse();
+                    emp.EmployeeId = empDetail.EmployeeId;
+                    string name = string.IsNullOrEmpty(empDetail.EmployeeName) ? null : empDetail.EmployeeName;
+                    string designation = string.IsNullOrEmpty(empDetail.EmployeeRole) ? null : empDetail.EmployeeRole;
+                    emp.EmployeeName = name != null ? $"{name} ({designation})" : null;
+                    empData.Add(emp);
+                }
+                return empData;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        
+        }
+
         public GetPolicy GetPoliciesbyId(int PolicyId)
         {
             string storedProcedureName = "DD_SP_GetPoliciesMasterOrDetail";
@@ -261,8 +290,7 @@ namespace CRM_V5_API.Models.Policies
         public string GetEmployeebyCode(string EmpCode)
         {
             string storedProcedureName = "DD_SP_GetEmployeeFromEMPCODE";
-            DataTable dt = new DataTable();
-
+            DataTable dt = new DataTable();            
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -549,6 +577,7 @@ namespace CRM_V5_API.Models.Policies
         public decimal HonorariumAmount { get; set; }
         public int SalesTarget { get; set; }
         public string UserRoles { get; set; }
+        public string EmployeeValue { get; set; }
         public List<ApprovalAuthorityList> Role { get; set; }
     }
     public class Metrics
@@ -570,7 +599,7 @@ namespace CRM_V5_API.Models.Policies
     public class DASChemistChangeAuthority
     {
         public string Role { get; set; }
-        public string Intimiation { get; set; }
+        public string Intimation { get; set; }
         public bool IsCreateDAS { get; set; }
         public string Email { get; set; }
     }
@@ -601,7 +630,7 @@ namespace CRM_V5_API.Models.Policies
 
     public class EmailIntimationPolicy
     {
-        public ProjectAndDas projectAndDAS { get; set; }
+        public ProjectAndDas ProjectAndDAS { get; set; }
         public string UnderperformingReviews { get; set; }
         public ConsentAndProofOfReceipt ConsentFormAndPOR { get; set; }
         public DasVerification DASVerificationSummary { get; set; }
@@ -624,7 +653,13 @@ namespace CRM_V5_API.Models.Policies
     {
         public string Role { get; set; }
         public string Email { get; set; }
-        public DateTime IntimationTime { get; set; }
+        public string IntimationTime { get; set; }
+    }
+
+    public class EmployeeDataResponse {
+            public string EmployeeId { get; set; }
+            public string EmployeeName { get; set; }
+            public string EmployeeRole { get; set; }
     }
 
 

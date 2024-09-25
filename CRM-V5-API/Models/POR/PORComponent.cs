@@ -3,7 +3,7 @@ using CRM_V5_API.Helper;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;
@@ -27,7 +27,8 @@ namespace CRM_V5_API.Models.POR
             dataService.BeginProcess(connectionString);
             _tokenService = tokenService;
         }
-        public List<pendingPORData> GetPendingPORs(int type)
+
+        public List<pendingPORData> GetPendingPORs(int type , int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
@@ -47,6 +48,7 @@ namespace CRM_V5_API.Models.POR
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
+                    cmd.Parameters.AddWithValue("@EmpId" , EmpId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -64,8 +66,11 @@ namespace CRM_V5_API.Models.POR
                             pendingData.Brick = reader.TryGetValue<string>("Brick");
                             pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
                             pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            pendingData.FormattedDASApprovedOn = DateHelper.FormatDate(pendingData.DASApprovedOn);
 
                             pendingData.ProofRequiredSince = DateTime.MinValue;
+                            pendingData.FormattedProofRequiredSince = DateHelper.FormatDate(pendingData.ProofRequiredSince);
+
                             pendingData.noOfMonths = reader.TryGetValue<int>("NoofMonths");
                             pendingData.Count = uploadedProofCount(pendingData.DasId);
 
@@ -174,10 +179,11 @@ namespace CRM_V5_API.Models.POR
 
         public List<UploadedPORData> GetProofOfReceiptData(int type)
         {
+            DataTable dt = new DataTable();
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
             string query = string.Empty;
-
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -187,54 +193,163 @@ namespace CRM_V5_API.Models.POR
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@ProofType", type);
 
+                    Dictionary<int, UploadedPORData> dataDictionary = new Dictionary<int, UploadedPORData>();
+
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
+                        //dt.Load(reader);
                         while (reader.Read())
                         {
-                            UploadedPORData pendingData = new UploadedPORData();
-
-                            pendingData.DasId = reader.TryGetValue<int>("DASId");
-                            pendingData.TeamId = reader.TryGetValue<int>("TeamId");
-                            pendingData.TeamName = reader.TryGetValue<string>("TeamName");
-                            pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
-                            pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            pendingData.City = reader.TryGetValue<string>("CustomerCity");
-                            pendingData.Brick = reader.TryGetValue<string>("Brick");
-                            pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-                            pendingData.UploadedOn = reader.TryGetValue<DateTime>("uploadedOn");                           
-                            pendingData.Message = "Digital Signature of the doctor";
-                            if (type == (int)enPORType.UploadPOR)
+                            int dasId = reader.TryGetValue<int>("DASId");
+                            if (dataDictionary.ContainsKey(dasId))
                             {
-                                pendingData.Image = reader.TryGetValue<string>("Proof");
-                                pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
-                            }
-                            else if (type == (int)enPORType.RefusedPOR)
-                            {
-                                pendingData.Refusal = reader.TryGetValue<string>("Proof");
-                            }
+                                var existingData = dataDictionary[dasId];
 
-                            pendingSinglePORs.Add(pendingData);
+                                if (reader["UploadedOn"] != DBNull.Value && type == 1)
+                                {
+                                    string Image = reader.TryGetValue<string>("Proof");
+
+                                    string ImageUrl = GetUrlByAttachmentPath(Image);
+
+                                    
+                                    DateList dateList = new DateList
+                                    {
+                                        UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
+                                        UploadedImage = ImageUrl
+                                    };
+                                    existingData.ProofUploaded.Add(dateList);
+                                }
+                            }
+                            else
+                            {
+                                UploadedPORData newData = new UploadedPORData
+                                {
+                                    DasId = dasId,
+                                    TeamId = reader.TryGetValue<int>("TeamId"),
+                                    TeamName = reader.TryGetValue<string>("TeamName"),
+                                    TerritoryId = reader.TryGetValue<string>("TerritoryId"),
+                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                    SPO = reader.TryGetValue<string>("SPO_Name"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    Brick = reader.TryGetValue<string>("Brick"),
+                                    HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
+                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),
+                                    UploadedOn = reader.TryGetValue<DateTime>("UploadedOn"),
+                                    Message = "Digital Signature of the doctor",
+                                    ProofUploaded = new List<DateList>()
+                                };
+                                newData.FormattedDASApprovedOn = DateHelper.FormatDate(newData.DASApprovedOn);
+                                newData.FormattedUploaded = DateHelper.FormatDate(newData.UploadedOn);
+                                if(type == 2)
+                                {
+                                    newData.Refusal = reader.TryGetValue<string>("Proof");
+                                }
+                                if (reader.TryGetValue<DateTime?>("UploadedOn") != null && type == 1)
+                                {
+
+                                    string Image = reader.TryGetValue<string>("Proof");
+
+                                    string ImageUrl = GetUrlByAttachmentPath(Image);
+
+                                    DateList dateList = new DateList
+                                    {
+                                        UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
+                                        UploadedImage = ImageUrl
+                                    };
+                                    newData.ProofUploaded.Add(dateList);
+                                }
+                                dataDictionary[dasId] = newData;
+                            }
+                        }
+                        pendingSinglePORs.AddRange(dataDictionary.Values);
+
+
+
+                        //UploadedPORData pendingData = new UploadedPORData();
+
+                        //pendingData.DasId = reader.TryGetValue<int>("DASId");
+                        //pendingData.TeamId = reader.TryGetValue<int>("TeamId");
+                        //pendingData.TeamName = reader.TryGetValue<string>("TeamName");
+                        //pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
+                        //pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
+                        //pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
+                        //pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
+                        //pendingData.City = reader.TryGetValue<string>("CustomerCity");
+                        //pendingData.Brick = reader.TryGetValue<string>("Brick");
+                        //pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
+                        //pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                        //pendingData.UploadedOn = reader.TryGetValue<DateTime>("uploadedOn");
+
+                        //pendingData.FormattedDASApprovedOn = DateHelper.FormatDate(pendingData.DASApprovedOn);
+                        //pendingData.FormattedUploaded = DateHelper.FormatDate(pendingData.UploadedOn);
+
+                        //pendingData.Message = "Digital Signature of the doctor";
+                        //if (type == (int)enPORType.UploadPOR)
+                        //{
+                        //    pendingData.Image = reader.TryGetValue<string>("Proof");
+
+                        //    pendingData.ImageUrl = pendingData.Image;
+
+                        //    if (!string.IsNullOrEmpty(pendingData.ImageUrl))
+                        //    {
+                        //        if (pendingData.ImageUrl.Length > 2 && pendingData.ImageUrl[1] == ':')
+                        //        {
+                        //            pendingData.ImageUrl = pendingData.ImageUrl.Substring(2);
+                        //        }
+                        //        pendingData.ImageUrl = pendingData.ImageUrl.Replace("\\", "/");
+                        //    }
+                        //    pendingData.ImageUrl = baseUrl + pendingData.ImageUrl;
+
+                        //    //pendingData.Image = FileHelper.ImageToBase64ForApp(pendingData.Image);
+                        //}
+                        //else if (type == (int)enPORType.RefusedPOR)
+                        //{
+                        //    pendingData.Refusal = reader.TryGetValue<string>("Proof");
+                        //}
+
+                        //pendingSinglePORs.Add(pendingData);
                         }
                     }
-                }
             }
             return pendingSinglePORs;
         }
+       
+        private string GetUrlByAttachmentPath(string ImagePath)
+        {
 
-        public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type)
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
+            string ImageUrl = ImagePath;
+
+            if (!string.IsNullOrEmpty(ImageUrl))
+            {
+                if (ImageUrl.Contains("wwwroot"))
+                {
+                    ImageUrl = "/" + Path.GetFileName(ImageUrl);
+                }
+                else
+                {
+                    if (ImageUrl.Length > 2 && ImageUrl[1] == ':')
+                    {
+                        ImageUrl = ImageUrl.Substring(2);
+                    }
+                }
+                ImageUrl = ImageUrl.Replace("\\", "/");
+            }
+            return  baseUrl + ImageUrl;
+        }
+        public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type , int EmpId)
         {
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
             var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
             decimal policyAmount = roleData.Amount;
-            var pendingPORs = GetPendingPORs(type);
+
+            var pendingPORs = GetPendingPORs(type , EmpId);
             if (pendingPORs.Count > 0)
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
@@ -257,6 +372,7 @@ namespace CRM_V5_API.Models.POR
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
             string query = string.Empty;
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -277,10 +393,14 @@ namespace CRM_V5_API.Models.POR
 
                                 if (reader["UploadedOn"] != DBNull.Value)
                                 {
+                                    string Image = reader.TryGetValue<string>("Proof");
+
+                                    string ImageUrl = GetUrlByAttachmentPath(Image);
+
                                     DateList dateList = new DateList
                                     {
-                                        UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedOn")),
-                                        UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
+                                        UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
+                                        UploadedImage = ImageUrl
                                     };
                                     existingData.ProofUploaded.Add(dateList);
                                 }
@@ -299,18 +419,16 @@ namespace CRM_V5_API.Models.POR
                                     City = reader.TryGetValue<string>("CustomerCity"),
                                     Brick = reader.TryGetValue<string>("Brick"),
                                     HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
-                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),
-                                    UploadedOn = reader.TryGetValue<DateTime>("UploadedOn"),
+                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),                                    
                                     Message = "Digital Signature of the doctor",
-                                    Image = FileHelper.ImageToBase64ForApp(reader.TryGetValue<string>("Proof")),
                                     ProofUploaded = new List<DateList>()
                                 };
-                                
+                                newData.FormattedUploaded = DateHelper.FormatDate(newData.DASApprovedOn);
+
                                 if (reader["UploadedOn"] != DBNull.Value)
                                 {
                                     DateList dateList = new DateList
-                                    {
-                                        UploadedDate = reader.GetDateTime(reader.GetOrdinal("UploadedOn")),
+                                    {                                        
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
                                     };
                                     newData.ProofUploaded.Add(dateList);
@@ -363,7 +481,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
@@ -394,7 +512,7 @@ namespace CRM_V5_API.Models.POR
             {
                 foreach (var item in pendingPORs)
                 {
-                    if (item.HonorariumAmount > policyAmount)
+                    if (item.HonorariumAmount >= policyAmount)
                     {
                         if (roleData.ResponsiblePerson1 == role)
                         {
@@ -432,6 +550,8 @@ namespace CRM_V5_API.Models.POR
         public DateTime ProofRequiredSince { get; set; }
         public int noOfMonths { get; set; }
         public int Count { get; set; }
+        public string FormattedDASApprovedOn { get; set; }
+        public string FormattedProofRequiredSince { get; set; }
     }
 
     public class DAS_SINGLE_POR_INSERT
@@ -465,18 +585,22 @@ namespace CRM_V5_API.Models.POR
         public DateTime DASApprovedOn { get; set; }
         public DateTime UploadedOn { get; set; }
         public string Message { get; set; }
-        public string Image { get; set; }
+        //public string Image { get; set; }
+        //public string ImageUrl { get; set; }
         public string Refusal { get; set; }
         public List<DateList> ProofUploaded { get; set; }
         public UploadedPORData()
         {
             ProofUploaded = new List<DateList>();
         }
+        public string FormattedDASApprovedOn { get; set; }
+        public string FormattedUploaded { get; set; }
     }
     public class DateList
-    {
-        public DateTime UploadedDate { get; set; }
+    {       
         public string UploadedDateFormatted { get; set; }
+        public string UploadedImage { get; set; }
+
     }
 
     public class RoleMatchResult

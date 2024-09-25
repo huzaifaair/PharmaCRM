@@ -12,6 +12,9 @@ using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using System.Numerics;
 using CRM_V5_API.Models.Policies;
 using Org.BouncyCastle.Crypto;
+using CRM_V5_API.Models.Email;
+using System.Reflection.Emit;
+using System.Net.Http;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -37,9 +40,12 @@ namespace CRM_V5_API.Controllers.Project
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
+            EmailComponent email = new EmailComponent(_configuration);
+
             enNotificationLabel templateKey = 0;
             object responseValue = null;
             object redirectionDetails = null;
+            var roleForStatus = string.Empty;
             var data = _tokenService.GetUserData();
             var UserRole = data.UserRole;
             var createdBy = data.EmployeeId;
@@ -50,7 +56,7 @@ namespace CRM_V5_API.Controllers.Project
 
             if (IsMatch.Count > 0)
             {
-                if (IsMatch[0] == (int)enCreationPolicy.ALL || IsMatch[1] == (int)enCreationPolicy.SPO || IsMatch[2] == (int)enCreationPolicy.DSM)
+                if (IsMatch.Contains((int)enCreationPolicy.ALL) || IsMatch.Contains((int)enCreationPolicy.SPO) || IsMatch.Contains((int)enCreationPolicy.DSM))
                 {
                     if (data != null && UserRole != null)
                     {
@@ -59,18 +65,24 @@ namespace CRM_V5_API.Controllers.Project
                         if (createProject.Teams.Count > 0)
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
-                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId) , TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
                         else
                         {
                             templateKey = enNotificationLabel.NewProjectRequest;
-                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
 
-                        var nextRole = PC.GetNextRole(UserRole);
-                        var role = PC.getRolesByCharacters(nextRole);
+                        var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                        var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+                        if (roles != null && roles.Any(role => role.RoleVal == true))
+                        {
+                            roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                        }
+
+                        var role = PC.getRolesByCharacters(roleForStatus);
                         var tokenList = notification.getFcmTokenByDesignation(role);
                         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
@@ -79,14 +91,19 @@ namespace CRM_V5_API.Controllers.Project
 
                         try
                         {
-                            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                            foreach (var token in fcmTokens)
+                            {
+                                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            }
                         }
                         catch (Exception ex)
                         {
                             notificationStatus = $"Error sending notification: {ex.Message}";
                             Console.WriteLine(notificationStatus);
                         }
-
+                        bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
+                        bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
+                        
                         if (createProject != null)
                         {
                             string successMessage = ConstantMessages.PROJECT_SUCCESS;
@@ -95,7 +112,9 @@ namespace CRM_V5_API.Controllers.Project
                                 CreateProject = createProject,
                                 SuccessMessage = successMessage,
                                 NotificationStatus = notificationStatus,
-                                NotificationModel = notificationModel
+                                NotificationModel = notificationModel,
+                                SendProjectEmail = emailSent,
+                                SendFellowApproverEmail = emailSentFellowApprover
                             });
                         }
                         else
@@ -151,38 +170,47 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public IActionResult PendingRequestAtMyEnd()
+        public async Task<IActionResult> PendingRequestAtMyEnd()
         {
-            ProjectComponent PC = new ProjectComponent(_configuration);
-            var data = _tokenService.GetUserData();
-
-            if (data != null)
+            try
             {
-                var role = data.UserRole;
-                var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);
-                var pendingProjects = PC.GetPendingProjectAtMyEnd(projectStatusId);
-                if (pendingProjects != null)
+                LogHelper.Info("In PendingRequestAtMyEnd ");
+                ProjectComponent PC = new ProjectComponent(_configuration);
+                var data = _tokenService.GetUserData();
+
+                if (data != null)
                 {
-                    return Ok(new
+                    var role = data.UserRole;
+                    var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(role);               
+                    var pendingProjects = await PC.GetPendingProjectAtMyEnd(projectStatusId);
+                    LogHelper.Info("Successfully execute Pending Request At My End : ");
+                    if (pendingProjects != null)
                     {
-                        pendingProjects = pendingProjects
-                    });
+                        return Ok(new
+                        {
+                            PendingProjects = pendingProjects
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                    }
                 }
                 else
                 {
-                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
             }
-            else
+            catch (Exception ex)
             {
-                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
             }
         }
 
 
         [HttpGet("GetProjectById")]
         [Service.Authorize]
-        public IActionResult GetProjectById(int ProjectId)
+        public async Task<IActionResult> GetProjectById(int ProjectId)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             var pendingProjects = PC.GetProjectById(ProjectId);
@@ -202,7 +230,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("GetProjects")]
         [Service.Authorize]
-        public IActionResult GetProjects(int status)
+        public async Task<IActionResult> GetProjects(int status)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             var userData = _tokenService.GetUserData();
@@ -220,7 +248,7 @@ namespace CRM_V5_API.Controllers.Project
                     ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
                 }
 
-                var GetProjects = PC.GetProjectList(teamId, roleUser, status, ids);
+                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids);
 
                 if (GetProjects != null)
                 {
@@ -246,8 +274,10 @@ namespace CRM_V5_API.Controllers.Project
         {
             ProjectComponent pc = new ProjectComponent(_configuration);
             NotificationsServices notification = new NotificationsServices(_configuration);
+            EmailComponent email = new EmailComponent(_configuration);
+
             var userData = _tokenService.GetUserData();
-            var projectData = pc.GetProjectById(projectId);
+            var projectData = await pc.GetProjectById(projectId);
 
             if (projectData == null)
             {
@@ -273,13 +303,23 @@ namespace CRM_V5_API.Controllers.Project
                     ROLE_NAME = userRole.ToUpper(),
                     TEAM = projectData.TeamName,
                     TERRITORY = projectData.TerritoryName,
-                    DOCTOR = projectData.CustomerName
+                    DOCTOR = projectData.CustomerName,
+                    PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId)
                 };
-                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId };
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = projectId ,  };
 
                 projectStatus = ProjectComponent.ApprovedStatusByRole(userRole);
                 ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
                 message = ConstantMessages.UPDATE_APPROVED_SUCCESS;
+                if (userRole.ToUpper() == "DSM")
+                {
+                    string nextRole = ProjectComponent.GetApprovalAuthorityNextRole(userRole);
+                    if (!String.IsNullOrEmpty(nextRole)) {
+                        int nextEmp = ProjectComponent.NextApprovalUserTeamwise(projectData.ProjectId ,nextRole);
+                        bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectApprovalDSM, nextEmp);
+
+                    }
+                }
             }
             else
             {
@@ -298,6 +338,8 @@ namespace CRM_V5_API.Controllers.Project
 
                 projectStatus = ProjectComponent.RejectStatusByRole(userRole);
                 ProjectComponent.EntryLogs(projectId, userData.EmployeeId, projectStatus, userRole);
+                bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, "pharmacrm.user", 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectReject, userData.EmployeeId);
+
                 message = ConstantMessages.UPDATE_REJECT_SUCCESS;
             }
 
@@ -311,7 +353,10 @@ namespace CRM_V5_API.Controllers.Project
             
             try
             {
-                notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                foreach (var token in fcmTokens)
+                {
+                    notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                }
             }
             catch (Exception ex)
             {
@@ -342,9 +387,16 @@ namespace CRM_V5_API.Controllers.Project
             try
             {
                 ProjectComponent PC = new ProjectComponent(_configuration);
+                EmailComponent email = new EmailComponent(_configuration);
 
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
+                    var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                    Utilities Utilities = new Utilities(_configuration);
+                    string Prefix = Utilities.GetPrefix(clientIP);
+                    string EntUser = Utilities.GetUserid(Prefix);
+
                     var UserRole = PC.GetRoleByEmpId(DasData.CreatedBy);
                     UserRole = PC.GetInitials(UserRole);
 
@@ -354,7 +406,14 @@ namespace CRM_V5_API.Controllers.Project
 
                         if (DASCreationForWeb != null)
                         {
-                            var MedicalStore = new MedicalStoreComponent(_configuration).SaveMedicalStores(DASCreationForWeb.ProjectId, DASCreationForWeb.CreatedBy.Value, DASCreationForWeb.MedicalStores);
+                            var DASDetails = DASCreationForWeb.Project;
+                            var DASId = DASCreationForWeb.DASID;
+                            var MedicalStore = new MedicalStoreComponent(_configuration).SaveMedicalStores(DASDetails.ProjectId, DASDetails.CreatedBy.Value, DASDetails.MedicalStores);
+                        
+                            bool emailSent = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASDetails.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, DASDetails.CreatedBy.Value);
+                            bool emailDAS = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, DASDetails.CreatedBy.Value);
+                            bool emailSentFellowApprover = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, DASDetails.CreatedBy.Value);
+
                             string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
                             return Ok(new
                             {

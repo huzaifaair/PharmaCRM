@@ -18,6 +18,18 @@ BEGIN
 END
 GO
 
+--added by : Muhammad Shoaib on 18 March 2024 
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjectStatus')
+BEGIN
+CREATE TABLE DAS_DD_ProjectStatus(
+Id int primary key identity(1,1),
+[Status] varchar(20)
+)
+END
+GO
+
+
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_Project')
 BEGIN
 CREATE TABLE DAS_DD_Project (
@@ -79,17 +91,6 @@ BEGIN
 END
 
 
---added by : Muhammad Shoaib on 18 March 2024 
-
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_ProjectStatus')
-BEGIN
-CREATE TABLE DAS_DD_ProjectStatus(
-Id int primary key identity(1,1),
-[Status] varchar(20)
-)
-END
-GO
-
 -- added by : S.M.Owais on 21 March 2024
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASProject')
@@ -125,13 +126,11 @@ CREATE TABLE DAS_DD_DASProject (
     ClosedBy INT NULL,
 	UserRole VARCHAR(50) NULL,
 	DsDuration VARCHAR(50) NULL,
-	DASCode VARCHAR(100)
-	
+	DASCode VARCHAR(100),
+	UpdatedOn DATETIME NULL,
+	UpdatedBy VARCHAR(50) NULL
 );
 END
-
-
-
 
 
 IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DD_DASVendorQuotation')
@@ -154,7 +153,7 @@ IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo
 BEGIN
 CREATE TABLE DAS_DD_AcademicService(
     Id INT PRIMARY KEY IDENTITY,
-    [Description] VARCHAR(20),
+    [Description] VARCHAR(MAX),
     [ApprovedBy] INT,
     [ApprovedOn] DATETIME,
     Code VARCHAR(10)
@@ -404,6 +403,20 @@ CREATE TABLE DAS_DD_PushNotificationContent
 )
 END
 GO
+
+
+--added  by : Muhammad Areeb on 06 Sept 2024
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DDSecurityLogs')
+BEGIN
+	CREATE TABLE DAS_DDSecurityLogs(
+		Id int PRIMARY KEY IDENTITY(1,1),
+		LoginDateTime datetime Not null,
+		LogoutdateTime datetime Null,
+		IsLogin varchar(50) Not Null,
+		LoginUserId varchar(50) Not Null,
+		AppId varchar(50) Not Null
+	)
+END
 
 
 

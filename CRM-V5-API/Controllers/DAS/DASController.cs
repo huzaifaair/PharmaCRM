@@ -1,13 +1,17 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Email;
+using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
+using Pipelines.Sockets.Unofficial.Arenas;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 
 namespace CRM_V5_API.Controllers.DAS;
@@ -35,24 +39,32 @@ public class DASController : ControllerBase
     {
         ProjectComponent PC = new ProjectComponent(_configuration);
         NotificationsServices notification = new NotificationsServices(_configuration);
+        EmailComponent email = new EmailComponent(_configuration);
+
 
         var data = _tokenService.GetUserData();
         var userRole = data.UserRole;
         var teamId = data.TeamId;
         var empId = data.EmployeeId;
-        request.TeamId = teamId;
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
-        
-        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId);
+        var roleForStatus = string.Empty;
+
+        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
 
         templateKey = enNotificationLabel.NewDASRequest;
-        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
+        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
         redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
 
-        var nextRole = PC.GetNextRole(userRole);
-        var role = PC.getRolesByCharacters(nextRole);
+        var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+        var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+        if (roles != null && roles.Any(role => role.RoleVal == true))
+        {
+            roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
+        }
+        //var nextRole = PC.GetNextRole(userRole);
+        var role = PC.getRolesByCharacters(roleForStatus);
         var tokenList = notification.getFcmTokenByDesignation(role);
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
@@ -61,13 +73,19 @@ public class DASController : ControllerBase
 
         try
         {
-            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+            foreach (var token in fcmTokens)
+            {
+                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+            }
         }
         catch (Exception ex)
         {
             notificationStatus = $"Error sending notification: {ex.Message}";
             Console.WriteLine(notificationStatus);
         }
+        bool emailDAS = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, data.EmployeeId);
+        bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, data.EmployeeId);
+
 
         if (createProject != null)
             return Ok(new
@@ -75,7 +93,8 @@ public class DASController : ControllerBase
                 createProject = createProject,
                 successMessage = ConstantMessages.CREATE_DAS_SUCCESS,
                 NotificationStatus = notificationStatus,
-                NotificationModel = notificationModel
+                NotificationModel = notificationModel,
+                EmailSent = emailDAS
             });
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_DAS_FAILED);
@@ -112,6 +131,8 @@ public class DASController : ControllerBase
         NotificationsServices notification = new NotificationsServices(_configuration);
         DASComponent dasComponent = new DASComponent(_configuration);
         ProjectComponent projectComponent = new ProjectComponent(_configuration);
+        EmailComponent email = new EmailComponent(_configuration);
+
         var dasData = dasComponent.GetDAS(DasId);
         var userData = _tokenService.GetUserData();
         int projectStatus = 0;
@@ -125,23 +146,27 @@ public class DASController : ControllerBase
         if (IsApproved)
         {
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnApproval;
-            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId), TEAM = dasData.TeamName };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
             projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
+          
+            if (projectStatus == (int)enProjectStatus.PendingAtPM || projectStatus == (int)enProjectStatus.PendingAtBUH || projectStatus == (int)enProjectStatus.PendingAtTH || projectStatus == (int)enProjectStatus.PendingAtTD) {
+                bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, "pharmacrm.user", 1, DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, userData.EmployeeId);
+            }
         }
         else
         {
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnRejection;
-            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TEAM = dasData.TeamName };
+            responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId) , TEAM = dasData.TeamName  };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
             projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
 
-        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus);
+        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus , userData.EmployeeId , userData.UserRole);
         NotificationServiceRequest? notificationModel = null;
         string notificationStatus = "Notification sent successfully";
         
@@ -149,7 +174,10 @@ public class DASController : ControllerBase
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
         try
         {
-            notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+            foreach (var token in fcmTokens)
+            {
+                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+            }
         }
         catch (Exception ex)
         {
@@ -194,8 +222,8 @@ public class DASController : ControllerBase
         _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
         if (das != null)
             return Ok(das);
         else
@@ -209,8 +237,9 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
+        var EmpId = data.EmployeeId;
 
-        var das = new DASComponent(_configuration).GeDASInMyTerritories(teamId);
+        var das = new DASComponent(_configuration).GeDASInMyTerritories(EmpId);
 
         if (das != null)
             return Ok(das);
@@ -225,8 +254,9 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, projectStatusId);
+        //var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
+        var ids = ProjectComponent.GetAcceptStatusIdByRole(data.UserRole);
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, string.Join(",", ids), data.UserRole);
         if (das != null)
             return Ok(das);
         else
@@ -239,8 +269,8 @@ public class DASController : ControllerBase
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId);
+        var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId , data.UserRole);
         if (das != null)
             return Ok(das);
         else
@@ -267,7 +297,7 @@ public class DASController : ControllerBase
 
     [HttpPost("CreateQuotation")]
     [Service.Authorize]
-    public IActionResult CreateQuotation(int dasId, [FromBody] List<Quotation> request)
+    public IActionResult CreateQuotation(int dasId, [FromBody] Quotation request)
     {
         if (request != null)
         {

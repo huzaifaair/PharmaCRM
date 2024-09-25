@@ -11,7 +11,7 @@ using System.Net.Mail;
 using System.Text.Json;
 using System.Xml.Linq;
 
-namespace CRM_V5_API.Models.UnderPerformingDASComponent
+namespace CRM_V5_API.Models.UnderPerformingDAS
 {
     public class UnderPerformingDASComponent
     {
@@ -69,6 +69,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS()
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -101,12 +102,13 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
-                                    FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
                                     DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
-                                    Comments = new List<CommentList>()                                     
-                            };
+                                    Comments = new List<CommentList>()
+                                };
+
+                                data.FormattedCreatedOn = DateHelper.FormatDate(data.CreatedOn);
                                 underperformind_data.Add(data);
                             }
 
@@ -121,9 +123,35 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Comment = reader.TryGetValue<string>("Comment"),
                                     AddedBy = reader.TryGetValue<string>("Name"),
                                     EmployeeId = reader.TryGetValue<int>("AddedBy"),
-                                    Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    Attachment = reader.TryGetValue<string>("Attachment"),
+                                    //Attachment = FileHelper.ImageToBase64ForApp(attachment),
                                     Replies = new List<ReplyList>()
                                 };
+
+                                if (attachment == null)
+                                {
+                                    comment.ImageUrl = string.Empty;
+                                }
+                                else
+                                {
+                                    comment.ImageUrl = comment.Attachment;
+                                    if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                    {
+                                        if (comment.ImageUrl.Contains("wwwroot"))
+                                        {
+                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                        }
+                                        else
+                                        {
+                                            if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                            {
+                                                comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                            }
+                                        }
+                                        comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    }
+                                    comment.ImageUrl = baseUrl + comment.ImageUrl;
+                                }
 
                                 // Handle nullable AddedOn date
                                 if (reader["AddedOn"] != DBNull.Value)
@@ -162,11 +190,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
             return underperformind_data;
         }
 
-        public List<UNDERPERFORMING_DAS_SINGLE> GetMultipleUnderperformingDAS()
+        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS()
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
-            List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
-
+            List<UNDERPERFORMING_DAS_Multiple> underperformind_data = new List<UNDERPERFORMING_DAS_Multiple>();
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "DD_SP_GETMULTIUNDERPERFORMING";
@@ -174,6 +202,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -183,11 +212,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
 
                             if (singleTeamdata == null)
                             {
-                                singleTeamdata = new UNDERPERFORMING_DAS_SINGLE
+                                singleTeamdata = new UNDERPERFORMING_DAS_Multiple
                                 {
                                     ProjectID = projectId,
-                                    TeamId = reader.TryGetValue<int>("TeamId"),
-                                    TeamName = reader.TryGetValue<string>("TeamName"),
+                                    TeamId = reader.TryGetValue<string>("TeamIds"),
+                                    TeamName = reader.TryGetValue<string>("TeamNames"),
                                     TerritoryId = reader.TryGetValue<int>("TerritoryId"),
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                                     CurrentSPO = reader.TryGetValue<string>("SPO_Name"),
@@ -198,13 +227,14 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     Honorarium = reader.TryGetValue<decimal>("Honorarium"),
                                     AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
                                     CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
-                                    FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
+                                    //FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
                                     TeamShare = string.Empty,
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
                                     DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
+                                singleTeamdata.FormattedCreatedOn = DateHelper.FormatDate(singleTeamdata.CreatedOn);
                                 underperformind_data.Add(singleTeamdata);
                             }
 
@@ -220,9 +250,32 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     AddedBy = reader.TryGetValue<string>("Name"),
                                     AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
                                     EmployeeId = reader.TryGetValue<int>("AddedBy"),
-                                    Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    //Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    Attachment = reader.TryGetValue<string>("Attachment"),
                                     Replies = new List<ReplyList>()
                                 };
+
+                                if (comment.Attachment == null)
+                                {
+                                    comment.ImageUrl = string.Empty;
+                                }
+                                else
+                                {
+                                    comment.ImageUrl = comment.Attachment;
+                                    if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                    {
+                                        if (comment.ImageUrl.Contains("wwwroot"))   
+                                        {
+                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                        }
+                                        else if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        {
+                                            comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                        }
+                                        comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    }
+                                    comment.ImageUrl = baseUrl + comment.ImageUrl;
+                                }
 
                                 // Handle nullable AddedOn date
                                 if (reader["AddedOn"] != DBNull.Value)
@@ -339,7 +392,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                         string insertQuery = "DD_SP_InsertUnderperformingCommentWithAttachment";
                         using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
                         {
-                           // var file = FileHelper.SaveImage(request.Attachment);
+                            // var file = FileHelper.SaveImage(request.Attachment);
                             cmd.CommandType = CommandType.StoredProcedure;
 
                             cmd.Parameters.AddWithValue("@Comment", request.Comment);
@@ -528,6 +581,28 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
         public string FormattedCreatedOn { get; set; }
     }
+    public class UNDERPERFORMING_DAS_Multiple
+    {
+        public int ProjectID { get; set; }
+        public string TeamId { get; set; }
+        public string TeamName { get; set; }
+        public int TerritoryId { get; set; }
+        public string TerritoryName { get; set; }
+        public string CurrentSPO { get; set; }
+        public string CustomerCode { get; set; }
+        public string CustomerName { get; set; }
+        public string Speciality { get; set; }
+        public string City { get; set; }
+        public decimal Honorarium { get; set; }
+        public string AcademicService { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public decimal TotalSalesTarget { get; set; }
+        public string DurationPassed { get; set; }
+        public decimal SalesAchieved { get; set; }
+        public string TeamShare { get; set; }
+        public List<CommentList> Comments { get; set; } = new List<CommentList>();
+        public string FormattedCreatedOn { get; set; }
+    }
 
     public class CommentList
     {
@@ -536,7 +611,8 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
         public string AddedBy { get; set; }
         public DateTime AddedOn { get; set; }
         public int EmployeeId { get; set; }
-        public string Attachment { get; set; }        
+        public string Attachment { get; set; }
+        public string ImageUrl { get; set; }
         public List<ReplyList> Replies { get; set; } = new List<ReplyList>();
         public string FormattedAddedOn { get; set; }
 

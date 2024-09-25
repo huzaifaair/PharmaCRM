@@ -5,12 +5,12 @@ BEGIN
 END
 GO
 
-
-CREATE PROCEDURE DD_SP_GetCountByModule
+CREATE PROCEDURE [dbo].[DD_SP_GetCountByModule]
 @Module INT,
 @Type INT,
 @Status INT = 0,
 @TeamId INT = 0,
+@EmpID INT = 0,
 @ProjectStatusIds VARCHAR(50) = ''
 AS
 BEGIN
@@ -19,10 +19,14 @@ BEGIN
         BEGIN
             IF (@Type = 1)
             BEGIN
-                -- Pending projects at my end
-                SELECT COUNT(*) AS TotalCount 
-                FROM DAS_DD_Project
-                WHERE ProjectStatusId = @Status;            
+				  Select 
+					COUNT(Proj.ProjectId) AS TotalCount
+				From DAS_DD_Project AS Proj
+				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
+				INNER JOIN DAS_Doctor Doc ON Proj.CustomerCode = Doc.Code
+				INNER JOIN Speciality Speciality ON Doc.SId = Speciality.SId
+				Where Proj.ProjectStatusId = @Status    
             END
             ELSE IF (@Type = 2)
             BEGIN
@@ -42,32 +46,20 @@ BEGIN
             ELSE IF (@Type = 3)
             BEGIN
                 -- Approved Projects Count
-                SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
-                FROM DAS_DD_Project P
-                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-                JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-                JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-                LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-                WHERE P.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
-                AND t.FK_TeamId = @TeamId
-                AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+				Select COUNT(DISTINCT Proj.ProjectId) AS TotalCount
+				From DAS_DD_Project AS Proj
+				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
+				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) AND tr.TerritoryId <> ''
             END
-            ELSE IF (@Type = 4)
+            ELSE IF (@Type = 4)	
             BEGIN
                 -- Reject Projects Count
-                SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
-                FROM DAS_DD_Project P
-                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-                JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-                JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-                LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-                WHERE P.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
-                AND t.FK_TeamId = @TeamId
-                AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+				Select  Count(Proj.ProjectId) AS TotalCount
+				From DAS_DD_Project AS Proj
+				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
+				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
             END
         END
         ELSE IF (@Module = 2)
@@ -75,9 +67,13 @@ BEGIN
             -- Pending DAS At my End
             IF (@Type = 1)
             BEGIN
-                SELECT COUNT(*) AS TotalCount
-                FROM DAS_DD_DASProject
-                WHERE ProjectStatusId = @Status;
+              	SELECT COUNT(*) AS TotalCount
+				FROM DAS_DD_DASProject AS d
+				INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
+				INNER JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
+				INNER JOIN SS_Team as team ON pro.TeamId = team.TeamId
+				INNER JOIN DAS_DD_DASVendorQuotation v on d.DASId = v.DASId
+				WHERE d.ProjectStatusId = @status
             END
             ELSE IF (@Type = 2)
             BEGIN
@@ -89,7 +85,7 @@ BEGIN
                 INNER JOIN tblTerritoryMasterNew t ON pro.TerritoryId = t.TerritoryId
                 INNER JOIN SS_Team tm ON pro.TeamId = tm.TeamId
                 WHERE das.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-                AND pro.TeamId = @TeamId;
+                AND das.CreatedBy = @EmpID;
             END
             -- Approved DAS
             ELSE IF (@Type = 3)
@@ -99,8 +95,9 @@ BEGIN
                 LEFT JOIN DAS_DD_Project pro ON d.ProjectId = pro.ProjectId
                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                WHERE team.TeamId = @TeamId
-                AND d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
+                WHERE 
+				--team.TeamId = @TeamId AND 
+				d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
             END
             -- Reject DAS
             ELSE IF (@Type = 4)
@@ -110,8 +107,7 @@ BEGIN
                 LEFT JOIN DAS_DD_Project pro ON d.ProjectId = pro.ProjectId
                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                WHERE team.TeamId = @TeamId
-                AND d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
+                WHERE   d.ProjectStatusId IN (8, 9, 10, 11, 12, 13)
             END
         END
         ELSE IF (@Module = 3)
@@ -119,37 +115,34 @@ BEGIN
             IF (@Type = 1)
             BEGIN
                 -- Pending Consent Form
-				SELECT COUNT(DISTINCT das.DASId) AS TotalCount	
+				SELECT COUNT(*) AS TotalCount
 				FROM DAS_DD_DASProject das
-				INNER JOIN SS_Team t ON das.TeamId = t.TeamId
-				INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-				INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code And trans.Status = 3 aNd trans.FormId = 2
-				INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
-				WHERE das.ProjectStatusId = 3 
-				AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId)		
+				WHERE das.ProjectStatusId = 3
+				AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId);
             END
 			ELSE IF (@Type = 2)
             BEGIN
                 -- Uploaded Consent Form
-					SELECT  COUNT(DISTINCT das.DASId) AS TotalCount
-					FROM DAS_DD_DASProject das
-					INNER JOIN DAS_DD_InsertConsentPolicy cf  ON das.DASId = cf.DAS_ID AND das.ProjectStatusId = 3 AND cf.UploadConsent IS NOT NULL
-					INNER JOIN SS_Team t ON das.TeamId = t.TeamId
-					INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-					INNER JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
-					INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId				
+				SELECT COUNT(DISTINCT das.DASId) AS TotalCount	
+				FROM DAS_DD_DASProject das
+				INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.IsRefused = 0)
+				LEFT JOIN SS_Team t ON das.TeamId = t.TeamId
+				LEFT JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
+				LEFT JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
+				LEFT JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
+				
             END
 			ELSE IF (@Type = 3)
             BEGIN
                 -- Refused Consent Form
 				SELECT COUNT(DISTINCT das.DASId) AS TotalCount	
-				
-				FROM DAS_DD_DASProject das			
-				INNER JOIN SS_Team t ON das.TeamId = t.TeamId
-				INNER JOIN DAS_DD_InsertConsentPolicy cf  ON das.DASId = cf.DAS_ID AND das.ProjectStatusId = 3 AND cf.IsRefused = 1
-				INNER JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-				INNER JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
-				INNER JOIN vEmployeeAll em ON trans.EmpId = em.EmpId	            
+				FROM DAS_DD_DASProject das
+				LEFT JOIN SS_Team t ON das.TeamId = t.TeamId
+				INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.IsRefused = 1)
+				LEFT JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
+				LEFT JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
+				LEFT JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
+
 			END
         END    
 		ELSE IF (@Module = 4)
@@ -158,70 +151,55 @@ BEGIN
             BEGIN
                 -- Get Single POR
 				SELECT COUNT(DISTINCT das.DASId) AS TotalCount
-				FROM 
-					DAS_DD_DASProject das
-					INNER JOIN  DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code 
-					INNER JOIN  SS_TEAM tm ON das.TeamId = tm.TeamId
-					INNER JOIN  tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
-					INNER JOIN  DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-					INNER JOIN  DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-					INNER JOIN  SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-					INNER JOIN  SS_Brick br ON ret.BrickID = br.BrickID 
-				WHERE das.ProjectStatusId = 3  AND das.NoofMonths = 1 AND Not Exists (Select DAS_ID from DAS_DD_InsertProofOfReceipt Where DAS_ID = Das.DASId)
-            END
+				FROM DAS_DD_DASProject das
+				LEFT JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
+				LEFT JOIN SS_Team tm ON das.TeamId = tm.TeamId
+				LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
+				LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId
+				LEFT JOIN DAS_DD_ProjMedical PM ON p.ProjectId = PM.ProjectId
+				LEFT JOIN SS_Retailer R ON R.RetailerID = PM.MedicalStoreId
+				LEFT JOIN SS_Brick B ON B.BrickID = R.BrickID
+				WHERE das.ProjectStatusId = 3 
+				AND das.NoofMonths = 1 
+				AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.DASId);
+			END
+
 			ELSE IF (@Type = 2)
             BEGIN
-					-- Get Multiple POR					
-					SELECT COUNT(DISTINCT das.DASId) AS TotalCount
-					FROM DAS_DD_DASProject das
-					INNER JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code
-					INNER JOIN SS_TEAM tm ON das.TeamId = tm.TeamId
-					INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
-					INNER JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId
-					INNER JOIN DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId
-					INNER JOIN SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID
-					INNER JOIN SS_Brick br ON ret.BrickID = br.BrickID
-					WHERE das.ProjectStatusId = 3
-					  AND das.NoofMonths > 1
-					  AND das.NoofMonths > (
-						  SELECT COUNT(*)
-						  FROM DAS_DD_InsertProofOfReceipt proof
-						  WHERE proof.DAS_ID = das.DASId 
-							AND proof.UploadConsent IS NOT NULL
-					  );
+				-- Get Multiple POR					
+				SELECT COUNT(DISTINCT das.DASId) AS TotalCount   
+				FROM DAS_DD_DASProject das
+				LEFT JOIN   SS_TEAM tm ON das.TeamId = tm.TeamId
+				LEFT JOIN   tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
+				LEFT JOIN   DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+				WHERE 
+					das.ProjectStatusId = 3 
+					AND das.NoofMonths > 1 		
+					AND das.NoofMonths > ( SELECT count(*) UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = das.dasId AND UploadConsent IS NOT NULL)
 
             END
 			ELSE IF (@Type = 3)
             BEGIN
-					-- Uploaded POR
-					SELECT  COUNT(DISTINCT das.DASId) AS TotalCount
-					FROM DAS_DD_DASProject das
-					INNER JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused IS NULL 
-					INNER JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
-					INNER JOIN             tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-					INNER JOIN             DAS_DD_Project p ON das.ProjectId = p.ProjectId 
-					INNER JOIN             DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-					INNER JOIN             SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-					INNER JOIN             SS_Brick br ON ret.BrickID = br.BrickID 
-					INNER JOIN             DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
-					WHERE             das.ProjectStatusId = 3;	            
+				-- Uploaded POR				
+				SELECT COUNT(DISTINCT das.DASId) AS TotalCount
+				FROM  DAS_DD_DASProject das
+				LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 0 
+				LEFT JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
+				LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+				LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId 
+				WHERE das.ProjectStatusId = 3
+
 			END
 			
 			ELSE IF (@Type = 4)
             BEGIN
-					-- Refused POR
-					SELECT  COUNT(DISTINCT das.DASId) AS TotalCount           
-					FROM 
-						DAS_DD_DASProject das
-					INNER JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
-					INNER JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
-					INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
-					INNER JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId
-					INNER JOIN DAS_DD_ProjMedical med ON p.ProjectId = med.ProjectId 
-					INNER JOIN SS_Retailer ret ON med.MedicalStoreId = ret.RetailerID 
-					INNER JOIN SS_Brick br ON ret.BrickID = br.BrickID 
-					INNER JOIN DAS_DD_TransactionLogTAB trans ON por.Id = trans.Code AND trans.FormId = 5
-					WHERE das.ProjectStatusId = 3 	            
+				-- Refused POR
+				SELECT COUNT(Distinct das.DASId) FROM DAS_DD_DASProject das
+				LEFT JOIN DAS_DD_InsertProofOfReceipt por ON das.DASId = por.DAS_ID AND por.IsRefused = 1
+				LEFT JOIN SS_TEAM tm ON das.TeamId = tm.TeamId 
+				LEFT JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId 
+				LEFT JOIN DAS_DD_Project p ON das.ProjectId = p.ProjectId      
+				WHERE das.ProjectStatusId = 3				
 			END
         END
 		
@@ -230,8 +208,8 @@ BEGIN
             IF (@Type = 1)
             BEGIN
                 -- Get Single Underperforming
-				SELECT COUNT(DISTINCT das.DASId) AS TotalCount
-				FROM    DAS_DD_Project pr
+				SELECT COUNT(DISTINCT pr.ProjectId) AS TotalCount
+				FROM DAS_DD_Project pr
 				INNER JOIN DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
 				INNER JOIN DAS_DD_DASProject das ON pr.ProjectId = das.ProjectId
 				INNER JOIN SS_TEAM t ON pr.TeamId = t.TeamId
@@ -251,8 +229,7 @@ BEGIN
             END
 			ELSE IF (@Type = 2)
             BEGIN
-					-- Get Multiple Underperforming
-				
+				-- Get Multiple Underperforming				
 				WITH ProjectDetails AS (
 				SELECT 
 				p.ProjectId, p.TeamId, t.Name AS TeamName, p.TerritoryId, ter.TerritoryName, p.SPO_Name, p.CustomerCode, p.CustomerName,
@@ -297,3 +274,5 @@ BEGIN
     END CATCH
 END
 GO
+
+

@@ -1,0 +1,184 @@
+USE [PharmaCRM]
+GO
+
+IF OBJECT_ID('dbo.Sp_Workflow_GenerateEmailBody_1022', 'P') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1022
+END
+GO
+CREATE PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1022]
+	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
+	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
+	@Param_WorkflowCode int, @Param_ParentRecordId int, 
+	@Param_EmailType int , 
+
+	@ReturnVal nvarchar(max) OUTPUT
+As
+Begin
+	
+	Declare @EmailFormat varchar(max)='', @EmailBody varchar(max) = ''
+	--Begin Try
+		Print '--------------------------------------- Sp_Workflow_GenerateEmailBody_1022 Start ---------------------------------------'
+
+	DECLARE 
+    @DASId INT,
+    @CreatedByName NVARCHAR(255),
+    @CreatedBy INT,
+    @CreatedByRole NVARCHAR(255),
+    @Team NVARCHAR(255),
+    @Territory NVARCHAR(255),
+    @SPO_Name NVARCHAR(255),
+    @CustomerName NVARCHAR(255),
+    @CustomerSpeciality NVARCHAR(255),
+    @City NVARCHAR(255),
+    @Honorarium DECIMAL(18,2),
+    @MonthlyInstallments INT,
+    @Beneficiary NVARCHAR(255),
+    @PaymentMode NVARCHAR(50),
+	@TitleofAccount NVARCHAR(255),
+	@NewTitleofAccount NVARCHAR(255) = 'New Name';
+
+	
+
+-- Now you can use the variables as needed
+
+		Set @EmailFormat = (Select dbo.fn_WorkFlow_GetEmailBody(@Param_LoginCulture, @Param_WorkFlowCode, @Param_EmailType))
+		Print '@EmailFormat: ' + isNull(@EmailFormat, '')
+		Set @EmailFormat =  REPLACE ( @EmailFormat , '</body>' , '' )
+		Set @EmailFormat='<table style="font-family:Verdana; font-size:8.5pt;">'
+		Print '@EmailFormat1: ' + isNull(@EmailFormat, '')
+
+				Print '@Param_ParentRecordId: ' +cast(@Param_ParentRecordId as varchar)
+				Declare @EmployeeName nvarchar(max)
+				Declare @Remarks nvarchar(max)
+
+				Declare @Class nvarchar(max)
+				Declare @Class1 nvarchar(max) = '#E1E1E1;'
+				Declare @Class2 nvarchar(max) = 'whitesmoke;'
+				Set @Class = @Class1
+
+				Declare @SNo int
+				Set @SNo=1
+
+				IF CURSOR_STATUS('global', 'Email') >= 0  
+				BEGIN  
+					CLOSE Email;  
+					DEALLOCATE Email;  
+				END  
+
+
+				Declare @AllDIDs nvarchar(max)
+				Select @AllDIDs=a.AllDID From tblDistrictTerritoriesDetailNew a inner join tblDistrictTerritoriesDetailNewHistory b on  a.DID = b.AllDID  
+				Where a.DID=@Param_ParentRecordId
+				DECLARE Email CURSOR FOR 
+
+				SELECT 
+				P.DASId,(SELECT Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy),DP.CreatedBy, DP.UserRole,
+				 (SELECT Name FROM SS_Team WHERE TeamId = DP.TeamId),
+				(SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId),
+				DP.SPO_Name,
+				DP.CustomerName,
+				DP.CustomerSpeciality,
+				ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-'),
+				P.Honorarium,
+				P.MonthlyInstallments,
+				P.Beneficiary,
+				P.PaymentMode,
+				P.TitleofAccount
+			FROM DAS_DD_DASProject AS P 
+			LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+			WHERE P.DASId = @Param_ParentRecordId;
+
+
+				OPEN Email    
+				FETCH NEXT FROM Email INTO  @DASId, @CreatedByName , @CreatedBy,@CreatedByRole, @Team ,@Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,
+				@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode,@TitleofAccount ;
+			    WHILE @@FETCH_STATUS = 0     
+				BEGIN
+					SET @EmailFormat = @EmailFormat + 
+					'<tr style=''height: 18px;text-align:left;color: black; background-color: white; text-decoration: underline;''>
+						<th> DAS Details: </th>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th> DAS ID: </th>
+						<td> ' + CAST(@DASId AS VARCHAR(50)) + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Request Created by: </th>
+						<td> ' + @CreatedByName + ' [' + @CreatedByRole + ']</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Team: </th>
+						<td>' + @Team + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Territory: </th>
+						<td>' + @Territory + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Current SPO: </th>
+						<td>' + @SPO_Name + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Doctor: </th>
+						<td>' + @CustomerName + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Specialty: </th>
+						<td>' + @CustomerSpeciality + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>City: </th>
+						<td>' + @City + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Honorarium: </th>
+						<td>Rs. ' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>No. of Installments: </th>
+						<td>' + CAST(@MonthlyInstallments AS VARCHAR(50)) + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Beneficiary:</th>
+						<td>' + @Beneficiary + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Payment Mode: </th>
+						<td> Cheque </td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Title of Cheque (Previous):  </th>
+							<td>' + @TitleOfAccount + '</td>
+					</tr>
+					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+						<th>Title of Cheque( Proposed now): </th>
+						<td>' + @NewTitleofAccount + '</td>
+					</tr>';
+
+					Set @SNo=@SNo+1
+					FETCH NEXT FROM Email INTO @DASId, @CreatedByName , @CreatedBy,@CreatedByRole, @Team ,@Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,
+					@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode,@TitleofAccount;       
+				END     
+				CLOSE Email  
+				DEALLOCATE Email
+
+
+		Set @EmailFormat = @EmailFormat +  '</table>'
+		Set @EmailBody = @EmailFormat +  '</table>'
+		Print '@EmailFormat3: ' + isNull(@EmailFormat, '')	
+		Set @EmailBody = @EmailFormat
+		
+		Set @ReturnVal = @EmailBody
+		Print '--------------------------------------- FINAL BODY START ---------------------------------------'
+		print @EmailBody
+		Print '--------------------------------------- FINAL BODY END ---------------------------------------'
+		return
+	--End Try
+	--Begin Catch
+	--	Set @ReturnVal = 'ERROR'
+	--	Print 'Sp_Workflow_GenerateEmailBody_1022 End ...'
+	--End Catch
+	Print '--------------------------------------- Sp_Workflow_GenerateEmailBody_1022 End ---------------------------------------'
+End

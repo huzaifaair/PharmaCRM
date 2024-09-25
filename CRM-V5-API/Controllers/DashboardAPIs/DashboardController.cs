@@ -1,10 +1,14 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
+using CRM_V5_API.Controllers.POR;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DashboardAPIs;
+using CRM_V5_API.Models.POR;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Web.Http.Results;
 
 namespace CRM_V5_API.Controllers.DashboardAPIs
 {
@@ -31,6 +35,22 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             var component = new DashboardComponent(_configuration);
             var statusId = ProjectComponent.GetProjectStatusIdByPolicy(loginRole);           
             var count = component.GetCountOfDashboardAPIs(statusId);                  
+            return Ok(new
+            {
+                count = count,
+            });
+        }
+
+        [Service.Authorize]
+        [HttpGet("PendingByTeam")]
+        public IActionResult PendingByTeam()
+        {
+            var userData = _tokenService.GetUserData();
+            var loginRole = userData.UserRole;
+            int TeamId = userData.TeamId;
+            var component = new DashboardComponent(_configuration);
+            var statusId = ProjectComponent.GetProjectStatusIdByPolicy(loginRole);
+            var count = component.GetCountOfDashboardByTeam(statusId , TeamId);
             return Ok(new
             {
                 count = count,
@@ -74,7 +94,9 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             var userData = _tokenService.GetUserData();
             int status = ProjectComponent.GetProjectStatusIdByPolicy(userData.UserRole);
             int teamId = userData.TeamId;
+            int EmpId = userData.EmployeeId;
             List<int> ids = new List<int>();
+
             if (type == (int)enCountStatusListing.RequestApproved)
             {
                 ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);
@@ -83,7 +105,64 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             {
                 ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
             }
-            var count = component.GetCountsByModule(modules, type, status, teamId, ids);
+            int count = 0;
+            if (modules == 4 && type == 1)
+            {
+
+                var result = new PORController(_configuration, _tokenService, _logger).pendingPORInstallments(1);
+                if (result is OkObjectResult okObjectResult)
+                {
+                    var value = okObjectResult.Value;
+                    if (value is List<pendingPORData> pendingPORList)
+                    {
+                        count = pendingPORList.Count;
+                    }
+                }
+            }
+            else if (modules == 4 && type == 2){
+
+                var result = new PORController(_configuration, _tokenService, _logger).pendingPORInstallments(2);
+                if (result is OkObjectResult okObjectResult) {
+                    var value = okObjectResult.Value;
+                    if (value is List<pendingPORData> pendingPORList){
+                        count = pendingPORList.Count;
+                    }
+                }
+            }
+            else if (modules == 4 && type == 3)
+            {
+                var result = new PORController(_configuration, _tokenService, _logger).uploadedRefusedPOR(1);
+                if (result is OkObjectResult okObjectResult)
+                {
+                    var value = okObjectResult.Value;
+                    if (value is List<UploadedPORData> uploadedPORData)
+                    {
+                        count = uploadedPORData.Count;
+                    }
+                }
+            }
+            else if (modules == 4 && type == 4)
+            {
+                var result = new PORController(_configuration, _tokenService, _logger).uploadedRefusedPOR(2);
+                if (result is OkObjectResult okObjectResult)
+                {
+                    var value = okObjectResult.Value;
+                    if (value is List<UploadedPORData> uploadedPORData)
+                    {
+                        count = uploadedPORData.Count;
+                    }
+                }
+            }
+            else if(modules == 5 && type == 1){
+                count = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
+            }
+            else if(modules == 5 && type == 2){
+                count = new UnderPerformingDASComponent(_configuration).GetMultipleUnderperformingDAS().Count;
+            }
+            else
+            {
+                count = component.GetCountsByModule(modules, type, status, teamId, ids , EmpId);
+            }
             return Ok(new
             {
                 count = count

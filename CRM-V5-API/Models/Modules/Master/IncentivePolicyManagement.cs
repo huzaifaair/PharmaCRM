@@ -1395,6 +1395,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        
         public class IncetivePolicyHeaderModel
         {
             public string? Compcode { get; set; }
@@ -1526,7 +1527,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
         }
-
+        
 
         public class EmployeeAchievementModel
         {

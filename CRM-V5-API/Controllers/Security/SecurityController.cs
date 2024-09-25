@@ -1120,9 +1120,10 @@ namespace CRM_V5_API.Controllers.Security
 
             // Convert username to lowercase to handle case-insensitivity
             string usernameLower = user.Username.ToLower();
+            var empDetails = connectivity.GetRole();
 
             LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
-            var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
+            var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password , Convert.ToDateTime(user.loginDate));
             LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
             try
             {
@@ -1133,7 +1134,8 @@ namespace CRM_V5_API.Controllers.Security
                 if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
                 {
                     LogHelper.Info("In If condition when userData_ is not null");
-                    userData_.Designation = connectivity.GetRole(userData_.Designation);
+                    var employee = empDetails.FirstOrDefault(x => x.EmployeeId == userData_.EmployeeId.ToString());
+                    userData_.Designation = employee != null ? employee.EmployeeRole : null; 
                     LogHelper.Info("Designation : " + userData_.Designation);
                     var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId);
                     LogHelper.Info("JWT Token :  " + token);
@@ -1150,7 +1152,7 @@ namespace CRM_V5_API.Controllers.Security
             catch (Exception ex)
             {
                 LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
-                response = StatusCode(404, new { message = "Invalid Username." });
+                response = StatusCode(404, new { message = "Login failed: Please try again.." });
                 return response;
             }
         }
@@ -1176,7 +1178,7 @@ namespace CRM_V5_API.Controllers.Security
 
         [Service.Authorize]
         [HttpDelete("LogOut")]
-        public IActionResult LogOut(string udid)
+        public IActionResult LogOut(string udid , string userId , string loginDate)
         {
             LoginComponent connectivity = new LoginComponent(_configuration);
 
@@ -1184,7 +1186,8 @@ namespace CRM_V5_API.Controllers.Security
             {
                 return BadRequest(new { message = "Invalid UDID" });
             }
-            connectivity.DeleteLogoutSession(udid);
+            connectivity.DeleteLogoutSession(udid , userId , loginDate);
+            
             return Ok(new { message = "Logout Successfully" });
         }
 
@@ -1200,6 +1203,7 @@ namespace CRM_V5_API.Controllers.Security
         {
             public string Username { get; set; }
             public string Password { get; set; }
+            public string loginDate { get; set; }
         }
 
         public class clsHeader

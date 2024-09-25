@@ -95,7 +95,10 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                     
                     try
                     {
-                        notificationModel = await new NotificationsServices(_configuration).SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                        foreach (var token in fcmTokens)
+                        {
+                            notificationModel = await new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                        }
                     }
                     catch (Exception ex)
                     {

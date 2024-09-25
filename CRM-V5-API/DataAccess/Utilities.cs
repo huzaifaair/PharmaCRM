@@ -20,6 +20,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 using System.Net.Mail;
+using CRM_V5_API.Service;
 //using OfficeOpenXml;
 //using OfficeOpenXml.Style;
 
@@ -171,6 +172,62 @@ public class Utilities
 
         return Result;
     }
+
+    public string UploadtoDriveForApp(IFormFile htp, string strID, string strModuleID, string strFormIDParam, bool NameAsIs, string Compcode)
+    {
+        LogHelper.Info("In UploadtoDriveForApp");
+        string result = string.Empty;
+        try
+        {
+            ContentType contentType;
+            string chkDotinExt = string.Empty;
+            string strIsCloudDeployment = _configuration["CorsSettings:IsCloudDeployment"].ToString().ToLower();
+            string strFileName = Path.GetFileNameWithoutExtension(htp.FileName);
+            string strFileExt = !string.IsNullOrEmpty(Path.GetExtension(htp.FileName)) ? Path.GetExtension(htp.FileName) : ".jpg";
+
+            if (strFileExt[0].Equals('.'))
+                chkDotinExt = strFileExt.Substring(1);
+
+            bool videoExists = FormatNames.GetAllVideoFormats().Any(a => a.Equals(chkDotinExt));
+            bool imgExists = FormatNames.GetAllImgFormats().Any(a => a.Equals(chkDotinExt));
+            bool docExists = FormatNames.GetAllDocFormats().Any(a => a.Equals(chkDotinExt));
+
+            if (!strFileExt[0].Equals('.'))
+                strFileExt = "." + strFileExt;
+
+            contentType = videoExists ? ContentType.Video : imgExists ? ContentType.Image : ContentType.Document;
+
+            if (strIsCloudDeployment.Trim().ToUpper().Equals("NO"))
+            {
+                result = UploadtoPremisis(htp, strID.ToLower(), strModuleID.ToLower(),
+                                        strFormIDParam.ToLower(), contentType, strFileName.ToLower(),
+                                        strFileExt.ToLower(), NameAsIs, Compcode);
+            }
+            else if (strIsCloudDeployment.Trim().ToUpper().Equals("YES"))
+            {
+                result = UploadToAzure(htp, strID.ToLower(), strModuleID.ToLower(),
+                                       strFormIDParam.ToLower(), contentType, strFileName.ToLower(),
+                                       strFileExt.ToLower(), NameAsIs, Compcode);
+            }
+
+            if (!string.IsNullOrEmpty(result))
+            {
+                //Commented Code by Areeb 29092024 Shoaib Code Commented.
+                //string baseDirectory = _configuration["CorsSettings:AttachmentsPathForDD"];
+                //result = Path.Combine(baseDirectory, result);
+                result =   result;
+                LogHelper.Info("Combine Path : " + result);
+            }
+        }
+        catch (Exception ex)
+        {
+            result = string.Empty;
+        }
+
+        return result;
+    }
+
+
     public string GetBlobSasUri(string blobName, string policyName = null)
     {
         string strCloudURLSAS = _configuration["blobUrl"].ToLower();
@@ -307,21 +364,30 @@ public class Utilities
             {
                 case 1:
                     filpath = _configuration["CorsSettings:ImagesFromServer"]; // backSlash included in this
-                    var imagesDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+
+                    //Commented Code by Areeb 29092024 Shoaib Code Commented.
+                    //var imagesDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    var imagesDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot" , filpath);
                     if (!Directory.Exists(imagesDirectory))
                         Directory.CreateDirectory(imagesDirectory);
                     returnPath = imagesDirectory;
                     break;
                 case 2:
                     filpath = _configuration["CorsSettings:VideosFromServer"]; // backSlash included in this
-                    var videosDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+
+                    //Commented Code by Areeb 29092024 Shoaib Code Commented.
+                    //var videosDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    var videosDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filpath);
                     if (!Directory.Exists(videosDirectory))
                         Directory.CreateDirectory(videosDirectory);
                     returnPath = videosDirectory;
                     break;
                 case 3:
                     filpath = _configuration["CorsSettings:DocumentsFomServer"]; // backSlash included in this
-                    var documentsDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+
+                    //Commented Code by Areeb 29092024 Shoaib Code Commented.
+                    //var documentsDirectory = Path.Combine(_configuration["CorsSettings:AttachmentsPath"], companyID, ModuleName, FormID, filpath);
+                    var documentsDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filpath);
                     if (!Directory.Exists(documentsDirectory))
                         Directory.CreateDirectory(documentsDirectory);
                     returnPath = documentsDirectory;
@@ -354,7 +420,7 @@ public class Utilities
                 {
                     htp.CopyTo(fs);
                 }
-                Result = strFilename;
+                Result = strPathRetrieval+strFilename;
             }
             else if (contentType == ContentType.Video)
             {
@@ -376,7 +442,7 @@ public class Utilities
                     {
                         convert.ConvertLiveMedia(htp.OpenReadStream(), strFileExt.Substring(1), fs, NReco.VideoConverter.Format.mp4, convertSettings);
                     }
-                    Result = strFilename + ".mp4";
+                    Result = strPathRetrieval + strFilename + ".mp4";
                 }
                 else
                 {
@@ -385,7 +451,7 @@ public class Utilities
                     {
                         htp.CopyTo(fs);
                     }
-                    Result = strFilename + ".mp4";
+                    Result = strPathRetrieval + strFilename + ".mp4";
                 }
             }
         }
@@ -1799,5 +1865,9 @@ public class Utilities
 
 
 
+    public class FileRequest
+    {
+        public string FileNameWithPath { get; set; }
+    }
 
 }
