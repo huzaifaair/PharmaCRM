@@ -391,7 +391,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             VendorQuotation vendor = new VendorQuotation();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "UPDATE DAS_DD_DASProject SET TitleofAccount = @TitleofAccount, UpdatedBy = @UpdatedBy, UpdatedOn= @UpdatedOn  WHERE DASId = @DASId";
+                string query = "UPDATE DAS_DD_DASProject SET TitleofAccount = @TitleofAccount, UpdatedBy = @UpdatedBy, UpdatedOn= @UpdatedOn , IsRequestChangeTitleAcc = 0 WHERE DASId = @DASId";
 
                 con.Open();
                 SqlCommand cmd = new SqlCommand(query, con);
