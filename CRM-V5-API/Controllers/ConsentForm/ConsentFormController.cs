@@ -247,7 +247,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             }
         }
 
-		[HttpGet("ChangeReqTitleOfAccount")]
+		[HttpPut("ChangeReqTitleOfAccount")]
 		[Service.Authorize]
 		public IActionResult ChangeReqTitleOfAccount(int dasId , string RequestedAccountTitle)
 		{

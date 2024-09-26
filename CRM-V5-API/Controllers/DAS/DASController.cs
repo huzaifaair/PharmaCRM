@@ -383,7 +383,7 @@ public class DASController : ControllerBase
         }
         else
         {
-            return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
         }
     }
     [HttpPost("DasApprovedOrRejectForWeb")]

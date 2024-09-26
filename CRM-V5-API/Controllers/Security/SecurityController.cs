@@ -52,10 +52,10 @@ namespace CRM_V5_API.Controllers.Security
 
 
         }
-        [HttpGet("HelloWorld")]
-        public IActionResult HelloWorld()
+        [HttpGet("ValidateBaseUrl")]
+        public IActionResult ValidateBaseUrl()
         {
-            return Ok(new { result = "Hello World" });
+            return Ok(new { result = "Base Url Match SuccessFully" });
         }
 
         [HttpGet("CheckPasswordChange")]

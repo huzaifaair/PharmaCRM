@@ -1513,12 +1513,12 @@ namespace CRM_V5_API.Models.Security
             return response;
         }
 
-        public bool UserLoggedIn(string appId , string LoggedIn , string LoginUser , string UdId)
+        public bool UserLoggedIn(string appId , string loggedIn , string loginUser , string udId)
         {
             bool isvalid = false;
             try
             {
-                if (Convert.ToInt32(CheckifLoggedOut(UdId, appId, Convert.ToString(LoggedIn), LoginUser)) < 1)
+                if (Convert.ToInt32(CheckifLoggedOut(udId, appId, Convert.ToString(loggedIn), loginUser)) < 1)
                 {
 
                     string Query = "Insert Into DAS_DDSecurityLogs (LoginDateTime , LoginUserId ,AppId , IsLogin , UdId) Values (GetDate() , @LoginUser , @AppId , @LoggedIn , @UdId)";
@@ -1528,10 +1528,10 @@ namespace CRM_V5_API.Models.Security
                         using (var command = new SqlCommand(Query, connection))
                         {
                             // Add parameters to the command
-                            command.Parameters.AddWithValue("@LoginUser", LoginUser ?? (object)DBNull.Value);
-                            command.Parameters.AddWithValue("@UdId", UdId);
+                            command.Parameters.AddWithValue("@LoginUser", loginUser ?? (object)DBNull.Value);
+                            command.Parameters.AddWithValue("@UdId", udId);
                             command.Parameters.AddWithValue("@AppId", appId ?? (object)DBNull.Value);
-                            command.Parameters.AddWithValue("@LoggedIn", LoggedIn);
+                            command.Parameters.AddWithValue("@LoggedIn", loggedIn);
 
                             // Open the connection
                             connection.Open();
@@ -1550,12 +1550,12 @@ namespace CRM_V5_API.Models.Security
             return isvalid;
         }
 
-        public int CheckifLoggedOut(string UdId, string appId, string loggedIn, string loginUser)
+        public int CheckifLoggedOut(string udId, string appId, string loggedIn, string loginUser)
         {
             int ATCOunt = 0;
             try
             {
-                string Query = $"Select Count(*) From DAS_DDSecurityLogs Where UdId = '{UdId}' AND LoggedIn = '{loggedIn}' AND AppId = '{appId}' AND LoginUserId = '{loginUser}'";
+                string Query = $"Select Count(*) From DAS_DDSecurityLogs Where UdId = '{udId}' AND LoggedIn = '{loggedIn}' AND AppId = '{appId}' AND LoginUserId = '{loginUser}'";
                 using (var con = new SqlConnection(_configuration.GetConnectionString("ConnectionString")))
                 {
                     SqlCommand cmd = new SqlCommand(Query, con);
