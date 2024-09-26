@@ -364,6 +364,11 @@ INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (14, 'IsSkip')
 SET IDENTITY_INSERT DAS_DD_ProjectStatus OFF;
 Go
 
+Update tblLabelMaster
+Set LabelDescription = 'IBAN (PK78HGZC6894976163312974)'
+Where Code = 'IBAN' AND Culture = 'en-GB'
+GO
 
 
 
+    

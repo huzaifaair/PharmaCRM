@@ -1318,7 +1318,7 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
-        public DASMobileLogin AuthenticateUserForMobileLogin(string username, string password , DateTime loginDate)
+        public DASMobileLogin AuthenticateUserForMobileLogin(string username, string password)
         {
             LogHelper.Info("In AuthenticateUserForMobileLogin Method");
             string SecurityconnectionString = _configuration.GetConnectionString("SecurityConnectionString");
@@ -1403,7 +1403,7 @@ namespace CRM_V5_API.Models.Security
                         _loginDetailReader.Close();
 
                         //For User form Rights Bind
-                        string FormIdClause = "Fm.FormId in ('DAS', 'DASConsent', 'Projects', 'ProofofReceipt', 'UnderperformingDASReviews')";
+                        string FormIdClause = "Fm.FormId in ('Projects', 'DAS', 'DASConsent', 'ProofofReceipt', 'UnderperformingDASReviews')";
                         string _SPName = "SP_DD_GetFormMenuAndRights";
                         SqlCommand rightsCmd = new SqlCommand(_SPName , con);
                         rightsCmd.CommandType = CommandType.StoredProcedure;
@@ -1446,9 +1446,6 @@ namespace CRM_V5_API.Models.Security
                 {
                     securityUserData.ErrorMessage = ConstantMessages.INVALID_PASSWORD;
                 }
-            }
-            if (string.IsNullOrEmpty(securityUserData.ErrorMessage)) { 
-                UserLoggedIn(loginDate, "Das_MobileLogin" , "Y" , username);
             }
 
             return securityUserData;
@@ -1501,7 +1498,11 @@ namespace CRM_V5_API.Models.Security
                             }
                         }
                     }
+
+
+                    UserLoggedIn("Das_MobileLogin", "Y", userId , updatedToken.UDID);
                     scope.Complete();
+
                 }
                 catch (Exception ex)
                 {
@@ -1512,25 +1513,25 @@ namespace CRM_V5_API.Models.Security
             return response;
         }
 
-        public bool UserLoggedIn(DateTime LoginDate , string appId , string LoggedIn , string LoginUser)
+        public bool UserLoggedIn(string appId , string loggedIn , string loginUser , string udId)
         {
             bool isvalid = false;
             try
             {
-                if (Convert.ToInt32(CheckifLoggedOut(LoginDate, appId, Convert.ToString(LoggedIn), LoginUser)) < 1)
+                if (Convert.ToInt32(CheckifLoggedOut(udId, appId, Convert.ToString(loggedIn), loginUser)) < 1)
                 {
 
-                    string Query = "Insert Into DAS_DDSecurityLogs (LoginDateTime , LoginUserId ,AppId , IsLogin) Values (@LoginDate , @LoginUser , @AppId , @LoggedIn)";
+                    string Query = "Insert Into DAS_DDSecurityLogs (LoginDateTime , LoginUserId ,AppId , IsLogin , UdId) Values (GetDate() , @LoginUser , @AppId , @LoggedIn , @UdId)";
                     using (var connection = new SqlConnection(_configuration.GetConnectionString("ConnectionString")))
                     {
                         // Create the command with the SQL query
                         using (var command = new SqlCommand(Query, connection))
                         {
                             // Add parameters to the command
-                            command.Parameters.AddWithValue("@LoginDate", LoginDate);
-                            command.Parameters.AddWithValue("@LoginUser", LoginUser ?? (object)DBNull.Value);
+                            command.Parameters.AddWithValue("@LoginUser", loginUser ?? (object)DBNull.Value);
+                            command.Parameters.AddWithValue("@UdId", udId);
                             command.Parameters.AddWithValue("@AppId", appId ?? (object)DBNull.Value);
-                            command.Parameters.AddWithValue("@LoggedIn", LoggedIn);
+                            command.Parameters.AddWithValue("@LoggedIn", loggedIn);
 
                             // Open the connection
                             connection.Open();
@@ -1549,12 +1550,12 @@ namespace CRM_V5_API.Models.Security
             return isvalid;
         }
 
-        public int CheckifLoggedOut(DateTime LoginDate, string appId, string loggedIn, string loginUser)
+        public int CheckifLoggedOut(string udId, string appId, string loggedIn, string loginUser)
         {
             int ATCOunt = 0;
             try
             {
-                string Query = $"Select Count(*) From DAS_DDSecurityLogs Where LoginDateTime = '{LoginDate}' AND LoggedIn = '{loggedIn}' AND AppId = '{appId}' AND LoginUserId = '{loginUser}'";
+                string Query = $"Select Count(*) From DAS_DDSecurityLogs Where UdId = '{udId}' AND LoggedIn = '{loggedIn}' AND AppId = '{appId}' AND LoginUserId = '{loginUser}'";
                 using (var con = new SqlConnection(_configuration.GetConnectionString("ConnectionString")))
                 {
                     SqlCommand cmd = new SqlCommand(Query, con);
@@ -1571,7 +1572,7 @@ namespace CRM_V5_API.Models.Security
             return ATCOunt;
         }
 
-        public int DeleteLogoutSession(string udid , string userId = "" , string loginDate = "")
+        public int DeleteLogoutSession(string udid)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             int rowsAffected = 0;
@@ -1585,19 +1586,19 @@ namespace CRM_V5_API.Models.Security
 
                 rowsAffected = cmd.ExecuteNonQuery();
             }
-            if(!string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(loginDate))
-                UserLoggedOut(userId , loginDate , "Das_MobileLogin");
+
+            UserLoggedOut(udid, "Das_MobileLogin");
             return rowsAffected;
         }
-        public bool UserLoggedOut( string UserId ,  string loginDate , string appId)
+        public bool UserLoggedOut( string UdId , string appId)
         {
             bool isvalid = false;
             DataTable dt = new DataTable();
             try
             {
-                if (Convert.ToInt32(CheckifLoggedIn(appId, UserId)) > 0)
+                if (Convert.ToInt32(CheckifLoggedIn(appId, UdId)) > 0)
                 {
-                    string Query = $"Select top(1) * From DAS_DDSecurityLogs Where LogoutdateTime IS NULL AND AppId = '{appId}' AND LoginDateTime = '{loginDate}' AND IsLogin = 'Y' Order by LoginDateTime desc";
+                    string Query = $"Select top(1) * From DAS_DDSecurityLogs Where LogoutdateTime IS NULL AND AppId = '{appId}' AND UdId = '{UdId}' AND IsLogin = 'Y' Order by LoginDateTime desc";
 
                     using (var connection = new SqlConnection(_configuration.GetConnectionString("ConnectionString")))
                     {
@@ -1629,12 +1630,12 @@ namespace CRM_V5_API.Models.Security
             return isvalid;
         }
 
-        public int CheckifLoggedIn(string appId, string auditUser)
+        public int CheckifLoggedIn(string appId, string UdId)
         {
             int AtCount = 0;
             try
             {
-                string Query = $"Select Count(*) From DAS_DDSecurityLogs Where AppId = '{appId}'  AND  LoginUserId = '{auditUser}'";
+                string Query = $"Select Count(*) From DAS_DDSecurityLogs Where AppId = '{appId}'  AND  UdId = '{UdId}'";
                 using (var con = new SqlConnection(_configuration.GetConnectionString("ConnectionString")))
                 {
                     SqlCommand cmd = new SqlCommand(Query, con);
