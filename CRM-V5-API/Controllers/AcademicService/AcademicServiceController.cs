@@ -44,13 +44,18 @@ namespace CRM_V5_API.Controllers.AcademicService
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
                 var response = new AcademicServiceComponent(_configuration).CreateAcademicService(request);
-                if (response != null)
+                if (response != null && string.IsNullOrEmpty(response.ExecptionMsg))
                     return Ok(new
                     {
                         response = response,
                         successMessage = ConstantMessages.CREATE_ACADEMICSERVICE_SUCCESS
                     });
-                else
+                else if (response != null && !string.IsNullOrEmpty(response.ExecptionMsg))
+                {
+					return StatusCode((int)enStatusCodes.BadRequest, response.ExecptionMsg);
+
+				}
+				else
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_ACADEMICSERVICE_FAILED);
             }
             else
