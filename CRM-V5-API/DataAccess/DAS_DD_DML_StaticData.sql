@@ -369,10 +369,6 @@ Set LabelDescription = 'IBAN (PK78HGZC6894976163312974)'
 Where Code = 'IBAN' AND Culture = 'en-GB'
 GO
 
-IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'DAS_DD_DASProject' AND COLUMN_NAME = 'IsRequestChangeTitleAcc')
-ALTER TABLE DAS_DD_DASProject
-ADD IsRequestChangeTitleAcc bit default 0
-GO
 
 
     
