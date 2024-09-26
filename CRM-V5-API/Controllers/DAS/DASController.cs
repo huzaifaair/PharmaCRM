@@ -372,6 +372,20 @@ public class DASController : ControllerBase
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
         }
     }
+    [HttpGet("GetPendingDasCountForWeb")]
+    public IActionResult GetPendingDasCountForWeb(string CreaterRole = "sm")
+    {
+        DASComponent dasComp = new DASComponent(_configuration);
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var countPendingDas = new DASComponent(_configuration).GetPendingDasCount(CreaterRole);
+            return Ok(new { CountPendingDas  = countPendingDas });
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+        }
+    }
     [HttpPost("DasApprovedOrRejectForWeb")]
     public IActionResult DasApprovedOrRejectForWeb([FromBody] List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
     {

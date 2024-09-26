@@ -7,9 +7,11 @@ GO
 --added by : Muhammad Areeb on 24 April 2024
 CREATE PROCEDURE Get_DAS_SP_ForWEB
 @enDasFilter int = 0,
-@statusId int
+@statusId int,
+@UserRole nvarchar(max)
 AS
 	BEGIN
+		Declare @ApprovalUserName nvarchar(500)= (Select top(1) Name From vEmployeeAll Where Designation = @UserRole);
 		IF @enDasFilter = 1
 		BEGIN
 			WITH CTE_ProjProduct AS (
@@ -20,7 +22,7 @@ AS
 				SELECT ProjectId, MAX(SalesShare) AS SalesShare
 				FROM DAS_DD_ProjMedical GROUP BY ProjectId
 			)
-			SELECT ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn AS CreatedOn, ddp.ProjectStatusId AS ApprovalStatus,pp.ProductId, 
+			SELECT ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn AS CreatedOn, ddp.ProjectStatusId AS ApprovalStatus ,  @ApprovalUserName as ApprovalUserName ,pp.ProductId, 
 			pp.SalesLastSixMonthsValue,
 			prj.UserRole AS CreatedRole, vEmployeeAll.Name AS CreatedBy,tmn.TerritoryName AS Territory,prj.TeamName AS Team,vEmployeeAll.Active AS CreaterEmployeeStatus,
 			prj.CustomerName AS Doctor,prj.CustomerCity AS City, ddp.AcademicSpeciality AS AcademicService, ddp.Honorarium, ddp.NoofMonths AS NoOfInstallement,
@@ -57,7 +59,7 @@ AS
 				INNER JOIN SS_Product_Setup prod ON pp.ProductId = prod.ProductID
 				GROUP BY pp.ProjectId
 			)
-			SELECT das.DASId, das.ProjectId, prj.RequestCreatedOn AS CreatedOn, das.ProjectStatusId AS ApprovalStatus, prj.UserRole AS CreatedRole, emp.Name AS CreatedBy,
+			SELECT das.DASId, das.ProjectId, prj.RequestCreatedOn AS CreatedOn, das.ProjectStatusId AS ApprovalStatus , @ApprovalUserName as ApprovalUserName,  prj.UserRole AS CreatedRole, emp.Name AS CreatedBy,
 				prj.CustomerName AS Doctor, prj.CustomerCity AS City, das.AcademicSpeciality AS AcademicService, ter.TerritoryName AS Territory, 
 				t.Name AS Team, emp.Active AS CreaterEmployeeStatus, emp.Name AS LastApprovedBy, das.Honorarium, das.NoofMonths AS NoOfInstallement,
 				das.MonthlyInstallments, das.DsDuration AS DASDuration,
@@ -105,7 +107,7 @@ AS
 				HAVING COUNT(DISTINCT FK_TeamId) >= 1
 			)
 			SELECT DISTINCT
-				das.DasId, das.ProjectId, prj.RequestCreatedOn AS CreatedOn, das.ProjectStatusId AS ApprovalStatus, prj.UserRole AS CreatedRole, emp.Name AS CreatedBy,
+				das.DasId, das.ProjectId, prj.RequestCreatedOn AS CreatedOn, das.ProjectStatusId AS ApprovalStatus , @ApprovalUserName as ApprovalUserName , prj.UserRole AS CreatedRole, emp.Name AS CreatedBy,
 				prj.CustomerName AS Doctor,prj.CustomerCity AS City, das.AcademicSpeciality AS AcademicService, ter.TerritoryName AS Territory, 
 				t.Name AS Team,emp.Active AS CreaterEmployeeStatus,emp.Name AS LastApprovedBy, das.Honorarium, das.NoofMonths AS NoOfInstallement,
 				das.MonthlyInstallments,das.DsDuration AS DASDuration,
