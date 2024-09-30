@@ -11,11 +11,17 @@ CREATE PROCEDURE DD_SP_DoctorChequeRequestForCheque
 AS
 BEGIN
     WITH LatestTransaction AS (
-        SELECT trans.Code AS DASId, 
-               MAX(trans.DataEntryDateTime) AS RecentDataEntryDateTime,
-			   MAX(trans.EmpId) AS RecentEmpId
+      --  SELECT trans.Code AS DASId, 
+      --         MAX(trans.DataEntryDateTime) AS RecentDataEntryDateTime,
+			   --MAX(trans.EmpId) AS RecentEmpId
+      --  FROM DAS_DD_TransactionLogTAB trans
+      --  GROUP BY trans.Code
+		SELECT trans.Code AS DASId, 
+                trans.DataEntryDateTime AS RecentDataEntryDateTime,
+				trans.FormId as RecentFormId,
+			   trans.EmpId AS RecentEmpId
         FROM DAS_DD_TransactionLogTAB trans
-        GROUP BY trans.Code
+		Where trans.FormId In (1 , 6)
     ),
 	FilteredVendorQuotation AS (
 	SELECT V.*, 
