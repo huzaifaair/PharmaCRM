@@ -744,7 +744,7 @@ namespace CRM_V5_API.Models.DAS
                             int approvalStatusValue = (int)reader["ApprovalStatus"];
                             das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
 
-                            string[] suffixes = { "SM", "PM", "DSM" , "BUH" , "TH" , "TD" };
+                            string[] suffixes = { "DSM",  "SM", "PM", "BUH" , "TH" , "TD" };
                                                                     
                             // Find the suffix in the original string
                             string foundSuffix = suffixes.FirstOrDefault(suffix => das.ApprovalStatus.EndsWith(suffix));
