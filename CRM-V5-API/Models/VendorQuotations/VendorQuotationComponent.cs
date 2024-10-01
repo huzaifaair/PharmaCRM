@@ -38,7 +38,6 @@ namespace CRM_V5_API.Models.VendorQuotations
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<vendorQuotationUnderApproval> vendorQuotation = new List<vendorQuotationUnderApproval>();
-            bool IsAllowToExecuteQuery= true;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
@@ -62,27 +61,26 @@ namespace CRM_V5_API.Models.VendorQuotations
                 }
 				else if (enType == (int)enUnderApprovalProcess.showRequestedAccountTitle)
 				{
-					var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
-					JObject settingsObject = JObject.Parse(consentPolicy.Settings);
+					//var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+					//JObject settingsObject = JObject.Parse(consentPolicy.Settings);
 
-					string employeeType1 = settingsObject["Acknowledgment"]["EmployeeType1"].ToString();
-					string employeeValue1 = settingsObject["Acknowledgment"]["EmployeeValue1"].ToString();
-					string employeeType2 = settingsObject["Acknowledgment"]["EmployeeType2"].ToString();
-					string employeeValue2 = settingsObject["Acknowledgment"]["EmployeeValue2"].ToString();
+					//string employeeType1 = settingsObject["Acknowledgment"]["EmployeeType1"].ToString();
+					//string employeeValue1 = settingsObject["Acknowledgment"]["EmployeeValue1"].ToString();
+					//string employeeType2 = settingsObject["Acknowledgment"]["EmployeeType2"].ToString();
+					//string employeeValue2 = settingsObject["Acknowledgment"]["EmployeeValue2"].ToString();
 
 
-                    if (employeeType1 == "Name" || employeeType2 == "Name")
-                    {
-						IsAllowToExecuteQuery = CheckEmployeeCondition(employeeType1 , employeeValue1 , EmpId.ToString(), EmpRole);
-                        if (!IsAllowToExecuteQuery)
-                        {
-							IsAllowToExecuteQuery = CheckEmployeeCondition(employeeType2, employeeValue2, EmpId.ToString(), EmpRole);
-						}
-					}
+                    //if (employeeType1 == "Name" || employeeType2 == "Name")
+                    //{
+					//	 IsAllowToExecuteQuery = CheckEmployeeCondition(employeeType1 , employeeValue1 , EmpId.ToString(), EmpRole);
+                    //if (!IsAllowToExecuteQuery)
+                    //{
+					//		IsAllowToExecuteQuery = CheckEmployeeCondition(employeeType2, employeeValue2, EmpId.ToString(), EmpRole);
+					//	}
+					//}
 					showAllDasquery = "DD_SP_ShowAllRequestedAccTitle";
 				}
-                if (IsAllowToExecuteQuery) { 
-				    using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
+				using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
                 {
                     if (enType == (int)enUnderApprovalProcess.showAllApproved)
                     {
@@ -145,7 +143,6 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                     }
                 }
-				}
 			}
             return vendorQuotation;
         }
