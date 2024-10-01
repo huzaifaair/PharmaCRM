@@ -29,7 +29,7 @@ BEGIN
 	FROM DAS_DD_DASVendorQuotation V
 	WHERE V.IsRecommended = 0
 	)
-    SELECT ds.DASId, emp.Name AS CreatedBy, pr.CreatedOn, lt.RecentDataEntryDateTime AS DataEntryDateTime, ( select Name from vEmployeeAll Where EmpId = lt.RecentEmpId) AS FinalApprovalBy, trans.EmpRole, 
+    SELECT ds.DASId,ds.DASCode, emp.Name AS CreatedBy, pr.CreatedOn, lt.RecentDataEntryDateTime AS DataEntryDateTime, ( select Name from vEmployeeAll Where EmpId = lt.RecentEmpId) AS FinalApprovalBy, trans.EmpRole, 
        ds.Honorarium, ds.TitleofAccount, FQ.Vendorname, FQ.Amount,( select Name from vEmployeeAll Where EmpId = ds.UpdatedBy) as checquedUpdatedBy, ds.UpdatedOn as checquedUpdatedOn,
 	   FQ.LastSavedBy, FQ.LastSavedOn, (SELECT Amount FROM DAS_DD_DASVendorQuotation WHERE DASId = ds.DASId AND IsRecommended = 1) AS RecommendedAmount
 	FROM DAS_DD_DASProject ds
@@ -39,7 +39,7 @@ BEGIN
 	LEFT JOIN FilteredVendorQuotation FQ ON ds.DASId = FQ.DASId AND FQ.RowNum = 1 
 	LEFT JOIN DAS_DD_TransactionLogTAB trans ON ds.DASId = trans.Code AND trans.DataEntryDateTime = lt.RecentDataEntryDateTime AND trans.EmpId = lt.RecentEmpId
 	WHERE ds.ProjectStatusId = 3
-	GROUP BY ds.DASId, emp.Name, pr.CreatedOn, lt.RecentDataEntryDateTime, lt.RecentEmpId,  trans.EmpRole, ds.Honorarium, 
+	GROUP BY ds.DASId,ds.DASCode, emp.Name, pr.CreatedOn, lt.RecentDataEntryDateTime, lt.RecentEmpId,  trans.EmpRole, ds.Honorarium, 
          ds.TitleofAccount,FQ.Vendorname, FQ.Amount,ds.UpdatedBy, ds.UpdatedOn,FQ.LastSavedBy, FQ.LastSavedOn;
 
 END;

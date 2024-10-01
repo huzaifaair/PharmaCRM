@@ -1012,6 +1012,7 @@ namespace CRM_V5_API.Models.DAS
                         {
                             GET_DAS_DD_UserWise das = new GET_DAS_DD_UserWise();
                             das.DASID = reader.TryGetValue<int>("DASId");
+                            das.DASCode = reader.TryGetValue<string>("DASCode");
                             das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
 
@@ -1102,6 +1103,14 @@ namespace CRM_V5_API.Models.DAS
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Rejected")
             {
                 dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.RejectBySM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByBUH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByDSM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByPM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTD)).ToList();
+            }
+
+            if (dD_DAS_Filters_ApprovedOrReject.ToDate.HasValue && dD_DAS_Filters_ApprovedOrReject.FromDate.HasValue)
+            {
+                DateTime startOfDay = dD_DAS_Filters_ApprovedOrReject.FromDate.Value.Date;
+                DateTime endOfDay = dD_DAS_Filters_ApprovedOrReject.ToDate.Value.Date;
+
+                dasList = dasList.Where(r => r.LastApprovedOn >= startOfDay && r.LastApprovedOn <= endOfDay).ToList();
             }
             return dasList;
         }
@@ -1456,6 +1465,7 @@ namespace CRM_V5_API.Models.DAS
     public class GET_DAS_DD_UserWise
     {
         public int DASID { get; set; }
+        public string DASCode { get; set; } = string.Empty;
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
         public string ApprovalStatus { get; set; }
@@ -1532,8 +1542,8 @@ namespace CRM_V5_API.Models.DAS
         public string TerritoryId { get; set; } = "All";
         public string HonoriumAmount { get; set; } = string.Empty;
         public string HonoriumAmountInRs { get; set; } = string.Empty;
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
         public string CustomerCode { get; set; } = string.Empty;
         public string Region { get; set; } = string.Empty;
         public string District { get; set; } = string.Empty;

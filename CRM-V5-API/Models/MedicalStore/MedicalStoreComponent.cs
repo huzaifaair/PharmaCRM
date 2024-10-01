@@ -338,6 +338,7 @@ namespace CRM_V5_API.Models.MedicalStore
                         {
                             DASChemistListResponse response = new DASChemistListResponse();
                             response.DASId = (int)reader["DASId"];
+                            response.DASCode = reader["DASCode"].ToString()!;
                             response.CreatedBy = reader["CreatedBy"].ToString()!;
                             response.CreatedOn = reader["RequestCreatedOn"] != DBNull.Value ? (DateTime)reader["RequestCreatedOn"] : null;
                             response.CreatorsEmployeeStatus = reader["Active"].ToString()!;
@@ -753,6 +754,7 @@ namespace CRM_V5_API.Models.MedicalStore
     public class DASChemistListResponse
     {
         public int DASId { get; set; }
+        public string DASCode { get; set; } = string.Empty;
         public DateTime? CreatedOn { get; set; }
         public string? CreatedBy { get; set; }
         public string CreatorsEmployeeStatus { get; set; }
