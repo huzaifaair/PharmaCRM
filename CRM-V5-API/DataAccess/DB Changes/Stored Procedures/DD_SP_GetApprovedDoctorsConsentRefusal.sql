@@ -14,7 +14,7 @@ BEGIN
 		 LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 		 LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
 
-		Select P.DASId,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn, P.Honorarium, P.CustomerName, P.CustomerSpeciality, 
+		Select P.DASId,P.DASCode,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn, P.Honorarium, P.CustomerName, P.CustomerSpeciality, 
 		STUFF(( SELECT DISTINCT ', ' + B.Brick FROM #BrickData AS B WHERE B.ProjectId = P.ProjectId
 		FOR XML PATH(''), TYPE ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Brick,
 		P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
@@ -28,7 +28,7 @@ BEGIN
 		LEFT JOIN DAS_DD_InsertConsentPolicy C ON P.DASId = C.DAS_ID
 
 		Where C.AcknowledgedBy = @userId
-		GROUP BY P.DASId,P.ProjectId, DP.CreatedBy, P.Honorarium, P.CustomerName, P.CustomerSpeciality,
+		GROUP BY P.DASId,P.DASCode,P.ProjectId, DP.CreatedBy, P.Honorarium, P.CustomerName, P.CustomerSpeciality,
 		 P.CustomerCity, C.PersonName, C.Designation, C.Refusal, C.AcknowledgedBy, C.AcknowledgedOn;
 
 		 DROP TABLE #BrickData

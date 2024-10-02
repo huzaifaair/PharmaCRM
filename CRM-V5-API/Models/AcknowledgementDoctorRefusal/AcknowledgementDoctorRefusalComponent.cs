@@ -100,6 +100,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 {
                                     DoctorRefusalResponse response = new DoctorRefusalResponse();
                                     response.DASID = (int?)reader["DasId"];
+                                    response.DASCode = (string?)reader["DASCode"];
                                     response.DASCreatedby = reader["CreatedBy"].ToString()!;
                                     response.DASApprovedOn = reader["ApprovedOn"] != DBNull.Value ? (DateTime?)reader["ApprovedOn"] : null;
                                     response.Honorarium = reader["Honorarium"].ToString()!;
@@ -166,6 +167,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         {
                             DoctorRefusalResponse response = new DoctorRefusalResponse();
                             response.DASID = (int?)reader["DasId"];
+                            response.DASCode = (string?)reader["DASCode"];
                             response.DASCreatedby = reader["CreatedBy"].ToString()!;
                             response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
                             response.Honorarium = reader["Honorarium"].ToString()!;
@@ -477,6 +479,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             {
                                 DASVerificationResponse response = new DASVerificationResponse();
                                 response.DASID = reader["DASId"].ToString();
+                                response.DASCode = reader["DASCode"].ToString();
                                 response.IsDasClosed = reader["IsDasClosed"] != DBNull.Value ? (bool)reader["IsDasClosed"] : false;
                                 response.CreatedBy = reader["CreatedBy"].ToString();
                                 response.CreationDate = reader["CreatedOn"] != DBNull.Value ? (DateTime?)reader["CreatedOn"] : null;
@@ -757,6 +760,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 DasPORResponse response = new DasPORResponse();
                                 response.ID = (int?)reader["Id"];
                                 response.DASID = (int?)reader["DasId"];
+                                response.DASCode = (string)reader["DASCode"];
                                 response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
                                 response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
                                 response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
@@ -818,6 +822,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         public class DoctorRefusalResponse
         {
             public int? DASID { get; set; } = null;
+            public string DASCode { get; set; } = string.Empty;
             public string DASCreatedby { get; set; }
             public DateTime? DASApprovedOn { get; set; }
             public string Honorarium { get; set; }
@@ -894,6 +899,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         public class DASVerificationResponse
         {
             public string DASID { get; set; }
+            public string DASCode { get; set; } = string.Empty;
             public bool? IsDasClosed { get; set; }
             public DateTime? CreationDate { get; set; }
             public string CreatedBy { get; set; }
@@ -988,6 +994,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         {
             public int? ID { get; set; } = null;
             public int? DASID { get; set; } = null;
+            public string DASCode { get; set; } = string.Empty;
             public string DASCreatedby { get; set; }
             public string Honorarium { get; set; }
             public string Doctor { get; set; }

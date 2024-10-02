@@ -19,7 +19,7 @@ BEGIN
     FROM DAS_DD_InsertProofOfReceipt
 )
 SELECT 
-    P.DASId,
+    P.DASId,P.DASCode,
     P.IsDASClosed AS IsDasClosed,
     (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy,
     DP.RequestCreatedOn AS CreatedOn,
@@ -69,7 +69,7 @@ LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
 LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
 LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
 WHERE P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2)
-GROUP BY P.DASId,DP.ProjectId, P.IsDASClosed,DP.CreatedBy,LatestPOR.EmpId , DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, P.AcademicSpeciality,P.Honorarium, DP.TeamId,
+GROUP BY P.DASId,P.DASCode,DP.ProjectId, P.IsDASClosed,DP.CreatedBy,LatestPOR.EmpId , DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, P.AcademicSpeciality,P.Honorarium, DP.TeamId,
     LatestPOR.UploadedOn,DV.VerificationDoneby,DV.VerificationDoneon, DV.VerficationOutcome, DV.VerfierRemark,DV.NotToBeVerified,P.NoofMonths;
 END
 GO

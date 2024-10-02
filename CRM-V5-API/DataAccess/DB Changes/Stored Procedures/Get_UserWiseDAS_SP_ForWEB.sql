@@ -11,6 +11,7 @@ AS
 BEGIN
 	SELECT 
 	ddp.DasId, 
+	ddp.DASCode, 
 	ddp.ProjectId, 
 	prj.CreatedOn,
 	ddp.ProjectStatusId AS ApprovalStatus,

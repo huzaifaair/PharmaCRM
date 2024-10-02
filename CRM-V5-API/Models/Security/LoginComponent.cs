@@ -1401,7 +1401,7 @@ namespace CRM_V5_API.Models.Security
                             CompCode = _loginDetailReader.TryGetValue<string>("CCode");
                         }
                         _loginDetailReader.Close();
-
+                        string ApplicationCode = _configuration.GetSection("CorsSettings:ApplicationIdMobile").Value;
                         //For User form Rights Bind
                         string FormIdClause = "Fm.FormId in ('Projects', 'DAS', 'DASConsent', 'ProofofReceipt', 'UnderperformingDASReviews')";
                         string _SPName = "SP_DD_GetFormMenuAndRights";
@@ -1411,7 +1411,7 @@ namespace CRM_V5_API.Models.Security
                         rightsCmd.Parameters.AddWithValue("@FormIdClause", FormIdClause);
                         rightsCmd.Parameters.AddWithValue("@UserId", UserId);
                         rightsCmd.Parameters.AddWithValue("@CCode", CompCode);
-                        rightsCmd.Parameters.AddWithValue("@ApplicationCode", "PHARMACRMApp");
+                        rightsCmd.Parameters.AddWithValue("@ApplicationCode", ApplicationCode);
                         SqlDataReader sda = rightsCmd.ExecuteReader();
                         dt.Load(sda);
                         if (dt != null && dt.Rows.Count > 0)

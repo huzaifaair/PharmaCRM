@@ -13,7 +13,7 @@ BEGIN
 		Code,
 		MAX(DataEntryDateTime) AS LatestDataEntryDateTime,
 		MAX(EmpId) AS RecentEmpId
-	FROM DAS_DD_TransactionLogTAB  Where Status = 2
+	FROM DAS_DD_TransactionLogTAB
 	GROUP BY Code
 ),
 TransactionDetails AS (
@@ -42,7 +42,8 @@ LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId
 LEFT JOIN vEmployeeAll emp ON pr.CreatedBy = emp.EmpId
 LEFT JOIN FilteredVendorQuotation FQ ON ds.DASId = FQ.DASId AND FQ.RowNum = 1 
 LEFT JOIN TransactionDetails td ON ds.DASId = td.Code
-WHERE ds.ProjectStatusId != 1 AND td.DataEntryDateTime IS NOT NULL AND IsRequestChangeTitleAcc = 1
+WHERE --ds.ProjectStatusId != 1 AND 
+td.DataEntryDateTime IS NOT NULL AND IsRequestChangeTitleAcc = 1
 Group By ds.DASId,ds.DASCode, emp.Name,pr.CreatedOn, td.DataEntryDateTime,td.EmpRole,ds.Honorarium, ds.TitleofAccount,FQ.Vendorname, FQ.Amount,
  ds.UpdatedOn, FQ.LastSavedBy, FQ.LastSavedOn,td.EmpId, ds.UpdatedBy
 ORDER BY ds.DASId DESC;
