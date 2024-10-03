@@ -354,6 +354,7 @@ namespace CRM_V5_API.Models.Product
                 Rate = prod?.Rate ?? 0,
             };
         }
+        
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();
