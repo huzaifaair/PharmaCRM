@@ -14,7 +14,7 @@ BEGIN
 		Code,
 		MAX(DataEntryDateTime) AS LatestDataEntryDateTime,
 		MAX(EmpId) AS RecentEmpId
-	FROM DAS_DD_TransactionLogTAB  Where Status = 2
+	FROM DAS_DD_TransactionLogTAB  Where Status IN( 1,4,5,6,3)
 	GROUP BY Code
 ),
 TransactionDetails AS (
