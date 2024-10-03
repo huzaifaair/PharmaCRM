@@ -300,6 +300,25 @@ BEGIN
 				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.ConsentFormAndPOR.DoctorRefused'))
 
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1022) )
+	BEGIN
+
+	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 3; --Consent form policy
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				WHERE _emp.Email = JSON_VALUE(@json, '$.ChangeTitleOfAccountEmail')
+
+	END
 	ELSE IF(@Param_WorkFlowCode IN (1024) )
 	BEGIN
 	
