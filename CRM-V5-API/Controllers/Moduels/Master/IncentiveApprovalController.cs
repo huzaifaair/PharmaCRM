@@ -265,7 +265,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
                     ObjIncentiveApprovalParent.TotalPending = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalPending"]);
                     ObjIncentiveApprovalParent.TotalHold = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["TotalHold"]);
-
+                    ObjIncentiveApprovalParent.FlowChanged = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["FlowChanged"]);
 
                     IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
                 }
@@ -379,7 +379,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("EntUser", typeof(string));
             dataTable.Columns.Add("EntUserCode", typeof(string));
             dataTable.Columns.Add("EntUserEmpName", typeof(string));
+            dataTable.Columns.Add("FlowChanged", typeof(bool));
+
             
+
             //dataTable.Columns.Add("ApprovalLevel", typeof(int));
 
 
@@ -417,6 +420,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["ApprovalAuthority3Name"] = Flist.ApprovalAuthority3Name;
                 row["ApprovalAuthority4Empid"] = Flist.ApprovalAuthority4Empid;
                 row["ApprovalAuthority4Name"] = Flist.ApprovalAuthority4Name;
+                row["FlowChanged"] = Flist.FlowChanged;
                 row["Status"] = Flist.Status;
                 row["DID"] = Flist.DID;
                 row["ApprovalDID"] = Flist.ApprovalDID;
@@ -541,6 +545,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
 
+                    ObjIncentiveApprovalParent.FlowChanged = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["FlowChanged"]);
+
 
                     IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);
                 }
@@ -620,6 +626,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveApprovalParent.DID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["DID"]);
                     ObjIncentiveApprovalParent.ApprovalDID = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalDID"]);
                     ObjIncentiveApprovalParent.ApprovalLevel = Convert.ToInt32(IncentiveApprovalParent.Rows[i]["ApprovalLevel"]);
+
+                    ObjIncentiveApprovalParent.FlowChanged = Convert.ToBoolean(IncentiveApprovalParent.Rows[i]["FlowChanged"]);
 
 
                     IncentiveApprovalParentList.Add(ObjIncentiveApprovalParent);

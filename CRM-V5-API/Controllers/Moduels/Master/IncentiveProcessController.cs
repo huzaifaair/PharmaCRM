@@ -1046,41 +1046,52 @@ namespace CRM_V5_API.Controllers.Modules.Master
         private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
         {
             var dataTable = new DataTable();
-            //dataTable.Columns.Add("TeamID", typeof(string));
-            dataTable.Columns.Add("TeamName", typeof(string));
-            //dataTable.Columns.Add("EmployeeCode", typeof(string));
-            //dataTable.Columns.Add("EmployeeName", typeof(string));
-            //dataTable.Columns.Add("Role", typeof(string));
-            //dataTable.Columns.Add("Area", typeof(string));
+            dataTable.Columns.Add("TeamName", typeof(string)); // Keep TeamName column
 
+            // Add dynamic columns based on the first item
             if (list.Count > 0)
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(decimal));
+                    dataTable.Columns.Add(property, typeof(decimal)); // Create columns for dynamic data
                 }
             }
 
+            // Create a dictionary to store team-wise sums
+            var teamSums = new Dictionary<string, Dictionary<string, decimal>>();
+
             foreach (var item in list)
             {
-                var row = dataTable.NewRow();
-                //row["TeamID"] = item.TeamID;
-                row["TeamName"] = item.TeamName;
-                //row["EmployeeCode"] = item.EmployeeCode;
-                //row["EmployeeName"] = item.EmployeeName;
-                //row["Role"] = item.Role;
-                //row["Area"] = item.Area;
+                if (!teamSums.ContainsKey(item.TeamName))
+                {
+                    // Initialize the sum dictionary for a new team
+                    teamSums[item.TeamName] = new Dictionary<string, decimal>();
 
+                    foreach (var property in item.DynamicColumns.Keys)
+                    {
+                        teamSums[item.TeamName][property] = 0; // Initialize sum for each dynamic column
+                    }
+                }
+
+                // Accumulate the sum for each dynamic column
                 foreach (var column in item.DynamicColumns)
                 {
                     if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
                     {
-                        row[column.Key] = decimalValue;
+                        teamSums[item.TeamName][column.Key] += decimalValue;
                     }
-                    else
-                    {
-                        row[column.Key] = DBNull.Value;
-                    }
+                }
+            }
+
+            // Convert the teamSums dictionary back into a DataTable
+            foreach (var team in teamSums)
+            {
+                var row = dataTable.NewRow();
+                row["TeamName"] = team.Key;
+
+                foreach (var column in team.Value)
+                {
+                    row[column.Key] = column.Value;
                 }
 
                 dataTable.Rows.Add(row);
@@ -1088,6 +1099,53 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             return dataTable;
         }
+
+
+        //private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
+        //{
+        //    var dataTable = new DataTable();
+        //    //dataTable.Columns.Add("TeamID", typeof(string));
+        //    dataTable.Columns.Add("TeamName", typeof(string));
+        //    //dataTable.Columns.Add("EmployeeCode", typeof(string));
+        //    //dataTable.Columns.Add("EmployeeName", typeof(string));
+        //    //dataTable.Columns.Add("Role", typeof(string));
+        //    //dataTable.Columns.Add("Area", typeof(string));
+
+        //    if (list.Count > 0)
+        //    {
+        //        foreach (var property in list[0].DynamicColumns.Keys)
+        //        {
+        //            dataTable.Columns.Add(property, typeof(decimal));
+        //        }
+        //    }
+
+        //    foreach (var item in list)
+        //    {
+        //        var row = dataTable.NewRow();
+        //        //row["TeamID"] = item.TeamID;
+        //        row["TeamName"] = item.TeamName;
+        //        //row["EmployeeCode"] = item.EmployeeCode;
+        //        //row["EmployeeName"] = item.EmployeeName;
+        //        //row["Role"] = item.Role;
+        //        //row["Area"] = item.Area;
+
+        //        foreach (var column in item.DynamicColumns)
+        //        {
+        //            if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
+        //            {
+        //                row[column.Key] = decimalValue;
+        //            }
+        //            else
+        //            {
+        //                row[column.Key] = DBNull.Value;
+        //            }
+        //        }
+
+        //        dataTable.Rows.Add(row);
+        //    }
+
+        //    return dataTable;
+        //}
 
 
 
