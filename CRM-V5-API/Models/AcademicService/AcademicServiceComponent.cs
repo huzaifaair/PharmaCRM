@@ -1,8 +1,10 @@
 ﻿using CRM_V5_API.Helper;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SoftronicServices;
+using StackExchange.Redis;
 using System.Data;
 using System.Data.SqlClient;
+using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 namespace CRM_V5_API.Models.AcademicService
 {
@@ -20,11 +22,15 @@ namespace CRM_V5_API.Models.AcademicService
         }
 
         public GET_DAS_DD_ACADEMICSERVICE CreateAcademicService(DAS_DD_ACADEMICSERVICE request)
-        {
-            string insertQuery = @"INSERT INTO DAS_DD_AcademicService 
-                (Code, Description, ApprovedBy, ApprovedOn) 
-                VALUES (@Code, @Description, @ApprovedBy, @ApprovedOn);
-                SELECT SCOPE_IDENTITY();";
+		{
+			string insertQuery = @"IF NOT EXISTS(Select * From DAS_DD_AcademicService Where Code = @Code)
+                                    BEGIN
+			                                    INSERT INTO DAS_DD_AcademicService
+		                                    (Code, Description, ApprovedBy, ApprovedOn)
+
+		                                    VALUES(@Code, @Description, @ApprovedBy, @ApprovedOn);
+			                                    SELECT SCOPE_IDENTITY()
+                                    END";
             int id = 0;
             DateTime approvedOn = DateTime.Now.ToLocalTime();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -38,15 +44,22 @@ namespace CRM_V5_API.Models.AcademicService
 
                 id = Convert.ToInt32(cmd.ExecuteScalar());
             }
-            return new GET_DAS_DD_ACADEMICSERVICE
-            {
-                Id = id,
-                Code = request.Code,
-                Description = request.Description,
-                ApprovedBy = request.UserId.ToString(),
-                ApprovedOn = approvedOn
-            };
-        }
+            if(id > 0) { 
+                return new GET_DAS_DD_ACADEMICSERVICE
+                {
+                    Id = id,
+                    Code = request.Code,
+                    Description = request.Description,
+                    ApprovedBy = request.UserId.ToString(),
+                    ApprovedOn = approvedOn,
+                    ExecptionMsg = string.Empty
+                };
+			}
+            return new GET_DAS_DD_ACADEMICSERVICE()
+			{
+				ExecptionMsg = "Academic Service with this code already exists"
+			};
+		}
 
         public List<GET_DAS_DD_ACADEMICSERVICE> GetAcademicService()
         {
@@ -177,5 +190,6 @@ namespace CRM_V5_API.Models.AcademicService
         public string ApprovedBy { get; set; } = string.Empty;
         public DateTime ApprovedOn { get; set; }
         public string FormattedApprovedOn { get; set; }
+        public string ExecptionMsg { get; set; }
     }
 }

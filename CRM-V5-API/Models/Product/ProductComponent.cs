@@ -273,6 +273,88 @@ namespace CRM_V5_API.Models.Product
                 Rate = prod?.Rate ?? 0,
             };
         }
+
+        public async Task<Product> GetUnitsAndRateFromProductIds(string ProductId)
+        {
+            List<ProductUnitAsync> productList = new List<ProductUnitAsync>();
+            ProductUnitAsync prod = new ProductUnitAsync();
+            try
+            {
+                if (productDataTable == null || productDataTable.Rows.Count == 0)
+                {
+                    string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        if (con.State == ConnectionState.Closed)
+                        {
+                            con.Open();
+                        }
+                        string GetProductDataSP = "DD_SP_GetRateAndUnitsAsync";
+
+                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("@ProductIds" , ProductId);
+
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            {
+                                if (da != null)
+                                {
+                                    da.Fill(productDataTable);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                var query = productDataTable.AsEnumerable()
+                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
+                    .Select(row => new ProductUnitAsync
+                    {
+                        Units = Convert.ToInt32(row.Field<decimal>("Units")),
+                        Rate = Convert.ToInt32(row.Field<decimal>("Rate")),
+                        Months = row.Field<int>("Month"),
+                        Year = row.Field<int>("Year"),
+                        ProductId = row.Field<string>("ProductID"),
+                        ProductName = row.Field<string>("Product")
+                    })
+                    .ToList();
+
+                // Add filtered and mapped products to productList
+                productList.AddRange(query);
+
+                if (productList.Any())
+                {
+                    var LastMonthdate = DateTime.Now.AddMonths(-1);
+                    prod.ProductId = productList[0].ProductId;
+                    prod.ProductName = productList[0].ProductName;
+                    prod.Rate = GetProductPrice(prod.ProductId).ProductPrice;
+                    prod.LastMnthUnit = productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Units ?? 0;
+                    prod.LastMnthRate = Convert.ToInt32(productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Rate ?? 0);
+                    prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
+                    prod.LastSixMnthAvgRate = Convert.ToInt32(productList.Sum(i => i.Rate) / 6);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception occurred: {ex.Message}");
+                return null;
+            }
+
+            return new Product()
+            {
+                ProductId = prod?.ProductId ?? string.Empty,
+                ProductName = prod?.ProductName ?? string.Empty,
+                LastMnthRate = prod?.LastMnthRate ?? 0,
+                LastMnthUnit = prod?.LastMnthUnit ?? 0,
+                LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
+                LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
+                Rate = prod?.Rate ?? 0,
+            };
+        }
+        
         public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();

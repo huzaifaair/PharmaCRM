@@ -724,9 +724,10 @@ namespace CRM_V5_API.Models.DAS
                 cmd.CommandTimeout = 0;
                 cmd.CommandType = CommandType.StoredProcedure;
                 int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
-
+                string UserFullRole = new ProjectComponent(_configuration).getRolesByCharacters(CreaterRole);
                 cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
                 cmd.Parameters.AddWithValue("@statusId", statusId);
+                cmd.Parameters.AddWithValue("@UserRole", UserFullRole);
 
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
@@ -742,6 +743,18 @@ namespace CRM_V5_API.Models.DAS
                             //das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
                             int approvalStatusValue = (int)reader["ApprovalStatus"];
                             das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
+
+                            string[] suffixes = { "DSM",  "SM", "PM", "BUH" , "TH" , "TD" };
+                                                                    
+                            // Find the suffix in the original string
+                            string foundSuffix = suffixes.FirstOrDefault(suffix => das.ApprovalStatus.EndsWith(suffix));
+
+                            if (!string.IsNullOrEmpty(foundSuffix))
+                            {
+                                // Insert the name before the found suffix
+                                das.ApprovalStatus = das.ApprovalStatus.Replace(foundSuffix, $" {reader.TryGetValue<string>("ApprovalUserName")} ({foundSuffix})");
+                            }
+
                             das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
@@ -770,10 +783,10 @@ namespace CRM_V5_API.Models.DAS
                                     Product = reader.TryGetValue<string>("Product")
                                 };
                                 das.products.Add(product);
-                                das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
+                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
-                            das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
-                            das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
+                            //das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
+                            //das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
                             if (approvalStatusValue == PendingDASStatusByRole(CreaterRole))
                             {
                                 if (!dasList.Any(i => i.DASID == das.DASID))
@@ -790,7 +803,54 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
+            string ProductIds = string.Empty;
+            ProductIds = string.Join(",", dasList.SelectMany(project => project.products)
+                .Select(product => product.ProductId).Distinct()
+                .Where(id => id != null)
+                .ToArray());
+            GetUnitsAndRateFromProductIdsWEB(ProductIds);
+            foreach (var existingProject in dasList)
+            {
+                if (existingProject.products != null && existingProject.products.Count > 0)
+                {
+                    foreach (var products in existingProject.products)
+                    {
+                        existingProject.ProductSales = GetUnitsAndRateFromProductIdsWEB(products.ProductId);
+                        existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
+                        existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
+                       
+                    }
+                }
+            }
             return dasList;
+        }
+
+        public int GetPendingDasCount(string CreaterRole)
+        {
+            int Count = 0;
+            DataTable dt = new DataTable();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _sp = "Get_DD_PendingDASCount";
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandTimeout = 0;
+                cmd.CommandType = CommandType.StoredProcedure;
+                int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
+
+                cmd.Parameters.AddWithValue("@statusId", statusId);
+
+                con.Open();
+                using (SqlDataAdapter sda = new SqlDataAdapter(cmd))
+                {
+                    sda.Fill(dt);
+                    if(dt != null && dt.Rows.Count > 0)
+                    {
+                        Count = Convert.ToInt32(dt.Rows[0][0]);
+                    }
+                }
+
+            }
+            return Count;
         }
         public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
         {
@@ -971,6 +1031,7 @@ namespace CRM_V5_API.Models.DAS
                         {
                             GET_DAS_DD_UserWise das = new GET_DAS_DD_UserWise();
                             das.DASID = reader.TryGetValue<int>("DASId");
+                            das.DASCode = reader.TryGetValue<string>("DASCode");
                             das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                             das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
 
@@ -1011,8 +1072,8 @@ namespace CRM_V5_API.Models.DAS
                                 das.products.Add(product);
                                 //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
-                            das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
-                            das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
+                            //das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
+                            //das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
                             if (!dasList.Any(i => i.DASID == das.DASID))
                             {
                                 dasList.Add(das);
@@ -1024,6 +1085,25 @@ namespace CRM_V5_API.Models.DAS
                         }
                     }
                     reader.Close();
+                }
+            }
+            string ProductIds = string.Empty;
+            ProductIds = string.Join(",", dasList.SelectMany(project => project.products)
+                .Select(product => product.ProductId).Distinct()
+                .Where(id => id != null)
+                .ToArray());
+            GetUnitsAndRateFromProductIdsWEB(ProductIds);
+            foreach (var existingProject in dasList)
+            {
+                if (existingProject.products != null && existingProject.products.Count > 0)
+                {
+                    foreach (var products in existingProject.products)
+                    {
+                        existingProject.ProductSales = GetUnitsAndRateFromProductIdsWEB(products.ProductId);
+                        existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
+                        existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
+
+                    }
                 }
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
@@ -1062,9 +1142,146 @@ namespace CRM_V5_API.Models.DAS
             {
                 dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.RejectBySM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByBUH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByDSM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByPM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTD)).ToList();
             }
+
+            if (dD_DAS_Filters_ApprovedOrReject.ToDate.HasValue && dD_DAS_Filters_ApprovedOrReject.FromDate.HasValue)
+            {
+                DateTime startOfDay = dD_DAS_Filters_ApprovedOrReject.FromDate.Value.Date;
+                DateTime endOfDay = dD_DAS_Filters_ApprovedOrReject.ToDate.Value.Date;
+
+                dasList = dasList.Where(r => r.LastApprovedOn >= startOfDay && r.LastApprovedOn <= endOfDay).ToList();
+            }
             return dasList;
         }
 
+        DataTable productDataTableWEB = new DataTable();
+        public List<ProductSales> GetUnitsAndRateFromProductIdsWEB(string ProductId)
+        {
+            List<ProductSales> productList = new List<ProductSales>();
+            try
+            {
+                if (productDataTableWEB == null || productDataTableWEB.Rows.Count == 0)
+                {
+                    string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        if (con.State == ConnectionState.Closed)
+                        {
+                            con.Open();
+                        }
+                        string GetProductDataSP = "DD_SP_GetRateAndUnitsAsync";
+
+                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("@ProductIds", ProductId);
+
+                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            {
+                                if (da != null)
+                                {
+                                    da.Fill(productDataTableWEB);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                var query = productDataTableWEB.AsEnumerable()
+                    .Where(row => row.Field<string>("3S ProductID") == ProductId)
+                    .Select(row => new ProductSales
+                    {
+                        Units = Convert.ToInt32(row.Field<decimal>("Units")),
+                        Rate = Convert.ToInt32(row.Field<decimal>("Rate")),
+                        Months = row.Field<int>("Month"),
+                        Year = row.Field<int>("Year"),
+                        ProductId = row.Field<string>("ProductID"),
+                    })
+                    .ToList();
+
+                // Add filtered and mapped products to productList
+                productList.AddRange(query);
+                return productList;
+              
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception occurred: {ex.Message}");
+                return null;
+            }
+        }
+        public ProductPriceList GetProductPrice(string productId)
+        {
+            ProductPriceList productData = new ProductPriceList();
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            var month = DateTime.Now.Month;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string GetProductDataSP = "DD_SP_GetProductPrice";
+
+                SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ProductID", productId);
+
+                using (SqlDataReader GetUserReader = cmd.ExecuteReader())
+                {
+
+                    if (GetUserReader.Read())
+                    {
+                        productData.ProductId = GetUserReader.TryGetValue<string>("ProductID");
+                        productData.ProductName = GetUserReader.TryGetValue<string>("Product");
+
+                        switch (month)
+                        {
+                            case (int)enMonths.Jan:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JanTP");
+                                break;
+                            case (int)enMonths.February:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("FebTP");
+                                break;
+                            case (int)enMonths.March:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MarTP");
+                                break;
+                            case (int)enMonths.April:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AprTP");
+                                break;
+                            case (int)enMonths.May:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MayTP");
+                                break;
+                            case (int)enMonths.June:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JunTP");
+                                break;
+                            case (int)enMonths.July:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JulTP");
+                                break;
+                            case (int)enMonths.August:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AugTP");
+                                break;
+                            case (int)enMonths.September:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("SepTP");
+                                break;
+                            case (int)enMonths.October:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("OctTP");
+                                break;
+                            case (int)enMonths.November:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("NovTP");
+                                break;
+                            case (int)enMonths.December:
+                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("DecTP");
+                                break;
+                            default:
+                                break;
+                        }
+
+                    }
+                    GetUserReader.Close();
+                }
+            }
+            return productData;
+        }
 
         public List<ProductSales> GetUnitsAndRate(string ProductId)
         {
@@ -1415,6 +1632,7 @@ namespace CRM_V5_API.Models.DAS
     public class GET_DAS_DD_UserWise
     {
         public int DASID { get; set; }
+        public string DASCode { get; set; } = string.Empty;
         public DateTime CreatedOn { get; set; }
         public string CreatedBy { get; set; }
         public string ApprovalStatus { get; set; }
@@ -1491,8 +1709,8 @@ namespace CRM_V5_API.Models.DAS
         public string TerritoryId { get; set; } = "All";
         public string HonoriumAmount { get; set; } = string.Empty;
         public string HonoriumAmountInRs { get; set; } = string.Empty;
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public DateTime? FromDate { get; set; } = null;
+        public DateTime? ToDate { get; set; } = null;
         public string CustomerCode { get; set; } = string.Empty;
         public string Region { get; set; } = string.Empty;
         public string District { get; set; } = string.Empty;

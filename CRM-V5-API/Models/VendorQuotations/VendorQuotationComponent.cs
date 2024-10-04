@@ -3,8 +3,10 @@ using CRM_V5_API.Controllers.DAS;
 using CRM_V5_API.Controllers.VendorQuotations;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
+using Newtonsoft.Json.Linq;
 using Org.BouncyCastle.Bcpg.Sig;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
@@ -32,7 +34,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             dataService.BeginProcess(connectionString);
         }
 
-        public List<vendorQuotationUnderApproval> ShowAllDAS(int enType)
+        public List<vendorQuotationUnderApproval> ShowAllDAS(int enType , string EmpRole , int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<vendorQuotationUnderApproval> vendorQuotation = new List<vendorQuotationUnderApproval>();
@@ -57,8 +59,28 @@ namespace CRM_V5_API.Models.VendorQuotations
                 {
                     showAllDasquery = "DD_SP_showAllApproved";
                 }
+				else if (enType == (int)enUnderApprovalProcess.showRequestedAccountTitle)
+				{
+					//var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+					//JObject settingsObject = JObject.Parse(consentPolicy.Settings);
 
-                using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
+					//string employeeType1 = settingsObject["Acknowledgment"]["EmployeeType1"].ToString();
+					//string employeeValue1 = settingsObject["Acknowledgment"]["EmployeeValue1"].ToString();
+					//string employeeType2 = settingsObject["Acknowledgment"]["EmployeeType2"].ToString();
+					//string employeeValue2 = settingsObject["Acknowledgment"]["EmployeeValue2"].ToString();
+
+
+                    //if (employeeType1 == "Name" || employeeType2 == "Name")
+                    //{
+					//	 IsAllowToExecuteQuery = CheckEmployeeCondition(employeeType1 , employeeValue1 , EmpId.ToString(), EmpRole);
+                    //if (!IsAllowToExecuteQuery)
+                    //{
+					//		IsAllowToExecuteQuery = CheckEmployeeCondition(employeeType2, employeeValue2, EmpId.ToString(), EmpRole);
+					//	}
+					//}
+					showAllDasquery = "DD_SP_ShowAllRequestedAccTitle";
+				}
+				using (SqlCommand cmd = new SqlCommand(showAllDasquery, con))
                 {
                     if (enType == (int)enUnderApprovalProcess.showAllApproved)
                     {
@@ -121,10 +143,39 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                     }
                 }
-            }
+			}
             return vendorQuotation;
         }
-        public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
+        public string GetEmpNameFromID(int EmpId)
+        {
+
+			string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string EmpName = string.Empty;
+			using (SqlConnection con = new SqlConnection(connectionString))
+			{
+				con.Open();
+				string selectQuery = "SELECT Name FROM VEmployeeALL WHERE EmpId = @Id";
+				SqlCommand selectCmd = new SqlCommand(selectQuery, con);
+				selectCmd.Parameters.AddWithValue("@Id", EmpId);
+				EmpName = (string)selectCmd.ExecuteScalar();
+			}
+            return EmpName;
+
+
+		}
+		public bool CheckEmployeeCondition(string employeeType, string employeeValue, string EmpName , string Emprole)
+		{
+			if (employeeType == "Name" && employeeValue.Equals(EmpName))
+			{
+				return true; // Name matches
+			}
+			else if (employeeType == "Role" && employeeValue.Equals(Emprole))
+			{
+				return true; // Role matches
+			}
+			return false; // No match
+		}
+		public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, LastSavedBy, LastSavedOn, DASId) " +
@@ -337,7 +388,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             VendorQuotation vendor = new VendorQuotation();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "UPDATE DAS_DD_DASProject SET TitleofAccount = @TitleofAccount, UpdatedBy = @UpdatedBy, UpdatedOn= @UpdatedOn  WHERE DASId = @DASId";
+                string query = "UPDATE DAS_DD_DASProject SET TitleofAccount = @TitleofAccount, UpdatedBy = @UpdatedBy, UpdatedOn= @UpdatedOn , IsRequestChangeTitleAcc = 0 WHERE DASId = @DASId";
 
                 con.Open();
                 SqlCommand cmd = new SqlCommand(query, con);

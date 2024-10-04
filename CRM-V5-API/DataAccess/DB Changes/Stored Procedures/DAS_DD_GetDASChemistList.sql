@@ -26,7 +26,7 @@ DECLARE @MaxDasEndDate DATETIME;
    
     
         SELECT 
-            P.DASId,  
+            P.DASId, P.DASCode, 
            (Select Name from vEmployeeAll Where EmpId =  DP.CreatedBy) as CreatedBy,
             DP.RequestCreatedOn, 
             E.Active, 
@@ -80,7 +80,7 @@ DASAssocitedProductSales AS (
 ) 
     -- Main query
     SELECT 
-        PD.DASId,  
+        PD.DASId, PD.DASCode,  
         PD.CreatedBy,
         PD.RequestCreatedOn, 
         PD.Active, 
@@ -118,7 +118,7 @@ DASAssocitedProductSales AS (
 	LEFT JOIN DASAssocitedProductSales SA ON PD.ProjectId = SA.ProjectId
     WHERE PD.ProjectDuration > PD.DurationPassed
     GROUP BY 
-        PD.DASId, PD.ProjectId, PD.CreatedBy, PD.RequestCreatedOn, PD.Active, PD.UserRole, PD.EffectiveTeamId,
+        PD.DASId ,PD.DASCode, PD.ProjectId, PD.CreatedBy, PD.RequestCreatedOn, PD.Active, PD.UserRole, PD.EffectiveTeamId,
         PD.Team, PD.CustomerName, PD.CustomerCity, PD.AcademicSpeciality, PD.Honorarium, PD.ProjectDuration,
         PD.DurationPassed, PD.TrackingRequest, PD.ClosingReason, PD.TerritoryId, PD.CustomerCode, PD.ApprovedOn,
 		PD.Salestarget, PD.Territory, PD.AddedBy, PD.AddedOn,SA.TotalSalesAchieved;

@@ -522,6 +522,8 @@ namespace CRM_V5_API.Models.Project
                     .Select(product => product.ProductId).Distinct()
                     .Where(id => id != null)
                     .ToArray());
+
+                await pc.GetUnitsAndRateFromProductIds(ProductIds);
                 //Update SumOfProducts for each project
                 foreach (var existingProject in projectDetailsList)
                 {
@@ -529,7 +531,7 @@ namespace CRM_V5_API.Models.Project
                     {
                         foreach (var products in existingProject.Products)
                         {
-                            var UnitsandRate = await pc.GetUnitsAndRateAsync(products.ProductId);
+                            var UnitsandRate = await pc.GetUnitsAndRateFromProductIds(products.ProductId);
                             products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
                             products.Rate = UnitsandRate?.Rate  ?? 0;
                             products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
@@ -990,13 +992,20 @@ namespace CRM_V5_API.Models.Project
             //        }
             //}
             // Update SumOfProducts for each project
+
+            string ProductIds = string.Empty;
+            ProductIds = string.Join(",", projectDetailsList.SelectMany(project => project.ProductLists)
+                .Select(product => product.ProductId).Distinct()
+                .Where(id => id != null)
+                .ToArray());
+            await pc.GetUnitsAndRateFromProductIds(ProductIds);
             foreach (var existingProject in projectDetailsList)
             {
                 if (existingProject.ProductLists != null && existingProject.ProductLists.Count > 0)
                 {
                     foreach (var products in existingProject.ProductLists)
                     {
-                        var UnitsandRate = await pc.GetUnitsAndRateAsync(products.ProductId);
+                        var UnitsandRate = await pc.GetUnitsAndRateFromProductIds(products.ProductId);
 
                         products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
                         products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
