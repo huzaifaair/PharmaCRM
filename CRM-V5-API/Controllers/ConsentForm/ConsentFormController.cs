@@ -252,7 +252,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 		public IActionResult ChangeReqTitleOfAccount(int dasId , string RequestedAccountTitle)
 		{
             var data = _tokenService.GetUserData();
-            var cfc = new ConsentFormComponent(_configuration).ChangeReqTitleOfAccount(dasId);
+            var cfc = new ConsentFormComponent(_configuration).ChangeReqTitleOfAccount(dasId, RequestedAccountTitle);
 			if (!string.IsNullOrEmpty(cfc))
 			{
                 bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(data.EmployeeId, data.UserId, 1, dasId, "consentformpolicy", (int)enEmail_Notifications.ConsentTitleOfAccount, data.EmployeeId);

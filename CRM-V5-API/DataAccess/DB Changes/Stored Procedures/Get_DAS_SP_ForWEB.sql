@@ -15,8 +15,8 @@ AS
 		IF @enDasFilter = 1
 		BEGIN
 			WITH CTE_ProjProduct AS (
-				SELECT ProjectId, MAX(ProductId) AS ProductId, SUM(SalesLastSixMonthsValue) AS SalesLastSixMonthsValue
-				FROM DAS_DD_ProjProduct GROUP BY ProjectId
+			SELECT ProjectId, MAX(ProductId) AS ProductId, SUM(SalesLastSixMonthsValue) AS SalesLastSixMonthsValue
+			FROM DAS_DD_ProjProduct GROUP BY ProjectId
 			),
 			CTE_ProjMedical AS (
 				SELECT ProjectId, MAX(SalesShare) AS SalesShare
@@ -24,9 +24,10 @@ AS
 			)
 			SELECT ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn AS CreatedOn, ddp.ProjectStatusId AS ApprovalStatus ,  @ApprovalUserName as ApprovalUserName ,pp.ProductId, 
 			pp.SalesLastSixMonthsValue,
-			prj.UserRole AS CreatedRole, vEmployeeAll.Name AS CreatedBy,tmn.TerritoryName AS Territory,prj.TeamName AS Team,vEmployeeAll.Active AS CreaterEmployeeStatus,
+			prj.UserRole AS CreatedRole, vEmployeeAll.Name AS CreatedBy,tmn.TerritoryName AS Territory,(Select Name from SS_Team Where TeamId =  prj.TeamId) AS Team,vEmployeeAll.Active AS CreaterEmployeeStatus,
 			prj.CustomerName AS Doctor,prj.CustomerCity AS City, ddp.AcademicSpeciality AS AcademicService, ddp.Honorarium, ddp.NoofMonths AS NoOfInstallement,
-			ddp.MonthlyInstallments,    ddp.DsDuration AS DASDuration,    prod.Product AS Product,    med.SalesShare AS TeamShare,    lastEmp.Name AS LastApprovedBy,
+			ddp.MonthlyInstallments,    ddp.DsDuration AS DASDuration, prod.Product AS Product,  
+			med.SalesShare AS TeamShare,  lastEmp.Name AS LastApprovedBy,
 			trans.DataEntryDateTime AS LastApprovedOn, ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
 			FROM  DAS_DD_DASProject ddp
 			INNER JOIN DAS_DD_Project prj ON ddp.ProjectId = prj.ProjectId
@@ -37,10 +38,11 @@ AS
 			INNER JOIN DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
 			INNER JOIN vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
 			INNER JOIN CTE_ProjMedical med ON prj.ProjectId = med.ProjectId 
-			WHERE 
-			prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) 
-			AND trans.DataEntryDateTime = (SELECT MAX(DataEntryDateTime) FROM DAS_DD_TransactionLogTAB WHERE Code = trans.Code)
+			WHERE trans.DataEntryDateTime = (SELECT MAX(DataEntryDateTime) FROM DAS_DD_TransactionLogTAB WHERE Code = trans.Code)
 			AND ddp.ProjectStatusId = @statusId
+			Group by ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn, ddp.ProjectStatusId ,pp.ProductId,pp.SalesLastSixMonthsValue,prj.UserRole, vEmployeeAll.Name ,tmn.TerritoryName,
+			prj.TeamId,vEmployeeAll.Active,prj.CustomerName ,prj.CustomerCity, ddp.AcademicSpeciality, ddp.Honorarium, ddp.NoofMonths,
+			ddp.MonthlyInstallments, ddp.DsDuration,  prod.Product ,med.SalesShare,  lastEmp.Name,trans.DataEntryDateTime,ddp.CreatedOn
 		END
 		ELSE IF @enDasFilter = 2
 		BEGIN

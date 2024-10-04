@@ -575,7 +575,7 @@ namespace CRM_V5_API.Models.ConsentForm
             }
         }
 
-        public string ChangeReqTitleOfAccount(int dasId)
+        public string ChangeReqTitleOfAccount(int dasId, string RequestedAccountTitle)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string ReturnStr = string.Empty;
@@ -588,6 +588,7 @@ namespace CRM_V5_API.Models.ConsentForm
             con.Open();
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@DasId", dasId);
+            cmd.Parameters.AddWithValue("@RequestedAccountTitle", RequestedAccountTitle);
 
             int rowAffected = cmd.ExecuteNonQuery();
             if (rowAffected > 0)

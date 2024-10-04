@@ -274,18 +274,19 @@ END
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001022' AND EmailCode = 1)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-     'Consent Form – Uploading / Refusal', 1, 'DAS', 'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by {Name of Requester} {his Role}', 
-     'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by {Name of Requester} {his Role}', '<body></body>', '<body></body>',  
+     'Consent Form – Uploading / Refusal', 1, 'DAS', 'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by <%Name of Requester%> [<%his Role%>]', 
+     'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by <%Name of Requester%> [<%his Role%>]', '<body></body>', '<body></body>',  
     '001022', 'PharmaCRMv2', 'consentformpolicy', NULL,'', '', '');
 END
 
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001022' AND EmailCode = 2)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-    'Consent Form – Uploading / Refusal', 2, 'DAS', 'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by {Name of Requester} {his Role}', 
-     'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by {Name of Requester} {his Role}', '<body></body>', '<body></body>', 
+    'Consent Form – Uploading / Refusal', 2, 'DAS', 'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by <%Name of Requester%> [<%his Role%>]', 
+     'Change in Title of Account is requested for DAS Request [<%DAS ID%>] by <%Name of Requester%> [<%his Role%>]', '<body></body>', '<body></body>', 
     '001022', 'PharmaCRMv2', 'consentformpolicy', NULL,'', '', '');
 END
+
 
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001023' AND EmailCode = 1)
 BEGIN
