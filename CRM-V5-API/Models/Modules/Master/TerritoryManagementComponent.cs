@@ -1160,9 +1160,9 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public class ExcelReportServices
         {
-            public static byte[] GenerateExcelReports(DataTable IncenTiveDT, string companyName, string EntUser, string EntTerm)
+            public static byte[] GenerateExcelReports(DataTable TerritoryDT, string companyName, string EntUser, string EntTerm)
             {
-                System.Data.DataTable table = IncenTiveDT;
+                System.Data.DataTable table = TerritoryDT;
 
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 using (var pck = new ExcelPackage())
@@ -1183,7 +1183,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
         }
 
-        public static void AddDetailDataWithHeader(ExcelWorksheet worksheet, DataTable IncenTiveDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
+        public static void AddDetailDataWithHeader(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
         {
             int headerRowCount = dtheaderRowCount;
 
@@ -1218,39 +1218,40 @@ namespace CRM_V5_API.Models.Modules.Master
 
             int dataStartRow = headerRowCount + 1;
 
-            using (ExcelRange rng = worksheet.Cells[4 + 1, 1, dataStartRow + IncenTiveDT.Rows.Count - 1, IncenTiveDT.Columns.Count])
+            using (ExcelRange rng = worksheet.Cells[4 + 1, 1, dataStartRow + TerritoryDT.Rows.Count - 1, TerritoryDT.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
             }
 
-            DataTable dtReportData = IncenTiveDT;
+            DataTable dtReportData = TerritoryDT;
             int headerRowPosition = dtheaderRowCount + 3;
             int freezeColumnPosition = 9;
 
-            ExcelReportStylev2.ReportHeaderPanelBackground(worksheet, 1, 1, dtheaderRowCount, IncenTiveDT.Columns.Count);
-            ExcelReportStylev2.ReportDataHeader(worksheet, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, IncenTiveDT.Columns.Count);
+            ExcelReportStylev2.ReportHeaderPanelBackground(worksheet, 1, 1, dtheaderRowCount, TerritoryDT.Columns.Count);
+            ExcelReportStylev2.ReportDataHeader(worksheet, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, TerritoryDT.Columns.Count);
             worksheet.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
-            ExcelReportStylev2.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, IncenTiveDT.Columns.Count);
+            ExcelReportStylev2.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, TerritoryDT.Columns.Count);
 
-
-            for (int i = 0; i < IncenTiveDT.Columns.Count; i++)
+            int colPos = 1;
+            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFilter = true;
+            for (int i = 0; i < TerritoryDT.Columns.Count; i++)
             {
-                string columnName = IncenTiveDT.Columns[i].ColumnName;
+                string columnName = TerritoryDT.Columns[i].ColumnName;
 
-                worksheet.Cells[dtheaderRowCount + 2, i + 1].Value = columnName;
-                worksheet.Cells[dtheaderRowCount + 2, i + 1].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, i + 1].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, i + 1].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, i + 1].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Value = columnName;
+                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
             }
 
            
             int rowPos = dtheaderRowCount + 3;
-            for (int i = 0; i < IncenTiveDT.Rows.Count; i++)
+            for (int i = 0; i < TerritoryDT.Rows.Count; i++)
             {
-                for (int j = 0; j < IncenTiveDT.Columns.Count; j++)
+                for (int j = 0; j < TerritoryDT.Columns.Count; j++)
                 {
-                    worksheet.Cells[rowPos, j + 1].Value = IncenTiveDT.Rows[i][j];
+                    worksheet.Cells[rowPos, j + 1].Value = TerritoryDT.Rows[i][j];
                     
                     worksheet.Cells[rowPos, j + 1].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                     worksheet.Cells[rowPos, j + 1].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
@@ -1264,7 +1265,7 @@ namespace CRM_V5_API.Models.Modules.Master
             worksheet.Cells.AutoFitColumns();
 
             
-            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, IncenTiveDT.Columns.Count])
+            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count])
             {
                 rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
                 rng.Style.Border.Top.Style = ExcelBorderStyle.None;
@@ -1328,7 +1329,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
                 
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 9])
+                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 8])
                 {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
