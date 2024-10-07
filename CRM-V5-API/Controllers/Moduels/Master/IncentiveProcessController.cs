@@ -1226,62 +1226,51 @@ namespace CRM_V5_API.Controllers.Modules.Master
             return dataTable;
         }
 
-        private DataTable ExportDataTableToExcel(DataTable dataTable)
-        {
-            // Initialize Excel package and worksheet
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-            using (var package = new ExcelPackage())
-            {
-                var worksheet = package.Workbook.Worksheets.Add("Incentive Data");
+        //private void ExportDataTableToExcel(DataTable dataTable)
+        //{
+        //    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+        //    using (var package = new ExcelPackage())
+        //    {
+        //        var worksheet = package.Workbook.Worksheets.Add("Incentive Data");
 
-                // Assuming startRow is the first row with data (1-based index)
-                int startRow = 1; // First row for headers
+        //        // Write the headers
+        //        for (int col = 0; col < dataTable.Columns.Count; col++)
+        //        {
+        //            worksheet.Cells[1, col + 1].Value = dataTable.Columns[col].ColumnName;
+        //        }
 
-                // Write the headers
-                for (int col = 0; col < dataTable.Columns.Count; col++)
-                {
-                    worksheet.Cells[startRow, col + 1].Value = dataTable.Columns[col].ColumnName;
-                }
+        //        // Write the data rows
+        //        for (int row = 0; row < dataTable.Rows.Count; row++)
+        //        {
+        //            for (int col = 0; col < dataTable.Columns.Count; col++)
+        //            {
+        //                worksheet.Cells[row + 2, col + 1].Value = dataTable.Rows[row][col];
+        //            }
+        //        }
 
-                // Write the data rows
-                for (int row = 0; row < dataTable.Rows.Count; row++)
-                {
-                    for (int col = 0; col < dataTable.Columns.Count; col++)
-                    {
-                        worksheet.Cells[row + startRow + 1, col + 1].Value = dataTable.Rows[row][col];
-                    }
-                }
+        //        // Style the total row (last row)
+        //        int totalRowIdx = dataTable.Rows.Count + 2; // Calculate the total row index (1-based)
 
-                // Write the total row
-                int totalRowIdx = startRow + dataTable.Rows.Count + 1; // Index for the total row
-                var totalRow = dataTable.NewRow();
-                totalRow["TeamName"] = "Total";
-                foreach (var column in dataTable.Columns.Cast<DataColumn>().Where(c => c.ColumnName != "TeamName" && c.ColumnName != "Role"))
-                {
-                    totalRow[column.ColumnName] = dataTable.AsEnumerable().Sum(r => r.Field<decimal>(column.ColumnName));
-                }
-                // Add total row to the DataTable
-                dataTable.Rows.Add(totalRow);
+        //        var totalRowRange = worksheet.Cells[totalRowIdx, 1, totalRowIdx, dataTable.Columns.Count];
+        //        totalRowRange.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid; // Set fill pattern
+        //        totalRowRange.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120)); // Set background color
+        //        totalRowRange.Style.Font.Color.SetColor(Color.White); // Set font color to white
+        //        totalRowRange.Style.Font.Bold = true; // Make the font bold
 
-                // Write the total row to the Excel worksheet
-                for (int col = 0; col < dataTable.Columns.Count; col++)
-                {
-                    worksheet.Cells[totalRowIdx, col + 1].Value = totalRow[col];
-                }
+        //        // Optionally set column widths
+        //        for (int col = 0; col < dataTable.Columns.Count; col++)
+        //        {
+        //            worksheet.Column(col + 1).AutoFit();
+        //        }
 
-                // Apply styles for the total row
-                var totalRowRange = worksheet.Cells[totalRowIdx, 1, totalRowIdx, dataTable.Columns.Count];
-                totalRowRange.Style.Font.Bold = true;
-                totalRowRange.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                totalRowRange.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                totalRowRange.Style.Font.Color.SetColor(Color.White);
+        //        // Save the Excel package to a file (optional)
+        //        // package.SaveAs(new FileInfo("path/to/save/your/excel/file.xlsx"));
 
-                // Save the package or return the DataTable if you need to further process it
-                // package.SaveAs(new FileInfo("path/to/save/your/excel/file.xlsx"));
+        //        // Uncomment the line above to save the file
+        //    }
+        //}
 
-                return dataTable;
-            }
-        }
+
 
 
 
