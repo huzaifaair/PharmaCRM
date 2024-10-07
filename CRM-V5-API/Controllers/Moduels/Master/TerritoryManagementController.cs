@@ -2216,19 +2216,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTerritoryManagementStatus(Compcode, "", _configuration.GetConnectionString("ConnectionString").ToString());
 
 
-                return BadRequest("Error generating report.");
-
-
-
                 byte[] fileBytes = null;
-                //fileBytes = ExcelReportServices.GenerateExcelReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
-
-                //if (fileBytes == null)
-                //{
-                //    return BadRequest("Error generating report.");
-                //}
-
-
                 if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
                 {
                     fileBytes = ExcelReportServices.GenerateExcelReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
