@@ -38,6 +38,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
                     EmployeeModel ObjEmployee = new EmployeeModel();
                     ObjEmployee.EmpCode = Convert.ToString(Employees.Rows[i]["EmpCode"]);
                     ObjEmployee.EmpName = Convert.ToString(Employees.Rows[i]["EmpName"]);
+                    ObjEmployee.DOJ = Convert.ToString(Employees.Rows[i]["DOJ"]);
                     EmployeeList.Add(ObjEmployee);
 
                 }
@@ -206,7 +207,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
         {
 
            DataTable Teams = GeneralComponent.GetTeams(companyId, selectedEmployee, Type, LoginEmpID, LoginUserRole,_configuration.GetConnectionString("ConnectionString").ToString());
-            if (Type == 4 || Type == 5 || Type == 6)
+            if (Type == 4 || Type == 5 || Type == 6 || Type == 15)
             {
                 List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
                 if (Teams.Rows.Count > 0)
@@ -267,8 +268,111 @@ namespace CRM_V5_API.Controllers.Moduels.General
         }
 
 
-        [HttpGet("GetDistributors/{compCode}")]
 
+
+        [HttpGet("GetRole/{compCode}/{Teams}")]
+        public IActionResult GetRole(string compCode, string Teams)
+        {
+
+            DataTable Teamsdb = GeneralComponent.GetRole(compCode, Teams, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            List<IDNameDataModelRole> TeamList = new List<IDNameDataModelRole>();
+            if (Teamsdb.Rows.Count > 0)
+            {
+                for (int i = 0; i < Teamsdb.Rows.Count; i++)
+                {
+                    IDNameDataModelRole ObjTeam = new IDNameDataModelRole();
+                    ObjTeam.id = Convert.ToString(Teamsdb.Rows[i]["id"]);
+                    ObjTeam.teamId = Convert.ToString(Teamsdb.Rows[i]["teamId"]);
+                    ObjTeam.itemName = Convert.ToString(Teamsdb.Rows[i]["Name"]);
+                    
+
+                    TeamList.Add(ObjTeam);
+
+                }
+                if (TeamList.Count > 0)
+
+                    return Ok(TeamList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                }
+
+            }
+            else
+            {
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+
+
+        }
+
+        [HttpGet("GetApprovalAuthorites/{compCode}")]
+        public IActionResult GetApprovalAuthorites(string compCode)
+        {
+            DataTable teamsDb = GeneralComponent.GetApprovalAuthorites(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<IDNameEmailPolicyModel> teamList = new List<IDNameEmailPolicyModel>();
+
+            foreach (DataRow row in teamsDb.Rows)
+            {
+                IDNameEmailPolicyModel objTeam = new IDNameEmailPolicyModel();
+                objTeam.id = Convert.ToString(row["Id"]);
+                objTeam.itemName = Convert.ToString(row["Name"]);
+                teamList.Add(objTeam);
+            }
+
+            if (teamList.Count > 0)
+            {
+                return Ok(teamList);
+            }
+            else
+            {
+                return NotFound(new { StatusCode = 100, ErrorMessage = "No data found" });
+            }
+        }
+
+
+
+        [HttpGet("GetArea/{compCode}/{Teams}/{Role}")]
+        public IActionResult GetArea(string compCode, string Teams, string Role)
+        {
+           
+            DataTable Teamsdb = GeneralComponent.GetArea(compCode, Teams, Role, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            List<IDNameDataModelMS> TeamList = new List<IDNameDataModelMS>();
+            if (Teamsdb.Rows.Count > 0)
+            {
+                for (int i = 0; i < Teamsdb.Rows.Count; i++)
+                {
+                    IDNameDataModelMS ObjTeam = new IDNameDataModelMS();
+                    ObjTeam.id = Convert.ToString(Teamsdb.Rows[i]["TeamId"]);
+                    ObjTeam.itemName = Convert.ToString(Teamsdb.Rows[i]["Name"]);
+                    TeamList.Add(ObjTeam);
+
+                }
+                if (TeamList.Count > 0)
+
+                    return Ok(TeamList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+                }
+
+            }
+            else { 
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+        }
+
+
+    }
+
+        [HttpGet("GetDistributors/{compCode}")]
         public IActionResult GetDistributors(string compCode)
         {
             string apiKey = HttpContext.Request.Headers["ApiKey"];
@@ -481,6 +585,95 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
         }
 
+        [HttpGet("GetFiscalYearApproval/{compCode}")]
+
+        public IActionResult GetFiscalYearApproval(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!resGetEmployeeType
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable FiscalYears = GeneralComponent.GetFiscalYearApproval(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            if (FiscalYears.Rows.Count > 0)
+            {
+                for (int i = 0; i < FiscalYears.Rows.Count; i++)
+                {
+                    FiscalYearModel ObjFiscalYear = new FiscalYearModel();
+                    ObjFiscalYear.FiscalYearCode = Convert.ToString(FiscalYears.Rows[i]["FiscalYearCode"]);
+                    ObjFiscalYear.FiscalYear = Convert.ToString(FiscalYears.Rows[i]["FiscalYear"]);
+                    ObjFiscalYear.FiscalYearFromDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearFromDate"]);
+                    ObjFiscalYear.FiscalYearToDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearToDate"]);
+                    FiscalYearList.Add(ObjFiscalYear);
+
+                }
+                if (FiscalYearList.Count > 0)
+
+                    return Ok(FiscalYearList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+        [HttpGet("GetFiscalYearReport/{compCode}")]
+
+        public IActionResult GetFiscalYearReport(string compCode)
+        {
+            //string apiKey = HttpContext.Request.Headers["ApiKey"];
+            //string Message = "";
+            //bool res = TeamComponent.ValidateKey(apiKey, _configuration.GetConnectionString("SecurityConnectionString").ToString(), out Message);
+            //if (!resGetEmployeeType
+            //{
+            //    return Unauthorized("Unauthorized access.");
+            //}
+            DataTable FiscalYears = GeneralComponent.GetFiscalYearReport(compCode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearModel> FiscalYearList = new List<FiscalYearModel>();
+            if (FiscalYears.Rows.Count > 0)
+            {
+                for (int i = 0; i < FiscalYears.Rows.Count; i++)
+                {
+                    FiscalYearModel ObjFiscalYear = new FiscalYearModel();
+                    ObjFiscalYear.FiscalYearCode = Convert.ToString(FiscalYears.Rows[i]["FiscalYearCode"]);
+                    ObjFiscalYear.FiscalYear = Convert.ToString(FiscalYears.Rows[i]["FiscalYear"]);
+                    ObjFiscalYear.FiscalYearFromDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearFromDate"]);
+                    ObjFiscalYear.FiscalYearToDate = Convert.ToString(FiscalYears.Rows[i]["FiscalYearToDate"]);
+                    FiscalYearList.Add(ObjFiscalYear);
+
+                }
+                if (FiscalYearList.Count > 0)
+
+                    return Ok(FiscalYearList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
+
         [HttpGet("GetFiscalYear/{compCode}")]
 
         public IActionResult GetFiscalYear(string compCode)
@@ -524,6 +717,10 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         }
+
+
+
+        
 
         [HttpPost("EmployeeLookup")]
         public async Task<ActionResult<List<object>>> EmployeeLookup([FromBody] object value, int employeeType, string TeamID, string EmpId="")

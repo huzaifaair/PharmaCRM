@@ -11,8 +11,9 @@ AS
 BEGIN
 	SELECT 
 	ddp.DasId, 
+	ddp.DASCode, 
 	ddp.ProjectId, 
-	ddp.CreatedOn,
+	prj.CreatedOn,
 	ddp.ProjectStatusId AS ApprovalStatus,
 	pp.ProductId,
 	prj.UserRole AS CreatedRole,
@@ -30,6 +31,7 @@ BEGIN
 	prod.Product AS Product,
 	lastEmp.Name as LastApprovedBy ,
 	trans.DataEntryDateTime as LastApprovedOn,
+	(SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = ddp.ProjectId) AS SalesTarget,
 	ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
 FROM 
 	DAS_DD_DASProject ddp

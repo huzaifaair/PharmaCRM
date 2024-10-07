@@ -4,7 +4,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
-using CRM_V5_API.Models.UnderPerformingDASComponent;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Configuration.UserSecrets;
@@ -49,6 +49,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
 
+                    cmd.Parameters.AddWithValue("@EmpId" , empId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -71,7 +72,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
-                                int beneficiaryValue = reader.GetOrdinal("Beneficiary");
+                                int beneficiaryValue = reader.TryGetValue<int>("Beneficiary");
                                 switch (beneficiaryValue)
                                 {
                                     case 0:
@@ -135,7 +136,13 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
+                    var reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
+                        request.Message = reader.TryGetValue<string>("Message");
+                    }
                 }
                 else if (type == (int)enConsentForm.RefusualComments)
                 {
@@ -149,13 +156,20 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.ExecuteNonQuery();
+                    var reader = cmd.ExecuteReader();
+
+                    if (reader.Read())
+                    {
+                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
+                        request.Message = reader.TryGetValue<string>("Message");
+                    }
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
                 {
                     if (request.delegateTaks.Count > 0)
                     {
                         SaveDelegateTask(request.delegateTaks, request.DasId, status);
+                        request.IsAlreadyExists = false;
                     }
                 }
             }
@@ -271,9 +285,16 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             if (!string.IsNullOrEmpty(refusedData.ImageUrl))
                             {
-                                if (refusedData.ImageUrl.Length > 2 && refusedData.ImageUrl[1] == ':')
+                                if (refusedData.ImageUrl.Contains("wwwroot"))
                                 {
-                                    refusedData.ImageUrl = refusedData.ImageUrl.Substring(2);
+                                    refusedData.ImageUrl = "/" + Path.GetFileName(refusedData.ImageUrl);
+                                }
+                                else
+                                {
+                                    if (refusedData.ImageUrl.Length > 2 && refusedData.ImageUrl[1] == ':')
+                                    {
+                                        refusedData.ImageUrl = refusedData.ImageUrl.Substring(2);
+                                    }
                                 }
                                 refusedData.ImageUrl = refusedData.ImageUrl.Replace("\\", "/");
                             }
@@ -532,7 +553,7 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             try
             {
-                var roleData = JsonSerializer.Deserialize<UnderPerformingDASComponent.RoleData>(roleJson);
+                var roleData = JsonSerializer.Deserialize<UnderPerformingDAS.RoleData>(roleJson);
                 return roleData.Role == role;
             }
             catch (JsonException)
@@ -554,7 +575,31 @@ namespace CRM_V5_API.Models.ConsentForm
             }
         }
 
-    }
+        public string ChangeReqTitleOfAccount(int dasId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string ReturnStr = string.Empty;
+
+            string getEmpDataSP = "DD_SP_RequestToChangeTitleOfAccount";
+
+            SqlConnection con = new SqlConnection(connectionString);
+            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
+
+            con.Open();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@DasId", dasId);
+
+            int rowAffected = cmd.ExecuteNonQuery();
+            if (rowAffected > 0)
+            {
+                ReturnStr = "Request Submited SuccessFully";
+			}
+            return ReturnStr;
+
+		}
+
+
+	}
     public class Role
     {
         public string Name { get; set; }
@@ -583,6 +628,8 @@ namespace CRM_V5_API.Models.ConsentForm
         public List<ConsentDelegateTask> delegateTaks { get; set; }
         public bool IsTitleOfAccount { get; set; }
         public string TitleOfAccount { get; set; }
+        public bool? IsAlreadyExists { get; set; }
+        public string? Message { get; set; }
     }
 
     public class ConsentDelegateTask

@@ -67,7 +67,10 @@
         pm,
         buh,
         th,
-        td
+        td,
+        sdsm,
+        rsm,
+        sgm
     }
 
     public enum enConsent
@@ -97,7 +100,8 @@
         quotation = 1,
         showAll = 2,
         finalApprovedBy = 3,
-        showAllApproved = 4
+        showAllApproved = 4,
+        showRequestedAccountTitle = 5,
     }
 
     public enum enRoles
@@ -271,7 +275,39 @@
         Running = 1,
         Completed = 2,
     }
-
+    public enum enEmail_Notifications
+    {
+        ProjectCreation = 1001,
+        DASCreation = 1002,
+        ProjectCreationFellowApprover = 1003,
+        DASCreationFellowApprover = 1004,
+        DASCreationPMOrHigherAuthority = 1005,
+        ProjectApprovalDSM = 1006,
+        ProjectReject = 1007,
+        DASRejectHO = 1008,
+        DASRejectFF = 1009,
+        ProjectRejectHO = 1010,
+        DASApprovalByFinalAuthority = 1011,
+        EscalateRequest = 1012,
+        ProductTransfer1 = 1013,
+        ProductTransfer2 = 1014,
+        ProductTransfer3 = 1015,
+        QuotationUpload = 1016,
+        QuotationIsUploaded = 1017,
+        RequestToUploadConsent = 1018,
+        ConsentUploaded = 1019,
+        ConsentDelegate = 1020,
+        ConsentRefusal = 1021,
+        ConsentTitleOfAccount = 1022,
+        RequestUploadedPOR = 1023,
+        PORUploaded = 1024,
+        PORRefusal = 1025,
+        PORDelegate = 1026,
+        PORinstallments = 1027,
+        Underperforming = 1028,
+        UnderperformingComment = 1029,
+        DASVerification = 1030,
+    }
 
 
 }

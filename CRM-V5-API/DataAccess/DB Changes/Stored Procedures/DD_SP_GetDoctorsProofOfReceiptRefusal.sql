@@ -20,9 +20,9 @@ WITH BrickData AS (
 ),
 ProjectDetails AS (
     SELECT 
-        P.DASId,
+        P.DASId,P.DASCode,
         (SELECT Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy, 
-        GETDATE() AS ApprovedOn, 
+        (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn,
         P.Honorarium, 
         DP.CustomerName, 
         DP.CustomerSpeciality,
@@ -38,7 +38,7 @@ ProjectDetails AS (
         (SELECT Name FROM vEmployeeAll WHERE EmpId = C.AcknowledgedBy) AS AcknowledgedBy, 
         C.AcknowledgedOn,
         CASE 
-            WHEN P.NoOfMonths > 1 THEN CAST(1 AS BIT)
+            WHEN P.MonthlyInstallments > 1 THEN CAST(1 AS BIT)
             ELSE CAST(0 AS BIT)
         END AS IsMultiple,
         ROW_NUMBER() OVER (PARTITION BY P.DASId ORDER BY (SELECT NULL)) AS RowNum
@@ -47,7 +47,7 @@ ProjectDetails AS (
     LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
 )
 SELECT 
-    DASId, CreatedBy, ApprovedOn, Honorarium, CustomerName, CustomerSpeciality,
+    DASId,DASCode, CreatedBy, ApprovedOn, Honorarium, CustomerName, CustomerSpeciality,
     Brick, CustomerCity, ResponsibleIndividualforProofofReceipt, Refusal,
     AcknowledgedBy, AcknowledgedOn, IsMultiple
 FROM ProjectDetails

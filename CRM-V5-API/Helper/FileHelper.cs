@@ -49,6 +49,26 @@ namespace CRM_V5_API.Helper
 
         }
 
+        public static string ImageToBase64vendorQuotation(string imagePath)
+        {
+            if (File.Exists(imagePath))
+            {
+                byte[] imageBytes = File.ReadAllBytes(imagePath);
+                string fileName = imagePath.Split("\\")[5];
+                fileName = fileName.Split(".")[1];
+
+                string extention = $"data:image/{fileName};base64,";
+                string base64String = Convert.ToBase64String(imageBytes);
+
+                return extention + base64String;
+            }
+            else
+            {
+                return "";
+            }
+
+        }
+
         public static string ImageToBase64ForApp(string imagePath)
         {
             if (File.Exists(imagePath))

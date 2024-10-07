@@ -16,6 +16,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Models.POR;
 using Microsoft.Extensions.Configuration.UserSecrets;
+using CRM_V5_API.Models.Email;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -80,68 +81,88 @@ namespace CRM_V5_API.Controllers.ConsentForm
             object redirectionDetails = null;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
             var isCheck = cfc.IsConsentAccessible(user.UserRole.ToUpper());
-            
+
             if (isCheck)
             {
                 var ConsentData = cfc.InsertConsentForm(consentForm, consentFormType, EmpId, EmpRole, projectStatus);
-                
-                var dasData = dasComponent.GetDAS(ConsentData.DasId);                
-                var Name = notification.getNameByEmpId(user.EmployeeId);
-                var teamName = ProjectComponent.getTeamName(user.TeamId);
-
-
-                if (consentFormType == (int)enConsentForm.uploadConsent)
+                if (ConsentData.IsAlreadyExists == false)
                 {
-                    templateKey = enNotificationLabel.ConsentFormhasbeenUploaded;
-                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                    var dasData = dasComponent.GetDAS(ConsentData.DasId);
+                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    var teamName = ProjectComponent.getTeamName(user.TeamId);
+
+
+                    if (consentFormType == (int)enConsentForm.uploadConsent)
+                    {
+
+                        templateKey = enNotificationLabel.ConsentFormhasbeenUploaded;
+                        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
+                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                        //SendEmail on upload consent
+                        bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, ConsentData.DasId, "Dascreationandapproval", (int)enEmail_Notifications.ConsentUploaded, user.EmployeeId);
+                    }
+                    else if (consentFormType == (int)enConsentForm.RefusualComments)
+                    {
+                        templateKey = enNotificationLabel.ConsentFormRefusedbyDoctor;
+                        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
+                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                        bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, ConsentData.DasId, "Dascreationandapproval", (int)enEmail_Notifications.ConsentRefusal, user.EmployeeId);
+
+                    }
+                    else if (consentFormType == (int)enConsentForm.DelegateThisTask)
+                    {
+                        var employeeId = ConsentData.delegateTaks.Select(x => x.EmpId).FirstOrDefault();
+                        var designation = ConsentData.delegateTaks.Select(x => x.Designation).FirstOrDefault();
+
+                        templateKey = enNotificationLabel.ConsentFormDelegated;
+                        var TeamNames = notification.getNameAndTeamByEmpId(employeeId);
+
+                        responseValue = new { DAS_ID = dasData.DasId, NOTIFICATION_LABEL = templateKey.ToString(), DASID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName, ROLE = designation, EMP_NAME = Name, TEAM = teamName };
+                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                        bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, ConsentData.DasId, "Dascreationandapproval", (int)enEmail_Notifications.ConsentDelegate, employeeId);
+
+                    }
+
+
+                    var responsiblePerson = cfc.getRole(policies.Settings);
+                    var role = PC.getRolesByCharacters(responsiblePerson);
+                    var tokenList = notification.getFcmTokenByDesignation(role);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+                    NotificationServiceRequest? notificationModel = null;
+                    string notificationStatus = string.Empty;
+
+                    try
+                    {
+                        foreach (var token in fcmTokens)
+                        {
+                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        notificationStatus = $"Error sending notification: {ex.Message}";
+                        Console.WriteLine(notificationStatus);
+                    }
+
+                    if (ConsentData != null)
+                    {
+                        return Ok(new
+                        {
+                            das = ConsentData,
+                            successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS,
+                            NotificationStatus = ConstantMessages.NOTIFICATION_STATUS,
+                            NotificationModel = notificationModel
+                        });
+                    }
+                    else
+                    {
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
+                    }
                 }
-                else if (consentFormType == (int)enConsentForm.RefusualComments)
-                {
-                    templateKey = enNotificationLabel.ConsentFormRefusedbyDoctor;
-                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
-                }
-                else if (consentFormType == (int)enConsentForm.DelegateThisTask)
-                {
-                    var employeeId = ConsentData.delegateTaks.Select(x=>x.EmpId).FirstOrDefault();
-                    var designation = ConsentData.delegateTaks.Select(x=>x.Designation).FirstOrDefault();
-
-                    templateKey = enNotificationLabel.ConsentFormDelegated;
-                    var TeamNames = notification.getNameAndTeamByEmpId(employeeId);
-
-                    responseValue = new { DAS_ID = dasData.DasId, NOTIFICATION_LABEL = templateKey.ToString(), DASID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName, ROLE = designation, EMP_NAME = Name, TEAM = teamName };
-                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
-                }
-                
-
-                var responsiblePerson = cfc.getRole(policies.Settings);
-                var role = PC.getRolesByCharacters(responsiblePerson);
-                var tokenList = notification.getFcmTokenByDesignation(role);
-                var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
-
-                NotificationServiceRequest? notificationModel = null;
-                string notificationStatus = string.Empty;
-
-                try
-                {
-                    notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
-                }
-                catch (Exception ex)
-                {
-                    notificationStatus = $"Error sending notification: {ex.Message}";
-                    Console.WriteLine(notificationStatus);
-                }
-
                 if (ConsentData != null)
                 {
-                    return Ok(new
-                    {
-                        das = ConsentData,
-                        successMessage = ConstantMessages.CREATE_DAS_CONSENT_SUCCESS,
-                        NotificationStatus = ConstantMessages.NOTIFICATION_STATUS,
-                        NotificationModel = notificationModel
-                    });
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.AlreadyExists);
                 }
                 else
                 {
@@ -207,7 +228,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 return Ok(fellowData);
             }
             else
-                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.DELEGATERESTRICTED_MSG);
         }
 
 
@@ -225,11 +246,26 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
         }
-        #endregion
+
+		[HttpPut("ChangeReqTitleOfAccount")]
+		[Service.Authorize]
+		public IActionResult ChangeReqTitleOfAccount(int dasId , string RequestedAccountTitle)
+		{
+			var cfc = new ConsentFormComponent(_configuration).ChangeReqTitleOfAccount(dasId);
+			if (!string.IsNullOrEmpty(cfc))
+			{
+				return Ok(new { successMessage = cfc });
+			}
+			else
+			{
+				return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
+			}
+		}
+		#endregion
 
 
-        #region WebAPIs
-        [HttpGet("GetRoles")]
+		#region WebAPIs
+		[HttpGet("GetRoles")]
         public IActionResult GetRoles()
         {
             try

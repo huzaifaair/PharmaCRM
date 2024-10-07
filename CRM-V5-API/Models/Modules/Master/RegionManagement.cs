@@ -43,7 +43,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
-
+                    objStoredProc.CommandTimeout = 0;
                     objStoredProc.ProcedureName = "SP_CRM_TeamRegionSMs_Insert";
                     //  oTransaction = objStoredProc.BeginTransaction();
 
@@ -281,6 +281,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(connectionString);
+                    objStoredProc.CommandTimeout = 0;
 
                     objStoredProc.ProcedureName = "SP_CRM_TeamRegionDistricts_Insert";
                     //oTransaction = objStoredProc.BeginTransaction();

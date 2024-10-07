@@ -15,12 +15,8 @@ CREATE PROCEDURE dbo.DD_SP_UpdateCompetitorProduct
   @NewProjectId INT
 AS
 BEGIN
-	UPDATE DAS_DD_CompetitorProduct
-    SET ProductId = @NewProductId,
-        ProductName = @NewProductName,
-        Units = @NewUnits,
-        projectId = @NewProjectId
-    WHERE Id = @NewProductId;
+	Insert DAS_DD_CompetitorProduct (ProductId , ProductName ,  Units , projectId) Values(@NewProductId , @NewProductName, @NewUnits, @NewProjectId) 
+
 END
 GO
 

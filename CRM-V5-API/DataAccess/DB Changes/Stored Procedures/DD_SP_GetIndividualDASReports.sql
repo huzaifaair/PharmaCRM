@@ -11,6 +11,7 @@ BEGIN
 WITH DateParsed AS (
     SELECT 
     P.DASId,
+    P.DASCode,
     P.ProjectId,
     P.IsDASClosed AS IsDasClosed,
     (select Name from SS_Team Where TeamId = DP.TeamId) as Team,
@@ -40,7 +41,7 @@ WITH DateParsed AS (
     END AS TrackingRequestDate
 FROM DAS_DD_DASProject AS P 
     LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-    WHERE P.DASId =1013 
+    WHERE P.DASId =@DASId 
 	)
 
 -- Insert results of CTE into a temporary table
@@ -59,7 +60,7 @@ INTO #DateParsed
 FROM DateParsed AS P
 GROUP BY 
     DASId, IsDasClosed, Team, CustomerName, CreatedBy, SPO, Territory, City, Region, District, DasApprovedDate,
-	TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate, P.ProjectId, TeamId;
+	TrackingStartedFrom, DasDuration, Honorarium, IsSingleTeam, PlannedBusiness, HonorariumRatio, TrackingRequestDate, P.ProjectId, TeamId,DASCode;
 
 
 -- Create temporary table for product associations

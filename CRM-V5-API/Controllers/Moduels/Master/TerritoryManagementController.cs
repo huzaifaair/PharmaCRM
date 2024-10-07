@@ -11,6 +11,8 @@ using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using CRM_V5_API.Service;
 using CRM_V5_API.Models;
 using MimeKit.Tnef;
+using System.Net;
+using System.ComponentModel.Design;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -206,112 +208,140 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
             }
         }
+        [HttpGet("GetTeamBricksBrickWithoutTerritory/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
+        public IActionResult GetTeamBricksBrickWithoutTerritory(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
+        {
+            try
+            {
+                DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamBricksBrickWithoutTerritory(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+
+                //var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
+                var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+
+                    //DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[0];
+                    DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[0];
+
+                    //if (TeamBricksWithoutSharing.Rows.Count > 0)
+                    //{
+                    //    foreach (DataRow row in TeamBricksWithoutSharing.Rows)
+                    //    {
+                    //        var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
+                    //        {
+                    //            BrickID = row["BrickID"]?.ToString(),
+                    //            Territories = row["Territories"]?.ToString(),
+                    //            CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                    //        };
+
+                    //        TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
+                    //    }
+                    //}
+
+                    if (TeamBricksWithoutTerritory.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
+                        {
+                            var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
+                            {
+                                BrickID = row["BrickID"]?.ToString(),
+                                BrickName = row["BrickName"]?.ToString(),
+                                DistributorName = row["DistributorName"]?.ToString(),
+                                CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                            };
+
+                            TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
+                        }
+                    }
+                    _logger.LogInformation("Successfully fetched team territories and bricks.");
+                    return Ok(new { TeamBricksWithoutTerritoryList });
+                }
+                else
+                {
+                    _logger.LogInformation("No data found for team territories and bricks.");
+                    return Ok(new { TeamBricksWithoutTerritoryList});
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error
+                _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
+
+
+                // Return a user-friendly error message
+                return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
+            }
+        }
 
 
 
 
+        [HttpGet("GetTeamBricksWithoutSharingOnly/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
+        public IActionResult GetTeamBricksWithoutSharingOnly(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
+        {
+            try
+            {
+                DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamBricksWithoutSharingOnly(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
 
-        //[HttpGet("GetTeamTerritoriesBricksParent/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
-        //public IActionResult GetTeamTerritoriesBricksParent(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
-        //{
-        //    try
-        //    {
-        //        DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamTerritoriesBricksParent(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+                var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
+                var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
 
-        //        var TeamTerritoriesList = new List<TeamTerritoriesModel>();
-        //        var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
-        //        var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
+                if (GeneralDataSet.Tables.Count > 0)
+                {
 
-        //        if (GeneralDataSet.Tables.Count > 0)
-        //        {
-        //            DataTable Territories = GeneralDataSet.Tables[0];
-        //            DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[1];
-        //            DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[2];
+                    DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[0];
+                    //DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[1];
 
-        //            if (Territories.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in Territories.Rows)
-        //                {
-        //                    var TeamTerritories = new TeamTerritoriesModel
-        //                    {
-        //                        Compcode = row["Compcode"]?.ToString(),
-        //                        Teamid = row["Teamid"]?.ToString(),
-        //                        TerritoryID = row["TerritoryID"]?.ToString(),
-        //                        TerritoryName = row["TerritoryName"]?.ToString(),
-        //                        BrickId = row["BrickId"]?.ToString(),
-        //                        Brick = row["Brick"]?.ToString(),
-        //                        BrickAssignedto = row["BrickAssignedto"]?.ToString(),
-        //                        ChangeDescriptionSystemGenerated = row["ChangeDescriptionSystemGenerated"]?.ToString(),
-        //                        DSMComments = row["DSMComments"]?.ToString(),
-        //                        RequestCreatedByDSMName = row["RequestCreatedByDSMName"]?.ToString(),
-        //                        RequestCreatedOn = row["RequestCreatedOn"]?.ToString(),
-        //                        ApprovedBySM = row["ApprovedBySM"] != DBNull.Value ? Convert.ToInt32(row["ApprovedBySM"]) : 0,
-        //                        ApprovedDisapprovedOnSM = row["ApprovedDisapprovedOnSM"]?.ToString(),
-        //                        SMComments = row["SMComments"]?.ToString(),
-        //                        SMName = row["SMName"]?.ToString(),
-        //                        ApprovedByBUH = row["ApprovedByBUH"] != DBNull.Value ? Convert.ToInt32(row["ApprovedByBUH"]) : 0,
-        //                        ApprovedDisapprovedOnBUH = row["ApprovedDisapprovedOnBUH"]?.ToString(),
-        //                        BUHComments = row["BUHComments"]?.ToString(),
-        //                        BUHName = row["BUHName"]?.ToString(),
-        //                        Approvallevel = row["Approvallevel"] != DBNull.Value ? Convert.ToInt32(row["Approvallevel"]) : 0,
-        //                        DID = row["DID"] != DBNull.Value ? Convert.ToInt32(row["DID"]) : 0,
-        //                        Active = row["Active"]?.ToString(),
-        //                        Status = row["Status"]?.ToString()
-        //                    };
+                    if (TeamBricksWithoutSharing.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in TeamBricksWithoutSharing.Rows)
+                        {
+                            var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
+                            {
+                                BrickID = row["BrickID"]?.ToString(),
+                                Territories = row["Territories"]?.ToString(),
+                                CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                            };
 
-        //                    TeamTerritoriesList.Add(TeamTerritories);
-        //                }
-        //            }
+                            TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
+                        }
+                    }
 
-        //            if (TeamBricksWithoutSharing.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in TeamBricksWithoutSharing.Rows)
-        //                {
-        //                    var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
-        //                    {
-        //                        BrickID = row["BrickID"]?.ToString(),
-        //                        Territories = row["Territories"]?.ToString(),
-        //                        CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-        //                    };
+                    //if (TeamBricksWithoutTerritory.Rows.Count > 0)
+                    //{
+                    //    foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
+                    //    {
+                    //        var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
+                    //        {
+                    //            BrickID = row["BrickID"]?.ToString(),
+                    //            BrickName = row["BrickName"]?.ToString(),
+                    //            DistributorName = row["DistributorName"]?.ToString(),
+                    //            CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
+                    //        };
 
-        //                    TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
-        //                }
-        //            }
-
-        //            if (TeamBricksWithoutTerritory.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
-        //                {
-        //                    var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
-        //                    {
-        //                        BrickID = row["BrickID"]?.ToString(),
-        //                        BrickName = row["BrickName"]?.ToString(),
-        //                        DistributorName = row["DistributorName"]?.ToString(),
-        //                        CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-        //                    };
-
-        //                    TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
-        //                }
-        //            }
-        //            _logger.LogInformation("Successfully fetched team territories and bricks.");
-        //            return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
-        //        }
-        //        else
-        //        {
-        //            _logger.LogInformation("No data found for team territories and bricks.");
-        //            return Ok(new { TeamTerritoriesList, TeamBricksWithoutSharingList, TeamBricksWithoutTerritoryList });
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Log the error
-        //        _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
+                    //        TeamBricksWithoutTerritoryList.Add(TeamBricksWithoutTerritoryObj);
+                    //    }
+                    //}
+                    _logger.LogInformation("Successfully fetched team territories and bricks.");
+                    return Ok(new { TeamBricksWithoutSharingList});
+                }
+                else
+                {
+                    _logger.LogInformation("No data found for team territories and bricks.");
+                    return Ok(new {TeamBricksWithoutSharingList});
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error
+                _logger.LogError(ex, "An error occurred while fetching team territories and bricks.");
 
 
-        //        // Return a user-friendly error message
-        //        return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
-        //    }
-        //}
+                // Return a user-friendly error message
+                return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
+            }
+        }
 
         [HttpGet("GetTeamTerritoriesSPOsParentReplica/{companyId}/{teamId}/{LoginEmpid}/{Approvallevel}/{UserID}/{LoginUserRole}/{SelectedEmployee}")]
         public IActionResult GetTeamTerritoriesSPOsParentReplica(string companyId, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee)
@@ -890,8 +920,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1052,8 +1082,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1215,8 +1245,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1370,8 +1400,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return BadRequest("No data received.");
             }
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1521,8 +1551,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1658,8 +1688,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1795,8 +1825,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -1933,8 +1963,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
-            string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-            EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
             Utilities Utilities = new Utilities(_configuration);
             Compcode = Utilities.GetCompanyId(clientIP);
             string Prefix = Utilities.GetPrefix(clientIP);
@@ -2161,6 +2191,66 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return Ok(TeamDSMModelList);
         }
 
+        [HttpPost("GetTerritoryManagementStatus")]
+        public IActionResult GetTerritoryManagementStatus()
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string companyId = string.Empty;
+                Utilities Utilities = new Utilities(_configuration);
+                companyId = Utilities.GetCompanyId(clientIP);
+                //string Prefix = Utilities.GetPrefix(clientIP);
+                //EntUser = Utilities.GetUserid(Prefix);
+                //EntUserCode = Utilities.UserIdCode(Prefix);
+                //EntTerm = Utilities.GetTerminalId(HttpContext);
+                //EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                //EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                //UserRole = Utilities.GetUserRole(Prefix);
+                //EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTerritoryManagementStatus(companyId, "", _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                return BadRequest("Error generating report.");
+
+                //byte[] fileBytes = null;
+
+                //if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                //{
+                //    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam);
+                //}
+
+                //if (fileBytes == null)
+                //{
+                //    return BadRequest("Error generating report.");
+                //}
+
+                //var content = new ByteArrayContent(fileBytes);
+                //content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                //content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                //{
+                //    FileName = "incentiveProcessReport.xlsx"
+                //};
+
+                //return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
+
+
+        
+
+
+
         [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}")]
         public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID)
         {
@@ -2233,9 +2323,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
 
-        [HttpGet("GetTerritoryByEmployeeId/{EmpId}")]
+        [HttpGet("GetTerritoryByEmployeeId")]
         [Service.Authorize]
-        public IActionResult GetTerritoryByEmployeeId(string EmpId)
+        public IActionResult GetTerritoryByEmployeeId(string EmpId , string TerritoryId = "")
         {
             try
             {
@@ -2246,7 +2336,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 if (data == null)
                     return Unauthorized();
 
-                var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId, _configuration.GetConnectionString("ConnectionString").ToString());
+                var territoryData = tmc.GetTerritoryByUsingEmployeeId(EmpId, _configuration.GetConnectionString("ConnectionString").ToString() , TerritoryId);
 
                 if (territoryData != null)
                 {

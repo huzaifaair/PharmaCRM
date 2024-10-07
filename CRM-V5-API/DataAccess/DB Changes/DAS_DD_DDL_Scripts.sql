@@ -128,7 +128,7 @@ CREATE TABLE DAS_DD_DASProject (
 	DsDuration VARCHAR(50) NULL,
 	DASCode VARCHAR(100),
 	UpdatedOn DATETIME NULL,
-	UpdatedBy VARCHAR(50)	
+	UpdatedBy VARCHAR(50) NULL
 );
 END
 
@@ -404,6 +404,27 @@ CREATE TABLE DAS_DD_PushNotificationContent
 END
 GO
 
+
+--added  by : Muhammad Areeb on 06 Sept 2024
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_DDSecurityLogs')
+BEGIN
+	CREATE TABLE DAS_DDSecurityLogs(
+		Id int PRIMARY KEY IDENTITY(1,1),
+		LoginDateTime datetime Not null,
+		LogoutdateTime datetime Null,
+		IsLogin varchar(50) Not Null,
+		LoginUserId varchar(50) Not Null,
+		AppId varchar(50) Not Null,
+		UdId nvarchar(Max) Not Null Default ''
+
+	)
+END
+GO
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'DAS_DD_DASProject' AND COLUMN_NAME = 'IsRequestChangeTitleAcc')
+ALTER TABLE DAS_DD_DASProject
+ADD IsRequestChangeTitleAcc bit default 0
+GO
 
 
 

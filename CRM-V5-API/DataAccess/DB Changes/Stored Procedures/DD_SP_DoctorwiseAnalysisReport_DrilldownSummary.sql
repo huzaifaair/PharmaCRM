@@ -37,7 +37,7 @@ SELECT
     P.DASId,
     P.DASCode,
     DP.ProjectId,
-    (SELECT Name FROM vEmployeeAll WHERE EmpId = P.CreatedBy) AS CreatedBy,
+    (SELECT Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy,
     P.UserRole AS CreatedByRole,
     (SELECT Name FROM SS_Team WHERE TeamId = DP.TeamId) AS Team,
     (SELECT Region FROM SS_Region WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)) AS Region,
@@ -145,7 +145,11 @@ SELECT
     CASE
         WHEN GETDATE() >= PD.DasDurationEndDate THEN 'completed'
         ELSE 'in-progress'
-    END AS DASCompletionStatus
+    END AS DASCompletionStatus,
+    CASE 
+        WHEN (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = PD.ProjectId) = 0 THEN CAST(1 AS BIT)
+        ELSE CAST(0 AS BIT)
+    END AS IsSingleTeam
 FROM 
     #ProjectDates PD
 LEFT JOIN #DoctorAssocitedDASProductSales SA ON PD.ProjectId = SA.ProjectId;

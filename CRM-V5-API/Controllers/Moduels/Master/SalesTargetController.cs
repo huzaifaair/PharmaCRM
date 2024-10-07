@@ -14,7 +14,13 @@ using System.Net;
 using static CRM_V5_API.Models.Modules.Master.BrickShareComponent;
 using CRM_V5_API.Models.General;
 using static CRM_V5_API.Models.General.GeneralComponent;
-
+using Newtonsoft.Json;
+using static CRM_V5_API.Models.Modules.Master.IncentiveProcessManagement;
+using System.Text.Json.Nodes;
+using static CRM_V5_API.Controllers.Security.SecurityController;
+using System.ComponentModel.Design;
+using System.Net.Http.Headers;
+using System.Text.Json.Nodes;
 
 
 namespace CRM_V5_API.Controllers.Modules.Master
@@ -235,7 +241,72 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-       // [HttpPost("ImportExcel")]
+        [HttpPost("GetSalesTargetSampleReport")]
+        public IActionResult GetSalesTargetSampleReport([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                SalesTargetsReportDataModel incentiveData = JsonConvert.DeserializeObject<SalesTargetsReportDataModel>(Json.ToString());
+
+                // Extract data from the deserialized object
+                string companyId = incentiveData.companyId;
+                string teamId = incentiveData.teamId;
+                string LoginEmpid = incentiveData.LoginEmpid;
+                int Approvallevel = Convert.ToInt32(incentiveData.Approvallevel);
+                string UserID = incentiveData.UserID;
+                string LoginUserRole = incentiveData.LoginUserRole;
+                string SelectedFY = incentiveData.SelectedFY;
+
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty;
+                Utilities Utilities = new Utilities(_configuration);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+                DataTable incentiveProcessDataTable = SalesTargetComponent.GetSalesTargetSample(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+
+                // DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode, MonthYear, TeamIDs, RoleIDs, AreaIDs, GroupByIDs, connectionString);
+
+                // DataTable incentiveProcessDataTable = null;
+
+
+                // incentiveProcessDataTable = incentiveProcessDataSet.Tables[0];
+
+                byte[] fileBytes = null;
+
+                fileBytes = ExcelReportServicesForST.GenerateExcelReports(incentiveProcessDataTable);
+
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "SalesTargetReport.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "samplesalestargets.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
+        // [HttpPost("ImportExcel")]
         [HttpPost("ImportExcel/{teamId}/{SelectedFY}")]
         public async Task<string>  ImportExcel(string teamId, string SelectedFY)
         {
@@ -252,8 +323,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                string Compcode = "", EntUser = "", EntTerm = "", EntTermIP = "", EntUserCode = "",
-                EntUserEmpName = "", UserRole = "", EntUserEmpID = "";
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
                 Utilities Utilities = new Utilities(_configuration);
                 Compcode = Utilities.GetCompanyId(clientIP);
                 string Prefix = Utilities.GetPrefix(clientIP);
@@ -399,30 +471,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
                         if (namedColumnValue!= teamId)
                             return "Cannot proceed! Excel Sheet does not contain data for selected Team";
-
-
-
-
-                        //bool hasDecimalColumn = false;
-
-                        //foreach (DataColumn column in dtProfileBasic.Columns)
-                        //{
-                        //    if (column.DataType == typeof(decimal))
-                        //    {
-                        //        hasDecimalColumn = true;
-                        //        break; // Stop iterating if a decimal column is found
-                        //    }
-                        //}
-
-                        //if (hasDecimalColumn)
-                        //{
-                        //    // There is at least one column with decimal values
-                        //}
-                        //else
-                        //{
-                        //    // All columns have non-decimal data types
-                        //}
-
 
                         int insertedcount = 0;
                         CheckSuccess = cmpObj.InsertSalesTarget(dtProfileBasic,EntUser, "salestargetsupload", EntUserEmpID ,EntUserEmpName ,EntUserCode,EntTerm,EntTermIP    , _configuration.GetConnectionString("ConnectionString").ToString());

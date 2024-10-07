@@ -11,7 +11,7 @@ using System.Net.Mail;
 using System.Text.Json;
 using System.Xml.Linq;
 
-namespace CRM_V5_API.Models.UnderPerformingDASComponent
+namespace CRM_V5_API.Models.UnderPerformingDAS
 {
     public class UnderPerformingDASComponent
     {
@@ -137,9 +137,16 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     comment.ImageUrl = comment.Attachment;
                                     if (!string.IsNullOrEmpty(comment.ImageUrl))
                                     {
-                                        if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        if (comment.ImageUrl.Contains("wwwroot"))
                                         {
-                                            comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                        }
+                                        else
+                                        {
+                                            if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                            {
+                                                comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                            }
                                         }
                                         comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
                                     }
@@ -195,6 +202,7 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandTimeout = 0;
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -256,7 +264,11 @@ namespace CRM_V5_API.Models.UnderPerformingDASComponent
                                     comment.ImageUrl = comment.Attachment;
                                     if (!string.IsNullOrEmpty(comment.ImageUrl))
                                     {
-                                        if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        if (comment.ImageUrl.Contains("wwwroot"))   
+                                        {
+                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                        }
+                                        else if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
                                         {
                                             comment.ImageUrl = comment.ImageUrl.Substring(2);
                                         }

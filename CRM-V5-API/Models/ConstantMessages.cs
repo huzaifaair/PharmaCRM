@@ -14,10 +14,12 @@
         public static readonly string FETCH_DETAIL_FAILED = "Failed to fetch the details";
         public static readonly string CLIENTIP_FETCH_DETAIL_FAILED = "Unable to fetch the Client IP";
         public static readonly string RESTRICTED_MSG = "Unauthorized Access. Please contact Admin Department";
+        public static readonly string DELEGATERESTRICTED_MSG = "You have no Rights for Delegate this Role";
         public static readonly string NOTIFICATION_MSG = "Unable to send Notifiations.";
+        public static readonly string AlreadyExists = "Record Already Exists";
 
 
-        public static readonly string DAS_PROJECT_SUCCESS = "DAS Project Has Been Created Successfully ";
+        public static readonly string DAS_PROJECT_SUCCESS = "Successfully ";
 
         public static readonly string PROJECT_SUCCESS = "Project Has Been Created Successfully ";
         public static readonly string PROJECT_UPDATED = "Project Has Been Updated Successfully ";
@@ -143,5 +145,9 @@
         public static readonly string CREATE_EMAIL_INTIMATION_POLICY_SUCCESS = "Email Intimation Policy Has Been Created.";
         public static readonly string CREATE_EMAIL_INTIMATION_POLICY_FAILURE = "Failed to create the Email Intimation policy.";
 
+    }
+    public class ConstantVar
+    {
+        public static readonly int FileSize = 5242880;
     }
 }

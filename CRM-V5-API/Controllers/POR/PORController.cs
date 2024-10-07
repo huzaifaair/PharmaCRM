@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.POR;
 using CRM_V5_API.Models.Project;
@@ -35,7 +36,7 @@ namespace CRM_V5_API.Controllers.POR
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type);
+            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type , user.EmployeeId);
             return Ok(pendingPORData);
         }
 
@@ -75,12 +76,16 @@ namespace CRM_V5_API.Controllers.POR
                         templateKey = enNotificationLabel.ProofofReceiptUploaded;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
+                        bool emailUploadPorDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, "Dascreationandapproval", (int)enEmail_Notifications.PORUploaded, user.EmployeeId);
+
                     }
                     else if (type == (int)enConsentForm.RefusualComments)
                     {
                         templateKey = enNotificationLabel.ProofofReceiptRefusedbyDoctor;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
+                        bool emailUploadPorRefusal = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, "Dascreationandapproval", (int)enEmail_Notifications.PORRefusal, user.EmployeeId);
+
                     }
                     else if (type == (int)enConsentForm.DelegateThisTask)
                     {
@@ -92,8 +97,10 @@ namespace CRM_V5_API.Controllers.POR
                         
                         responseValue = new { DAS_ID = porData.Das_ID, NOTIFICATION_LABEL = templateKey.ToString(), DASID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName ,ROLE = designation, EMP_NAME = Name, TEAM = teamName};
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
+                        bool emailUploadPorDelegate = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, porData.Das_ID, "Dascreationandapproval", (int)enEmail_Notifications.PORDelegate, employeeId);
+
                     }
-                    
+
                     var responsiblePerson = porComponent.getResponsiblePerson(policies.Settings);
                     var role = PC.getRolesByCharacters(responsiblePerson);                    
                     var tokenList = notification.getFcmTokenByDesignation(role);
@@ -104,7 +111,10 @@ namespace CRM_V5_API.Controllers.POR
 
                     try
                     {
-                        notificationModel = await notification.SendNotificationToMultiple(fcmTokens, templateKey, responseValue, redirectionDetails);
+                        foreach (var token in fcmTokens)
+                        {
+                         notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                        }
                     }
                     catch (Exception ex)
                     {

@@ -9,7 +9,14 @@ CREATE PROCEDURE DD_SP_GetApprovedDoctorsConsentRefusal
 	@userId INT
 AS
 BEGIN
-		Select P.DASId,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, ApprovedOn = getDate(), P.Honorarium, P.CustomerName, P.CustomerSpeciality, B.Brick ,
+		 SELECT PM.ProjectId, B.BrickID, B.Brick INTO #BrickData
+		 FROM DAS_DD_ProjMedical AS PM
+		 LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+		 LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+
+		Select P.DASId,P.DASCode,  (select Name from vEmployeeAll Where EmpId = DP.CreatedBy) as CreatedBy, (SELECT TOP(1) DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE code = P.DASId AND Status = 3 ORDER BY DataEntryDateTime DESC) AS ApprovedOn, P.Honorarium, P.CustomerName, P.CustomerSpeciality, 
+		STUFF(( SELECT DISTINCT ', ' + B.Brick FROM #BrickData AS B WHERE B.ProjectId = P.ProjectId
+		FOR XML PATH(''), TYPE ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS Brick,
 		P.CustomerCity, C.PersonName +' ('+C.Designation+') ' as ResponsibleIndividualforProofofReceipt,
 		C.Refusal , (select Name from vEmployeeAll Where EmpId =  C.AcknowledgedBy) as AcknowledgedBy, C.AcknowledgedOn
 
@@ -20,6 +27,10 @@ BEGIN
 		LEFT JOIN  SS_Brick AS B ON B.BrickID = R.BrickID
 		LEFT JOIN DAS_DD_InsertConsentPolicy C ON P.DASId = C.DAS_ID
 
-	Where C.AcknowledgedBy = @userId;
+		Where C.AcknowledgedBy = @userId
+		GROUP BY P.DASId,P.DASCode,P.ProjectId, DP.CreatedBy, P.Honorarium, P.CustomerName, P.CustomerSpeciality,
+		 P.CustomerCity, C.PersonName, C.Designation, C.Refusal, C.AcknowledgedBy, C.AcknowledgedOn;
+
+		 DROP TABLE #BrickData
 END
 GO

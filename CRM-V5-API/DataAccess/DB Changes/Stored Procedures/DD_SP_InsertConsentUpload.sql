@@ -16,12 +16,21 @@ BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY
 			DECLARE @constId INT
-			INSERT INTO DAS_DD_InsertConsentPolicy(UploadConsent, DAS_ID, UploadedOn,IsRefused) VALUES(@Upload, @DasId, GETDATE(),0)
+			IF Not Exists (Select * from DAS_DD_InsertConsentPolicy Where Das_Id = @DasId)
+			BEGIN
+				INSERT INTO DAS_DD_InsertConsentPolicy(UploadConsent, DAS_ID, UploadedOn,IsRefused) VALUES(@Upload, @DasId, GETDATE(),0)
 
-			 SET @constId = SCOPE_IDENTITY();
+				 SET @constId = SCOPE_IDENTITY();
 
-			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
-			COMMIT TRANSACTION
+				INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
+				COMMIT TRANSACTION
+
+				Select 0 as ResultValue, 'Save SuccessFully' as Message
+			END
+			ELSE
+			BEGIN
+				Select 1 as ResultValue , 'Consent Already Exists' as Message
+			END
 		END TRY
 	BEGIN CATCH
 		PRINT 'Error occurred: ' + ERROR_MESSAGE();

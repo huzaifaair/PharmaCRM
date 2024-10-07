@@ -9,7 +9,6 @@ CREATE PROCEDURE DD_SP_DASVerificationListing
 AS
 BEGIN
 
-
 ;WITH LatestPOR AS (
     SELECT 
         DAS_ID,
@@ -20,16 +19,23 @@ BEGIN
     FROM DAS_DD_InsertProofOfReceipt
 )
 SELECT 
-    P.DASId,
+    P.DASId,P.DASCode,
     P.IsDASClosed AS IsDasClosed,
     (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = DP.CreatedBy) AS CreatedBy,
     DP.RequestCreatedOn AS CreatedOn,
     DP.CustomerName,
     DP.CustomerCity, 
-    B.Brick, 
+    (SELECT 
+    CASE 
+        WHEN COUNT(Brick) = 0 OR COUNT(Brick) < COUNT(*) THEN NULL
+        ELSE CAST(STRING_AGG(Brick, ', ') AS VARCHAR(MAX))
+    END AS Bricks
+		FROM DAS_DD_ProjMedical AS PM 
+	WHERE PM.ProjectId = DP.ProjectId AND Brick IS NOT NULL AND Brick <> '') AS Brick,
     P.AcademicSpeciality,
     P.Honorarium, 
-    DP.TeamName,
+    DP.TeamId,
+    (select Name from SS_Team Where TeamId = DP.TeamId) as Team,
     (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'SPO' AND Code = P.DASId AND FormId = 2)) AS SPO,
     (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'DSM' AND Code = P.DASId AND FormId = 2)) AS DSM,
     (SELECT TOP 1 Name FROM vEmployeeAll WHERE EmpId = (SELECT TOP 1 EmpId FROM DAS_DD_TransactionLogTAB WHERE EmpRole = 'SM' AND Code = P.DASId AND FormId = 2)) AS SM,
@@ -54,24 +60,16 @@ SELECT
     DV.NotToBeVerified,
     (SELECT TOP 1 DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole = @LastRole AND Status = 3 AND FormId = 2) AS DasApprovedDate,
     (SELECT COUNT(UploadConsent) FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = P.DASId AND Refusal IS NULL) AS UploadConsentCount
-FROM 
-    DAS_DD_DASProject AS P 
-LEFT JOIN 
-    DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-LEFT JOIN 
-    LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
-LEFT JOIN 
-    DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
-LEFT JOIN 
-    DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
-LEFT JOIN 
-    DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
-LEFT JOIN 
-    SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
-LEFT JOIN 
-    SS_Brick AS B ON B.BrickID = R.BrickID
-WHERE 
-    P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2);
-
+FROM DAS_DD_DASProject AS P 
+LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+LEFT JOIN LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
+LEFT JOIN DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
+LEFT JOIN DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
+LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
+LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+WHERE P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2)
+GROUP BY P.DASId,P.DASCode,DP.ProjectId, P.IsDASClosed,DP.CreatedBy,LatestPOR.EmpId , DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, P.AcademicSpeciality,P.Honorarium, DP.TeamId,
+    LatestPOR.UploadedOn,DV.VerificationDoneby,DV.VerificationDoneon, DV.VerficationOutcome, DV.VerfierRemark,DV.NotToBeVerified,P.NoofMonths;
 END
 GO
