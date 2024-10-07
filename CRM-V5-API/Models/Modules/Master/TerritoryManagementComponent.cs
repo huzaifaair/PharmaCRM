@@ -248,6 +248,32 @@ namespace CRM_V5_API.Models.Modules.Master
                 return new DataTable();
             }
         }
+        public static DataTable GetTerritoryManagementStatus(string companyid, string teamId, string ConnectionString)
+        {
+            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (billsStoredProc.Connection == null)
+                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet DistributorsDataSet = new DataSet();
+                billsStoredProc.ProcedureName = "SP_CRM_TerritoryManagementPending";
+                billsStoredProc.CommandTimeout = 0;
+                billsStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid)
+                    });
+                billsStoredProc.Execute(DistributorsDataSet, "Teams");
+                if (DistributorsDataSet.Tables.Count > 0)
+                {
+                    return DistributorsDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
         public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -1121,7 +1147,21 @@ namespace CRM_V5_API.Models.Modules.Master
             return spoData;
         }
 
+        public class TerritoryManagementStatusModel
+        {
+            public string? TeamName { get; set; }
+            public string? RegionName { get; set; }
+            public string? DistrictName { get; set; }
+            public string? TerritoryName { get; set; }
+            public string? RecordCreated { get; set; }
+            public string? SubmittedbyDSM { get; set; }
+            public string? ApprovedByRSM { get; set; }
+            public string? ApprovedByBUH { get; set; }
+            public int TabOrder { get; set; }
+            public string? Tab { get; set; }
+            
 
+        }
         public class DistributorModel
         {
             public string? DistributorID { get; set; }
