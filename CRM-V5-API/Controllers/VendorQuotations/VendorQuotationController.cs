@@ -7,6 +7,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using CRM_V5_API.Models.VendorQuotations;
 using Microsoft.Extensions.Logging;
+using CRM_V5_API.Claims;
+using Pipelines.Sockets.Unofficial.Arenas;
+using CRM_V5_API.Models.Email;
+using CRM_V5_API.Models.DAS;
 
 namespace CRM_V5_API.Controllers.VendorQuotations
 {
@@ -32,16 +36,31 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         [HttpPost("CreateVendorQuotationForWeb")]
         public IActionResult CreateVendorQuotationForWeb([FromBody] List<VendorQuotation> vendorQuotation)
         {
+            EmailComponent email = new EmailComponent(_configuration);
             VendorQuotationComponent VQC = new VendorQuotationComponent(_configuration);
+
+            string prefix = string.Empty;
+           
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
+                LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                Utilities utilities = new Utilities(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                string userId = utilities.GetUserid(prefix);
+                int EntUserEmpID = Convert.ToInt16(utilities.GetEmployeeId(HttpContext, userId));
+
+                int dasId = vendorQuotation.Select(x => x.DasId).FirstOrDefault();
                 var vendorData = VQC.CreateVendorQuotation(vendorQuotation);
                 if (vendorData != null)
+                {
+                    bool emailSentFellowApprover = email.SendEmail(EntUserEmpID, userId, 1, dasId, "vendorquotation", (int)enEmail_Notifications.QuotationIsUploaded, EntUserEmpID);
                     return Ok(new
                     {
                         response = vendorData,
                         successMessage = ConstantMessages.CREATE_VENDOR_SUCCESS
                     });
+                }
                 else
                     return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.CREATE_VENDOR_FAILED);
             }

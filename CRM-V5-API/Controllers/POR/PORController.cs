@@ -66,6 +66,7 @@ namespace CRM_V5_API.Controllers.POR
                 if (request != null)
                 {
                     var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus, nType);
+                    bool emailUploadPor = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORinstallments, user.EmployeeId);
 
                     var Name = notification.getNameByEmpId(user.EmployeeId);
                     var teamName = ProjectComponent.getTeamName(user.TeamId);
@@ -76,7 +77,7 @@ namespace CRM_V5_API.Controllers.POR
                         templateKey = enNotificationLabel.ProofofReceiptUploaded;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadPorDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, 3413, "proofofreceipt", (int)enEmail_Notifications.PORUploaded, user.EmployeeId);
+                        bool emailUploadPorDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORUploaded, user.EmployeeId);
 
                     }
                     else if (type == (int)enConsentForm.RefusualComments)
@@ -84,7 +85,7 @@ namespace CRM_V5_API.Controllers.POR
                         templateKey = enNotificationLabel.ProofofReceiptRefusedbyDoctor;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadPorRefusal = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, 3413, "proofofreceipt", (int)enEmail_Notifications.PORRefusal, user.EmployeeId);
+                        bool emailUploadPorRefusal = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORRefusal, user.EmployeeId);
 
                     }
                     else if (type == (int)enConsentForm.DelegateThisTask)

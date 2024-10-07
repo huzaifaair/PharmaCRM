@@ -892,7 +892,12 @@ namespace CRM_V5_API.Models.DAS
                         else
                         {
                             var nextTrueRole = GetNextTrueRoleAfterLoggedInRole(IsMatch, item.CreaterRole);
-                            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+                            if (nextTrueRole != null)
+                            {
+                                var roleForStatus = nextTrueRole; // Now using the next true role (BUH)
+                                ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
+                            }
+                            else if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
                             {
                                 var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
                                 ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());

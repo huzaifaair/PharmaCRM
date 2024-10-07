@@ -226,6 +226,21 @@ BEGIN
 				 _emp.Active FROM TblEmployee AS _emp
 				WHERE _emp.EmpId = @EmpId
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1027) )
+	BEGIN
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				WHERE _emp.EmpId = @EmpId
+	END
 	ELSE IF(@Param_WorkFlowCode IN (1018,1023) )
 	BEGIN
 	
@@ -370,6 +385,41 @@ BEGIN
 				'' AS Designation, 
 				 _emp.Active FROM TblEmployee AS _emp
 				WHERE _emp.EmpId = @EmpId
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1017) )
+	BEGIN
+		WITH TopRecord AS (
+			SELECT TOP 1 Status FROM DAS_DD_TransactionLogTAB WHERE Code = 3400 AND FormId = 2
+			ORDER BY DataEntryDateTime DESC
+		),
+		RoleMapping AS (
+		SELECT top 1
+			CASE 
+				WHEN (SELECT Status FROM TopRecord) = 1 THEN 'DSM'
+				WHEN (SELECT Status FROM TopRecord) = 2 THEN 'SM'
+				WHEN (SELECT Status FROM TopRecord) = 4 THEN 'PM'
+				WHEN (SELECT Status FROM TopRecord) = 5 THEN 'BUH'
+				WHEN (SELECT Status FROM TopRecord) = 6 THEN 'Team Head'
+				WHEN (SELECT Status FROM TopRecord) = 7 THEN 'Team Director'
+				ELSE NULL
+			END AS Role
+		FROM DAS_DD_TransactionLogTAB
+		WHERE Code = @Param_ParentRecordID AND FormId = 2 AND (SELECT Status FROM TopRecord) != 3 ORDER BY DataEntryDateTime DESC )
+		 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+		SELECT _emp.EmpId, 
+						_emp.ReportTo, 
+						_emp.dsgId, 
+						_emp.FirstName, 
+						_emp.EmpId, 
+						'' AS MainDepartment, 
+						'' AS Department, 
+						_emp.EmpCode, 
+						'' AS Designation, 
+						 _emp.Active FROM TblEmployee AS _emp
+						INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+						INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+						WHERE T.TeamId = @TeamID AND  roleMap.Role = (SELECT Role FROM RoleMapping)
+	 
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1028) )
 	BEGIN
