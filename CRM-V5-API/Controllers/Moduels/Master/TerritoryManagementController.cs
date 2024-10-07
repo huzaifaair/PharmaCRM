@@ -2214,7 +2214,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTerritoryManagementStatus(companyId, "", _configuration.GetConnectionString("ConnectionString").ToString());
 
 
-                return 0;
+                return BadRequest("Error generating report.");
 
                 //byte[] fileBytes = null;
 
