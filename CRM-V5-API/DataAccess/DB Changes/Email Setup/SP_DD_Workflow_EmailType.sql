@@ -176,6 +176,22 @@ INSERT INTO TblLog_EmailType VALUES (
     '001011', 'PharmaCRMv2', 'Dascreationandapproval', NULL,'', '', '');
 END
 
+IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001012' AND EmailCode = 1)
+BEGIN
+INSERT INTO TblLog_EmailType VALUES (
+     'Escalate Request', 1, 'DAS', 'Project Request [<%Project ID%>] for Team “<%Name of Team%>” has been escalated to you since it was not attended in <%hours defined in policy form%> by <%from whom this is escalated%>', 
+    'Project Request [<%Project ID%>] for Team “<%Name of Team%>” has been escalated to you since it was not attended in <%hours defined in policy form%> by <%from whom this is escalated%>', '<body></body>', '<body></body>', 
+    '001012', 'PharmaCRMv2', 'autoskippingapprovalpolicy', NULL,'', '', '');
+END
+
+IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001012' AND EmailCode = 2)
+BEGIN
+INSERT INTO TblLog_EmailType VALUES (
+    'Escalate Request', 2, 'DAS', 'Project Request [<%Project ID%>] for Team “<%Name of Team%>” has been escalated to you since it was not attended in <%hours defined in policy form%> by <%from whom this is escalated%>', 
+    'Project Request [<%Project ID%>] for Team “<%Name of Team%>” has been escalated to you since it was not attended in <%hours defined in policy form%> by <%from whom this is escalated%>', '<body></body>', '<body></body>', 
+    '001012', 'PharmaCRMv2', 'autoskippingapprovalpolicy', NULL,'', '', '');
+END
+
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001016' AND EmailCode = 1)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (

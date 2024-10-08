@@ -6,9 +6,9 @@ namespace CRM_V5_API.Service
     {
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
-        private readonly ILogger<CronJobCheckAndSkipRequestTask> _logger;
+        private readonly ILogger<CronJobDasVerficationSummaryTask> _logger;
 
-        public CronJobDasVerficationSummaryTask(HttpClient httpClient, IConfiguration configuration, ILogger<CronJobCheckAndSkipRequestTask> logger)
+        public CronJobDasVerficationSummaryTask(HttpClient httpClient, IConfiguration configuration, ILogger<CronJobDasVerficationSummaryTask> logger)
         {
             _httpClient = httpClient;
             _configuration = configuration;
@@ -24,16 +24,16 @@ namespace CRM_V5_API.Service
 
                 if (response.IsSuccessStatusCode)
                 {
-                    _logger.LogInformation("Cron job executed successfully.");
+                    _logger.LogInformation("CronJobDasVerficationSummaryTask: Cron job executed successfully.");
                 }
                 else
                 {
-                    _logger.LogError($"Cron job failed with status code: {response.StatusCode}");
+                    _logger.LogError($"CronJobDasVerficationSummaryTask: Cron job failed with status code: {response.StatusCode}");
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Cron job execution failed.");
+                _logger.LogError(ex, "CronJobDasVerficationSummaryTask: Cron job execution failed.");
             }
         }
     }

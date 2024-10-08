@@ -152,6 +152,7 @@ builder.Services.AddControllers();
 builder.Services.AddHttpClient(); 
 builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>(); 
 builder.Services.AddScoped<CronJobDasVerficationSummaryTask>(); 
+builder.Services.AddScoped<CronJobSendPORInstallmentTask>(); 
 builder.Services.AddScheduler(); 
 
 
@@ -192,6 +193,13 @@ app.Services.UseScheduler(scheduler =>
     scheduler
         .Schedule<CronJobDasVerficationSummaryTask>()
         .Hourly(); // Schedule to run every hour
+});
+
+app.Services.UseScheduler(scheduler =>
+{
+    scheduler
+        .Schedule<CronJobSendPORInstallmentTask>()
+        .Daily(); // Schedule to run daily
 });
 
 // Use CORS middleware (before both UseAuthorization and UseHttpsRedirection)

@@ -1,5 +1,6 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
 using CRM_V5_API.Models;
+using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
@@ -170,6 +171,21 @@ namespace CRM_V5_API.Controllers.POR
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
             var uploodRefusedPORData = porComponent.UploodPOR(policies.Settings, role.ToUpper(), type);
             return Ok(uploodRefusedPORData);
+        }
+
+        [HttpGet("CronJob_SendPORInstallment")]
+        public IActionResult CronJob_SendPORInstallment()
+        {
+            PORComponent porComponent = new PORComponent(_configuration, _tokenService);
+            bool IsRun = porComponent.SendPORInstallmentEmail();
+            if (IsRun)
+            {
+                return Ok();
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
         }
 
     }

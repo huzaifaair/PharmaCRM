@@ -530,7 +530,32 @@ namespace CRM_V5_API.Models.POR
             }
             return pendingSinglePORs;
         }
+        public bool SendPORInstallmentEmail() {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "DD_SP_RemainingPORInstallments";
 
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                try
+                {
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                    return true;
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"SQL Error: {ex.Message}");
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                    return false;
+                }
+            }
+        }
     }
 
 
