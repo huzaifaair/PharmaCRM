@@ -226,6 +226,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
         }
+
         [HttpGet("GetIncentiveProcessMonthProductData/{compCode}/{TeamID}/{MonthYear}/{EmpCode}/{MasterID}")]
 
         public IActionResult GetIncentiveProcessMonthProductData(string compCode,string TeamID,string MonthYear,string EmpCode,int MasterID)
@@ -706,13 +707,15 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         EmployeeCode = row["EmployeeCode"].ToString(),
                         EmployeeName = row["EmployeeName"].ToString(),
                         Role = row["Role"].ToString(),
-                        Area = row["Area"].ToString(),
+                        Region = row["Region"].ToString(),
+                        District = row["District"].ToString(),
+                        Territory = row["Territory"].ToString(),
                     };
 
                     // Populate dynamic columns
                     foreach (DataColumn column in tableGraph.Columns)
                     {
-                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "EmployeeCode" && column.ColumnName != "EmployeeName" && column.ColumnName != "Role" && column.ColumnName != "Area")
+                        if (column.ColumnName != "ID" && column.ColumnName != "TeamID" && column.ColumnName != "TeamName" && column.ColumnName != "EmployeeCode" && column.ColumnName != "EmployeeName" && column.ColumnName != "Role" && column.ColumnName != "Region" && column.ColumnName != "District" && column.ColumnName != "Territory")
                         {
                             item.DynamicColumns[column.ColumnName] = row[column.ColumnName];
                         }
@@ -960,7 +963,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("EmployeeCode", typeof(string));
             dataTable.Columns.Add("EmployeeName", typeof(string));
             dataTable.Columns.Add("Role", typeof(string));
-            dataTable.Columns.Add("Area", typeof(string));
+            dataTable.Columns.Add("Region", typeof(string));
+            dataTable.Columns.Add("District", typeof(string));
+            dataTable.Columns.Add("Territory", typeof(string));
+
 
             if (list.Count > 0)
             {
@@ -978,7 +984,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["EmployeeCode"] = item.EmployeeCode;
                 row["EmployeeName"] = item.EmployeeName;
                 row["Role"] = item.Role;
-                row["Area"] = item.Area;
+                row["Region"] = item.Region;
+                row["District"] = item.District;
+                row["Territory"] = item.Territory;
+
 
                 foreach (var column in item.DynamicColumns)
                 {
@@ -1002,53 +1011,53 @@ namespace CRM_V5_API.Controllers.Modules.Master
         private DataTable ConvertToDataTableTeamRole(List<IncentiveProcessMonthDataForGraph> list)
         {
             var dataTable = new DataTable();
-            dataTable.Columns.Add("TeamName", typeof(string)); // Keep TeamName column
-            dataTable.Columns.Add("Role", typeof(string));     // Keep Role column
+            dataTable.Columns.Add("TeamName", typeof(string)); 
+            dataTable.Columns.Add("Role", typeof(string));     
 
-            // Add dynamic columns based on the first item
+            
             if (list.Count > 0)
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(decimal)); // Create columns for dynamic data
+                    dataTable.Columns.Add(property, typeof(decimal)); 
                 }
             }
 
-            // Create a dictionary to store sums for each TeamName-Role combination
+            
             var teamRoleSums = new Dictionary<(string TeamName, string Role), Dictionary<string, decimal>>();
-            var totalSums = new Dictionary<string, decimal>(); // To track totals across all roles
+            var totalSums = new Dictionary<string, decimal>(); 
 
             foreach (var item in list)
             {
                 var teamRoleKey = (item.TeamName, item.Role);
 
-                // Initialize the sum dictionary for a new TeamName-Role combination
+                
                 if (!teamRoleSums.ContainsKey(teamRoleKey))
                 {
                     teamRoleSums[teamRoleKey] = new Dictionary<string, decimal>();
 
                     foreach (var property in item.DynamicColumns.Keys)
                     {
-                        teamRoleSums[teamRoleKey][property] = 0; // Initialize sum for each dynamic column
+                        teamRoleSums[teamRoleKey][property] = 0; 
                         if (!totalSums.ContainsKey(property))
                         {
-                            totalSums[property] = 0; // Initialize overall total for each dynamic column
+                            totalSums[property] = 0; 
                         }
                     }
                 }
 
-                // Accumulate the sum for each dynamic column
+                
                 foreach (var column in item.DynamicColumns)
                 {
                     if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
                     {
                         teamRoleSums[teamRoleKey][column.Key] += decimalValue;
-                        totalSums[column.Key] += decimalValue; // Accumulate totals for all teams
+                        totalSums[column.Key] += decimalValue; 
                     }
                 }
             }
 
-            // Convert the teamRoleSums dictionary back into a DataTable
+            
             foreach (var teamRole in teamRoleSums)
             {
                 var row = dataTable.NewRow();
@@ -1063,17 +1072,17 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 dataTable.Rows.Add(row);
             }
 
-            // Add a row for the overall totals
+            
             var totalRow = dataTable.NewRow();
-            totalRow["TeamName"] = "Total"; // This will indicate it's the total row
-            totalRow["Role"] = ""; // Optional, leave empty for total row
+            totalRow["TeamName"] = "Total"; 
+            totalRow["Role"] = ""; 
             
             foreach (var column in totalSums)
             {
-                totalRow[column.Key] = column.Value; // Fill in total values
+                totalRow[column.Key] = column.Value; 
             }
 
-            // Calculate Achievement %
+            
             foreach (DataColumn col in dataTable.Columns)
             {
                 if (col.ColumnName.Contains("Achievement %"))
@@ -1081,22 +1090,21 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     string targetColumnName = col.ColumnName.Replace("Achievement %", "Sales Target (Rs.)");
                     string achievementColumnName = col.ColumnName.Replace("Achievement %", "Sales Achievement (Rs.)");
 
-                    // Check if both Sales Target and Sales Achievement columns exist
                     if (dataTable.Columns.Contains(targetColumnName) && dataTable.Columns.Contains(achievementColumnName))
                     {
                         foreach (DataRow row in dataTable.Rows)
                         {
-                            // Skip the "Total" row while calculating Achievement %
+                            
                             if (row["TeamName"].ToString() == "Total") continue;
 
                             decimal totalSalesTarget = row.Field<decimal>(targetColumnName);
                             decimal totalSalesAchievement = row.Field<decimal>(achievementColumnName);
 
-                            // Calculate and set Achievement %
+                            
                             row[col.ColumnName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
                         }
 
-                        // Calculate Achievement % for the total row
+                        
                         decimal totalSalesTargetForAllTeams = totalSums[targetColumnName];
                         decimal totalSalesAchievementForAllTeams = totalSums[achievementColumnName];
 
@@ -1107,9 +1115,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 }
             }
 
-            dataTable.Rows.Add(totalRow); // Add total row to the DataTable
+            dataTable.Rows.Add(totalRow); 
 
-            //ExportDataTableToExcel(dataTable);
+            
 
             return dataTable;
         }
@@ -1119,50 +1127,50 @@ namespace CRM_V5_API.Controllers.Modules.Master
         private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
         {
             var dataTable = new DataTable();
-            dataTable.Columns.Add("TeamName", typeof(string)); // Keep TeamName column
+            dataTable.Columns.Add("TeamName", typeof(string)); 
 
-            // Add dynamic columns based on the first item
+            
             if (list.Count > 0)
             {
                 foreach (var property in list[0].DynamicColumns.Keys)
                 {
-                    dataTable.Columns.Add(property, typeof(decimal)); // Create columns for dynamic data
+                    dataTable.Columns.Add(property, typeof(decimal)); 
                 }
             }
 
-            // Create a dictionary to store team-wise sums and overall total sums
+            
             var teamSums = new Dictionary<string, Dictionary<string, decimal>>();
-            var totalSums = new Dictionary<string, decimal>(); // To track totals across all teams
+            var totalSums = new Dictionary<string, decimal>(); 
 
             foreach (var item in list)
             {
                 if (!teamSums.ContainsKey(item.TeamName))
                 {
-                    // Initialize the sum dictionary for a new team
+                    
                     teamSums[item.TeamName] = new Dictionary<string, decimal>();
 
                     foreach (var property in item.DynamicColumns.Keys)
                     {
-                        teamSums[item.TeamName][property] = 0; // Initialize sum for each dynamic column
+                        teamSums[item.TeamName][property] = 0; 
                         if (!totalSums.ContainsKey(property))
                         {
-                            totalSums[property] = 0; // Initialize overall total for each dynamic column
+                            totalSums[property] = 0; 
                         }
                     }
                 }
 
-                // Accumulate the sum for each dynamic column
+                
                 foreach (var column in item.DynamicColumns)
                 {
                     if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
                     {
                         teamSums[item.TeamName][column.Key] += decimalValue;
-                        totalSums[column.Key] += decimalValue; // Accumulate totals for all teams
+                        totalSums[column.Key] += decimalValue; 
                     }
                 }
             }
 
-            // Convert the teamSums dictionary back into a DataTable
+            
             foreach (var team in teamSums)
             {
                 var row = dataTable.NewRow();
@@ -1176,16 +1184,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 dataTable.Rows.Add(row);
             }
 
-            // Add a row for the overall totals
+            
             var totalRow = dataTable.NewRow();
-            totalRow["TeamName"] = "Total"; // This will indicate it's the total row
+            totalRow["TeamName"] = "Total"; 
 
             foreach (var column in totalSums)
             {
-                totalRow[column.Key] = totalSums[column.Key]; // Fill in total values
+                totalRow[column.Key] = totalSums[column.Key]; 
             }
 
-            // Calculate Achievement %
+           
             foreach (DataColumn col in dataTable.Columns)
             {
                 if (col.ColumnName.Contains("Achievement %"))
@@ -1193,22 +1201,22 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     string targetColumnName = col.ColumnName.Replace("Achievement %", "Sales Target (Rs.)");
                     string achievementColumnName = col.ColumnName.Replace("Achievement %", "Sales Achievement (Rs.)");
 
-                    // Check if both Sales Target and Sales Achievement columns exist
+                    
                     if (dataTable.Columns.Contains(targetColumnName) && dataTable.Columns.Contains(achievementColumnName))
                     {
                         foreach (DataRow row in dataTable.Rows)
                         {
-                            // Skip the "Total" row while calculating Achievement %
+                            
                             if (row["TeamName"].ToString() == "Total") continue;
 
                             decimal totalSalesTarget = row.Field<decimal>(targetColumnName);
                             decimal totalSalesAchievement = row.Field<decimal>(achievementColumnName);
 
-                            // Calculate and set Achievement %
+                            
                             row[col.ColumnName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
                         }
 
-                        // Calculate Achievement % for the total row
+                       
                         decimal totalSalesAchievementForAllTeams = totalSums[achievementColumnName];
                         decimal totalSalesTargetForAllTeams = totalSums[targetColumnName];
 
@@ -1221,164 +1229,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
 
-            dataTable.Rows.Add(totalRow); // Add total row to the DataTable
-            //ExportDataTableToExcel(dataTable);
+            dataTable.Rows.Add(totalRow); 
+            
             return dataTable;
         }
 
-        //private void ExportDataTableToExcel(DataTable dataTable)
-        //{
-        //    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-        //    using (var package = new ExcelPackage())
-        //    {
-        //        var worksheet = package.Workbook.Worksheets.Add("Incentive Data");
-
-        //        // Write the headers
-        //        for (int col = 0; col < dataTable.Columns.Count; col++)
-        //        {
-        //            worksheet.Cells[1, col + 1].Value = dataTable.Columns[col].ColumnName;
-        //        }
-
-        //        // Write the data rows
-        //        for (int row = 0; row < dataTable.Rows.Count; row++)
-        //        {
-        //            for (int col = 0; col < dataTable.Columns.Count; col++)
-        //            {
-        //                worksheet.Cells[row + 2, col + 1].Value = dataTable.Rows[row][col];
-        //            }
-        //        }
-
-        //        // Style the total row (last row)
-        //        int totalRowIdx = dataTable.Rows.Count + 2; // Calculate the total row index (1-based)
-
-        //        var totalRowRange = worksheet.Cells[totalRowIdx, 1, totalRowIdx, dataTable.Columns.Count];
-        //        totalRowRange.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid; // Set fill pattern
-        //        totalRowRange.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120)); // Set background color
-        //        totalRowRange.Style.Font.Color.SetColor(Color.White); // Set font color to white
-        //        totalRowRange.Style.Font.Bold = true; // Make the font bold
-
-        //        // Optionally set column widths
-        //        for (int col = 0; col < dataTable.Columns.Count; col++)
-        //        {
-        //            worksheet.Column(col + 1).AutoFit();
-        //        }
-
-        //        // Save the Excel package to a file (optional)
-        //        // package.SaveAs(new FileInfo("path/to/save/your/excel/file.xlsx"));
-
-        //        // Uncomment the line above to save the file
-        //    }
-        //}
-
-
-
-
-
-
-
-        //private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
-        //{
-        //    var dataTable = new DataTable();
-        //    dataTable.Columns.Add("TeamName", typeof(string)); // Keep TeamName column
-
-        //    // Add dynamic columns based on the first item
-        //    if (list.Count > 0)
-        //    {
-        //        foreach (var property in list[0].DynamicColumns.Keys)
-        //        {
-        //            dataTable.Columns.Add(property, typeof(decimal)); // Create columns for dynamic data
-        //        }
-        //    }
-
-        //    // Create a dictionary to store team-wise sums
-        //    var teamSums = new Dictionary<string, Dictionary<string, decimal>>();
-
-        //    foreach (var item in list)
-        //    {
-        //        if (!teamSums.ContainsKey(item.TeamName))
-        //        {
-        //            // Initialize the sum dictionary for a new team
-        //            teamSums[item.TeamName] = new Dictionary<string, decimal>();
-
-        //            foreach (var property in item.DynamicColumns.Keys)
-        //            {
-        //                teamSums[item.TeamName][property] = 0; // Initialize sum for each dynamic column
-        //            }
-        //        }
-
-        //        // Accumulate the sum for each dynamic column
-        //        foreach (var column in item.DynamicColumns)
-        //        {
-        //            if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
-        //            {
-        //                teamSums[item.TeamName][column.Key] += decimalValue;
-        //            }
-        //        }
-        //    }
-
-        //    // Convert the teamSums dictionary back into a DataTable
-        //    foreach (var team in teamSums)
-        //    {
-        //        var row = dataTable.NewRow();
-        //        row["TeamName"] = team.Key;
-
-        //        foreach (var column in team.Value)
-        //        {
-        //            row[column.Key] = column.Value;
-        //        }
-
-        //        dataTable.Rows.Add(row);
-        //    }
-
-        //    return dataTable;
-        //}
-
-
-        //private DataTable ConvertToDataTableTeam(List<IncentiveProcessMonthDataForGraph> list)
-        //{
-        //    var dataTable = new DataTable();
-        //    //dataTable.Columns.Add("TeamID", typeof(string));
-        //    dataTable.Columns.Add("TeamName", typeof(string));
-        //    //dataTable.Columns.Add("EmployeeCode", typeof(string));
-        //    //dataTable.Columns.Add("EmployeeName", typeof(string));
-        //    //dataTable.Columns.Add("Role", typeof(string));
-        //    //dataTable.Columns.Add("Area", typeof(string));
-
-        //    if (list.Count > 0)
-        //    {
-        //        foreach (var property in list[0].DynamicColumns.Keys)
-        //        {
-        //            dataTable.Columns.Add(property, typeof(decimal));
-        //        }
-        //    }
-
-        //    foreach (var item in list)
-        //    {
-        //        var row = dataTable.NewRow();
-        //        //row["TeamID"] = item.TeamID;
-        //        row["TeamName"] = item.TeamName;
-        //        //row["EmployeeCode"] = item.EmployeeCode;
-        //        //row["EmployeeName"] = item.EmployeeName;
-        //        //row["Role"] = item.Role;
-        //        //row["Area"] = item.Area;
-
-        //        foreach (var column in item.DynamicColumns)
-        //        {
-        //            if (decimal.TryParse(column.Value.ToString(), out var decimalValue))
-        //            {
-        //                row[column.Key] = decimalValue;
-        //            }
-        //            else
-        //            {
-        //                row[column.Key] = DBNull.Value;
-        //            }
-        //        }
-
-        //        dataTable.Rows.Add(row);
-        //    }
-
-        //    return dataTable;
-        //}
+       
 
 
 
@@ -1387,7 +1243,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
         public IActionResult GetEmailPolicyData(string compCode, string selectedTeamListRole)
         {
-            // Log the incoming values for debugging
+            
             Console.WriteLine("compCode: " + compCode);
             Console.WriteLine("selectedTeamListRole: " + selectedTeamListRole);
 
@@ -1401,12 +1257,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
             string Prefix = Utilities.GetPrefix(clientIP);
             EntUser = Utilities.GetUserid(Prefix);
 
-            // Call the data retrieval function
+            
             DataTable EmailPolicyData = IncentiveProcessManagement.GetEmailPolicyData(compCode, selectedTeamListRole, EntUser, connectionString);
 
             if (EmailPolicyData.Rows.Count > 0)
             {
-                // Map the data
+                
                 List<SaveApprovalAuthorityModel> ObjEmailPolicyList = new List<SaveApprovalAuthorityModel>();
                 for (int i = 0; i < EmailPolicyData.Rows.Count; i++)
                 {
@@ -1422,7 +1278,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             else
             {
                 Console.WriteLine("No data found in the database for the given compCode and selectedTeamListRole.");
-                return Ok(new List<SaveApprovalAuthorityModel>());  // Return an empty list
+                return Ok(new List<SaveApprovalAuthorityModel>());  
             }
         }
 
