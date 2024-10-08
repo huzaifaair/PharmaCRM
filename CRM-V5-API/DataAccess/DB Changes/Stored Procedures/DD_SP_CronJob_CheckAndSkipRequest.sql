@@ -8,10 +8,6 @@ USE [PharmaCRM]
 GO
 
 /****** Object:  StoredProcedure [dbo].[DD_SP_CronJob_CheckAndSkipRequest]    Script Date: 18-Jul-24 11:45:32 AM ******/
-DROP PROCEDURE [dbo].[DD_SP_CronJob_CheckAndSkipRequest]
-GO
-
-/****** Object:  StoredProcedure [dbo].[DD_SP_CronJob_CheckAndSkipRequest]    Script Date: 18-Jul-24 11:45:32 AM ******/
 SET ANSI_NULLS ON
 GO
 
@@ -39,7 +35,21 @@ BEGIN
     DECLARE @EscalationKey VARCHAR(15);
     DECLARE @EscalationValue INT;
 
-    -- Creating temp tables to store data
+	--For Email
+	DECLARE @Param_LoginCulture NVARCHAR(MAX) = 'en-GB';
+	DECLARE @Param_LoginApplication NVARCHAR(MAX) = 'PharmaCRMv2';
+	DECLARE @Param_Module NVARCHAR(MAX) = 'DAS';
+	DECLARE @Param_LoginCompanyId INT = 1;
+	DECLARE @Param_LoginEmpId INT = 8457;
+	DECLARE @Param_LoginUserId NVARCHAR(MAX)='pharmacrm.user';
+	DECLARE @Param_FormId NVARCHAR(MAX)= 'autoskippingapprovalpolicy';
+	DECLARE @Param_WorkflowCode INT = 1012;
+	DECLARE @Param_ParentRecordId INT;
+	DECLARE @Param_RequestForEmpId INT = 8457;
+	DECLARE @Param_EntTerminal NVARCHAR(MAX) = '-';
+	DECLARE @Param_EntTerminalIP NVARCHAR(MAX) = '-';
+    
+	-- Creating temp tables to store data
     CREATE TABLE #TempRoleData (
         Role NVARCHAR(50),
         RoleVal NVARCHAR(50)
@@ -157,7 +167,13 @@ BEGIN
 	
 	INSERT INTO #CombinedPolicyDetail (AuthKey, AuthValue, EscalationValue)
 	
-	SELECT ap.Role AS AuthKey, ap.RoleVal AS AuthValue, ep.Value_ AS EscalationValue
+	SELECT ap.Role AS AuthKey, ap.RoleVal AS AuthValue,-- ep.Value_ AS EscalationValue
+	CASE 
+        WHEN ap.Role = 'BUH' THEN 5
+        -- Else, try to cast ep.Value_ to an integer, if possible
+        WHEN TRY_CAST(LTRIM(RTRIM(ep.Value_)) AS INT) IS NOT NULL THEN TRY_CAST(LTRIM(RTRIM(ep.Value_)) AS INT)
+        ELSE NULL
+    END AS EscalationValue
     FROM #TempRoleData ap
     INNER JOIN #EscalationPolicy ep ON ep.Key_ = ap.Role;
 	
@@ -168,7 +184,7 @@ BEGIN
         -- Select the next row to process
         SELECT TOP 1 @ID = Id, @CreatedTime= CreatedTime, @LastUpdatedTime = LastUpdatedTime 
         FROM #DataSummary WHERE IsProcessed = 0 ORDER BY ID;
-		
+		SET @Param_ParentRecordId = @ID
 			/*UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
 			
 			select 'Start : running the loop for DAS 123.. '			
@@ -190,8 +206,16 @@ BEGIN
         BEGIN
             PRINT 'Skipping project where pending with DSM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
+            PRINT 'Send Email DSM START';
+
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
-            --INSERT INTO @SkippedProjects VALUES (@ID);
+			EXEC Sp_Workflow_Save
+			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
+			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+            PRINT 'Send Email DSM START';
+            
+			--INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
             SELECT 1
@@ -202,6 +226,14 @@ BEGIN
             PRINT 'Skipping project where pending with SM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            PRINT 'Send Email SM START';
+
+			EXEC Sp_Workflow_Save
+			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
+			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+            PRINT 'Send Email SM END';
+           
             --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
@@ -213,6 +245,14 @@ BEGIN
             PRINT 'Skipping project where pending with PM exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            PRINT 'Send Email PM START';
+
+			EXEC Sp_Workflow_Save
+			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
+			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+            PRINT 'Send Email PM END';
+           
             --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
@@ -224,6 +264,14 @@ BEGIN
             PRINT 'Skipping project where pending with BUH exceeds hours.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            PRINT 'Send Email BUH START';
+
+			EXEC Sp_Workflow_Save
+			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
+			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+            PRINT 'Send Email BUH END';
+           
             --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
@@ -233,6 +281,14 @@ BEGIN
             PRINT 'Skipping project where pending with TH.';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+            PRINT 'Send Email TD START';
+
+			EXEC Sp_Workflow_Save
+			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
+			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+            PRINT 'Send Email TH END';
+           
             --INSERT INTO @SkippedProjects VALUES (@ID);
         END
         ELSE IF EXISTS (
@@ -242,6 +298,13 @@ BEGIN
             PRINT 'Skipping project where pending with TD';
             UPDATE DAS_DD_DASProject SET ProjectStatusId = 14 WHERE DASId = @ID;
             UPDATE #DataSummary SET IsProcessed = 1 WHERE ID = @ID;
+			PRINT 'Send Email TD Start';
+			EXEC Sp_Workflow_Save
+			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
+			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+            PRINT 'Send Email TD END';
+
             --INSERT INTO @SkippedProjects VALUES (@ID);
         END
 

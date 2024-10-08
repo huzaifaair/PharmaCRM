@@ -151,6 +151,7 @@ builder.Services.AddControllers();
 //Add services to the container for coravel
 builder.Services.AddHttpClient(); 
 builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>(); 
+builder.Services.AddScoped<CronJobDasVerficationSummaryTask>(); 
 builder.Services.AddScheduler(); 
 
 
@@ -184,6 +185,13 @@ app.Services.UseScheduler(scheduler =>
     scheduler
         .Schedule<CronJobCheckAndSkipRequestTask>()
         .EveryThirtyMinutes(); // Schedule to run every 30 minutes
+});
+
+app.Services.UseScheduler(scheduler =>
+{
+    scheduler
+        .Schedule<CronJobDasVerficationSummaryTask>()
+        .Hourly(); // Schedule to run every hour
 });
 
 // Use CORS middleware (before both UseAuthorization and UseHttpsRedirection)
