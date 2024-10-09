@@ -11,6 +11,12 @@ using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using CRM_V5_API.Service;
 using CRM_V5_API.Models;
 using MimeKit.Tnef;
+using System.Net;
+using System.ComponentModel.Design;
+using System.Text.Json.Nodes;
+using System.Drawing;
+using OfficeOpenXml;
+using System.Net.Http.Headers;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -2188,6 +2194,61 @@ namespace CRM_V5_API.Controllers.Modules.Master
             else
                 return Ok(TeamDSMModelList);
         }
+
+        [HttpPost("GetTerritoryManagementStatus")]
+        public IActionResult GetTerritoryManagementStatus([FromBody] JsonObject Json)
+        {
+                try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty,
+                companyName = string.Empty;
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTerritoryManagementStatus(Compcode, "", _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+                if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServices.GenerateExcelReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "TerritoryManagementStatus.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
+
+
+        
+
+
 
         [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}")]
         public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID)
