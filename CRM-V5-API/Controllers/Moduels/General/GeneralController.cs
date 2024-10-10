@@ -60,10 +60,8 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         }
-
-
         [HttpGet("GetDesignation/{companyid}/{EmployeeTypeCode}/{FiscalYearcode}/{TeamId}")]
-        public IActionResult GetDesignation(string companyId, int EmployeeTypeCode, string FiscalYearcode, string TeamId)
+        public IActionResult GetDesignation(string companyId, string EmployeeTypeCode, string FiscalYearcode, string TeamId)
         {
 
             DataTable Designations = GeneralComponent.GetDesignation(companyId, EmployeeTypeCode, FiscalYearcode, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
