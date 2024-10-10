@@ -13,6 +13,10 @@ using CRM_V5_API.Models;
 using MimeKit.Tnef;
 using System.Net;
 using System.ComponentModel.Design;
+using System.Text.Json.Nodes;
+using System.Drawing;
+using OfficeOpenXml;
+using System.Net.Http.Headers;
 
 namespace CRM_V5_API.Controllers.Modules.Master
 {
@@ -69,6 +73,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
                     TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
                     TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                    TeamTerritories.Pending = Convert.ToInt32(Territories.Rows[i]["Pending"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -124,6 +129,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
                     TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
                     TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                    TeamTerritories.Pending = Convert.ToInt32(Territories.Rows[i]["Pending"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -379,6 +385,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
                         TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
                         TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                        TeamTerritories.Pending = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Pending"]);
                         TeamTerritoriesSPOsList.Add(TeamTerritories);
 
                     }
@@ -447,6 +454,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
                         TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
                         TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                        TeamTerritories.Pending = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Pending"]);
                         TeamTerritoriesSPOsList.Add(TeamTerritories);
 
                     }
@@ -2192,50 +2200,45 @@ namespace CRM_V5_API.Controllers.Modules.Master
         }
 
         [HttpPost("GetTerritoryManagementStatus")]
-        public IActionResult GetTerritoryManagementStatus()
+        public IActionResult GetTerritoryManagementStatus([FromBody] JsonObject Json)
         {
-            try
+                try
             {
 
                 var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
 
-                string companyId = string.Empty;
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty,
+                companyName = string.Empty;
                 Utilities Utilities = new Utilities(_configuration);
-                companyId = Utilities.GetCompanyId(clientIP);
-                //string Prefix = Utilities.GetPrefix(clientIP);
-                //EntUser = Utilities.GetUserid(Prefix);
-                //EntUserCode = Utilities.UserIdCode(Prefix);
-                //EntTerm = Utilities.GetTerminalId(HttpContext);
-                //EntTermIP = Utilities.GetTerminalIP(HttpContext);
-                //EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
-                //UserRole = Utilities.GetUserRole(Prefix);
-                //EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
-                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTerritoryManagementStatus(companyId, "", _configuration.GetConnectionString("ConnectionString").ToString());
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTerritoryManagementStatus(Compcode, "", _configuration.GetConnectionString("ConnectionString").ToString());
 
 
-                return BadRequest("Error generating report.");
+                byte[] fileBytes = null;
+                if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServices.GenerateExcelReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
+                }
 
-                //byte[] fileBytes = null;
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
 
-                //if (incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
-                //{
-                //    fileBytes = ExcelReportService.GenerateExcelReport(incentiveProcessDataTable, incentiveProcessDataTableGrpupByTeamRole, incentiveProcessDataTableGrpupByTeam);
-                //}
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "TerritoryManagementStatus.xlsx"
+                };
 
-                //if (fileBytes == null)
-                //{
-                //    return BadRequest("Error generating report.");
-                //}
-
-                //var content = new ByteArrayContent(fileBytes);
-                //content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-                //content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
-                //{
-                //    FileName = "incentiveProcessReport.xlsx"
-                //};
-
-                //return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
             }
             catch (Exception ex)
             {

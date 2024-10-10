@@ -67,6 +67,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjTeamRegionDistrict.Active = Convert.ToString(Territory.Rows[i]["Active"]);
                         ObjTeamRegionDistrict.Status = Convert.ToString(Territory.Rows[i]["Status"]);
                         ObjTeamRegionDistrict.DID = Convert.ToString(Territory.Rows[i]["DID"]);
+                        ObjTeamRegionDistrict.Pending = Convert.ToInt32(Territory.Rows[i]["Pending"]);
                         TeamRegionDistrictTerritoriesList.Add(ObjTeamRegionDistrict);
 
                     }
@@ -96,6 +97,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjTeamDistrictDSM.DID = Convert.ToString(DSM.Rows[i]["DID"]);
                         ObjTeamDistrictDSM.Active = Convert.ToString(DSM.Rows[i]["Active"]);
                         ObjTeamDistrictDSM.Status = Convert.ToString(DSM.Rows[i]["Status"]);
+                        ObjTeamDistrictDSM.Pending = Convert.ToInt32(DSM.Rows[i]["Pending"]);
                         TeamDistrictDSMList.Add(ObjTeamDistrictDSM);
 
 
@@ -158,6 +160,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjTeamRegionDistrict.Active = Convert.ToString(Territory.Rows[i]["Active"]);
                         ObjTeamRegionDistrict.Status = Convert.ToString(Territory.Rows[i]["Status"]);
                         ObjTeamRegionDistrict.DID = Convert.ToString(Territory.Rows[i]["DID"]);
+                        ObjTeamRegionDistrict.Pending = Convert.ToInt32(Territory.Rows[i]["Pending"]);
                         TeamRegionDistrictTerritoriesList.Add(ObjTeamRegionDistrict);
 
                     }
@@ -187,6 +190,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         ObjTeamDistrictDSM.DID = Convert.ToString(DSM.Rows[i]["DID"]);
                         ObjTeamDistrictDSM.Active = Convert.ToString(DSM.Rows[i]["Active"]);
                         ObjTeamDistrictDSM.Status = Convert.ToString(DSM.Rows[i]["Status"]);
+                        ObjTeamDistrictDSM.Pending = Convert.ToInt32(DSM.Rows[i]["Pending"]);
                         TeamDistrictDSMList.Add(ObjTeamDistrictDSM);
 
 

@@ -1530,7 +1530,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeamRole.Rows[i]["TeamName"].ToString() == " Total:")
+                if (dtReportDataTeamRole.Rows[i]["TeamName"].ToString() == "Total")
                 {
                     using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
                     {
@@ -1902,7 +1902,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeam.Rows[i]["TeamName"].ToString() == " Total:")
+                if (dtReportDataTeam.Rows[i]["TeamName"].ToString() == "Total")
                 {
                     using (ExcelRange rng = worksheet2.Cells[rowPos, 1, rowPos, dtReportDataTeam.Columns.Count])
                     {
@@ -2407,6 +2407,11 @@ namespace CRM_V5_API.Models.Modules.Master
         public string? EmployeeName { get; set; }
         public string? Role { get; set; }
         public string? Area { get; set; }
+        public string? Region { get; set; }
+        public string? District { get; set; }
+        public string? Territory { get; set; }
+
+
         public Dictionary<string, object> DynamicColumns { get; set; }
 
 
