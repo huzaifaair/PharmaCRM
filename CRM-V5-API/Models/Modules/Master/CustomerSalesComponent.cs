@@ -18,6 +18,36 @@ namespace CRM_V5_API.Models.Modules.Master
     public class CustomerSalesComponent
     {
 
+        public static DataTable GetFiscalYearReport(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetYear_Rpt";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@compcode", companyid)
+                    }
+                    );
+
+
+                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
         public static DataTable GetdistributorReport(string companyid, string distributorTypeText, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -81,6 +111,76 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
+        public static DataTable GetdistributorBrickReport(string companyid, string CustomerID, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetDistributorCustomer_Rpt";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@compCode", companyid),
+                        new SqlParameter("@customerId",CustomerID)
+                    }
+                    );
+
+
+                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetTeamReport(string companyid, string UserRole,string EntUserEmpID, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetTeams_Rpt";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@compCode", companyid),
+                        new SqlParameter("@LoginRole", UserRole),
+                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
+                    }
+                    );
+
+
+                GeneralStoredProc.Execute(GeneralDataSet, "Teams");
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public class FiscalYearMMModel
+        {
+            public string? FiscalYear { get; set; }
+            public string? FiscalYearId { get; set; }
+
+        }
+
         public class DistributorMMModel
         {
             public string? DistirbutorId { get; set; }
@@ -89,6 +189,24 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
         public class DistributorCustomerMMModel
+        {
+
+            public string? id { get; set; }
+            public string? itemName { get; set; }
+
+
+        }
+
+        public class DistributorBrickMMModel
+        {
+
+            public string? BrickID { get; set; }
+            public string? Brick { get; set; }
+
+
+        }
+
+        public class TeamMMModel
         {
 
             public string? id { get; set; }
