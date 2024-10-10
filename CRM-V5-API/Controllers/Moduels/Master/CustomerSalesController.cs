@@ -97,57 +97,56 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         }
 
 
-        [HttpGet("GetDistributorCustomer/{compCode}/{DistributorID}")]
+        //[HttpGet("GetDistributorCustomer/{compCode}/{DistributorID}")]
 
-        public IActionResult GetDistributorCustomer(string compCode, string DistributorID)
+        //public IActionResult GetDistributorCustomer(string compCode, string DistributorID)
+        //{
+
+        //    DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(compCode, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
+        //    List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
+        //    if (CustomerData.Rows.Count > 0)
+        //    {
+        //        for (int i = 0; i < CustomerData.Rows.Count; i++)
+        //        {
+        //            DistributorCustomerMMModel ObjCustomerData = new DistributorCustomerMMModel();
+        //            ObjCustomerData.id = Convert.ToString(CustomerData.Rows[i]["CustomerId"]);
+        //            ObjCustomerData.itemName = Convert.ToString(CustomerData.Rows[i]["Customer"]);
+        //            CustomerList.Add(ObjCustomerData);
+
+        //        }
+        //        if (CustomerList.Count > 0)
+
+        //            return Ok(CustomerList);
+
+
+        //        else
+        //        {
+        //            return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
+
+
+        //        }
+
+        //    }
+        //    else
+        //        return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
+
+
+        //}
+
+        [HttpGet("GetDistributorBrick/{compCode}/{distributorType}/{distributorId}/{birckId}")]
+        public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId, string brickId)
         {
 
-            DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(compCode, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
-            if (CustomerData.Rows.Count > 0)
-            {
-                for (int i = 0; i < CustomerData.Rows.Count; i++)
-                {
-                    DistributorCustomerMMModel ObjCustomerData = new DistributorCustomerMMModel();
-                    ObjCustomerData.id = Convert.ToString(CustomerData.Rows[i]["CustomerId"]);
-                    ObjCustomerData.itemName = Convert.ToString(CustomerData.Rows[i]["Customer"]);
-                    CustomerList.Add(ObjCustomerData);
-
-                }
-                if (CustomerList.Count > 0)
-
-                    return Ok(CustomerList);
-
-
-                else
-                {
-                    return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
-
-
-                }
-
-            }
-            else
-                return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
-
-
-        }
-
-        [HttpGet("GetDistributorBrick/{compCode}/{DistributorID}")]
-
-        public IActionResult GetDistributorBrick(string compCode, string CustomerID)
-        {
-
-            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, CustomerID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, brickId, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBrickMMModel> BrickList = new List<DistributorBrickMMModel>();
             if (BrickData.Rows.Count > 0)
             {
                 for (int i = 0; i < BrickData.Rows.Count; i++)
                 {
-                    DistributorBrickMMModel ObjCustomerData = new DistributorBrickMMModel();
-                    ObjCustomerData.BrickID = Convert.ToString(BrickData.Rows[i]["CustomerId"]);
-                    ObjCustomerData.Brick = Convert.ToString(BrickData.Rows[i]["Customer"]);
-                    BrickList.Add(ObjCustomerData);
+                    DistributorBrickMMModel ObjBrickData = new DistributorBrickMMModel();
+                    ObjBrickData.id = Convert.ToString(BrickData.Rows[i]["BrickID"]);
+                    ObjBrickData.itemName = Convert.ToString(BrickData.Rows[i]["Brick"]);
+                    BrickList.Add(ObjBrickData);
 
                 }
                 if (BrickList.Count > 0)

@@ -80,7 +80,38 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static DataTable GetdistributorCustomerReport(string companyid, string DistributorId, string ConnectionString)
+        //public static DataTable GetdistributorCustomerReport(string companyid, string DistributorId, string ConnectionString)
+        //{
+        //    using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+        //    {
+        //        if (GeneralStoredProc.Connection == null)
+        //            GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+        //        DataSet GeneralDataSet = new DataSet();
+        //        GeneralStoredProc.ProcedureName = "Sp_GetDistributorCustomer_Rpt";
+        //        GeneralStoredProc.AddParameterRange(
+        //            new SqlParameter[]
+        //            {
+        //                new SqlParameter("@compCode", companyid),
+        //                new SqlParameter("@distributorid",DistributorId)
+        //            }
+        //            );
+
+
+        //        GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+
+        //        if (GeneralDataSet.Tables.Count > 0)
+        //        {
+        //            return GeneralDataSet.Tables[0];
+        //        }
+        //        else
+        //        {
+        //            return null;
+        //        }
+        //    }
+        //}
+
+        public static DataTable GetdistributorBrickReport(string companyid, string distributorType,string distributorId,string brickId, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -93,38 +124,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter[]
                     {
                         new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@distributorid",DistributorId)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
-
-        public static DataTable GetdistributorBrickReport(string companyid, string CustomerID, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributorCustomer_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@customerId",CustomerID)
+                        new SqlParameter("@distributortype",distributorType),
+                        new SqlParameter("@distributorid", distributorId),
+                        new SqlParameter("@brickId",brickId)
                     }
                     );
 
@@ -200,8 +202,8 @@ namespace CRM_V5_API.Models.Modules.Master
         public class DistributorBrickMMModel
         {
 
-            public string? BrickID { get; set; }
-            public string? Brick { get; set; }
+            public string? id { get; set; }
+            public string? itemName { get; set; }
 
 
         }
