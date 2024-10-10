@@ -514,7 +514,10 @@ namespace CRM_V5_API.Models.General
                 SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployees";
                 SPOEmployeesStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                  
+                    new SqlParameter("@Type", Type),
+                    new SqlParameter("@TeamId", TeamId),
+                    new SqlParameter("@Empid", Empid)
+
                     });
                 SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
                 if (EmployeesDataSet.Tables.Count > 0)

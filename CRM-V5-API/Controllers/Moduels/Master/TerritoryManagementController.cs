@@ -73,6 +73,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
                     TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
                     TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                    TeamTerritories.Pending = Convert.ToInt32(Territories.Rows[i]["Pending"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -128,6 +129,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.DID = Convert.ToInt32(Territories.Rows[i]["DID"]);
                     TeamTerritories.Active = Convert.ToString(Territories.Rows[i]["Active"]);
                     TeamTerritories.Status = Convert.ToString(Territories.Rows[i]["Status"]);
+                    TeamTerritories.Pending = Convert.ToInt32(Territories.Rows[i]["Pending"]);
                     TeamTerritoriesList.Add(TeamTerritories);
 
                 }
@@ -383,6 +385,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
                         TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
                         TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                        TeamTerritories.Pending = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Pending"]);
                         TeamTerritoriesSPOsList.Add(TeamTerritories);
 
                     }
@@ -451,6 +454,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                         TeamTerritories.DID = Convert.ToInt32(TerritoriesSPOs.Rows[i]["DID"]);
                         TeamTerritories.Active = Convert.ToString(TerritoriesSPOs.Rows[i]["Active"]);
                         TeamTerritories.Status = Convert.ToString(TerritoriesSPOs.Rows[i]["Status"]);
+                        TeamTerritories.Pending = Convert.ToInt32(TerritoriesSPOs.Rows[i]["Pending"]);
                         TeamTerritoriesSPOsList.Add(TeamTerritories);
 
                     }
