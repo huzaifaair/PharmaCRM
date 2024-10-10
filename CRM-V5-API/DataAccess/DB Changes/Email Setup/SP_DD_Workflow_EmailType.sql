@@ -376,16 +376,16 @@ END
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001027' AND EmailCode = 1)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-     'Proof Of Receipt – Upload', 1, 'DAS', 'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against {installment number. Example 2nd or 3rd or 4th etc} PharmaCRM', 
-     'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against {installment number. Example 2nd or 3rd or 4th etc} PharmaCRM', '<body></body>', '<body></body>',  
+     'Proof Of Receipt – Upload', 1, 'DAS', 'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against <%Installment number%> Installment in PharmaCRM', 
+     'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against <%Installment number%> Installment in PharmaCRM', '<body></body>', '<body></body>',  
     '001027', 'PharmaCRMv2', 'proofofreceiptdoctor', NULL,'', '', '');
 END
 
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001027' AND EmailCode = 2)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-    'Proof Of Receipt – Upload', 2, 'DAS', 'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against {installment number. Example 2nd or 3rd or 4th etc} PharmaCRM', 
-     'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against {installment number. Example 2nd or 3rd or 4th etc} PharmaCRM', '<body></body>', '<body></body>', 
+    'Proof Of Receipt – Upload', 2, 'DAS', 'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against <%Installment number%> Installment in PharmaCRM', 
+     'DAS [<%DAS ID%>] of <%Name of Team%> Team requires Proof of Receipt against <%Installment number%> Installment in PharmaCRM', '<body></body>', '<body></body>', 
     '001027', 'PharmaCRMv2', 'proofofreceiptdoctor', NULL,'', '', '');
 END
 

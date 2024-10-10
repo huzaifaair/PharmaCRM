@@ -10,13 +10,14 @@ GO
 Create Procedure DD_SP_InsertReplyComment
 @Comment VARCHAR(50), 
 @AddedBy VARCHAR(50), 
-@Id INT
+@Id INT,
+@EntryDate DateTime = NULL
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
 			
-			INSERT INTO DAS_DD_InsertReplyComment(Comment, AddedOn, AddedBy, CommentID) VALUES (@Comment, GETDATE() , @AddedBy, @Id)
+			INSERT INTO DAS_DD_InsertReplyComment(Comment, AddedOn, AddedBy, CommentID) VALUES (@Comment, ISNULL(@EntryDate,GETDATE())  , @AddedBy, @Id)
 			
 			COMMIT TRANSACTION
 		END TRY

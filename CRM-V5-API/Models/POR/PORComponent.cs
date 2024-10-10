@@ -124,6 +124,7 @@ namespace CRM_V5_API.Models.POR
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
                     cmd.Parameters.AddWithValue("@ntype", ntype);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                     cmd.ExecuteNonQuery();
                 }
@@ -139,6 +140,8 @@ namespace CRM_V5_API.Models.POR
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
                     cmd.Parameters.AddWithValue("@ntype", ntype);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+
                     cmd.ExecuteNonQuery();
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
@@ -170,6 +173,7 @@ namespace CRM_V5_API.Models.POR
                         cmd.Parameters.AddWithValue("@PersonName", task.Name);
                         cmd.Parameters.AddWithValue("@DasId", dasId);
                         cmd.Parameters.AddWithValue("@ntype", ntype);
+                        cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                         cmd.ExecuteNonQuery();
                     }

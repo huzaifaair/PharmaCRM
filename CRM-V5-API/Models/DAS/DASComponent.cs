@@ -949,6 +949,8 @@ namespace CRM_V5_API.Models.DAS
 
                     cmd.Parameters.AddWithValue("@ProjectStatus", ProjectStatusId);
                     cmd.Parameters.AddWithValue("@EmpRole", item.CreaterRole);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+
                     con.Open();
                     int id = Convert.ToInt32(cmd.ExecuteScalar());
                     ProjectComponent.EntryLogs(item.DasId, item.EmpId, ProjectStatusId, item.CreaterRole);
@@ -1442,6 +1444,8 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@DASId", DasId);
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
                 cmd.Parameters.AddWithValue("@EmpRole", userRole);
+                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+
 
                 con.Open();
                 int rowsAffected = cmd.ExecuteNonQuery();

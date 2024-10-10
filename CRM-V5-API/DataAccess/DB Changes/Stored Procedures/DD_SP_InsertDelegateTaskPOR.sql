@@ -11,7 +11,8 @@ Create Procedure DD_SP_InsertDelegateTaskPOR
 @EmpId INT, 
 @EmpRole VARCHAR(50),
 @PersonName VARCHAR(50),
-@ntype INT
+@ntype INT,
+@EntryDate DateTime
 AS
 BEGIN
 	BEGIN TRANSACTION
@@ -21,7 +22,7 @@ BEGIN
 			
 			SET @PorId = SCOPE_IDENTITY();
 
-			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@PorId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@PorId , @EmpId ,ISNULL(@EntryDate,GETDATE())  , @EmpRole, @StatusId , 5)
 
 			IF(@ntype = 1)
 				EXEC DD_SP_GETPENDINGPOR 

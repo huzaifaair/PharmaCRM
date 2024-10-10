@@ -136,6 +136,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
                     var reader = cmd.ExecuteReader();
 
                     if (reader.Read())
@@ -156,6 +157,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
                     var reader = cmd.ExecuteReader();
 
                     if (reader.Read())
@@ -193,7 +195,7 @@ namespace CRM_V5_API.Models.ConsentForm
                         cmd.Parameters.AddWithValue("@EmpRole", task.Designation);
                         cmd.Parameters.AddWithValue("@PersonName", task.Name);
                         cmd.Parameters.AddWithValue("@DasId", dasId);
-
+                        cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
                         cmd.ExecuteNonQuery();
                     }
 

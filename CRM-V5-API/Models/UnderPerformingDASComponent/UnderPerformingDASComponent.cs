@@ -335,6 +335,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                             cmd.Parameters.AddWithValue("@AddedBy", empId);
                             cmd.Parameters.AddWithValue("@UserRole", userRole);
                             cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                            cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                             cmd.ExecuteNonQuery();
                         }
@@ -400,6 +401,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                             cmd.Parameters.AddWithValue("@UserRole", userRole);
                             cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
                             cmd.Parameters.AddWithValue("@attachment", request.Attachment);
+                            cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                             cmd.ExecuteNonQuery();
                         }
@@ -463,6 +465,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 cmd.Parameters.AddWithValue("@AddedBy", empId);
                 cmd.Parameters.AddWithValue("@UserRole", role);
                 cmd.Parameters.AddWithValue("@Id", Id);
+                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                 cmd.ExecuteNonQuery();
                 request.Id = Id;
@@ -533,6 +536,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     cmd.Parameters.AddWithValue("@Comment", request.Comment);
                     cmd.Parameters.AddWithValue("@AddedBy", empId);
                     cmd.Parameters.AddWithValue("@Id", request.Id);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                     cmd.ExecuteNonQuery();
                 }

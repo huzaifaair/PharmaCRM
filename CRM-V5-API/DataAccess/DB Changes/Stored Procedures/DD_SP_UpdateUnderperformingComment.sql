@@ -10,14 +10,15 @@ Create Procedure DD_SP_UpdateUnderperformingComment
 @Comment VARCHAR(50), 
 @AddedBy VARCHAR(50), 
 @UserRole VARCHAR(50),
-@Id INT
+@Id INT,
+@EntryDate DateTime = NULL
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
 			
 			UPDATE DAS_DD_InsertUnderperformingComment
-			SET Comment = @Comment , AddedOn = GETDATE(),AddedBy = @AddedBy , UserRole = @UserRole 
+			SET Comment = @Comment , AddedOn = ISNULL(@EntryDate,GETDATE()) ,AddedBy = @AddedBy , UserRole = @UserRole 
 			WHERE Id  = @Id
 
 			COMMIT TRANSACTION
