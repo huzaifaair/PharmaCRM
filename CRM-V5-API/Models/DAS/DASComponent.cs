@@ -30,6 +30,8 @@ using Org.BouncyCastle.Ocsp;
 using CRM_V5_API.Models.ConsentForm;
 using System.Text.Json.Nodes;
 using CRM_V5_API.Models.UnderPerformingDAS;
+using CRM_V5_API.Claims;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -502,13 +504,18 @@ namespace CRM_V5_API.Models.DAS
                     break;
             }
         }
-        public GET_DAS_DD_DAS ApproveRejectDAS(string role, int dasId, bool isApproved)
+        public GET_DAS_DD_DAS ApproveRejectDAS(string role, int dasId, bool isApproved, UserData userData = null)
         {
+            int ProjectStatusId = 0;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+            var vendorQuotaionPolicies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy);
+
+            var VendorPolicy = GetRoleAndEmployeeCodesFromPolicy(vendorQuotaionPolicies.Settings);
+
             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _sp = "DD_SP_UPDATEDASSTATUS";
-                int ProjectStatusId = 0;
 
                 if (isApproved)
                     ProjectStatusId = ApproveDASStatusByRole(role);
@@ -562,6 +569,34 @@ namespace CRM_V5_API.Models.DAS
                         }
                     }
                 }
+            }
+            if (ProjectStatusId == (int)enProjectStatus.Approved || ProjectStatusId == (int)enProjectStatus.PendingAtPM || ProjectStatusId == (int)enProjectStatus.PendingAtBUH || ProjectStatusId == (int)enProjectStatus.PendingAtSM || ProjectStatusId == (int)enProjectStatus.PendingAtDSM || ProjectStatusId == (int)enProjectStatus.PendingAtTD || ProjectStatusId == (int)enProjectStatus.PendingAtTH) {
+                var lastRole = AcknowledgementDoctorRefusalComponent.GetLastTrueRole(policies.Settings);
+                if (lastRole == role)
+                {
+                    bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, userData.EmployeeId);
+                    bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, userData.EmployeeId);
+                    bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, userData.EmployeeId);
+                }
+                else
+                {
+                    foreach (var employeeCode in VendorPolicy.EmployeeCodes)
+                    {
+                        int EmployeeCode = GetEmployeeId(employeeCode);
+                        bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
+                    }
+                }
+            }
+            if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH)
+            {
+                int projectId = GetProjectId(dasId);
+
+                bool emailDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, userData.EmployeeId);
+                bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO, userData.EmployeeId);
+            }
+            if (ProjectStatusId == (int)enProjectStatus.RejectBySM || ProjectStatusId == (int)enProjectStatus.RejectByDSM)
+            {
+                bool emailDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, userData.EmployeeId);
             }
             return das;
         }
@@ -910,9 +945,9 @@ namespace CRM_V5_API.Models.DAS
                         if (lastRole == item.CreaterRole)
                         {
                             ProjectStatusId = (int)enProjectStatus.Approved;
-                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
-                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
-                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
+                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
+                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
+                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
                         }
                         else
                         {

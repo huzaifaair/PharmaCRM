@@ -285,13 +285,18 @@ public class DASController : ControllerBase
     public IActionResult ApproveRejectDAS(int dasId, bool isApproved)
     {
         var role = _tokenService.GetUserData().UserRole;
-        var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved);
+        EmailComponent email = new EmailComponent(_configuration);
+        var userData = _tokenService.GetUserData();
+
+        var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved,userData);
         if (das != null)
+        {
             return Ok(new
             {
                 das = das,
                 successMessage = ConstantMessages.UPDATE_DAS_SUCCESS
             });
+        }
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_DAS_FAILED);
     }
