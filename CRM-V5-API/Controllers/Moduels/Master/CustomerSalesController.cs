@@ -5,6 +5,11 @@ using System.Data;
 using CRM_V5_API.Service;
 using static CRM_V5_API.Models.Modules.Master.CustomerSalesComponent;
 using System.Reflection.Emit;
+using Newtonsoft.Json;
+using static CRM_V5_API.Models.Modules.Master.SalesTargetComponent;
+using System.Net;
+using System.Text.Json.Nodes;
+using System.Net.Http.Headers;
 
 namespace CRM_V5_API.Controllers.Moduels.Master
 {
@@ -217,6 +222,67 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
 
 
+        }
+
+
+
+        [HttpPost("GetCustomerSalesYTDReport")]
+        public IActionResult GetCustomerSalesYTDReport([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                CustomerSalesYTDReportDataModel incentiveData = JsonConvert.DeserializeObject<CustomerSalesYTDReportDataModel>(Json.ToString());
+
+                // Extract data from the deserialized object
+                string companyId = incentiveData.companyId;
+                string teamId = incentiveData.teamId;
+                string LoginEmpid = incentiveData.LoginEmpid;
+                int Approvallevel = Convert.ToInt32(incentiveData.Approvallevel);
+                string UserID = incentiveData.UserID;
+                string LoginUserRole = incentiveData.LoginUserRole;
+                string SelectedFY = incentiveData.SelectedFY;
+
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty;
+                Utilities Utilities = new Utilities(_configuration);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+                DataTable incentiveProcessDataTable = CustomerSalesComponent.GetCustomerSalesYtd(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+
+                fileBytes = ExcelReportServicesForCustomerSales.GenerateExcelReports(incentiveProcessDataTable,companyName,EntUser,EntTerm);
+
+
+                
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "CustomerSalesYTD.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "CustomerSalesYTD.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
         }
 
 
