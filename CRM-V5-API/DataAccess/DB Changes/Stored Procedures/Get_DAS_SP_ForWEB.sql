@@ -25,7 +25,7 @@ AS
 			SELECT ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn AS CreatedOn, ddp.ProjectStatusId AS ApprovalStatus ,  @ApprovalUserName as ApprovalUserName ,pp.ProductId, 
 			pp.SalesLastSixMonthsValue,
 			prj.UserRole AS CreatedRole, vEmployeeAll.Name AS CreatedBy,tmn.TerritoryName AS Territory,(Select Name from SS_Team Where TeamId =  prj.TeamId) AS Team,vEmployeeAll.Active AS CreaterEmployeeStatus,
-			prj.CustomerName AS Doctor,prj.CustomerCity AS City, ddp.AcademicSpeciality AS AcademicService, ddp.Honorarium, ddp.NoofMonths AS NoOfInstallement,
+			prj.CustomerCode AS CustomerCode,prj.CustomerName AS Doctor,prj.CustomerCity AS City, ddp.AcademicSpeciality AS AcademicService, ddp.Honorarium, ddp.NoofMonths AS NoOfInstallement,
 			ddp.MonthlyInstallments,    ddp.DsDuration AS DASDuration, prod.Product AS Product,  
 			med.SalesShare AS TeamShare,  lastEmp.Name AS LastApprovedBy,
 			trans.DataEntryDateTime AS LastApprovedOn, ROW_NUMBER() OVER (PARTITION BY ddp.DasId ORDER BY ddp.CreatedOn DESC) AS rn
@@ -41,7 +41,7 @@ AS
 			WHERE trans.DataEntryDateTime = (SELECT MAX(DataEntryDateTime) FROM DAS_DD_TransactionLogTAB WHERE Code = trans.Code)
 			AND ddp.ProjectStatusId = @statusId
 			Group by ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn, ddp.ProjectStatusId ,pp.ProductId,pp.SalesLastSixMonthsValue,prj.UserRole, vEmployeeAll.Name ,tmn.TerritoryName,
-			prj.TeamId,vEmployeeAll.Active,prj.CustomerName ,prj.CustomerCity, ddp.AcademicSpeciality, ddp.Honorarium, ddp.NoofMonths,
+			prj.TeamId,vEmployeeAll.Active,prj.CustomerName ,prj.CustomerCode ,prj.CustomerCity, ddp.AcademicSpeciality, ddp.Honorarium, ddp.NoofMonths,
 			ddp.MonthlyInstallments, ddp.DsDuration,  prod.Product ,med.SalesShare,  lastEmp.Name,trans.DataEntryDateTime,ddp.CreatedOn
 		END
 		ELSE IF @enDasFilter = 2
@@ -62,7 +62,7 @@ AS
 				GROUP BY pp.ProjectId
 			)
 			SELECT das.DASId, das.ProjectId, prj.RequestCreatedOn AS CreatedOn, das.ProjectStatusId AS ApprovalStatus , @ApprovalUserName as ApprovalUserName,  prj.UserRole AS CreatedRole, emp.Name AS CreatedBy,
-				prj.CustomerName AS Doctor, prj.CustomerCity AS City, das.AcademicSpeciality AS AcademicService, ter.TerritoryName AS Territory, 
+				prj.CustomerCode AS CustomerCode,prj.CustomerName AS Doctor, prj.CustomerCity AS City, das.AcademicSpeciality AS AcademicService, ter.TerritoryName AS Territory, 
 				t.Name AS Team, emp.Active AS CreaterEmployeeStatus, emp.Name AS LastApprovedBy, das.Honorarium, das.NoofMonths AS NoOfInstallement,
 				das.MonthlyInstallments, das.DsDuration AS DASDuration,
 				(SELECT MAX(trans.DataEntryDateTime) 
@@ -110,7 +110,7 @@ AS
 			)
 			SELECT DISTINCT
 				das.DasId, das.ProjectId, prj.RequestCreatedOn AS CreatedOn, das.ProjectStatusId AS ApprovalStatus , @ApprovalUserName as ApprovalUserName , prj.UserRole AS CreatedRole, emp.Name AS CreatedBy,
-				prj.CustomerName AS Doctor,prj.CustomerCity AS City, das.AcademicSpeciality AS AcademicService, ter.TerritoryName AS Territory, 
+				prj.CustomerCode AS CustomerCode, prj.CustomerName AS Doctor,prj.CustomerCity AS City, das.AcademicSpeciality AS AcademicService, ter.TerritoryName AS Territory, 
 				t.Name AS Team,emp.Active AS CreaterEmployeeStatus,emp.Name AS LastApprovedBy, das.Honorarium, das.NoofMonths AS NoOfInstallement,
 				das.MonthlyInstallments,das.DsDuration AS DASDuration,
 				(SELECT MAX(trans.DataEntryDateTime) 

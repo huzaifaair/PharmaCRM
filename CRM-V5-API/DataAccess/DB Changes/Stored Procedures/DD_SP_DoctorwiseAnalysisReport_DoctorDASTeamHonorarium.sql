@@ -37,7 +37,10 @@ BEGIN
         (@DASCompletionStatus = 1 AND GETDATE() <= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))) --running
         OR
         (@DASCompletionStatus = 2 AND GETDATE() >= DATEADD(MONTH, DP.NoofMonths, TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))) --completed
-    );
+		OR
+        (@DASCompletionStatus = 3) 
+    
+	);
 
     -- Calculate honorarium sum and percentage
     WITH TeamHonorariums AS (

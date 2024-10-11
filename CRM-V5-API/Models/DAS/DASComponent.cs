@@ -29,6 +29,7 @@ using CRM_V5_API.Models.Email;
 using Org.BouncyCastle.Ocsp;
 using CRM_V5_API.Models.ConsentForm;
 using System.Text.Json.Nodes;
+using CRM_V5_API.Models.UnderPerformingDAS;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -716,6 +717,8 @@ namespace CRM_V5_API.Models.DAS
 
         public List<GET_DAS_DD_FilterDAS> GetFilterationDAS(int filterstatus, string CreaterRole)
         {
+            UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
+
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -760,6 +763,7 @@ namespace CRM_V5_API.Models.DAS
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
                             das.TerritoryName = reader.TryGetValue<string>("Territory");
                             das.Team = reader.TryGetValue<string>("Team");
+                            das.CustomerCode = reader.TryGetValue<string>("CustomerCode");
                             das.Doctor = reader.TryGetValue<string>("Doctor");
                             das.City = reader.TryGetValue<string>("City");
                             das.AcademicService = reader.TryGetValue<string>("AcademicService");
@@ -821,7 +825,9 @@ namespace CRM_V5_API.Models.DAS
                        
                     }
                 }
+                existingProject.TeamwiseHonorarium = under.TeamSharePercentage(existingProject.CustomerCode);
             }
+
             return dasList;
         }
 
@@ -1018,6 +1024,7 @@ namespace CRM_V5_API.Models.DAS
         }
         public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
         {
+            UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -1106,11 +1113,15 @@ namespace CRM_V5_API.Models.DAS
                     foreach (var products in existingProject.products)
                     {
                         existingProject.ProductSales = GetUnitsAndRateFromProductIdsWEB(products.ProductId);
-                        existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
-                        existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
+                        if (existingProject.ProductSales != null)
+                        { 
+                            existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
+                            existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
+                        }
 
                     }
                 }
+                existingProject.TeamwiseHonorarium = under.TeamSharePercentage(existingProject.DoctorId);
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
@@ -1621,6 +1632,7 @@ namespace CRM_V5_API.Models.DAS
         public string TerritoryName { get; set; } = string.Empty;
         public string Team { get; set; } = string.Empty;
         public string Doctor { get; set; } = string.Empty;
+        public string CustomerCode { get; set; } = string.Empty;
         public string City { get; set; }
         public string AcademicService { get; set; } = string.Empty;
         public int NoOfInstallement { get; set; }
@@ -1635,6 +1647,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal? SalesExpected { get; set; } = 0;
         public string LastApprovedBy { get; set; }
         public DateTime LastApprovedOn { get; set; }
+        public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
     }
 
     public class GET_DAS_DD_UserWise
@@ -1666,6 +1679,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal? SalesTargetPerMonth { get; set; } = 0;
         public string LastApprovedBy { get; set; }
         public DateTime LastApprovedOn { get; set; }
+        public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
     }
     public class Quotation
     {

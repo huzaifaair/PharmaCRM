@@ -274,6 +274,7 @@
     {
         Running = 1,
         Completed = 2,
+        All = 3
     }
     public enum enEmail_Notifications
     {
@@ -309,5 +310,10 @@
         DASVerification = 1030,
     }
 
-
+    public enum enFormRedirections
+    {
+        DAS_Pending_Approval = 1,
+        Upload_Consent = 2,
+        Underperforming_DAS_Review = 3,
+    }
 }
