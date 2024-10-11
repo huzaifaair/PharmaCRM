@@ -131,7 +131,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     );
 
 
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
+                GeneralStoredProc.Execute(GeneralDataSet, "Brick Data");
 
                 if (GeneralDataSet.Tables.Count > 0)
                 {

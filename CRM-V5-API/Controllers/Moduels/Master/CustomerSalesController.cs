@@ -134,10 +134,10 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         //}
 
         [HttpGet("GetDistributorBrick/{compCode}/{distributorType}/{distributorId}/{birckId}")]
-        public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId, string brickId)
+        public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId, string birckId)
         {
 
-            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, brickId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, birckId, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBrickMMModel> BrickList = new List<DistributorBrickMMModel>();
             if (BrickData.Rows.Count > 0)
             {
