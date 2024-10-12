@@ -60,6 +60,7 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         }
+
         [HttpGet("GetDesignation/{companyid}/{EmployeeTypeCode}/{FiscalYearcode}/{TeamId}")]
         public IActionResult GetDesignation(string companyId, string EmployeeTypeCode, string FiscalYearcode, string TeamId)
         {

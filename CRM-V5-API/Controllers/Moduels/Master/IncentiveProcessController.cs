@@ -257,6 +257,32 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjIncentiveProcessMonth.TargetRs = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TargetRs"]);
                     ObjIncentiveProcessMonth.SalesRs = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["SalesRs"]);
                     ObjIncentiveProcessMonth.AchievementPer = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["AchievementPer"]);
+
+
+                    ObjIncentiveProcessMonth.RegionID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["RegionID"]);
+                    ObjIncentiveProcessMonth.RegionName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["RegionName"]);
+
+                    ObjIncentiveProcessMonth.DistrictID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["DistrictID"]);
+                    ObjIncentiveProcessMonth.DistrictName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["DistrictName"]);
+
+                    ObjIncentiveProcessMonth.TerritoryID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TerritoryID"]);
+                    ObjIncentiveProcessMonth.TerritoryName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TerritoryName"]);
+
+                    ObjIncentiveProcessMonth.DistributorID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["DistributorID"]);
+                    ObjIncentiveProcessMonth.DistributorName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["DistributorName"]);
+
+
+                    ObjIncentiveProcessMonth.BrickID = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrickID"]);
+                    ObjIncentiveProcessMonth.BrickName = Convert.ToString(IncentiveProcessMonthTeamWiseProduct.Rows[i]["BrickName"]);
+
+                    ObjIncentiveProcessMonth.TargetMonthQty = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["TargetMonthQty"]);
+                    ObjIncentiveProcessMonth.SalesQty = Convert.ToDecimal(IncentiveProcessMonthTeamWiseProduct.Rows[i]["SalesQty"]);
+
+
+
+
+
+
                     IncentiveProcessMonthTeamWiseProductList.Add(ObjIncentiveProcessMonth);
 
                 }
