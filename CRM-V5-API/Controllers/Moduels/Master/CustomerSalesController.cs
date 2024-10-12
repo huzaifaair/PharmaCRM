@@ -4,6 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using CRM_V5_API.Service;
 using static CRM_V5_API.Models.Modules.Master.CustomerSalesComponent;
+using System.Reflection.Emit;
+using Newtonsoft.Json;
+using static CRM_V5_API.Models.Modules.Master.SalesTargetComponent;
+using System.Net;
+using System.Text.Json.Nodes;
+using System.Net.Http.Headers;
 
 namespace CRM_V5_API.Controllers.Moduels.Master
 {
@@ -18,6 +24,46 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         {
             _configuration = configuration;
             _tokenService = tokenService;
+        }
+
+        [HttpGet("GetFiscalYear")]
+        public IActionResult GetFiscalYear(string compCode)
+        {
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            Utilities Utilities = new Utilities(_configuration);
+            string Compcode = string.Empty;
+            Compcode = Utilities.GetCompanyId(clientIP);
+
+
+            DataTable YearData = CustomerSalesComponent.GetFiscalYearReport(Compcode, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<FiscalYearMMModel> YearList = new List<FiscalYearMMModel>();
+            if (YearData.Rows.Count > 0)
+            {
+                for (int i = 0; i < YearData.Rows.Count; i++)
+                {
+                    FiscalYearMMModel ObjDistributorData = new FiscalYearMMModel();
+                    ObjDistributorData.FiscalYearId = Convert.ToString(YearData.Rows[i]["FiscalYearId"]);
+                    ObjDistributorData.FiscalYear = Convert.ToString(YearData.Rows[i]["FiscalYear"]);
+                    YearList.Add(ObjDistributorData);
+
+                }
+                if (YearList.Count > 0)
+
+                    return Ok(YearList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 102, ErrorMessage = "Other Issue" });
+
+
         }
 
         [HttpGet("GetDistributor/{compCode}/{distributorTypeText}")]
@@ -56,26 +102,61 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         }
 
 
-        [HttpGet("GetDistributorCustomer/{compCode}/{DistributorID}")]
+        //[HttpGet("GetDistributorCustomer/{compCode}/{DistributorID}")]
 
-        public IActionResult GetDistributorCustomer(string compCode, string DistributorID)
+        //public IActionResult GetDistributorCustomer(string compCode, string DistributorID)
+        //{
+
+        //    DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(compCode, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
+        //    List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
+        //    if (CustomerData.Rows.Count > 0)
+        //    {
+        //        for (int i = 0; i < CustomerData.Rows.Count; i++)
+        //        {
+        //            DistributorCustomerMMModel ObjCustomerData = new DistributorCustomerMMModel();
+        //            ObjCustomerData.id = Convert.ToString(CustomerData.Rows[i]["CustomerId"]);
+        //            ObjCustomerData.itemName = Convert.ToString(CustomerData.Rows[i]["Customer"]);
+        //            CustomerList.Add(ObjCustomerData);
+
+        //        }
+        //        if (CustomerList.Count > 0)
+
+        //            return Ok(CustomerList);
+
+
+        //        else
+        //        {
+        //            return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
+
+
+        //        }
+
+        //    }
+        //    else
+        //        return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
+
+
+        //}
+
+        [HttpGet("GetDistributorBrick/{compCode}/{distributorType}/{distributorId}/{birckId}")]
+        public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId, string brickId)
         {
 
-            DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(compCode, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
-            if (CustomerData.Rows.Count > 0)
+            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, brickId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<DistributorBrickMMModel> BrickList = new List<DistributorBrickMMModel>();
+            if (BrickData.Rows.Count > 0)
             {
-                for (int i = 0; i < CustomerData.Rows.Count; i++)
+                for (int i = 0; i < BrickData.Rows.Count; i++)
                 {
-                    DistributorCustomerMMModel ObjCustomerData = new DistributorCustomerMMModel();
-                    ObjCustomerData.id = Convert.ToString(CustomerData.Rows[i]["CustomerId"]);
-                    ObjCustomerData.itemName = Convert.ToString(CustomerData.Rows[i]["Customer"]);
-                    CustomerList.Add(ObjCustomerData);
+                    DistributorBrickMMModel ObjBrickData = new DistributorBrickMMModel();
+                    ObjBrickData.id = Convert.ToString(BrickData.Rows[i]["BrickID"]);
+                    ObjBrickData.itemName = Convert.ToString(BrickData.Rows[i]["Brick"]);
+                    BrickList.Add(ObjBrickData);
 
                 }
-                if (CustomerList.Count > 0)
+                if (BrickList.Count > 0)
 
-                    return Ok(CustomerList);
+                    return Ok(BrickList);
 
 
                 else
@@ -91,6 +172,119 @@ namespace CRM_V5_API.Controllers.Moduels.Master
 
 
         }
+
+        [HttpGet("GetTeam/{compCode}")]
+
+        public IActionResult GetTeam(string compCode)
+        {
+
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            DataTable TeamData = CustomerSalesComponent.GetTeamReport(compCode, UserRole,EntUserEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<TeamMMModel> TeamList = new List<TeamMMModel>();
+            if (TeamData.Rows.Count > 0)
+            {
+                for (int i = 0; i < TeamData.Rows.Count; i++)
+                {
+                    TeamMMModel ObjCustomerData = new TeamMMModel();
+                    ObjCustomerData.id = Convert.ToString(TeamData.Rows[i]["TeamId"]);
+                    ObjCustomerData.itemName = Convert.ToString(TeamData.Rows[i]["TeamName"]);
+                    TeamList.Add(ObjCustomerData);
+
+                }
+                if (TeamList.Count > 0)
+
+                    return Ok(TeamList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
+
+
+        }
+
+
+
+        [HttpPost("GetCustomerSalesYTDReport")]
+        public IActionResult GetCustomerSalesYTDReport([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                CustomerSalesYTDReportDataModel incentiveData = JsonConvert.DeserializeObject<CustomerSalesYTDReportDataModel>(Json.ToString());
+
+                // Extract data from the deserialized object
+                string companyId = incentiveData.companyId;
+                string teamId = incentiveData.teamId;
+                string LoginEmpid = incentiveData.LoginEmpid;
+                int Approvallevel = Convert.ToInt32(incentiveData.Approvallevel);
+                string UserID = incentiveData.UserID;
+                string LoginUserRole = incentiveData.LoginUserRole;
+                string SelectedFY = incentiveData.SelectedFY;
+
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty;
+                Utilities Utilities = new Utilities(_configuration);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+                DataTable incentiveProcessDataTable = CustomerSalesComponent.GetCustomerSalesYtd(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+
+                fileBytes = ExcelReportServicesForCustomerSales.GenerateExcelReports(incentiveProcessDataTable,companyName,EntUser,EntTerm);
+
+
+                
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "CustomerSalesYTD.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "CustomerSalesYTD.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
 
     }
 }
