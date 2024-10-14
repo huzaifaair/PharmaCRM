@@ -1589,7 +1589,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@ProjectDuration", project.AcademicServices.DasDuration);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatusId);
                 cmd.Parameters.AddWithValue("@CreatedBy", CreatedBy);
-                cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
+                cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now.ToLocalTime());
                 cmd.Parameters.AddWithValue("@LastClosingMonth", DBNull.Value);
                 cmd.Parameters.AddWithValue("@TrackingRequest", trackingDate.ToString());
                 cmd.Parameters.AddWithValue("@TeamId", project.TeamId);
@@ -1650,6 +1650,7 @@ namespace CRM_V5_API.Models.Project
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
                 cmd.Parameters.AddWithValue("@StatusId", StatusId);
                 cmd.Parameters.AddWithValue("@EmpRole", EmpRole);
+                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                 try
                 {
@@ -1702,7 +1703,10 @@ namespace CRM_V5_API.Models.Project
 
                     cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
                     cmd.Parameters.AddWithValue("@DasCode", DasCode);
-
+                    cmd.Parameters.AddWithValue("@TeamId", project.TeamId);
+                    cmd.Parameters.AddWithValue("@CreatedBy", project.CreatedBy);
+                    cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now.ToLocalTime());
+                    
                     SqlParameter dasIdParam = new SqlParameter("@DASId", SqlDbType.Int);
                     dasIdParam.Direction = ParameterDirection.Output;
                     cmd.Parameters.Add(dasIdParam);

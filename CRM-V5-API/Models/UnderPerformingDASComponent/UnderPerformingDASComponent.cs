@@ -1,8 +1,10 @@
 ﻿using CRM_V5_API.Helper;
+using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Microsoft.Extensions.Azure;
 using Org.BouncyCastle.Bcpg.OpenPgp;
+using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
 using System.Data;
@@ -311,10 +313,57 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     }
                 }
             }
-
+            foreach (var das in underperformind_data)
+            {
+                das.TeamwiseHonorarium = TeamSharePercentage(das.CustomerCode);
+            }
             return underperformind_data;
         }
 
+        public List<TeamwiseHonorarium> TeamSharePercentage(string CustomerCode) {
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                List<TeamwiseHonorarium> team = new List<TeamwiseHonorarium>();
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    string query = "DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium";
+                    SqlCommand cmd = new SqlCommand(query, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@DoctorCode", CustomerCode);
+                    cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.All);
+
+                    cmd.ExecuteNonQuery();
+
+                    SqlDataReader reader = cmd.ExecuteReader();
+
+                    while (reader.Read())
+                    {
+                        TeamwiseHonorarium model = new TeamwiseHonorarium();
+                        model.Team = reader["TeamName"].ToString();
+                        model.Amount = reader["TotalHonorarium"] != DBNull.Value ? (decimal)reader["TotalHonorarium"] : 0;
+                        model.PlannedPercentage = reader["HonorariumPercentage"] != DBNull.Value ? (decimal)reader["HonorariumPercentage"] : 0;
+                        team.Add(model);
+                    }
+
+                    reader.Close();
+
+                }
+                return team;
+
+            }
+            catch (Exception)
+            {
+
+                return null;
+            }
+
+          
+        }
         public Get_insert_Underperforming InsertComment(InsertComment request, int empId, string userRole)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -335,6 +384,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                             cmd.Parameters.AddWithValue("@AddedBy", empId);
                             cmd.Parameters.AddWithValue("@UserRole", userRole);
                             cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                            cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                             cmd.ExecuteNonQuery();
                         }
@@ -400,6 +450,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                             cmd.Parameters.AddWithValue("@UserRole", userRole);
                             cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
                             cmd.Parameters.AddWithValue("@attachment", request.Attachment);
+                            cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                             cmd.ExecuteNonQuery();
                         }
@@ -463,6 +514,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 cmd.Parameters.AddWithValue("@AddedBy", empId);
                 cmd.Parameters.AddWithValue("@UserRole", role);
                 cmd.Parameters.AddWithValue("@Id", Id);
+                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                 cmd.ExecuteNonQuery();
                 request.Id = Id;
@@ -533,6 +585,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     cmd.Parameters.AddWithValue("@Comment", request.Comment);
                     cmd.Parameters.AddWithValue("@AddedBy", empId);
                     cmd.Parameters.AddWithValue("@Id", request.Id);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
 
                     cmd.ExecuteNonQuery();
                 }
@@ -602,8 +655,15 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         public string TeamShare { get; set; }
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
         public string FormattedCreatedOn { get; set; }
-    }
+        public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
 
+    }
+    public class TeamwiseHonorarium
+    {
+        public string Team { get; set; }
+        public decimal Amount { get; set; }
+        public decimal PlannedPercentage { get; set; }
+    }
     public class CommentList
     {
         public int Id { get; set; }

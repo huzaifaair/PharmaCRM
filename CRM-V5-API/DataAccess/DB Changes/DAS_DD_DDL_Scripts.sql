@@ -426,6 +426,11 @@ ALTER TABLE DAS_DD_DASProject
 ADD IsRequestChangeTitleAcc bit default 0
 GO
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'DAS_DD_DASProject' AND COLUMN_NAME = 'RequestChangeTitleAcc')
+ALTER TABLE DAS_DD_DASProject
+ADD RequestChangeTitleAcc nvarchar(max) default NULL
+GO
+
 
 
 

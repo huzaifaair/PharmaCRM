@@ -29,6 +29,9 @@ using CRM_V5_API.Models.Email;
 using Org.BouncyCastle.Ocsp;
 using CRM_V5_API.Models.ConsentForm;
 using System.Text.Json.Nodes;
+using CRM_V5_API.Models.UnderPerformingDAS;
+using CRM_V5_API.Claims;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -501,13 +504,18 @@ namespace CRM_V5_API.Models.DAS
                     break;
             }
         }
-        public GET_DAS_DD_DAS ApproveRejectDAS(string role, int dasId, bool isApproved)
+        public GET_DAS_DD_DAS ApproveRejectDAS(string role, int dasId, bool isApproved, UserData userData = null)
         {
+            int ProjectStatusId = 0;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+            var vendorQuotaionPolicies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy);
+
+            var VendorPolicy = GetRoleAndEmployeeCodesFromPolicy(vendorQuotaionPolicies.Settings);
+
             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string _sp = "DD_SP_UPDATEDASSTATUS";
-                int ProjectStatusId = 0;
 
                 if (isApproved)
                     ProjectStatusId = ApproveDASStatusByRole(role);
@@ -561,6 +569,34 @@ namespace CRM_V5_API.Models.DAS
                         }
                     }
                 }
+            }
+            if (ProjectStatusId == (int)enProjectStatus.Approved || ProjectStatusId == (int)enProjectStatus.PendingAtPM || ProjectStatusId == (int)enProjectStatus.PendingAtBUH || ProjectStatusId == (int)enProjectStatus.PendingAtSM || ProjectStatusId == (int)enProjectStatus.PendingAtDSM || ProjectStatusId == (int)enProjectStatus.PendingAtTD || ProjectStatusId == (int)enProjectStatus.PendingAtTH) {
+                var lastRole = AcknowledgementDoctorRefusalComponent.GetLastTrueRole(policies.Settings);
+                if (lastRole == role)
+                {
+                    bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, userData.EmployeeId);
+                    bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, userData.EmployeeId);
+                    bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, userData.EmployeeId);
+                }
+                else
+                {
+                    foreach (var employeeCode in VendorPolicy.EmployeeCodes)
+                    {
+                        int EmployeeCode = GetEmployeeId(employeeCode);
+                        bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
+                    }
+                }
+            }
+            if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH)
+            {
+                int projectId = GetProjectId(dasId);
+
+                bool emailDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, userData.EmployeeId);
+                bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO, userData.EmployeeId);
+            }
+            if (ProjectStatusId == (int)enProjectStatus.RejectBySM || ProjectStatusId == (int)enProjectStatus.RejectByDSM)
+            {
+                bool emailDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, userData.EmployeeId);
             }
             return das;
         }
@@ -716,6 +752,8 @@ namespace CRM_V5_API.Models.DAS
 
         public List<GET_DAS_DD_FilterDAS> GetFilterationDAS(int filterstatus, string CreaterRole)
         {
+            UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
+
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -760,6 +798,7 @@ namespace CRM_V5_API.Models.DAS
                             das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
                             das.TerritoryName = reader.TryGetValue<string>("Territory");
                             das.Team = reader.TryGetValue<string>("Team");
+                            das.CustomerCode = reader.TryGetValue<string>("CustomerCode");
                             das.Doctor = reader.TryGetValue<string>("Doctor");
                             das.City = reader.TryGetValue<string>("City");
                             das.AcademicService = reader.TryGetValue<string>("AcademicService");
@@ -821,7 +860,9 @@ namespace CRM_V5_API.Models.DAS
                        
                     }
                 }
+                existingProject.TeamwiseHonorarium = under.TeamSharePercentage(existingProject.CustomerCode);
             }
+
             return dasList;
         }
 
@@ -876,7 +917,7 @@ namespace CRM_V5_API.Models.DAS
         }
 
 
-        public List<GET_DAS_DD_FilterDAS> DasApprovedOrReject(List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
+        public List<GET_DAS_DD_FilterDAS> DasApprovedOrReject(List<ApprovedOrRejectForWeb> approvedOrRejectForWeb, string userId)
         {
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -904,14 +945,19 @@ namespace CRM_V5_API.Models.DAS
                         if (lastRole == item.CreaterRole)
                         {
                             ProjectStatusId = (int)enProjectStatus.Approved;
-                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
-                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
-                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
+                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
+                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
+                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
                         }
                         else
                         {
                             var nextTrueRole = GetNextTrueRoleAfterLoggedInRole(IsMatch, item.CreaterRole);
-                            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+                            if (nextTrueRole != null)
+                            {
+                                var roleForStatus = nextTrueRole; // Now using the next true role (BUH)
+                                ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
+                            }
+                            else if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
                             {
                                 var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
                                 ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
@@ -921,7 +967,7 @@ namespace CRM_V5_API.Models.DAS
                                 foreach (var employeeCode in VendorPolicy.EmployeeCodes)
                                 {
                                     int EmployeeCode = GetEmployeeId(employeeCode);
-                                    bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
+                                    bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
                                 }
                             }
                         }
@@ -932,19 +978,20 @@ namespace CRM_V5_API.Models.DAS
                         if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH ) {
                             int projectId = GetProjectId(item.DasId);
                             
-                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, item.EmpId);
-                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO,item.EmpId);
+                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, item.EmpId);
+                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO,item.EmpId);
                         }
                         if (ProjectStatusId == (int)enProjectStatus.RejectBySM || ProjectStatusId == (int)enProjectStatus.RejectByDSM)
                         {
-                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, "pharmacrm.user", 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, item.EmpId);
-
+                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, item.EmpId);
                         }
                         
                     }
 
                     cmd.Parameters.AddWithValue("@ProjectStatus", ProjectStatusId);
                     cmd.Parameters.AddWithValue("@EmpRole", item.CreaterRole);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+
                     con.Open();
                     int id = Convert.ToInt32(cmd.ExecuteScalar());
                     ProjectComponent.EntryLogs(item.DasId, item.EmpId, ProjectStatusId, item.CreaterRole);
@@ -1012,6 +1059,7 @@ namespace CRM_V5_API.Models.DAS
         }
         public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
         {
+            UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -1100,11 +1148,15 @@ namespace CRM_V5_API.Models.DAS
                     foreach (var products in existingProject.products)
                     {
                         existingProject.ProductSales = GetUnitsAndRateFromProductIdsWEB(products.ProductId);
-                        existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
-                        existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
+                        if (existingProject.ProductSales != null)
+                        { 
+                            existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
+                            existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
+                        }
 
                     }
                 }
+                existingProject.TeamwiseHonorarium = under.TeamSharePercentage(existingProject.DoctorId);
             }
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
@@ -1438,6 +1490,8 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@DASId", DasId);
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
                 cmd.Parameters.AddWithValue("@EmpRole", userRole);
+                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+
 
                 con.Open();
                 int rowsAffected = cmd.ExecuteNonQuery();
@@ -1613,6 +1667,7 @@ namespace CRM_V5_API.Models.DAS
         public string TerritoryName { get; set; } = string.Empty;
         public string Team { get; set; } = string.Empty;
         public string Doctor { get; set; } = string.Empty;
+        public string CustomerCode { get; set; } = string.Empty;
         public string City { get; set; }
         public string AcademicService { get; set; } = string.Empty;
         public int NoOfInstallement { get; set; }
@@ -1627,6 +1682,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal? SalesExpected { get; set; } = 0;
         public string LastApprovedBy { get; set; }
         public DateTime LastApprovedOn { get; set; }
+        public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
     }
 
     public class GET_DAS_DD_UserWise
@@ -1658,6 +1714,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal? SalesTargetPerMonth { get; set; } = 0;
         public string LastApprovedBy { get; set; }
         public DateTime LastApprovedOn { get; set; }
+        public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
     }
     public class Quotation
     {

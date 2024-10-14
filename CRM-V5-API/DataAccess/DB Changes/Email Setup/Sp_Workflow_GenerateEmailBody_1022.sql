@@ -7,6 +7,15 @@ BEGIN
     DROP PROCEDURE dbo.Sp_Workflow_GenerateEmailBody_1022
 END
 GO
+
+
+USE [PharmaCRM]
+GO
+/****** Object:  StoredProcedure [dbo].[Sp_Workflow_GenerateEmailBody_1022]    Script Date: 04-Oct-24 11:10:05 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 CREATE PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1022]
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
@@ -37,7 +46,7 @@ Begin
     @Beneficiary NVARCHAR(255),
     @PaymentMode NVARCHAR(50),
 	@TitleofAccount NVARCHAR(255),
-	@NewTitleofAccount NVARCHAR(255) = 'New Name';
+	@NewTitleofAccount NVARCHAR(255);
 
 	
 
@@ -83,9 +92,16 @@ Begin
 				ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-'),
 				P.Honorarium,
 				P.MonthlyInstallments,
-				P.Beneficiary,
+				CASE 
+					WHEN P.Beneficiary = 0 THEN 'Doctor'
+					WHEN P.Beneficiary = 1 THEN 'Employee (Field Force)'
+					WHEN P.Beneficiary = 2 THEN 'Vendor (Local)'
+					WHEN P.Beneficiary = 3 THEN 'Vendor (Head Office)'
+					ELSE '' -- Default value for unexpected IDs
+				END AS Beneficiary,
 				P.PaymentMode,
-				P.TitleofAccount
+				P.TitleofAccount,
+				P.RequestChangeTitleAcc
 			FROM DAS_DD_DASProject AS P 
 			LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 			WHERE P.DASId = @Param_ParentRecordId;
@@ -93,7 +109,7 @@ Begin
 
 				OPEN Email    
 				FETCH NEXT FROM Email INTO  @DASId, @CreatedByName , @CreatedBy,@CreatedByRole, @Team ,@Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,
-				@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode,@TitleofAccount ;
+				@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode,@TitleofAccount,@NewTitleofAccount ;
 			    WHILE @@FETCH_STATUS = 0     
 				BEGIN
 					SET @EmailFormat = @EmailFormat + 
@@ -102,7 +118,8 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td> ' + CAST(@DASId AS VARCHAR(50)) + '</td>
+						<td><a href=''https://testdev.atcolab.com/PharmaCRMv3/crm/dascreationandapproval''> ' + CAST(@DASId AS VARCHAR(50)) + ' </a>
+						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
@@ -159,7 +176,7 @@ Begin
 
 					Set @SNo=@SNo+1
 					FETCH NEXT FROM Email INTO @DASId, @CreatedByName , @CreatedBy,@CreatedByRole, @Team ,@Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,
-					@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode,@TitleofAccount;       
+					@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode,@TitleofAccount,@NewTitleofAccount;       
 				END     
 				CLOSE Email  
 				DEALLOCATE Email

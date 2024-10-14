@@ -14,17 +14,18 @@ CREATE Procedure DD_SP_InsertRefusalPOR
 @EmpId INT, 
 @EmpRole VARCHAR(50),
 @refusal NVARCHAR(MAX),
-@ntype INT
+@ntype INT,
+@EntryDate DateTime = NULL
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY
 			DECLARE @porId INT
-			INSERT INTO DAS_DD_InsertProofOfReceipt(Refusal, DAS_ID, UploadedOn, IsRefused) VALUES(@refusal, @DasId, GETDATE(),1)
+			INSERT INTO DAS_DD_InsertProofOfReceipt(Refusal, DAS_ID, UploadedOn, IsRefused) VALUES(@refusal, @DasId,ISNULL(@EntryDate,GETDATE()) ,1)
 
 			 SET @porId = SCOPE_IDENTITY();
 
-			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@porId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@porId , @EmpId ,ISNULL(@EntryDate,GETDATE())  , @EmpRole, @StatusId , 5)
 			
 			IF(@ntype = 1)
 				EXEC DD_SP_GETPENDINGPOR 
