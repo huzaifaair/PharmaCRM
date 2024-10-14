@@ -12,6 +12,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using Serilog;
 
 namespace CRM_V5_API.NotificationService
 {
@@ -91,7 +92,8 @@ namespace CRM_V5_API.NotificationService
             catch (Exception ex)
             {
                 Console.WriteLine($"Error sending push notification: {ex.Message}");
-                throw new Exception($"Unexpected error sending push notification: {ex.Message}");
+                Log.Error($"Error sending push notification: {ex.Message}");
+                return "Error";
             }
         }
 
