@@ -102,47 +102,47 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         }
 
 
-        //[HttpGet("GetDistributorCustomer/{compCode}/{DistributorID}")]
+        [HttpGet("GetDistributorCustomer/{companyId}/{selectedDistributorType}/{selectedDistributor}/{value}")]
 
-        //public IActionResult GetDistributorCustomer(string compCode, string DistributorID)
-        //{
-
-        //    DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(compCode, DistributorID, _configuration.GetConnectionString("ConnectionString").ToString());
-        //    List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
-        //    if (CustomerData.Rows.Count > 0)
-        //    {
-        //        for (int i = 0; i < CustomerData.Rows.Count; i++)
-        //        {
-        //            DistributorCustomerMMModel ObjCustomerData = new DistributorCustomerMMModel();
-        //            ObjCustomerData.id = Convert.ToString(CustomerData.Rows[i]["CustomerId"]);
-        //            ObjCustomerData.itemName = Convert.ToString(CustomerData.Rows[i]["Customer"]);
-        //            CustomerList.Add(ObjCustomerData);
-
-        //        }
-        //        if (CustomerList.Count > 0)
-
-        //            return Ok(CustomerList);
-
-
-        //        else
-        //        {
-        //            return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
-
-
-        //        }
-
-        //    }
-        //    else
-        //        return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
-
-
-        //}
-
-        [HttpGet("GetDistributorBrick/{compCode}/{distributorType}/{distributorId}/{birckId}")]
-        public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId, string birckId)
+        public IActionResult GetDistributorCustomer(string companyId, string selectedDistributorType, string selectedDistributor, string value)
         {
 
-            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, birckId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(companyId, selectedDistributorType, selectedDistributor, value, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
+            if (CustomerData.Rows.Count > 0)
+            {
+                for (int i = 0; i < CustomerData.Rows.Count; i++)
+                {
+                    DistributorCustomerMMModel ObjCustomerData = new DistributorCustomerMMModel();
+                    ObjCustomerData.id = Convert.ToString(CustomerData.Rows[i]["CustomerID"]);
+                    ObjCustomerData.itemName = Convert.ToString(CustomerData.Rows[i]["Customer"]);
+                    CustomerList.Add(ObjCustomerData);
+
+                }
+                if (CustomerList.Count > 0)
+
+                    return Ok(CustomerList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
+
+
+        }
+
+        [HttpGet("GetDistributorBrick/{compCode}/{distributorType}/{distributorId}")]
+        public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId)
+        {
+
+            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBrickMMModel> BrickList = new List<DistributorBrickMMModel>();
             if (BrickData.Rows.Count > 0)
             {
@@ -225,6 +225,58 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         }
 
 
+        [HttpGet("GetProduct/{teamids}")]
+
+        public IActionResult GetProduct(string teamids)
+        {
+
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
+            Utilities Utilities = new Utilities(_configuration);
+            Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            EntUser = Utilities.GetUserid(Prefix);
+            EntUserCode = Utilities.UserIdCode(Prefix);
+            EntTerm = Utilities.GetTerminalId(HttpContext);
+            EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+            UserRole = Utilities.GetUserRole(Prefix);
+            EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+
+            DataTable ProductData = CustomerSalesComponent.GetProductReport(Compcode, teamids, UserRole, EntUserEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<ProductMMModel> ProductList = new List<ProductMMModel>();
+            if (ProductData.Rows.Count > 0)
+            {
+                for (int i = 0; i < ProductData.Rows.Count; i++)
+                {
+                    ProductMMModel ObjCustomerData = new ProductMMModel();
+                    ObjCustomerData.id = Convert.ToString(ProductData.Rows[i]["ProductId"]);
+                    ObjCustomerData.itemName = Convert.ToString(ProductData.Rows[i]["Product"]);
+                    ProductList.Add(ObjCustomerData);
+
+                }
+                if (ProductList.Count > 0)
+
+                    return Ok(ProductList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 102, ErrorMessage = "No data found" });
+
+
+        }
+
+
 
         [HttpPost("GetCustomerSalesYTDReport")]
         public IActionResult GetCustomerSalesYTDReport([FromBody] JsonObject Json)
@@ -273,10 +325,10 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                 content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
                 {
-                    FileName = "CustomerSalesYTD.xlsx"
+                    FileName = "CustomerSales.xlsx"
                 };
 
-                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "CustomerSalesYTD.xlsx");
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "CustomerSales.xlsx");
             }
             catch (Exception ex)
             {

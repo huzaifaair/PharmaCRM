@@ -83,38 +83,7 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        //public static DataTable GetdistributorCustomerReport(string companyid, string DistributorId, string ConnectionString)
-        //{
-        //    using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-        //    {
-        //        if (GeneralStoredProc.Connection == null)
-        //            GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-        //        DataSet GeneralDataSet = new DataSet();
-        //        GeneralStoredProc.ProcedureName = "Sp_GetDistributorCustomer_Rpt";
-        //        GeneralStoredProc.AddParameterRange(
-        //            new SqlParameter[]
-        //            {
-        //                new SqlParameter("@compCode", companyid),
-        //                new SqlParameter("@distributorid",DistributorId)
-        //            }
-        //            );
-
-
-        //        GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-
-        //        if (GeneralDataSet.Tables.Count > 0)
-        //        {
-        //            return GeneralDataSet.Tables[0];
-        //        }
-        //        else
-        //        {
-        //            return null;
-        //        }
-        //    }
-        //}
-
-        public static DataTable GetdistributorBrickReport(string companyid, string distributorType,string distributorId,string brickId, string ConnectionString)
+        public static DataTable GetdistributorCustomerReport(string companyid, string distributorType, string distributorId, string brickId, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -130,6 +99,38 @@ namespace CRM_V5_API.Models.Modules.Master
                         new SqlParameter("@distributortype",distributorType),
                         new SqlParameter("@distributorid", distributorId),
                         new SqlParameter("@brickId",brickId)
+                    }
+                    );
+
+
+                GeneralStoredProc.Execute(GeneralDataSet, "CustomerData");
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetdistributorBrickReport(string companyid, string distributorType,string distributorId,string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetDistributorBricks_Rpt";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@compCode", companyid),
+                        new SqlParameter("@distributortype",distributorType),
+                        new SqlParameter("@distributorid", distributorId),
                     }
                     );
 
@@ -167,6 +168,39 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
                 GeneralStoredProc.Execute(GeneralDataSet, "Teams");
+
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetProductReport(string companyid,string teamid, string UserRole, string EntUserEmpID, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetTeamsProducts_Rpt";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@compCode", companyid),
+                        new SqlParameter("@TeamId", teamid),
+                        new SqlParameter("@LoginRole", UserRole),
+                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
+                    }
+                    );
+
+
+                GeneralStoredProc.Execute(GeneralDataSet, "Products");
 
                 if (GeneralDataSet.Tables.Count > 0)
                 {
@@ -282,46 +316,46 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                DataRow totalRow = resultTable.NewRow();
-                totalRow["Team"] = " Total:";
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow["Team"] = " Total:";
 
 
-                string[] suffixes = {
-                    " Sales Target (Rs.)",
-                    " Sales Achievement (Rs.)",
-                    " Total Earned Incentive (Rs.)",
-                    " Total Deduction (Rs.)",
-                    " Net Incentive (Rs.)"
-                };
+                //string[] suffixes = {
+                //    " Sales Target (Rs.)",
+                //    " Sales Achievement (Rs.)",
+                //    " Total Earned Incentive (Rs.)",
+                //    " Total Deduction (Rs.)",
+                //    " Net Incentive (Rs.)"
+                //};
 
 
-                foreach (DataColumn col in dtReportDataTeam.Columns)
-                {
-                    string colName = col.ColumnName;
+                //foreach (DataColumn col in dtReportDataTeam.Columns)
+                //{
+                //    string colName = col.ColumnName;
 
 
-                    if (suffixes.Any(suffix => colName.EndsWith(suffix)))
-                    {
-                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
-                    }
-                    else if (colName.Contains(" Achievement %"))
-                    {
+                //    if (suffixes.Any(suffix => colName.EndsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
-
-
-                        if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))
-                        {
-                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
-                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
-                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
-                        }
-                    }
-                }
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
 
 
-                resultTable.Rows.Add(totalRow);
+                //        if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
             }
 
             return resultTable;
@@ -650,6 +684,15 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
         public class TeamMMModel
+        {
+
+            public string? id { get; set; }
+            public string? itemName { get; set; }
+
+
+        }
+
+        public class ProductMMModel
         {
 
             public string? id { get; set; }
