@@ -237,6 +237,24 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
 
         }
 
+        [HttpGet("CronJob_GetDASVerificationSummary")]
+        public IActionResult CronJob_GetDASVerificationSummary()
+        {
+            bool IsRun = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationSummaryJob();
+            if (IsRun)
+            {
+                return Ok();
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+            }
+
+            
+               
+           
+        }
+
         [HttpPost("UpdateDASVerification")]
         public IActionResult UpdateDASVerification([FromBody] List<DASVerificationUpdateRequest> request)
         {

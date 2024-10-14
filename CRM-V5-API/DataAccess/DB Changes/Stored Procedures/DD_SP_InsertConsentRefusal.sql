@@ -10,7 +10,8 @@ Create Procedure DD_SP_InsertConsentRefusal
 @DasId INT, 
 @EmpId INT, 
 @EmpRole VARCHAR(50),
-@Refusal NVARCHAR(MAX)
+@Refusal NVARCHAR(MAX),
+@EntryDate DateTime
 AS
 BEGIN
 	BEGIN TRANSACTION
@@ -18,11 +19,11 @@ BEGIN
 			DECLARE @constId INT
 			IF Not Exists (Select * from DAS_DD_InsertConsentPolicy Where Das_Id = @DasId)
 			BEGIN
-				INSERT INTO DAS_DD_InsertConsentPolicy(Refusal, DAS_ID , UploadedOn ,IsRefused) VALUES(@Refusal, @DasId, GETDATE(), 1)
+				INSERT INTO DAS_DD_InsertConsentPolicy(Refusal, DAS_ID , UploadedOn ,IsRefused) VALUES(@Refusal, @DasId, ISNULL(@EntryDate,GETDATE()) , 1)
 
 				 SET @constId = SCOPE_IDENTITY();
 
-				INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
+				INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , ISNULL(@EntryDate,GETDATE()) , @EmpRole, @StatusId , 3)
 				COMMIT TRANSACTION
 
 				Select 0 as ResultValue, 'Save SuccessFully' as Message

@@ -16,7 +16,7 @@ namespace CRM_V5_API.Service
         }
         public async Task Invoke()
         {
-            var apiUrl = _configuration["ApiSettings:BaseUrl"] + "/CronJob_CheckAndSkipRequest";
+            var apiUrl = _configuration["ApiSettings:BaseUrl"] + "api/DASManagement/CronJob_CheckAndSkipRequest";
 
             try
             {

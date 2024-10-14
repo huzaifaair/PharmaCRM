@@ -8,6 +8,7 @@ using CRM_V5_API.Models.Security;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using FirebaseAdmin.Messaging;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
@@ -284,13 +285,18 @@ public class DASController : ControllerBase
     public IActionResult ApproveRejectDAS(int dasId, bool isApproved)
     {
         var role = _tokenService.GetUserData().UserRole;
-        var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved);
+        EmailComponent email = new EmailComponent(_configuration);
+        var userData = _tokenService.GetUserData();
+
+        var das = new DASComponent(_configuration).ApproveRejectDAS(role, dasId, isApproved,userData);
         if (das != null)
+        {
             return Ok(new
             {
                 das = das,
                 successMessage = ConstantMessages.UPDATE_DAS_SUCCESS
             });
+        }
         else
             return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.UPDATE_DAS_FAILED);
     }
@@ -390,10 +396,18 @@ public class DASController : ControllerBase
     public IActionResult DasApprovedOrRejectForWeb([FromBody] List<ApprovedOrRejectForWeb> approvedOrRejectForWeb)
     {
 
+        string prefix = string.Empty;
         DASComponent dasComp = new DASComponent(_configuration);
-        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+        
+        var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+        
+        if (!string.IsNullOrEmpty(clientIP))
         {
-            var FilterDas = new DASComponent(_configuration).DasApprovedOrReject(approvedOrRejectForWeb);
+            Utilities utilities = new Utilities(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+            string userId = utilities.GetUserid(prefix);
+            var FilterDas = new DASComponent(_configuration).DasApprovedOrReject(approvedOrRejectForWeb, userId);
             return Ok(FilterDas);
         }
         else

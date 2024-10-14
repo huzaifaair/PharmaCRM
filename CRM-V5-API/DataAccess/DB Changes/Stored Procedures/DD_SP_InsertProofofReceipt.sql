@@ -12,17 +12,18 @@ CREATE Procedure DD_SP_InsertProofofReceipt
 @EmpId INT, 
 @EmpRole VARCHAR(50),
 @Upload NVARCHAR(MAX),
-@ntype INT
+@ntype INT,
+@EntryDate DateTime
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY
 			DECLARE @constId INT
-			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID, UploadedOn , IsRefused) VALUES(@Upload, @DasId, GETDATE() , 0)
+			INSERT INTO DAS_DD_InsertProofOfReceipt(UploadConsent, DAS_ID, UploadedOn , IsRefused) VALUES(@Upload, @DasId,ISNULL(@EntryDate,GETDATE())  , 0)
 
 			 SET @constId = SCOPE_IDENTITY();
 
-			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , GETDATE() , @EmpRole, @StatusId , 5)
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@constId , @EmpId , ISNULL(@EntryDate,GETDATE()) , @EmpRole, @StatusId , 5)
 			
 			IF(@ntype = 1)
 				EXEC DD_SP_GETPENDINGPOR 

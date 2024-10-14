@@ -99,7 +99,8 @@ Begin
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td> ' + CAST(@DASId AS VARCHAR(50)) + '</td>
+						<td><a href=''pharmaCRM://open/page?formid=DAS_Pending_Approval''> ' + CAST(@DASId AS VARCHAR(50)) + ' </a>
+						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>

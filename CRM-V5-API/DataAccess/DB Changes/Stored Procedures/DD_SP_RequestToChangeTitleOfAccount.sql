@@ -9,11 +9,12 @@ GO
 
 
 CREATE PROCEDURE DD_SP_RequestToChangeTitleOfAccount
-@DasId int = 0
+@DasId int = 0,
+@RequestedAccountTitle nvarchar(max) = null
 AS
 BEGIN
 	Update DAS_DD_DASProject
-	Set IsRequestChangeTitleAcc = 1
+	Set IsRequestChangeTitleAcc = 1, RequestChangeTitleAcc = @RequestedAccountTitle
 	Where DASId = @DasId 
 
 END

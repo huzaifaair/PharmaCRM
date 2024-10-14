@@ -9,7 +9,8 @@ CREATE PROCEDURE ApprovedOrReject_DAS_SP_ForMobile
 @ProjectStatusId int,
 @DasId int, 
 @EmpId int, 
-@EmpRole varchar(50)
+@EmpRole varchar(50),
+@EntryDate DateTime
 AS
 BEGIN
 	BEGIN TRANSACTION
@@ -19,7 +20,7 @@ BEGIN
 			SET ProjectStatusId = @ProjectStatusId 
 			WHERE DASId =@DASId
 
-			Insert DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId , GETDATE() , @EmpRole , @ProjectStatusId , 6)
+			Insert DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId , ISNULL(@EntryDate,GETDATE() ), @EmpRole , @ProjectStatusId , 6)
 			COMMIT TRANSACTION
 		END TRY
 	BEGIN CATCH

@@ -10,13 +10,14 @@ Create Procedure DD_SP_InsertUnderperformingComment
 @Comment VARCHAR(50), 
 @AddedBy VARCHAR(50), 
 @UserRole VARCHAR(50),
-@ProjectId INT
+@ProjectId INT,
+@EntryDate DateTime = NULL
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
 			
-			INSERT INTO DAS_DD_InsertUnderperformingComment(Comment, AddedOn, AddedBy, ProjectId, UserRole) VALUES (@Comment, GETDATE() , @AddedBy,@ProjectId, @UserRole)
+			INSERT INTO DAS_DD_InsertUnderperformingComment(Comment, AddedOn, AddedBy, ProjectId, UserRole) VALUES (@Comment,ISNULL(@EntryDate,GETDATE()) , @AddedBy,@ProjectId, @UserRole)
 			
 			COMMIT TRANSACTION
 		END TRY

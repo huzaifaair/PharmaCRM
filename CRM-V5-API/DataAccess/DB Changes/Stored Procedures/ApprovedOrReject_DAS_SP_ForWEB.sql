@@ -9,7 +9,8 @@ CREATE PROCEDURE ApprovedOrReject_DAS_SP_ForWEB
 @ProjectStatus int,
 @DasId int, 
 @EmpId int, 
-@EmpRole varchar(50)
+@EmpRole varchar(50),
+@EntryDate DATETIME
 AS
 BEGIN
 	BEGIN TRANSACTION
@@ -25,7 +26,7 @@ BEGIN
 			Set ProjectStatusId = @ProjectStatus
 			Where ProjectId = @ProjectId
 
-			Insert DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId , GETDATE() , @EmpRole , @ProjectStatus , 1)
+			Insert DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId ,ISNULL( @EntryDate, GETDATE() ), @EmpRole , @ProjectStatus , 1)
 			COMMIT TRANSACTION
 		END TRY
 	BEGIN CATCH

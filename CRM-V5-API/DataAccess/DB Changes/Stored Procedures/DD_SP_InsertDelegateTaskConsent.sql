@@ -10,7 +10,8 @@ Create Procedure DD_SP_InsertDelegateTaskConsent
 @DasId INT, 
 @EmpId INT, 
 @EmpRole VARCHAR(50),
-@PersonName VARCHAR(50)
+@PersonName VARCHAR(50),
+@EntryDate DateTime
 
 AS
 BEGIN
@@ -21,7 +22,7 @@ BEGIN
 			
 			SET @ConstId = SCOPE_IDENTITY();
 
-			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@ConstId , @EmpId , GETDATE() , @EmpRole, @StatusId , 3)
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@ConstId , @EmpId , ISNULL(@EntryDate,GETDATE()) , @EmpRole, @StatusId , 3)
 			COMMIT TRANSACTION
 		END TRY
 	BEGIN CATCH

@@ -11,13 +11,14 @@ Create Procedure [dbo].[DD_SP_InsertUnderperformingCommentWithAttachment]
 @AddedBy VARCHAR(50), 
 @UserRole VARCHAR(50),
 @ProjectId INT,
-@attachment VARCHAR(MAX)
+@attachment VARCHAR(MAX),
+@EntryDate DateTime = NULL
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
 			
-			INSERT INTO DAS_DD_InsertUnderperformingComment(Comment, AddedOn, AddedBy, ProjectId, UserRole, Attachment) VALUES (@Comment, GETDATE() , @AddedBy,@ProjectId, @UserRole, @attachment)
+			INSERT INTO DAS_DD_InsertUnderperformingComment(Comment, AddedOn, AddedBy, ProjectId, UserRole, Attachment) VALUES (@Comment,ISNULL(@EntryDate,GETDATE()) , @AddedBy,@ProjectId, @UserRole, @attachment)
 			
 			COMMIT TRANSACTION
 		END TRY

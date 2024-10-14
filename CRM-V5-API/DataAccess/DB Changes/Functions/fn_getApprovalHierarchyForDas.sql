@@ -211,6 +211,43 @@ BEGIN
 				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
 				WHERE T.TeamId = @TeamID AND roleMap.Role IN ('SM','DSM', 'PM','BUH', 'Team Head', 'Team Director')
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1012) )
+	BEGIN
+		WITH StatusHistory AS (
+		SELECT Status, DataEntryDateTime, ROW_NUMBER() OVER (ORDER BY DataEntryDateTime DESC) AS RowNum
+		FROM DAS_DD_TransactionLogTAB Where Code = @Param_ParentRecordID and FormId = 2
+				),
+
+				LastRole AS (SELECT top 1  CASE Status
+						WHEN 1 THEN 'DSM'
+						WHEN 3 THEN 'SM'
+						WHEN 4 THEN 'PM'
+						WHEN 5 THEN 'BUH'
+						WHEN 6 THEN 'Team Head'
+						WHEN 7 THEN 'Team Director'
+						ELSE ''  -- Fallback for any unmatched status
+					END AS StatusDescription
+				FROM StatusHistory
+				WHERE Status != 14 AND DataEntryDateTime < (SELECT DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Status = 14 
+										  ORDER BY DataEntryDateTime DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY)
+				ORDER BY DataEntryDateTime DESC
+				)
+			INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+
+			  SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role = (SELECT StatusDescription FROM LastRole);
+	END
 	ELSE IF(@Param_WorkFlowCode IN (1016) )
 	BEGIN
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
@@ -225,6 +262,35 @@ BEGIN
 				'' AS Designation, 
 				 _emp.Active FROM TblEmployee AS _emp
 				WHERE _emp.EmpId = @EmpId
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1027) )
+	BEGIN
+	DECLARE @Honorarium INT = NULL;
+	DECLARE @ResponsiblePersonRole nvarchar(MAX) = NULL;
+	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 5; --POR policy
+	Select @Honorarium = Honorarium from DAS_DD_DASProject Where DASId = @Param_ParentRecordID
+	IF(@Honorarium > (JSON_VALUE(@json, '$.Amount')))
+	BEGIN
+	 select @ResponsiblePersonRole = (JSON_VALUE(@json, '$.ResponsiblePerson1'))
+	END
+	ELSE
+	BEGIN
+	 select @ResponsiblePersonRole = (JSON_VALUE(@json, '$.ResponsiblePerson2'))
+	END
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	  SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE T.TeamId = @TeamID AND roleMap.Role = (@ResponsiblePersonRole);
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1018,1023) )
 	BEGIN
@@ -248,7 +314,20 @@ BEGIN
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1019) )
 	BEGIN
-	
+	DECLARE @ConsentFormAndPORRole nvarchar(MAX) = NULL;
+	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
+	 select @ConsentFormAndPORRole = (JSON_VALUE(@json, '$.ConsentFormAndPOR.ConsentPORUploadIntimation'))
+	 IF CHARINDEX('Product Manager', @ConsentFormAndPORRole) > 0
+		BEGIN
+			SET @ConsentFormAndPORRole = REPLACE(@ConsentFormAndPORRole, 'Product Manager', 'PM');
+		END
+		-- Create a temporary table to hold the split roles
+		DECLARE @RoleTable TABLE (Role NVARCHAR(MAX));
+
+		-- Split the roles and insert them into the temporary table
+		INSERT INTO @RoleTable (Role)
+		SELECT TRIM(tuple) FROM DD_Fn_split_string(@ConsentFormAndPORRole, ',');
+
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
 		SELECT _emp.EmpId, 
 				_emp.ReportTo, 
@@ -262,7 +341,7 @@ BEGIN
 				 _emp.Active FROM TblEmployee AS _emp
 				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
 				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
-				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.Role'))
+				WHERE T.TeamId = @TeamID AND roleMap.Role IN (SELECT Role FROM @RoleTable); 
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1020) )
 	BEGIN
@@ -298,6 +377,25 @@ BEGIN
 				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
 				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
 				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.ConsentFormAndPOR.DoctorRefused'))
+
+	END
+	ELSE IF(@Param_WorkFlowCode IN (1022) )
+	BEGIN
+
+	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 3; --Consent form policy
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				WHERE _emp.Email = JSON_VALUE(@json, '$.ChangeTitleOfAccountEmail')
 
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1024) )
@@ -352,6 +450,41 @@ BEGIN
 				 _emp.Active FROM TblEmployee AS _emp
 				WHERE _emp.EmpId = @EmpId
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1017) )
+	BEGIN
+		WITH TopRecord AS (
+			SELECT TOP 1 Status FROM DAS_DD_TransactionLogTAB WHERE Code = @Param_ParentRecordID AND FormId = 2
+			ORDER BY DataEntryDateTime DESC
+		),
+		RoleMapping AS (
+		SELECT top 1
+			CASE 
+				WHEN (SELECT Status FROM TopRecord) = 1 THEN 'DSM'
+				WHEN (SELECT Status FROM TopRecord) = 2 THEN 'SM'
+				WHEN (SELECT Status FROM TopRecord) = 4 THEN 'PM'
+				WHEN (SELECT Status FROM TopRecord) = 5 THEN 'BUH'
+				WHEN (SELECT Status FROM TopRecord) = 6 THEN 'Team Head'
+				WHEN (SELECT Status FROM TopRecord) = 7 THEN 'Team Director'
+				ELSE NULL
+			END AS Role
+		FROM DAS_DD_TransactionLogTAB
+		WHERE Code = @Param_ParentRecordID AND FormId = 2 AND (SELECT Status FROM TopRecord) != 3 ORDER BY DataEntryDateTime DESC )
+		 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+		SELECT _emp.EmpId, 
+						_emp.ReportTo, 
+						_emp.dsgId, 
+						_emp.FirstName, 
+						_emp.EmpId, 
+						'' AS MainDepartment, 
+						'' AS Department, 
+						_emp.EmpCode, 
+						'' AS Designation, 
+						 _emp.Active FROM TblEmployee AS _emp
+						INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+						INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+						WHERE T.TeamId = @TeamID AND  roleMap.Role = (SELECT Role FROM RoleMapping)
+	 
+	END
 	ELSE IF(@Param_WorkFlowCode IN (1028) )
 	BEGIN
 	 SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 7; --EmailIntemation policy
@@ -390,6 +523,29 @@ BEGIN
 				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
 				WHERE T.TeamId = @TeamID AND roleMap.Role IN (JSON_VALUE(@json, '$.UnderperformingReviews'))
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1030) )
+	BEGIN
+	DECLARE @role NVARCHAR(50);
+	DECLARE @recipientEmail NVARCHAR(100);
+	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
 
+	SET @role = JSON_VALUE(@json, '$.DASVerificationSummary.Role');
+	SET @recipientEmail = JSON_VALUE(@json, '$.DASVerificationSummary.Email');
+
+	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
+	 SELECT _emp.EmpId, 
+				_emp.ReportTo, 
+				_emp.dsgId, 
+				_emp.FirstName, 
+				_emp.EmpId, 
+				'' AS MainDepartment, 
+				'' AS Department, 
+				_emp.EmpCode, 
+				'' AS Designation, 
+				 _emp.Active FROM TblEmployee AS _emp
+				INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
+				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+				WHERE  _emp.Email IN (@recipientEmail) OR roleMap.Role IN (@role)
+	END
     RETURN;
 END

@@ -27,6 +27,9 @@ CREATE PROCEDURE [dbo].[DD_SP_InsertDASProjectForWeb]
     @ProjectStatusId INT,
     @DsDuration NVARCHAR(7),
 	@DasCode VARCHAR(50),
+	@TeamId INT, 
+	@CreatedBy VARCHAR(50),
+	@CreatedOn DATETIME = NULL,
     @DASId INT OUTPUT
 AS
 BEGIN
@@ -35,12 +38,12 @@ BEGIN
     INSERT INTO [PharmaCRM].[dbo].[DAS_DD_DASProject] (
         TerritoryId,SPO_Name, CustomerCode,CustomerName,CustomerSpeciality,CustomerCity, AcademicSpeciality, PlannedExecutionDate , Honorarium, NoofMonths, MonthlyInstallments,
         PaymentMode, Beneficiary, Bankname, IBAN, TitleofAccount, ProjectId,
-        ProjectStatusId, DsDuration, DASCode 
+        ProjectStatusId,TeamId,CreatedBy,CreatedOn, DsDuration, DASCode 
     )
     VALUES (
         @TerritoryId,@SPO_Name, @DoctorCode,@Name,@Speciality,@City, @AcademicSpeciality, @PlannedExecutionDate, @Honorarium, @NoofMonths, @MonthlyInstallments,
         @PaymentMode, @Beneficiary, @Bankname, @IBAN, @TitleofAccount, @ProjectId,
-        @ProjectStatusId, @DsDuration, @DasCode
+        @ProjectStatusId,@TeamId,@CreatedBy, @CreatedOn, @DsDuration, @DasCode
     );
     SET @DASId = SCOPE_IDENTITY();
 END
