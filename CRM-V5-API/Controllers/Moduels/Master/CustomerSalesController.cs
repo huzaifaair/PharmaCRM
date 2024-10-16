@@ -290,12 +290,16 @@ namespace CRM_V5_API.Controllers.Moduels.Master
 
                 // Extract data from the deserialized object
                 string companyId = incentiveData.companyId;
-                string teamId = incentiveData.teamId;
-                string LoginEmpid = incentiveData.LoginEmpid;
-                int Approvallevel = Convert.ToInt32(incentiveData.Approvallevel);
-                string UserID = incentiveData.UserID;
-                string LoginUserRole = incentiveData.LoginUserRole;
                 string SelectedFY = incentiveData.SelectedFY;
+                string SelectedFM = incentiveData.SelectedFM;
+                string SelectedTY = incentiveData.SelectedTY;
+                string SelectedTM = incentiveData.SelectedTM;
+                string SelectedDType = incentiveData.SelectedDType;
+                string SelectedDId = incentiveData.SelectedDId;
+                string SelectedCustId = incentiveData.SelectedCustId;
+                string SelectedBrickId = incentiveData.SelectedBrickId;
+                string SelectedTeamId = incentiveData.SelectedTeamId;
+                string SelectedProductId = incentiveData.SelectedProductId;
 
 
                 string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
@@ -307,7 +311,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 EntTerm = Utilities.GetTerminalId(HttpContext);
                 EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
-                DataTable incentiveProcessDataTable = CustomerSalesComponent.GetCustomerSalesYtd(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+                DataTable incentiveProcessDataTable = CustomerSalesComponent.GetCustomerSalesYtd(companyId,  SelectedFY, SelectedFM,SelectedTY,SelectedTM,SelectedDType,SelectedDId, SelectedCustId,SelectedBrickId,SelectedTeamId,SelectedProductId , _configuration.GetConnectionString("ConnectionString").ToString());
 
 
                 byte[] fileBytes = null;

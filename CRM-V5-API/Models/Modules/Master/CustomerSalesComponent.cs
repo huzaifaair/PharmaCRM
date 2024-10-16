@@ -73,7 +73,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 if (GeneralDataSet.Tables.Count > 0)
                 {
-                    return GeneralDataSet.Tables[1];
+                    return GeneralDataSet.Tables[0];
                 }
                 else
                 {
@@ -215,7 +215,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        public static DataTable GetCustomerSalesYtd(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string @FiscalYearFromDate, string @FiscalYearToDate, string ConnectionString)
+        public static DataTable GetCustomerSalesYtd(string companyid, string FY, string FM, string TY, string TM, string DType,string DId, string CustId,string BrickId,   string teamId, string ProductId, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -229,16 +229,16 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@CompCode", companyid),
-                    new SqlParameter("@FromYear", 2023),
-                    new SqlParameter("@FromMonth", 7),
-                    new SqlParameter("@ToYear", 2025),
-                    new SqlParameter("@ToMonth", 6),
-                    new SqlParameter("@DistributorType", "-1"),
-                    new SqlParameter("@DistributorId", "-1"),
-                    new SqlParameter("@CustomerId", "-1"),
-                    new SqlParameter("@BrickId", "-1"),
-                    new SqlParameter("@TeamId", 2),
-                    new SqlParameter("@ProductId", "-1")
+                    new SqlParameter("@FromYear", FY),
+                    new SqlParameter("@FromMonth", FM),
+                    new SqlParameter("@ToYear", TY),
+                    new SqlParameter("@ToMonth", TM),
+                    new SqlParameter("@DistributorType", DType),
+                    new SqlParameter("@DistributorId", DId),
+                    new SqlParameter("@CustomerId", CustId),
+                    new SqlParameter("@BrickId", BrickId),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@ProductId", ProductId)
                     });
                 GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
                 if (GeneralDS.Tables.Count > 0)
@@ -788,12 +788,16 @@ namespace CRM_V5_API.Models.Modules.Master
         public class CustomerSalesYTDReportDataModel
         {
             public string? companyId { get; set; }
-            public string? teamId { get; set; }
-            public string? LoginEmpid { get; set; }
-            public int? Approvallevel { get; set; }
-            public string? UserID { get; set; }
-            public string? LoginUserRole { get; set; }
             public string? SelectedFY { get; set; }
+            public string? SelectedFM { get; set; }
+            public string? SelectedTY { get; set; }
+            public string? SelectedTM { get; set; }
+            public string? SelectedDType { get; set; }
+            public string? SelectedDId { get; set; }
+            public string? SelectedCustId { get; set; }
+            public string? SelectedBrickId { get; set; }
+            public string? SelectedTeamId { get; set; }
+            public string? SelectedProductId { get; set; }
         }
 
     }
