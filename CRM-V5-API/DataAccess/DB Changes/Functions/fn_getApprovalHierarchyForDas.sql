@@ -1,5 +1,12 @@
+IF OBJECT_ID('dbo.fn_getApprovalHierarchyForDas', 'A') IS NOT NULL
+BEGIN
+    -- If it exists, drop it
+    DROP FUNCTION dbo.fn_getApprovalHierarchyForDas
+END
+GO
 
-Create FUNCTION [dbo].[fn_getApprovalHierarchyForDas]
+
+CREATE FUNCTION [dbo].[fn_getApprovalHierarchyForDas]
 (
     @EmpId int, 
 	@GetActiveEmployeesOnly bit, 
@@ -385,7 +392,7 @@ BEGIN
 	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 3; --Consent form policy
 
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
-	 SELECT _emp.EmpId, 
+	 SELECT TOP 1 _emp.EmpId, 
 				_emp.ReportTo, 
 				_emp.dsgId, 
 				_emp.FirstName, 
