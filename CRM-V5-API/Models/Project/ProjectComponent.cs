@@ -1742,7 +1742,7 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@MonthlyInstallments", academicServices.MonthlyInstallments);
 
                     cmd.Parameters.AddWithValue("@DsDuration", academicServices.DasDuration);
-                    cmd.Parameters.AddWithValue("@Beneficiary", beneficiaries.BeneficiaryName);
+                    cmd.Parameters.AddWithValue("@Beneficiary", beneficiaries.BeneficiaryName.ToString());
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
 
                     cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
@@ -2206,7 +2206,7 @@ namespace CRM_V5_API.Models.Project
     }
     public class Benificiary
     {
-        public int BeneficiaryName { get; set; }
+        public int? BeneficiaryName { get; set; } = null;
         public int? PaymentMode { get; set; }
         public string BankName { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
