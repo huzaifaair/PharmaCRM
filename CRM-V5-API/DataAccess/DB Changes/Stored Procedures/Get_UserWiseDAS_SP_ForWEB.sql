@@ -21,6 +21,7 @@ BEGIN
 	tmn.TerritoryName AS Territory,
 	prj.TeamName AS Team,
 	vEmployeeAll.Active as CreaterEmployeeStatus,
+	prj.CustomerCode AS DoctorId,
 	prj.CustomerName AS Doctor,
 	prj.CustomerCity AS City,
 	ddp.AcademicSpeciality AS AcademicService,

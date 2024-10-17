@@ -45,7 +45,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                 var underPerformingSingleTeam = under.GetSingleUnderperformingDAS();
                 foreach (var item in underPerformingSingleTeam)
                 {
-                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, item.ProjectID, "Dascreationandapproval", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
 
                 }
                 return Ok(underPerformingSingleTeam);
@@ -70,7 +70,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                 var underPerformingSingleTeam = under.GetMultipleUnderperformingDAS();
                 foreach (var item in underPerformingSingleTeam)
                 {
-                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, item.ProjectID, "Dascreationandapproval", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
                 }
                 return Ok(underPerformingSingleTeam);
             }
@@ -132,7 +132,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                         notificationStatus = $"Error sending notification: {ex.Message}";
                         Console.WriteLine(notificationStatus);
                     }
-                    bool emailCommentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, request.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.UnderperformingComment, user.EmployeeId);
+                    bool emailCommentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, request.ProjectId, "underperformingdasresponsibility", (int)enEmail_Notifications.UnderperformingComment, user.EmployeeId);
 
                     return Ok(new
                     {
@@ -172,7 +172,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                         notificationStatus = $"Error sending notification: {ex.Message}";
                         Console.WriteLine(notificationStatus);
                     }
-                    bool emailCommentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, "pharmacrm.user", 1, request.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.UnderperformingComment, user.EmployeeId);
+                    bool emailCommentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, request.ProjectId, "underperformingdasresponsibility", (int)enEmail_Notifications.UnderperformingComment, user.EmployeeId);
 
                     return Ok(new
                     {

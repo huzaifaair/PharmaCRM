@@ -137,7 +137,8 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> Project ID: </th>
-						<td> ' + CAST(@DASProjectId AS VARCHAR(50)) + '</td>
+						<td><a href=''https://testdev.atcolab.com/PharmaCRMv3/crm/dascreationandapproval''> ' + CAST(@DASProjectId AS VARCHAR(50)) + ' </a>
+						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Reaon For Rejection: </th>

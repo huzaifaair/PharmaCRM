@@ -136,6 +136,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
                     var reader = cmd.ExecuteReader();
 
                     if (reader.Read())
@@ -156,6 +157,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.Parameters.AddWithValue("@StatusId", status);
                     cmd.Parameters.AddWithValue("@EmpId", empId);
                     cmd.Parameters.AddWithValue("@EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
                     var reader = cmd.ExecuteReader();
 
                     if (reader.Read())
@@ -193,7 +195,7 @@ namespace CRM_V5_API.Models.ConsentForm
                         cmd.Parameters.AddWithValue("@EmpRole", task.Designation);
                         cmd.Parameters.AddWithValue("@PersonName", task.Name);
                         cmd.Parameters.AddWithValue("@DasId", dasId);
-
+                        cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
                         cmd.ExecuteNonQuery();
                     }
 
@@ -575,7 +577,7 @@ namespace CRM_V5_API.Models.ConsentForm
             }
         }
 
-        public string ChangeReqTitleOfAccount(int dasId)
+        public string ChangeReqTitleOfAccount(int dasId, string RequestedAccountTitle)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string ReturnStr = string.Empty;
@@ -588,6 +590,7 @@ namespace CRM_V5_API.Models.ConsentForm
             con.Open();
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@DasId", dasId);
+            cmd.Parameters.AddWithValue("@RequestedAccountTitle", RequestedAccountTitle);
 
             int rowAffected = cmd.ExecuteNonQuery();
             if (rowAffected > 0)

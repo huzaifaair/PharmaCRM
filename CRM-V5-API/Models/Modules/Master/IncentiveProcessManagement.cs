@@ -2527,6 +2527,24 @@ namespace CRM_V5_API.Models.Modules.Master
         public decimal SalesRs { get; set; }
         public decimal AchievementPer { get; set; }
 
+        public decimal SalesQty { get; set; }
+        public decimal TargetMonthQty { get; set; }
+        public string? RegionID { get; set; }
+        public string? RegionName { get; set; }
+
+        public string? DistrictID { get; set; }
+        public string? DistrictName { get; set; }
+
+        public string? TerritoryID { get; set; }
+        public string? TerritoryName { get; set; }
+
+        public string? DistributorID { get; set; }
+        public string? DistributorName { get; set; }
+
+        public string? BrickID { get; set; }
+        public string? BrickName { get; set; }
+
+
     }
 
 

@@ -1001,6 +1001,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Active { get; set; }
             public string? Status { get; set; }
             public int Empid { get; set; }
+            public int Pending { get; set; }
 
         }
 
@@ -1042,6 +1043,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public string? Active { get; set; }
             public string? Status { get; set; }
+            public int Pending { get; set; }
 
             public int Empid { get; set; }
 

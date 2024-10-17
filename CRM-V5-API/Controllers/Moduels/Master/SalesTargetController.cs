@@ -270,7 +270,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 EntTerm = Utilities.GetTerminalId(HttpContext);
                 EntTermIP = Utilities.GetTerminalIP(HttpContext);
 
-                DataTable incentiveProcessDataTable = SalesTargetComponent.GetSalesTargetSample(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+                DataTable incentiveProcessDataTable = SalesTargetComponent.GetCustomerSalesYtd(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
+               // DataTable incentiveProcessDataTable = SalesTargetComponent.GetSalesTargetSample(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, "0", SelectedFY, SelectedFY, _configuration.GetConnectionString("ConnectionString").ToString());
 
                 // DataSet incentiveProcessDataSet = IncentiveProcessManagement.GetIncentiveProcessReport(compCode, FiscalYearCode, MonthYear, TeamIDs, RoleIDs, AreaIDs, GroupByIDs, connectionString);
 

@@ -535,6 +535,7 @@ namespace CRM_V5_API.Models.Policies
     {
         public string Role { get; set; }
         public EmployeType Acknowledgment { get; set; }
+        public string ChangeTitleOfAccountEmail { get; set; }
     }
 
     public class UnderperformingDAS

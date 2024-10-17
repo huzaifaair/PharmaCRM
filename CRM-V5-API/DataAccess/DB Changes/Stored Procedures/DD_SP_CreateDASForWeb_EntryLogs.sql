@@ -11,13 +11,13 @@ CREATE Procedure DD_SP_CreateDASForWeb_EntryLogs
 @DasId INT,
 @EmpId INT, 
 @StatusId INT,
-@EmpRole VARCHAR(50)
-
+@EmpRole VARCHAR(50),
+@EntryDate DateTime
 AS
 BEGIN
 	BEGIN TRANSACTION
 		BEGIN TRY			
-			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId , GETDATE() , @EmpRole, @StatusId , 2)
+			INSERT DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId ,ISNULL(@EntryDate,GETDATE()) , @EmpRole, @StatusId , 2)
 			
 			COMMIT TRANSACTION
 		END TRY

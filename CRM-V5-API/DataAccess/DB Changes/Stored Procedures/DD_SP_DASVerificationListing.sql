@@ -60,16 +60,16 @@ SELECT
     DV.NotToBeVerified,
     (SELECT TOP 1 DataEntryDateTime FROM DAS_DD_TransactionLogTAB WHERE Code = P.DASId AND EmpRole = @LastRole AND Status = 3 AND FormId = 2) AS DasApprovedDate,
     (SELECT COUNT(UploadConsent) FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = P.DASId AND Refusal IS NULL) AS UploadConsentCount
-FROM DAS_DD_DASProject AS P 
-LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
-LEFT JOIN LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
-LEFT JOIN DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
-LEFT JOIN DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
-LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
-LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
-LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
-WHERE P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2)
-GROUP BY P.DASId,P.DASCode,DP.ProjectId, P.IsDASClosed,DP.CreatedBy,LatestPOR.EmpId , DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, P.AcademicSpeciality,P.Honorarium, DP.TeamId,
+    FROM DAS_DD_DASProject AS P 
+    LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
+    LEFT JOIN LatestPOR ON LatestPOR.DAS_ID = P.DASId AND LatestPOR.RowNum = 1
+    LEFT JOIN DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
+    LEFT JOIN DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
+    LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
+    LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
+    LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+    WHERE P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2)
+    GROUP BY P.DASId,P.DASCode,DP.ProjectId, P.IsDASClosed,DP.CreatedBy,LatestPOR.EmpId , DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, P.AcademicSpeciality,P.Honorarium, DP.TeamId,
     LatestPOR.UploadedOn,DV.VerificationDoneby,DV.VerificationDoneon, DV.VerficationOutcome, DV.VerfierRemark,DV.NotToBeVerified,P.NoofMonths;
 END
 GO

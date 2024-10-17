@@ -8,7 +8,7 @@ BEGIN
 END
 GO
 
-CREATE PROCEDURE Sp_Workflow_GenerateEmailBody_1030
+CREATE  PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1030]
 	@Param_LoginCulture nvarchar(max) ,@Param_LoginApplication nvarchar(max), @Param_Module nvarchar(max),
 	@Param_LoginCompanyId int, @Param_LoginEmpId int, @Param_LoginUserId nvarchar(max), @Param_EntTerminal nvarchar(max), @Param_EntTerminalIP nvarchar(max),
 	@Param_WorkflowCode int, @Param_ParentRecordId int, 
@@ -65,7 +65,7 @@ Begin
 
 
 		INSERT INTO #ProjectDetails
-		EXEC DD_SP_GetProjectDetailsWithRoles @Param_ParentRecordId
+		EXEC DD_SP_GetProjectDetailsWithRoles
 
 
 		
@@ -82,10 +82,9 @@ Begin
 		select @VerificationOutcome = VerficationOutcome from DAS_DD_DASVerificationTable Where DAS_ID = @Param_ParentRecordId
 		PRINT '@VerificationOutcome: '+cast(@VerificationOutcome as varchar)
 
-		IF(@VerificationOutcome = 'Negative')
+		IF(@VerificationOutcome = 'Positive')
 		BEGIN
 			Set @EmailFormat= @EmailFormat +'<p><span style=''color: green;''> Verification Outcome :</span><span style=''color: green;''> '+ @VerificationOutcome + '</span></p>'
-		
 		END
 		ELSE
 		BEGIN
@@ -106,10 +105,6 @@ Begin
 					DEALLOCATE Email;  
 				END  
 
-
-				Declare @AllDIDs nvarchar(max)
-				Select @AllDIDs=a.AllDID From tblDistrictTerritoriesDetailNew a inner join tblDistrictTerritoriesDetailNewHistory b on  a.DID = b.AllDID  
-				Where a.DID=@Param_ParentRecordId
 				DECLARE Email CURSOR FOR 
 				SELECT * FROM #ProjectDetails
 

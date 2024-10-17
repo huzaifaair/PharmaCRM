@@ -161,6 +161,42 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
+        public static DataTable GetCustomerSalesYtd(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string @FiscalYearFromDate, string @FiscalYearToDate, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "SS_sp_CustomerSales_YTD_Excel";
+
+                GeneralStoredProc.CommandTimeout = 0;
+
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@CompCode", companyid),
+                    new SqlParameter("@FromYear", 2023),
+                    new SqlParameter("@FromMonth", 7),
+                    new SqlParameter("@ToYear", 2024),
+                    new SqlParameter("@ToMonth", 7),
+                    new SqlParameter("@DistributorType", "-1"),
+                    new SqlParameter("@DistributorId", "-1"),
+                    new SqlParameter("@CustomerId", "-1"),
+                    new SqlParameter("@BrickId", "-1"),
+                    new SqlParameter("@TeamId", teamId),
+                    new SqlParameter("@ProductId", "-1")
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
 
         public class ExcelReportServicesForST
         {
@@ -293,12 +329,12 @@ namespace CRM_V5_API.Models.Modules.Master
 
             worksheet2.Cells["A1"].Value = "Company Name";
             worksheet2.Cells["B1"].Value = companyName;
-            worksheet2.Cells["A2"].Value = "Incentive Month";
+            worksheet2.Cells["A2"].Value = "From Date";
             worksheet2.Cells["B2"].Value = SelectedMonth;
-            worksheet2.Cells["A3"].Value = "Incentive Year";
+            worksheet2.Cells["A3"].Value = "To Date";
             worksheet2.Cells["B3"].Value = SelectedFiscalYear;
-            worksheet2.Cells["A4"].Value = "Role";
-            worksheet2.Cells["B4"].Value = SelectedRoleName;
+            //worksheet2.Cells["A4"].Value = "Role";
+            //worksheet2.Cells["B4"].Value = SelectedRoleName;
             worksheet2.Cells["F1"].Value = "UserID";
             worksheet2.Cells["G1"].Value = EntUser;
             worksheet2.Cells["F2"].Value = "Terminal";
@@ -375,7 +411,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             // Render header
             int colPos = 1;
-            worksheet2.Cells[dtheaderRowCount + 2, 3, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count].AutoFilter = true;
+            worksheet2.Cells[dtheaderRowCount + 2, 2, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count].AutoFilter = true;
             for (int i = 0; i < dtReportDataTeam.Columns.Count; i++)
             {
                 string columnName = dtReportDataTeam.Columns[i].ColumnName;
