@@ -91,7 +91,6 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 {
                     return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
 
-
                 }
 
             }
