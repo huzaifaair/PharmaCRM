@@ -32,6 +32,9 @@ using CRM_V5_API.Service;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using Microsoft.AspNetCore.JsonPatch.Internal;
 using CRM_V5_API.Models.Dashboard.SalesVsTarget;
+using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
+using CRM_V5_API.Controllers.Project;
+using System.Diagnostics;
 
 
 
@@ -44,6 +47,8 @@ namespace CRM_V5_API.Models.Project
         static DataServices dataService = new DataServices(_configuration);
         //static readonly DataServices dataService = new DataServices(_configuration);
 
+        private readonly ILogger<ProjectController> _logger;
+
         public ProjectComponent(IConfiguration configuration)
         {
             //_configuration = configuration;
@@ -51,8 +56,19 @@ namespace CRM_V5_API.Models.Project
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
+
+        public ProjectComponent(IConfiguration configuration, ILogger<ProjectController> logger)
+        {
+            //_configuration = configuration;
+            string connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+            _logger = logger;
+        }
         public DAS_DD_Project CreateProject(DAS_DD_Project project, string userRole, int CreatedBy, int TeamId)
         {
+            _logger.LogInformation("CreateProject for APP started");
+            Stopwatch stopwatch = new Stopwatch();
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -60,8 +76,13 @@ namespace CRM_V5_API.Models.Project
                 SqlCommand cmd = new SqlCommand(insertProcedure, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
+                _logger.LogInformation("CreateProject: GetPoliciesbyId started");
+                stopwatch.Start();
                 var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
                 var IsMatch = IsRoleMatch(policies.Settings);
+                stopwatch.Stop();
+                _logger.LogInformation("CreateProject: GetPoliciesbyId ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
+
 
                 if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
                 {
@@ -72,6 +93,7 @@ namespace CRM_V5_API.Models.Project
                 {
                     project.ProjectStatus = GetProjectStatusIdByRole(userRole);
                 }
+                stopwatch.Start();
 
                 project.CreatedBy = CreatedBy;
                 project.UserRole = userRole;
@@ -104,37 +126,59 @@ namespace CRM_V5_API.Models.Project
 
                 cmd.ExecuteNonQuery();
                 con.Close();
-
+                stopwatch.Stop();
+                _logger.LogInformation("Stored procedure {SPName} executed in {ExecutionTime} minutes.", insertProcedure, stopwatch.ElapsedMilliseconds / 60000.0);
                 int projectId = Convert.ToInt32(projectIdParam.Value);
 
                 project.ProjectId = projectId;
 
                 if (project.MedicalStores.Count() > 0)
                 {
+                    _logger.LogInformation("CreateProject: SaveMedicalStores started");
+                    stopwatch.Start();
                     SaveMedicalStores(con, project.ProjectId, project.MedicalStores);
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateProject: SaveMedicalStores ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
+
                 }
 
                 if (project.Products.Count() > 0)
                 {
+                    _logger.LogInformation("CreateProject: SaveProjectProducts started");
+                    stopwatch.Start();
                     SaveProjectProducts(con, project.ProjectId, project.Products);
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateProject: SaveProjectProducts ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
                 }
 
                 if (project.Teams.Count() > 0)
                 {
+                    _logger.LogInformation("CreateProject: SaveTeams started");
+                    stopwatch.Start();
                     string connectionString1 = _configuration.GetConnectionString("connectionString").ToString();
                     using (SqlConnection con1 = new SqlConnection(connectionString1))
                     {
                         SaveTeams(projectId, project.Teams);
                     }
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateProject: SaveTeams ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
                 }
                 var territoryName = getTerritoryName(project.TerritoryId);
                 project.TerritoryName = territoryName;
                 var teamName = getTeamName(project.TeamId);
                 project.TeamName = teamName;
 
+
+                _logger.LogInformation("CreateProject: EntryLogs started");
+                stopwatch.Start();
                 EntryLogs(projectId, CreatedBy, project.ProjectStatus, userRole);
+                stopwatch.Stop();
+                _logger.LogInformation("CreateProject: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
+
+
             }
 
+            _logger.LogInformation("CreateProject for APP ended");
             return project;
         }
         public static string GetEmployeeName(int empId)
@@ -1698,7 +1742,7 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@MonthlyInstallments", academicServices.MonthlyInstallments);
 
                     cmd.Parameters.AddWithValue("@DsDuration", academicServices.DasDuration);
-                    cmd.Parameters.AddWithValue("@Beneficiary", beneficiaries.BeneficiaryName);
+                    cmd.Parameters.AddWithValue("@Beneficiary", beneficiaries.BeneficiaryName.ToString());
                     cmd.Parameters.AddWithValue("@ProjectId", projectId);
 
                     cmd.Parameters.AddWithValue("@ProjectStatusId", statusId);
@@ -2162,7 +2206,7 @@ namespace CRM_V5_API.Models.Project
     }
     public class Benificiary
     {
-        public int BeneficiaryName { get; set; }
+        public int? BeneficiaryName { get; set; } = null;
         public int? PaymentMode { get; set; }
         public string BankName { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;

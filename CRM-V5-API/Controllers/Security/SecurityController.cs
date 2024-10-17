@@ -1196,6 +1196,62 @@ namespace CRM_V5_API.Controllers.Security
             return Ok(new { message = "Logout Successfully" });
         }
 
+        [HttpGet("TrackUserPageAccessWEB")]
+        public IActionResult TrackUserPageAccessWEB([FromQuery] string URL)
+        {
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+            if (!string.IsNullOrEmpty(clientIP))
+            {
+                Utilities Utilities = new Utilities(_configuration);
+                UserInfo objuser = Utilities.GetCurrentUserMap(clientIP);
+                string CompanyId = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string UserId = Utilities.GetUserid(Prefix);
+                string EmpId = Utilities.GetEmployeeId(HttpContext, UserId);
+                string EntTerminal = Utilities.GetTerminalId(HttpContext);
+                string EntTerminalIP = Utilities.GetTerminalIP(HttpContext);
+                int UserEmpId = objuser.UserEmpId;
+
+                var user = new LogUserActivityRequest { 
+                    UserId = UserId,
+                    UserEmpId = UserEmpId,
+                    AppRelativeVirtualPath = URL,
+                    LoginCompanyId = Convert.ToInt16(CompanyId),
+                    AppCode = Constants.Param_LoginApplication,
+                    EntTerminal = EntTerminal,
+                    EntTerminalIP = EntTerminalIP,
+                    DevicePlatform = "WEB"
+                };
+                logactivity.LogPageAccessActivity(user);
+            }
+            else { 
+                return BadRequest(new { message = "Invalid request" });
+            }
+
+            return Ok(new { message = "Activity Logged Successfully" });
+        }
+
+        [HttpPost("TrackUserPageAccess")]
+        [Service.Authorize]
+        public IActionResult TrackUserPageAccess([FromBody] LogUserActivityRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new { message = "Invalid request" });
+            }
+            if (string.IsNullOrEmpty(request.UserId) || request.UserEmpId == 0 || string.IsNullOrEmpty(request.AppRelativeVirtualPath) ||
+                request.LoginCompanyId == 0 || string.IsNullOrEmpty(request.AppCode))
+            {
+                return BadRequest(new { message = "One or more required fields are missing or null" });
+            }
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            logactivity.LogPageAccessActivity(request);
+
+            return Ok(new { message = "Activity Logged Successfully" });
+        }
+
 
         public class RefreshTokenRequest
         {
@@ -1228,6 +1284,7 @@ namespace CRM_V5_API.Controllers.Security
             public string? CCode { get; set; }
             public string? CName { get; set; }
         }
+
 
 
     }
