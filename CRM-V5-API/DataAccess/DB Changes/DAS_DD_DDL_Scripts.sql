@@ -103,7 +103,7 @@ CREATE TABLE DAS_DD_DASProject (
     CustomerCode VARCHAR(50),
     CustomerSpeciality VARCHAR(50),
     CustomerCity VARCHAR(50),
-    AcademicSpeciality VARCHAR(50),
+    AcademicSpeciality VARCHAR(MAX),
     PlannedExecutionDate DATETIME,
     CreatedOn DATETIME,
     Honorarium DECIMAL(18, 2),

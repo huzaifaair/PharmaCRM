@@ -15,6 +15,8 @@ using Org.BouncyCastle.Crypto;
 using CRM_V5_API.Models.Email;
 using System.Reflection.Emit;
 using System.Net.Http;
+using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
+using System.Diagnostics;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -26,19 +28,25 @@ namespace CRM_V5_API.Controllers.Project
         public readonly IConfiguration _configuration;
         private readonly ITokenService _tokenService;
         private readonly PrefixHelper _prefixHelper;
+        private readonly ILogger<ProjectController> _logger;
 
-        public ProjectController(IConfiguration configuration, ITokenService tokenService)
+        public ProjectController(IConfiguration configuration, ITokenService tokenService, ILogger<ProjectController> logger)
         {
             _configuration = configuration;
             _tokenService = tokenService;
             _prefixHelper = new PrefixHelper(configuration);
+            _logger = logger;
         }
 
         [HttpPost("CreateProject")]
         [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
-            ProjectComponent PC = new ProjectComponent(_configuration);
+            _logger.LogInformation("CreateProject For App API called");
+            Stopwatch stopwatch = new Stopwatch();
+            Stopwatch stopwatch2 = new Stopwatch();
+            stopwatch.Start();
+            ProjectComponent PC = new ProjectComponent(_configuration,_logger);
             NotificationsServices notification = new NotificationsServices(_configuration);
             EmailComponent email = new EmailComponent(_configuration);
 
@@ -61,7 +69,7 @@ namespace CRM_V5_API.Controllers.Project
                     if (data != null && UserRole != null)
                     {
                         var createProject = PC.CreateProject(projectList, UserRole, createdBy, TeamId);
-
+                       
                         if (createProject.Teams.Count > 0)
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
@@ -91,21 +99,36 @@ namespace CRM_V5_API.Controllers.Project
 
                         try
                         {
+                            _logger.LogInformation("CreateProject send notification started");
+                            stopwatch2.Start();
                             foreach (var token in fcmTokens)
                             {
                                 notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                             }
+                            stopwatch2.Stop();
+                            _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
+
                         }
                         catch (Exception ex)
                         {
                             notificationStatus = $"Error sending notification: {ex.Message}";
+                            stopwatch2.Stop();
+                            _logger.LogInformation("CreateProject: send notification ended with error: {error}.", notificationStatus);
+                            _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
                             Console.WriteLine(notificationStatus);
                         }
+                        _logger.LogInformation("CreateProject send email started");
+                        stopwatch2.Start();
                         bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
                         bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
-                        
+                        stopwatch2.Stop();
+                        _logger.LogInformation("CreateProject: send email ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
+
                         if (createProject != null)
                         {
+                            stopwatch.Stop();
+                            _logger.LogInformation("CreateProject For App API ended With statues OK");
+
                             string successMessage = ConstantMessages.PROJECT_SUCCESS;
                             return Ok(new
                             {
@@ -119,22 +142,33 @@ namespace CRM_V5_API.Controllers.Project
                         }
                         else
                         {
+                            stopwatch.Stop();
+                            _logger.LogInformation("CreateProject For App API ended With statues {error}", ConstantMessages.GENERIC_ERROR);
                             return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.GENERIC_ERROR);
                         }
 
                     }
                     else
                     {
+                        stopwatch.Stop();
+                        _logger.LogInformation("CreateProject For App API ended With statues {error}", ConstantMessages.NO_RECORD_FOUND);
+
                         return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD_FOUND);
                     }
                 }
                 else
                 {
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateProject For App API ended With statues {error}", ConstantMessages.RESTRICTED_MSG);
+
                     return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
                 }
             }
             else
             {
+                stopwatch.Stop();
+                _logger.LogInformation("CreateProject For App API ended With statues {error}", ConstantMessages.RESTRICTED_MSG);
+
                 return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
             }
         }
