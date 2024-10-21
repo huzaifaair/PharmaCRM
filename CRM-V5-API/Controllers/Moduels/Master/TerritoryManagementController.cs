@@ -221,45 +221,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamBricksBrickWithoutTerritory(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
 
-               
+
                 var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
 
                 if (GeneralDataSet.Tables.Count > 0)
                 {
 
-                    
+
                     DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[0];
 
-                    
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    if (TeamBricksWithoutTerritory.Rows.Count > 0)
-                    {
-                        foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
-                        {
-                            var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
-                            {
-                                BrickID = row["BrickID"]?.ToString(),
-                                BrickName = row["BrickName"]?.ToString(),
-                                DistributorName = row["DistributorName"]?.ToString(),
-                                CityName = row["CityName"]?.ToString(),
-                                CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-                            };
-=======
-        //            if (TeamBricksWithoutTerritory.Rows.Count > 0)
-        //            {
-        //                foreach (DataRow row in TeamBricksWithoutTerritory.Rows)
-        //                {
-        //                    var TeamBricksWithoutTerritoryObj = new TeamBricksWithoutTerritoryModel
-        //                    {
-        //                        BrickID = row["BrickID"]?.ToString(),
-        //                        BrickName = row["BrickName"]?.ToString(),
-        //                        DistributorName = row["DistributorName"]?.ToString(),
-        //                        CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-        //                    };
->>>>>>> 797bdfd8fbb55cb0a70c7641cd95e26cef9abb4c
-=======
->>>>>>> 6a099dd21a5efa61ed27296e274fc300e44bb4d1
+
 
                     if (TeamBricksWithoutTerritory.Rows.Count > 0)
                     {
@@ -296,7 +267,8 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
-        
+
+
 
 
 
