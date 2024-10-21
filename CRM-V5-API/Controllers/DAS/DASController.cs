@@ -24,13 +24,15 @@ public class DASController : ControllerBase
     public readonly IConfiguration _configuration;
     public readonly ITokenService _tokenService;
     private readonly ILogger<PoliciesController> _logger;
+    private readonly ILogger<DASController> _daslogger;
     private readonly PrefixHelper _prefixHelper;
 
-    public DASController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger)
+    public DASController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger, ILogger<DASController> daslogger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
         _logger = logger;
+        _daslogger = daslogger;
         _prefixHelper = new PrefixHelper(configuration);
     }
 
@@ -42,7 +44,6 @@ public class DASController : ControllerBase
         NotificationsServices notification = new NotificationsServices(_configuration);
         EmailComponent email = new EmailComponent(_configuration);
 
-
         var data = _tokenService.GetUserData();
         var userRole = data.UserRole;
         var teamId = data.TeamId;
@@ -52,8 +53,9 @@ public class DASController : ControllerBase
         object redirectionDetails = null;
         var roleForStatus = string.Empty;
 
-        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
+        var createProject = new DASComponent(_configuration, _daslogger).CreateDAS(request, userRole, empId, teamId);
 
+        #region Notification Mobile and Email
         templateKey = enNotificationLabel.NewDASRequest;
         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
         redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
@@ -86,7 +88,7 @@ public class DASController : ControllerBase
         }
         bool emailDAS = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, data.EmployeeId);
         bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, data.EmployeeId);
-
+        #endregion
 
         if (createProject != null)
             return Ok(new
