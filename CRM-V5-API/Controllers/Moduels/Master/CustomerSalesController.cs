@@ -91,7 +91,6 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 {
                     return NotFound(new Response { StatusCode = 101, ErrorMessage = "No data found" });
 
-
                 }
 
             }
@@ -295,11 +294,17 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 string SelectedTY = incentiveData.SelectedTY;
                 string SelectedTM = incentiveData.SelectedTM;
                 string SelectedDType = incentiveData.SelectedDType;
+                if (SelectedDType == "---Select---")
+                    SelectedDType = "0";
                 string SelectedDId = incentiveData.SelectedDId;
                 string SelectedCustId = incentiveData.SelectedCustId;
+                if (SelectedCustId == null)
+                    SelectedCustId = "0";
                 string SelectedBrickId = incentiveData.SelectedBrickId;
                 string SelectedTeamId = incentiveData.SelectedTeamId;
                 string SelectedProductId = incentiveData.SelectedProductId;
+                if (SelectedProductId == null)
+                    SelectedProductId = "0";
 
 
                 string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,

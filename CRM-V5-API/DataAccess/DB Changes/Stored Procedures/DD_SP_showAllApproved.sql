@@ -16,6 +16,7 @@ BEGIN
 		MAX(EmpId) AS RecentEmpId
 	FROM DAS_DD_TransactionLogTAB  Where Status IN( 1,4,5,6,3)
 	GROUP BY Code
+	HAVING COUNT(*) > 1 AND COUNT(DISTINCT Status) > 1
 ),
 TransactionDetails AS (
 	SELECT

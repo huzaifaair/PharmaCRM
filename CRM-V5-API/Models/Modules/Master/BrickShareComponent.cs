@@ -225,6 +225,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
                 DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.ProcedureName = "Sp_GetBrickShareParent";
 
                 GeneralStoredProc.AddParameterRange(
@@ -256,6 +257,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
 
                 DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.ProcedureName = "Sp_GetBrickShareParentReplica";
 
                 GeneralStoredProc.AddParameterRange(
