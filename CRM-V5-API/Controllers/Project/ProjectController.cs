@@ -17,6 +17,7 @@ using System.Reflection.Emit;
 using System.Net.Http;
 using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
 using System.Diagnostics;
+using CRM_V5_API.Models.Dashboard.SalesVsTarget;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -38,6 +39,19 @@ namespace CRM_V5_API.Controllers.Project
             _logger = logger;
         }
 
+        [HttpPost("CreateProjectSample")]
+        [Service.Authorize]
+        public async Task<IActionResult> CreateProjectSample([FromBody] DAS_DD_Project projectList)
+        {
+            ProjectComponent PC = new ProjectComponent(_configuration, _logger);
+
+            var UserRole = "dsm";
+            var createdBy = 11505;
+            var TeamId = 13;
+            var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
+            return Ok();
+        }
+
         [HttpPost("CreateProject")]
         [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
@@ -46,21 +60,22 @@ namespace CRM_V5_API.Controllers.Project
             Stopwatch stopwatch = new Stopwatch();
             Stopwatch stopwatch2 = new Stopwatch();
             stopwatch.Start();
+
+            #region component Initialization
             ProjectComponent PC = new ProjectComponent(_configuration,_logger);
             NotificationsServices notification = new NotificationsServices(_configuration);
             EmailComponent email = new EmailComponent(_configuration);
 
-            enNotificationLabel templateKey = 0;
-            object responseValue = null;
-            object redirectionDetails = null;
-            var roleForStatus = string.Empty;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
+            var IsMatch = ProjectComponent.RoleList(policies.Settings);
+
             var data = _tokenService.GetUserData();
             var UserRole = data.UserRole;
             var createdBy = data.EmployeeId;
             var TeamId = data.TeamId;
 
-            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
-            var IsMatch = ProjectComponent.RoleList(policies.Settings);
+            #endregion
+
 
             if (IsMatch.Count > 0)
             {
@@ -68,8 +83,14 @@ namespace CRM_V5_API.Controllers.Project
                 {
                     if (data != null && UserRole != null)
                     {
-                        var createProject = PC.CreateProject(projectList, UserRole, createdBy, TeamId);
-                       
+                        var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
+
+                        #region Mobile Notifications
+                        enNotificationLabel templateKey = 0;
+                        object responseValue = null;
+                        object redirectionDetails = null;
+                        var roleForStatus = string.Empty;
+
                         if (createProject.Teams.Count > 0)
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
@@ -83,8 +104,8 @@ namespace CRM_V5_API.Controllers.Project
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
 
-                        var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-                        var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+                        var ApprovalAuthoritypolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                        var roles = ProjectComponent.IsRoleMatch(ApprovalAuthoritypolicy.Settings);
                         if (roles != null && roles.Any(role => role.RoleVal == true))
                         {
                             roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
@@ -117,13 +138,17 @@ namespace CRM_V5_API.Controllers.Project
                             _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
                             Console.WriteLine(notificationStatus);
                         }
+                        #endregion
+
+                        #region Email Notifications
                         _logger.LogInformation("CreateProject send email started");
                         stopwatch2.Start();
                         bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
                         bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
                         stopwatch2.Stop();
                         _logger.LogInformation("CreateProject: send email ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
-
+                        #endregion
+                        
                         if (createProject != null)
                         {
                             stopwatch.Stop();
