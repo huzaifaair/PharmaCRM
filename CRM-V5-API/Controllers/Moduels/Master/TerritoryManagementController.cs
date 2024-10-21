@@ -305,6 +305,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                                 BrickID = row["BrickID"]?.ToString(),
                                 BrickName = row["BrickName"]?.ToString(),
                                 DistributorName = row["DistributorName"]?.ToString(),
+                                CityName = row["CityName"]?.ToString(),
                                 CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
                             };
 

@@ -1452,6 +1452,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? BrickID { get; set; }
             public string? BrickName { get; set; }
             public string? DistributorName { get; set; }
+            public string? CityName { get; set; }
             public int CountBrickID { get; set; }
         }
 
