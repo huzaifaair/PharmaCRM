@@ -1082,7 +1082,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
-        public static DataTable GetTeamBricksBrickWithoutTerritory(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
+        public static DataSet GetTeamBricksBrickWithoutTerritory(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -1091,6 +1091,37 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 DataSet GeneralDS = new DataSet();
                 GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksBrickWithoutTerritory";
+                GeneralStoredProc.CommandTimeout = 0;
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+             new SqlParameter("@TeamId", teamId),
+             new SqlParameter("@LoginEmpid", LoginEmpid),
+             new SqlParameter("@Approvallevel", Approvallevel),
+             new SqlParameter("@UserID", UserID),
+             new SqlParameter("@LoginUserRole", LoginUserRole),
+             new SqlParameter("@SelectedEmployee", SelectedEmployee)
+                    });
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static DataTable GetTeamBricksBrickWithoutTerritoryCity(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksBrickWithoutTerritoryCity";
                 GeneralStoredProc.CommandTimeout = 0;
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {
@@ -1116,6 +1147,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+
 
 
         public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString , string TerritoryId)
