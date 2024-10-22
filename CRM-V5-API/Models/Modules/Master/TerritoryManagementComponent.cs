@@ -1324,12 +1324,12 @@ namespace CRM_V5_API.Models.Modules.Master
             ExcelReportStylev3.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, TerritoryDT.Columns.Count);
 
             int colPos = 1;
-            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFilter = true;
+            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, 5].AutoFilter = true;
             for (int i = 0; i < TerritoryDT.Columns.Count; i++)
             {
                 string columnName = TerritoryDT.Columns[i].ColumnName;
 
-                // Skip the 'CountBrickID' column
+                
                 if (columnName == "CountBrickID")
                 {
                     continue;
@@ -1348,10 +1348,10 @@ namespace CRM_V5_API.Models.Modules.Master
             int rowPos = dtheaderRowCount + 3;
             for (int i = 0; i < TerritoryDT.Rows.Count; i++)
             {
-                int colDataPos = 1; // Reset column position for each row
+                int colDataPos = 1; 
                 for (int j = 0; j < TerritoryDT.Columns.Count; j++)
                 {
-                    // Skip the 'CountBrickID' column
+                    
                     if (TerritoryDT.Columns[j].ColumnName == "CountBrickID")
                     {
                         continue;
@@ -1369,7 +1369,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
 
 
-            //worksheet.Cells.AutoFitColumns();
+            worksheet.Cells.AutoFitColumns();
 
 
             using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count])
@@ -1612,7 +1612,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 3])
+                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 4])
                 {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
