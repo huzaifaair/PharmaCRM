@@ -1377,10 +1377,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
                 rng.Style.Border.Top.Style = ExcelBorderStyle.None;
                 rng.Style.Border.Left.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
+                 rng.Style.Border.Right.Style = ExcelBorderStyle.None;
             }
         }
-
+            
         public static void AddDetailDataWithHeader(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
         {
             int headerRowCount = dtheaderRowCount;
