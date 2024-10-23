@@ -57,6 +57,12 @@ namespace CRM_V5_API.Controllers.Project
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
             _logger.LogInformation("CreateProject For App API called");
+
+            string requestCreatedOnString = projectList.RequestCreatedOn.ToString();
+            if (!DateTime.TryParse(requestCreatedOnString, out DateTime validDate))
+            { 
+               return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_RequestCreatedOn_DATE_FORMAT);
+            }
             Stopwatch stopwatch = new Stopwatch();
             Stopwatch stopwatch2 = new Stopwatch();
             stopwatch.Start();
@@ -84,7 +90,10 @@ namespace CRM_V5_API.Controllers.Project
                     if (data != null && UserRole != null)
                     {
                         var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
-
+                        if (createProject == null)
+                        {
+                            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.CREATE_PROJECT_FAILED);
+                        }
                         #region Mobile Notifications
                         enNotificationLabel templateKey = 0;
                         object responseValue = null;

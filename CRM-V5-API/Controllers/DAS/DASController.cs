@@ -3,6 +3,7 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.NotificationService;
@@ -40,6 +41,18 @@ public class DASController : ControllerBase
     [Service.Authorize]
     public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
+
+
+        string requestPlannedExecutionDateString = request.PlannedExecutionDate.ToString();
+        string requestCreatedOnDateString = request.PlannedExecutionDate.ToString();
+        if (!DateTime.TryParse(requestPlannedExecutionDateString, out DateTime validDate))
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_PlannedExecutionDate_DATE_FORMAT);
+        }
+        if (!DateTime.TryParse(requestCreatedOnDateString, out DateTime validcreatedOnDate))
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_CreatedOn_DATE_FORMAT);
+        }
         ProjectComponent PC = new ProjectComponent(_configuration);
         NotificationsServices notification = new NotificationsServices(_configuration);
         EmailComponent email = new EmailComponent(_configuration);
@@ -54,6 +67,9 @@ public class DASController : ControllerBase
         var roleForStatus = string.Empty;
 
         var createProject = new DASComponent(_configuration, _daslogger).CreateDAS(request, userRole, empId, teamId);
+        if (createProject == null) {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.CREATE_DAS_FAILED);
+        }
 
         #region Notification Mobile and Email
         templateKey = enNotificationLabel.NewDASRequest;

@@ -144,6 +144,10 @@ namespace CRM_V5_API.Models.DAS
                     {
                         dasId = Convert.ToInt32(dasIdParam.Value);
                     }
+                    else {
+                        request = null;
+                        return request;
+                    }
                     stopwatch.Stop();
                     _logger.LogInformation("CreateDAS: Stored procedure {SPName} executed in {ExecutionTime} minutes.", storedProcedureName, stopwatch.ElapsedMilliseconds / 60000.0);
                    

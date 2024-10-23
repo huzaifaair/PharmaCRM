@@ -229,7 +229,7 @@ namespace CRM_V5_API.Models.Project
                     if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
                     {
                         _logger.LogError("RequestCreatedOn is not within valid range.");
-                        return null;
+                        cmd.Parameters.AddWithValue("@RequestCreatedOn", DateTime.Now.ToLocalTime());
                     }
                     else
                     {
@@ -247,8 +247,16 @@ namespace CRM_V5_API.Models.Project
 
                     stopwatch.Stop();
                     _logger.LogInformation("Stored procedure {SPName} executed in {ExecutionTime} minutes.", insertProcedure, stopwatch.ElapsedMilliseconds / 60000.0);
-                    int projectId = Convert.ToInt32(projectIdParam.Value);
-
+                    int projectId;
+                    if (projectIdParam.Value != DBNull.Value)
+                    {
+                        projectId = Convert.ToInt32(projectIdParam.Value);
+                    }
+                    else
+                    {
+                        project = null;
+                        return project;
+                    }
                     project.ProjectId = projectId;
 
                     var territoryName = getTerritoryName(project.TerritoryId);
