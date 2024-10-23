@@ -221,29 +221,16 @@ namespace CRM_V5_API.Controllers.Modules.Master
             {
                 DataSet GeneralDataSet = TerritoryManagementComponent.GetTeamBricksBrickWithoutTerritory(companyId, teamId, LoginEmpid, Approvallevel, UserID, LoginUserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
 
-                //var TeamBricksWithoutSharingList = new List<TeamBricksWithoutSharingModel>();
+
                 var TeamBricksWithoutTerritoryList = new List<TeamBricksWithoutTerritoryModel>();
 
                 if (GeneralDataSet.Tables.Count > 0)
                 {
 
-                    //DataTable TeamBricksWithoutSharing = GeneralDataSet.Tables[0];
+
                     DataTable TeamBricksWithoutTerritory = GeneralDataSet.Tables[0];
 
-                    //if (TeamBricksWithoutSharing.Rows.Count > 0)
-                    //{
-                    //    foreach (DataRow row in TeamBricksWithoutSharing.Rows)
-                    //    {
-                    //        var TeamBricksWithoutSharingModelObj = new TeamBricksWithoutSharingModel
-                    //        {
-                    //            BrickID = row["BrickID"]?.ToString(),
-                    //            Territories = row["Territories"]?.ToString(),
-                    //            CountBrickID = row["CountBrickID"] != DBNull.Value ? Convert.ToInt32(row["CountBrickID"]) : 0
-                    //        };
 
-                    //        TeamBricksWithoutSharingList.Add(TeamBricksWithoutSharingModelObj);
-                    //    }
-                    //}
 
                     if (TeamBricksWithoutTerritory.Rows.Count > 0)
                     {
@@ -266,7 +253,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 else
                 {
                     _logger.LogInformation("No data found for team territories and bricks.");
-                    return Ok(new { TeamBricksWithoutTerritoryList});
+                    return Ok(new { TeamBricksWithoutTerritoryList });
                 }
             }
             catch (Exception ex)
@@ -279,6 +266,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 return StatusCode(500, new { error = "An error has occurred. Please contact the system administrator." });
             }
         }
+
+
+
 
 
 
@@ -2386,5 +2376,65 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
 
         }
+
+        [HttpPost("GetTeamBricksBrickWithoutTerritoryCity")]
+        public IActionResult GetTeamBricksBrickWithoutTerritoryCity([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                 EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty; ;
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+                companyName = Utilities.GetCompanyName(clientIP);
+
+                string companyId = Compcode;
+                string teamId = "1";
+                string LoginEmpid = "0";
+                int Approvallevel = 0;
+                string SelectedEmployee = "0";
+                string UserID = "0";
+
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTeamBricksBrickWithoutTerritoryCity(companyId, teamId, LoginEmpid, Approvallevel, UserID, UserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+                if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServicesUnallocatedBrick.GenerateExcelBrickReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "TerritoryManagementStatus.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
     }
 }
