@@ -145,6 +145,10 @@
         public static readonly string CREATE_EMAIL_INTIMATION_POLICY_SUCCESS = "Email Intimation Policy Has Been Created.";
         public static readonly string CREATE_EMAIL_INTIMATION_POLICY_FAILURE = "Failed to create the Email Intimation policy.";
 
+        public static readonly string INVALID_RequestCreatedOn_DATE_FORMAT = " RequestCreatedOn: Date is in an invalid format. Please provide a valid date.";
+        public static readonly string INVALID_CreatedOn_DATE_FORMAT = "CreatedOn: Date is in an invalid format. Please provide a valid date.";
+        public static readonly string INVALID_PlannedExecutionDate_DATE_FORMAT = "PlannedExecutionDate:  Date is in an invalid format. Please provide a valid date.";
+
     }
     public class ConstantVar
     {

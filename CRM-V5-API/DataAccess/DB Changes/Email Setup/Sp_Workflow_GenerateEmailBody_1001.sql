@@ -199,6 +199,7 @@ Begin
 					CLOSE BrickCursor;
 					DEALLOCATE BrickCursor;
 					SET @EmailFormat = @EmailFormat + '</table>';
+					SET @EmailFormat = @EmailFormat + '<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>';
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Last Closing month of Sales: </th>
@@ -211,7 +212,7 @@ Begin
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Start Tracking DAS From: </th>
 						<td>' + @StartTrackingFrom + '</td>
-					</tr>';
+					</tr></table>';
 					
 						 -- Modify email format to include a new section for product metrics
 						SET @EmailFormat = @EmailFormat + 

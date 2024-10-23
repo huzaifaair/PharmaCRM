@@ -14,10 +14,10 @@ CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories_For_SM
 			Proj.SPO_Name , Proj.CustomerCode as CustomerCode , Proj.CustomerName , Proj.CustomerCity , Proj.CustomerSpeciality ,  Proj.LastClosingMonth , Proj.TrackingRequest , Proj.ProjectDuration , Proj.ProjectStatusId
 			,Proj.RequestCreatedOn , Proj.CreatedBy ,	Proj.UserRole , Proj.TeamId , team.Name
 		From DAS_DD_Project AS Proj
-		LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
+		JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId AND tr.TeamId = Proj.TeamId
 		LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-		LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
-		Where Proj.ProjectStatusId  IN(1,2,4,5,6,7) and t.FK_TeamId = @TeamId 
+		--LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
+		Where Proj.ProjectStatusId  IN(1,2,4,5,6,7) and Proj.TeamId = @TeamId 
 		Order By Proj.ProjectId desc
 
 
