@@ -1289,7 +1289,7 @@ namespace CRM_V5_API.Models.Modules.Master
             worksheet.Cells["C3"].Value = "Print Date:";
             worksheet.Cells["D3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
 
-            // Style for header cells
+         
             ExcelReportStylev3.ReportLabel(worksheet, 1, 1, 1, 1);
             ExcelReportStylev3.ReportLabel(worksheet, 2, 1, 2, 1);
             ExcelReportStylev3.ReportLabel(worksheet, 3, 1, 3, 1);
@@ -1324,7 +1324,8 @@ namespace CRM_V5_API.Models.Modules.Master
             ExcelReportStylev3.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, TerritoryDT.Columns.Count);
 
             int colPos = 1;
-            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, 5].AutoFilter = true;
+            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFilter = true;
+            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFitColumns();
             for (int i = 0; i < TerritoryDT.Columns.Count; i++)
             {
                 string columnName = TerritoryDT.Columns[i].ColumnName;
@@ -1343,6 +1344,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
                 colPos++;
             }
+
 
 
             int rowPos = dtheaderRowCount + 3;
@@ -1609,15 +1611,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     rng.Style.Font.Size = 8;
                     rng.Style.Font.Name = "Calibri";
                     rng.Style.WrapText = true;
-                }
-
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 4])
-                {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
                     rng.Style.Font.Color.SetColor(Color.White);
                 }
+               
             }
 
 
