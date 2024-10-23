@@ -121,10 +121,14 @@ namespace CRM_V5_API.Controllers.Project
                         try
                         {
                             _logger.LogInformation("CreateProject send notification started");
+                            _logger.LogInformation("CreateProject send Notification to {number} token(s)", fcmTokens.Count);
+                            stopwatch2.Reset();
                             stopwatch2.Start();
                             foreach (var token in fcmTokens)
                             {
-                                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                                Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                                //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                             }
                             stopwatch2.Stop();
                             _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
@@ -142,6 +146,7 @@ namespace CRM_V5_API.Controllers.Project
 
                         #region Email Notifications
                         _logger.LogInformation("CreateProject send email started");
+                        stopwatch2.Reset();
                         stopwatch2.Start();
                         bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
                         bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
@@ -414,7 +419,9 @@ namespace CRM_V5_API.Controllers.Project
             {
                 foreach (var token in fcmTokens)
                 {
-                    notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                    Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                    //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                 }
             }
             catch (Exception ex)

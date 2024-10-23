@@ -482,7 +482,7 @@ namespace CRM_V5_API.Models.DAS
                             das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
                             das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-                            int paymentModeValue = (int)reader["PaymentMode"];
+                            int paymentModeValue = reader.TryGetValue<int>("PaymentMode");
                             switch (paymentModeValue)
                             {
                                 case 0:

@@ -49,7 +49,7 @@ BEGIN
 			FilePath NVARCHAR(MAX),
 			DASId INT,
 		);
-
+		PRINT 'Create DAS started'
 		BEGIN TRANSACTION aa
 		SET NOCOUNT ON;
 
@@ -63,6 +63,7 @@ BEGIN
 		);
 
 		SET @DASID = SCOPE_IDENTITY();
+		PRINT 'DAS ID: ' + CAST(@DASID as varchar)
 
 		IF @Quotation IS NOT NULL
 		BEGIN
@@ -83,6 +84,7 @@ BEGIN
 			DROP TABLE #TempVendor
 		END
 		COMMIT TRANSACTION aa;
+		PRINT 'Create DAS ended successfully'
 
 	END TRY
 	BEGIN CATCH
@@ -90,6 +92,8 @@ BEGIN
 		IF XACT_STATE() <> 0
 		BEGIN
 			ROLLBACK TRANSACTION aa;
+			PRINT 'Create DAS ended with error'
+
 		END
 	END CATCH;
 END
