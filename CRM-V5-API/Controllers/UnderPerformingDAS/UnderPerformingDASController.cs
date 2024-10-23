@@ -124,7 +124,9 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     {
                         foreach (var token in fcmTokens)
                         {
-                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)
@@ -164,7 +166,9 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     {
                         foreach (var token in fcmTokens)
                         {
-                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)

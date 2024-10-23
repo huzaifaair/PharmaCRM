@@ -136,7 +136,9 @@ namespace CRM_V5_API.Controllers.ConsentForm
                     {
                         foreach (var token in fcmTokens)
                         {
-                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)

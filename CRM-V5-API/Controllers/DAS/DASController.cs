@@ -3,6 +3,7 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.NotificationService;
@@ -24,13 +25,15 @@ public class DASController : ControllerBase
     public readonly IConfiguration _configuration;
     public readonly ITokenService _tokenService;
     private readonly ILogger<PoliciesController> _logger;
+    private readonly ILogger<DASController> _daslogger;
     private readonly PrefixHelper _prefixHelper;
 
-    public DASController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger)
+    public DASController(IConfiguration configuration, ITokenService tokenService, ILogger<PoliciesController> logger, ILogger<DASController> daslogger)
     {
         _configuration = configuration;
         _tokenService = tokenService;
         _logger = logger;
+        _daslogger = daslogger;
         _prefixHelper = new PrefixHelper(configuration);
     }
 
@@ -38,10 +41,21 @@ public class DASController : ControllerBase
     [Service.Authorize]
     public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
+
+
+        string requestPlannedExecutionDateString = request.PlannedExecutionDate.ToString();
+        string requestCreatedOnDateString = request.PlannedExecutionDate.ToString();
+        if (!DateTime.TryParse(requestPlannedExecutionDateString, out DateTime validDate))
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_PlannedExecutionDate_DATE_FORMAT);
+        }
+        if (!DateTime.TryParse(requestCreatedOnDateString, out DateTime validcreatedOnDate))
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_CreatedOn_DATE_FORMAT);
+        }
         ProjectComponent PC = new ProjectComponent(_configuration);
         NotificationsServices notification = new NotificationsServices(_configuration);
         EmailComponent email = new EmailComponent(_configuration);
-
 
         var data = _tokenService.GetUserData();
         var userRole = data.UserRole;
@@ -52,8 +66,12 @@ public class DASController : ControllerBase
         object redirectionDetails = null;
         var roleForStatus = string.Empty;
 
-        var createProject = new DASComponent(_configuration).CreateDAS(request, userRole, empId, teamId);
+        var createProject = new DASComponent(_configuration, _daslogger).CreateDAS(request, userRole, empId, teamId);
+        if (createProject == null) {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.CREATE_DAS_FAILED);
+        }
 
+        #region Notification Mobile and Email
         templateKey = enNotificationLabel.NewDASRequest;
         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = userRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.Name };
         redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.DasId };
@@ -76,7 +94,9 @@ public class DASController : ControllerBase
         {
             foreach (var token in fcmTokens)
             {
-                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
             }
         }
         catch (Exception ex)
@@ -86,7 +106,7 @@ public class DASController : ControllerBase
         }
         bool emailDAS = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, data.EmployeeId);
         bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, data.EmployeeId);
-
+        #endregion
 
         if (createProject != null)
             return Ok(new
@@ -177,7 +197,9 @@ public class DASController : ControllerBase
         {
             foreach (var token in fcmTokens)
             {
-                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+
+                //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
             }
         }
         catch (Exception ex)
