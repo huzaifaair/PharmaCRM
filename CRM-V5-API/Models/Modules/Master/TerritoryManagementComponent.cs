@@ -1452,7 +1452,7 @@ namespace CRM_V5_API.Models.Modules.Master
             worksheet.Cells["A1"].Value = "Company Name";
             worksheet.Cells["B1"].Value = companyName;
             worksheet.Cells["A2"].Value = "Report Name";
-            worksheet.Cells["B2"].Value = "Without Sharing Allocation";
+            worksheet.Cells["B2"].Value = "Share Bircks without Share Allocation";
             worksheet.Cells["C1"].Value = "UserID";
             worksheet.Cells["D1"].Value = EntUser;
             worksheet.Cells["C2"].Value = "Terminal";
