@@ -2436,5 +2436,65 @@ namespace CRM_V5_API.Controllers.Modules.Master
             }
         }
 
+
+        [HttpPost("GetTeamBricksBrickWithoutSharingAllocation")]
+        public IActionResult GetTeamBricksBrickWithoutSharingAllocation([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                 EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty; ;
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+                companyName = Utilities.GetCompanyName(clientIP);
+
+                string companyId = Compcode;
+                string teamId = "1";
+                string LoginEmpid = "";
+                int Approvallevel = 0;
+                string SelectedEmployee = "";
+                string UserID = "";
+
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTeamBricksBrickWithoutShareingAllocation(companyId, teamId, LoginEmpid, Approvallevel, UserID, UserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+                if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServicesWithoutShareingAllocation.GenerateExcelWithoutSharingAllocation(TerritoryManagementStatus, companyName, EntUser, EntTerm);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "TerritoryManagementStatus.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
     }
 }
