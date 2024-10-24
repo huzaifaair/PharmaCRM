@@ -24,6 +24,7 @@ using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using Azure.Storage.Blobs.Models;
+using System.Runtime.CompilerServices;
 
 namespace CRM_V5_API.Models.Modules.Master
 {
@@ -1271,16 +1272,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
                     
-                    AddDetailDataWithHeader(ws, table, 5, companyName, EntUser, EntTerm);
+                  AddDetailDataWithHeader(ws, table, 5, companyName, EntUser, EntTerm);
 
-                  
-
-                    
                     return pck.GetAsByteArray();
                 }
             }
-
-
 
         }
 
@@ -1296,16 +1292,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
 
-                    AddDetailDataWithHeaderForBricks(ws, table, 5, companyName, EntUser, EntTerm);
-
-
-
+                  AddDetailDataWithHeaderForBricks(ws, table, 5, companyName, EntUser, EntTerm);
 
                     return pck.GetAsByteArray();
                 }
             }
-
-
 
         }
 
@@ -1320,17 +1311,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
-
                     AddDetailDataWithHeaderWithoutSharingAllocation(ws, table, 5, companyName, EntUser, EntTerm);
-
-
-
 
                     return pck.GetAsByteArray();
                 }
             }
-
-
 
         }
 
@@ -1351,7 +1336,6 @@ namespace CRM_V5_API.Models.Modules.Master
             worksheet.Cells["C3"].Value = "Print Date:";
             worksheet.Cells["D3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
 
-
             ExcelReportStylev3.ReportLabel(worksheet, 1, 1, 1, 1);
             ExcelReportStylev3.ReportLabel(worksheet, 2, 1, 2, 1);
             ExcelReportStylev3.ReportLabel(worksheet, 3, 1, 3, 1);
@@ -1359,7 +1343,6 @@ namespace CRM_V5_API.Models.Modules.Master
             ExcelReportStylev3.ReportLabel(worksheet, 1, 6, 1, 6);
             ExcelReportStylev3.ReportLabel(worksheet, 2, 6, 2, 6);
             ExcelReportStylev3.ReportLabel(worksheet, 3, 6, 3, 6);
-
 
             ExcelReportStylev3.ReportValue(worksheet, 1, 2, 1, 2);
             ExcelReportStylev3.ReportValue(worksheet, 2, 2, 2, 2);
@@ -1387,11 +1370,10 @@ namespace CRM_V5_API.Models.Modules.Master
 
             int colPos = 1;
             worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFilter = true;
-            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFitColumns();
+
             for (int i = 0; i < TerritoryDT.Columns.Count; i++)
             {
                 string columnName = TerritoryDT.Columns[i].ColumnName;
-
 
                 if (columnName == "CountBrickID")
                 {
@@ -1399,51 +1381,27 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
                 worksheet.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-
                 colPos++;
             }
-
-
-
-            int rowPos = dtheaderRowCount + 3;
-            for (int i = 0; i < TerritoryDT.Rows.Count; i++)
+            for (int i = 1; i <= TerritoryDT.Columns.Count; i++)
             {
-                int colDataPos = 1;
-                for (int j = 0; j < TerritoryDT.Columns.Count; j++)
-                {
+                worksheet.Column(i).Width = 20; 
+            }
+            worksheet.Cells[dtheaderRowCount + 3, 1].LoadFromDataTable(TerritoryDT, false); // Bulk load data
+            
+            //worksheet.View.ShowGridLines = false;
 
-                    if (TerritoryDT.Columns[j].ColumnName == "CountBrickID")
-                    {
-                        continue;
-                    }
-
-                    worksheet.Cells[rowPos, colDataPos].Value = TerritoryDT.Rows[i][j];
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-
-                    colDataPos++;
-                }
-                rowPos++;
+            using (ExcelRange rng = worksheet.Cells[dtheaderRowCount + 3, 1, dtheaderRowCount + TerritoryDT.Rows.Count, TerritoryDT.Columns.Count])
+            {
+                rng.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
             }
 
-
-            worksheet.Cells.AutoFitColumns();
-
-
-            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count])
-            {
-                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
-            }
+           // worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count].Style.Border.Top.Style = ExcelBorderStyle.None;
         }
+
 
         public static void AddDetailDataWithHeaderWithoutSharingAllocation(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
         {
@@ -1513,7 +1471,7 @@ namespace CRM_V5_API.Models.Modules.Master
             int rowPos = dtheaderRowCount + 3;
             for (int i = 0; i < TerritoryDT.Rows.Count; i++)
             {
-            
+
                 for (int j = 0; j < TerritoryDT.Columns.Count; j++)
                 {
 
@@ -1565,7 +1523,7 @@ namespace CRM_V5_API.Models.Modules.Master
             ExcelReportStylev2.ReportLabel(worksheet, 2, 6, 2, 6);
             ExcelReportStylev2.ReportLabel(worksheet, 3, 6, 3, 6);
 
-           
+
             ExcelReportStylev2.ReportValue(worksheet, 1, 2, 1, 2);
             ExcelReportStylev2.ReportValue(worksheet, 2, 2, 2, 2);
             ExcelReportStylev2.ReportValue(worksheet, 3, 2, 3, 2);
@@ -1603,14 +1561,14 @@ namespace CRM_V5_API.Models.Modules.Master
                 worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
             }
 
-           
+
             int rowPos = dtheaderRowCount + 3;
             for (int i = 0; i < TerritoryDT.Rows.Count; i++)
             {
                 for (int j = 0; j < TerritoryDT.Columns.Count; j++)
                 {
                     worksheet.Cells[rowPos, j + 1].Value = TerritoryDT.Rows[i][j];
-                    
+
                     worksheet.Cells[rowPos, j + 1].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                     worksheet.Cells[rowPos, j + 1].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
                     worksheet.Cells[rowPos, j + 1].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
@@ -1619,10 +1577,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 rowPos++;
             }
 
-            
+
             worksheet.Cells.AutoFitColumns();
 
-            
+
             using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count])
             {
                 rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
@@ -1676,17 +1634,17 @@ namespace CRM_V5_API.Models.Modules.Master
 
             public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
             {
-                
+
                 using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
                 {
                     rng.Style.Font.Bold = true;
                     rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.Font.Size = 8;  
+                    rng.Style.Font.Size = 8;
                     rng.Style.Font.Name = "Calibri";
-                    rng.Style.WrapText = true;  
+                    rng.Style.WrapText = true;
                 }
 
-                
+
                 using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 8])
                 {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -1773,7 +1731,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
                     rng.Style.Font.Color.SetColor(Color.White);
                 }
-               
+
             }
 
 
@@ -1789,12 +1747,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     rng.Style.Font.Name = "Calibri";
                 }
 
-
             }
-
-
-
-
         }
 
 
