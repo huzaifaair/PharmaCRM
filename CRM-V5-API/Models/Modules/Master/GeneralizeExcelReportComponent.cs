@@ -30,22 +30,21 @@ namespace CRM_V5_API.Models.Modules.Master
     public class GeneralizeExcelReportComponent
     {
 
-        
-        public static void AddDetailDataWithHeaderWithoutSharingAllocation(ExcelWorksheet worksheet, DataTable GeneralDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
+
+        public static void AddDetailDataWithHeaderWithoutSharingAllocation(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
         {
             int headerRowCount = dtheaderRowCount;
 
             worksheet.Cells["A1"].Value = "Company Name";
             worksheet.Cells["B1"].Value = companyName;
             worksheet.Cells["A2"].Value = "Report Name";
-            worksheet.Cells["B2"].Value = "Share Bircks without Share Allocation";
+            worksheet.Cells["B2"].Value = "Unallocated Bricks";
             worksheet.Cells["C1"].Value = "UserID";
             worksheet.Cells["D1"].Value = EntUser;
             worksheet.Cells["C2"].Value = "Terminal";
             worksheet.Cells["D2"].Value = EntTerm;
             worksheet.Cells["C3"].Value = "Print Date:";
             worksheet.Cells["D3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-
 
             ExcelReportStylev3.ReportLabel(worksheet, 1, 1, 1, 1);
             ExcelReportStylev3.ReportLabel(worksheet, 2, 1, 2, 1);
@@ -54,7 +53,6 @@ namespace CRM_V5_API.Models.Modules.Master
             ExcelReportStylev3.ReportLabel(worksheet, 1, 6, 1, 6);
             ExcelReportStylev3.ReportLabel(worksheet, 2, 6, 2, 6);
             ExcelReportStylev3.ReportLabel(worksheet, 3, 6, 3, 6);
-
 
             ExcelReportStylev3.ReportValue(worksheet, 1, 2, 1, 2);
             ExcelReportStylev3.ReportValue(worksheet, 2, 2, 2, 2);
@@ -66,65 +64,54 @@ namespace CRM_V5_API.Models.Modules.Master
 
             int dataStartRow = headerRowCount + 1;
 
-            using (ExcelRange rng = worksheet.Cells[4 + 1, 1, dataStartRow + GeneralDT.Rows.Count - 1, GeneralDT.Columns.Count])
+            using (ExcelRange rng = worksheet.Cells[4 + 1, 1, dataStartRow + TerritoryDT.Rows.Count - 1, TerritoryDT.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
             }
 
-            DataTable dtReportData = GeneralDT;
+            DataTable dtReportData = TerritoryDT;
             int headerRowPosition = dtheaderRowCount + 3;
             int freezeColumnPosition = 9;
 
-            ExcelReportStylev3.ReportHeaderPanelBackground(worksheet, 1, 1, dtheaderRowCount, GeneralDT.Columns.Count);
-            ExcelReportStylev3.ReportDataHeader(worksheet, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, GeneralDT.Columns.Count);
+            ExcelReportStylev3.ReportHeaderPanelBackground(worksheet, 1, 1, dtheaderRowCount, TerritoryDT.Columns.Count);
+            ExcelReportStylev3.ReportDataHeader(worksheet, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, TerritoryDT.Columns.Count);
             worksheet.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
-            ExcelReportStylev3.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, GeneralDT.Columns.Count);
+            ExcelReportStylev3.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, TerritoryDT.Columns.Count);
 
             int colPos = 1;
-            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, GeneralDT.Columns.Count].AutoFilter = true;
-            for (int i = 0; i < GeneralDT.Columns.Count; i++)
-            {
-                string columnName = GeneralDT.Columns[i].ColumnName;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFilter = true;
 
+            for (int i = 0; i < TerritoryDT.Columns.Count; i++)
+            {
+                string columnName = TerritoryDT.Columns[i].ColumnName;
+
+                if (columnName == "CountBrickID")
+                {
+                    continue;
+                }
+
+                worksheet.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
                 colPos++;
             }
-
-
-
-            int rowPos = dtheaderRowCount + 3;
-            for (int i = 0; i < GeneralDT.Rows.Count; i++)
+            for (int i = 1; i <= TerritoryDT.Columns.Count; i++)
             {
+                worksheet.Column(i).Width = 20;
+            }
+            worksheet.Cells[dtheaderRowCount + 3, 1].LoadFromDataTable(TerritoryDT, false); // Bulk load data
 
-                for (int j = 0; j < GeneralDT.Columns.Count; j++)
-                {
+            //worksheet.View.ShowGridLines = false;
 
-                    worksheet.Cells[rowPos, j + 1].Value = GeneralDT.Rows[i][j];
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-
-                }
-                rowPos++;
+            using (ExcelRange rng = worksheet.Cells[dtheaderRowCount + 3, 1, dtheaderRowCount + TerritoryDT.Rows.Count, TerritoryDT.Columns.Count])
+            {
+                rng.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
             }
 
-
-            worksheet.Cells.AutoFitColumns();
-
-
-            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, GeneralDT.Columns.Count])
-            {
-                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
-            }
+            // worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count].Style.Border.Top.Style = ExcelBorderStyle.None;
         }
+
         public static class ExcelReportStylev3
         {
 
