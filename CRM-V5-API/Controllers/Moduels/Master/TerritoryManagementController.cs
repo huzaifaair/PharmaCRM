@@ -2253,11 +2253,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}")]
-        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID)
+        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}/{DistributorTypeID}")]
+        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string DistributorTypeID)
         {
 
-            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, SelectedEmpID, DistributorTypeID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorModel> DistributorList = new List<DistributorModel>();
             if (Distributors.Rows.Count > 0)
             {

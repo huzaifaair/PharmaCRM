@@ -381,7 +381,7 @@ namespace CRM_V5_API.Models.General
                     SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
 
                 DataSet GeneralDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeDesignation";
+                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributorType";
                 SPOEmployeesStoredProc.AddParameterRange(
                     new SqlParameter[] {new SqlParameter("@companyid", companyid),
                     new SqlParameter("@TeamId", TeamId)

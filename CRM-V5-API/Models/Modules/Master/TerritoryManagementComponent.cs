@@ -290,7 +290,7 @@ namespace CRM_V5_API.Models.Modules.Master
         
 
 
-        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string ConnectionString)
+        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string DistributorTypeID,string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -305,7 +305,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@teamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@DistributorID", DistributorID),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID),
+                    new SqlParameter("@DistributorTypeID", DistributorTypeID)
                     });
                 billsStoredProc.Execute(DistributorsDataSet, "Teams");
                 if (DistributorsDataSet.Tables.Count > 0)
