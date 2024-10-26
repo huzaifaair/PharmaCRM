@@ -287,6 +287,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        
 
 
         public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string ConnectionString)
@@ -1405,6 +1406,11 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Teamid { get; set; }
             public string? TerritoryID { get; set; }
             public string? DistributoriId { get; set; }
+
+
+            public string? DistributorType { get; set; }
+
+
             public string? Distributor { get; set; }
             public int DID { get; set; }
             public string? BrickId { get; set; }

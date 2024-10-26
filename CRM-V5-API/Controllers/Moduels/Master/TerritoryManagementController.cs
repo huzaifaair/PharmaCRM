@@ -591,6 +591,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.Empid = Convert.ToInt32(TerritoriesBricks.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesBricks.Rows[i]["TerritoryID"]);
                     TeamTerritories.DistributoriId = Convert.ToString(TerritoriesBricks.Rows[i]["DistributoriId"]);
+
+                    TeamTerritories.DistributorType = Convert.ToString(TerritoriesBricks.Rows[i]["DistributorType"]);
+
+
                     TeamTerritories.Distributor = Convert.ToString(TerritoriesBricks.Rows[i]["Distributor"]);
                     TeamTerritories.BrickId = Convert.ToString(TerritoriesBricks.Rows[i]["BrickId"]);
                     TeamTerritories.Brick = Convert.ToString(TerritoriesBricks.Rows[i]["Brick"]);
@@ -941,6 +945,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("DistributoriId", typeof(string));
+            dataTable.Columns.Add("DistributorType", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
             dataTable.Columns.Add("BrickId", typeof(string));
             dataTable.Columns.Add("Allocatedwef", typeof(string));
@@ -968,6 +973,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["Empid"] = territoryBrick.Empid;
                 row["TerritoryID"] = territoryBrick.TerritoryID;
                 row["DistributoriId"] = territoryBrick.DistributoriId;
+                row["DistributorType"] = territoryBrick.DistributorType;
                 row["DID"] = territoryBrick.DID;
                 row["BrickId"] = territoryBrick.BrickId;
                 row["Allocatedwef"] = territoryBrick.Allocatedwef;
@@ -1003,6 +1009,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.Empid = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["Empid"]);
                     ObjTeamTerritoryBrick.TerritoryID = Convert.ToString(TeamDistrictTerritory.Rows[i]["TerritoryID"]);
                     ObjTeamTerritoryBrick.DistributoriId = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributoriId"]);
+                    ObjTeamTerritoryBrick.DistributorType = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributorType"]);
+
+
                     ObjTeamTerritoryBrick.Distributor = Convert.ToString(TeamDistrictTerritory.Rows[i]["Distributor"]);
                     ObjTeamTerritoryBrick.BrickId = Convert.ToString(TeamDistrictTerritory.Rows[i]["BrickId"]);
                     ObjTeamTerritoryBrick.Brick = Convert.ToString(TeamDistrictTerritory.Rows[i]["Brick"]);
