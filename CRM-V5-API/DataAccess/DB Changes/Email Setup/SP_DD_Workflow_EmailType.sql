@@ -163,16 +163,16 @@ END
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001011' AND EmailCode = 1)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-     'DAS Approval', 1, 'DAS', 'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved in DAS App', 
-    'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved in DAS App', '<body></body>', '<body></body>', 
+     'DAS Approval', 1, 'DAS', 'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved in DAS App', 
+    'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved in DAS App', '<body></body>', '<body></body>', 
     '001011', 'PharmaCRMv2', 'Dascreationandapproval', NULL,'', '', '');
 END
 
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001011' AND EmailCode = 2)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-    'DAS Approval', 2, 'DAS', 'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved in DAS App', 
-    'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved in DAS App', '<body></body>', '<body></body>', 
+    'DAS Approval', 2, 'DAS', 'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved in DAS App', 
+    'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved in DAS App', '<body></body>', '<body></body>', 
     '001011', 'PharmaCRMv2', 'Dascreationandapproval', NULL,'', '', '');
 END
 
@@ -195,16 +195,16 @@ END
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001016' AND EmailCode = 1)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-     'Vendor Quotations', 1, 'DAS', 'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', 
-    'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', '<body></body>', '<body></body>', 
+     'Vendor Quotations', 1, 'DAS', 'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', 
+    'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', '<body></body>', '<body></body>', 
     '001016', 'PharmaCRMv2', 'vendorquotation', NULL,'', '', '');
 END
 
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001016' AND EmailCode = 2)
 BEGIN
 INSERT INTO TblLog_EmailType VALUES (
-    'Vendor Quotations', 2, 'DAS', 'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', 
-    'DAS  [<%DAS  ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', '<body></body>', '<body></body>', 
+    'Vendor Quotations', 2, 'DAS', 'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', 
+    'DAS  [<%DAS ID%>] for Team “<%Name of Team%>” has been approved. You need to upload Vendor Quotations in DAS App', '<body></body>', '<body></body>', 
     '001016', 'PharmaCRMv2', 'vendorquotation', NULL,'', '', '');
 END
 IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001017' AND EmailCode = 1)
@@ -438,3 +438,18 @@ INSERT INTO TblLog_EmailType VALUES (
     '001030', 'PharmaCRMv2', 'dasverification', NULL,'', '', '');
 END
 
+IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001031' AND EmailCode = 1)
+BEGIN
+INSERT INTO TblLog_EmailType VALUES (
+     'Closing Approved DAS', 1, 'DAS', 'DAS (<%DAS ID%>) of <%Name of Team%> was created on <%Date%>. It has just been marked as Closed by <%Name of Employee%>', 
+     'DAS (<%DAS ID%>) of <%Name of Team%> was created on <%Date%>. It has just been marked as Closed by <%Name of Employee%>', '<body></body>', '<body></body>',  
+    '001031', 'PharmaCRMv2', 'closingapproveddas', NULL,'', '', '');
+END
+
+IF NOT EXISTS (SELECT 1 FROM TblLog_EmailType WHERE WorkflowCode = '001031' AND EmailCode = 2)
+BEGIN
+INSERT INTO TblLog_EmailType VALUES (
+    'Closing Approved DAS', 2, 'DAS', 'DAS (<%DAS ID%>) of <%Name of Team%> was created on <%Date%>. It has just been marked as Closed by <%Name of Employee%>', 
+     'DAS (<%DAS ID%>) of <%Name of Team%> was created on <%Date%>. It has just been marked as Closed by <%Name of Employee%>', '<body></body>', '<body></body>', 
+    '001031', 'PharmaCRMv2', 'closingapproveddas', NULL,'', '', '');
+END

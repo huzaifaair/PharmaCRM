@@ -124,7 +124,7 @@ Begin
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> Project ID: </th>
-						<td><a href=''pharmaCRM://open/page?formid=DAS_Pending_Approval''> ' + CAST(@ProjectId AS VARCHAR(50)) + ' </a>
+						<td><a href=''https://pharmacrm.page.link/?link=https://pharmaCRM.com&apn=com.example.das?formid=DAS_Pending_Approval''> ' + CAST(@ProjectId AS VARCHAR(50)) + ' </a>
 						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>

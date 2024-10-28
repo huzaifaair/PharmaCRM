@@ -135,7 +135,12 @@ namespace CRM_V5_API.Controllers.Project
                             stopwatch2.Start();
                             foreach (var token in fcmTokens)
                             {
+                                _logger.LogInformation("CreateProject sending Notification to {token} started", token);
+                                _logger.LogInformation("CreateProject Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                                _logger.LogInformation("CreateProject Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
                                 Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                                _logger.LogInformation("CreateProject sending Notification to {token} ended", token);
 
                                 //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                             }
@@ -428,7 +433,12 @@ namespace CRM_V5_API.Controllers.Project
             {
                 foreach (var token in fcmTokens)
                 {
+                    _logger.LogInformation("ApprovedRejectProject sending Notification to {token} started", token);
+                    _logger.LogInformation("ApprovedRejectProject Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                    _logger.LogInformation("ApprovedRejectProject Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
                     Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                    _logger.LogInformation("ApprovedRejectProject sending Notification to {token} ended", token);
 
                     //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                 }

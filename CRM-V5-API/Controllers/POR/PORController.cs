@@ -115,7 +115,12 @@ namespace CRM_V5_API.Controllers.POR
                     {
                         foreach (var token in fcmTokens)
                         {
+                            _logger.LogInformation("InsertSinglePOR sending Notification to {token} started", token);
+                            _logger.LogInformation("InsertSinglePOR Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("InsertSinglePOR Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
                             Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("InsertSinglePOR sending Notification to {token} ended", token);
 
                             //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }

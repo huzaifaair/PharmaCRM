@@ -554,5 +554,50 @@ BEGIN
 				INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
 				WHERE  _emp.Email IN (@recipientEmail) OR roleMap.Role IN (@role)
 	END
+	ELSE IF(@Param_WorkFlowCode IN (1031) )
+	BEGIN
+		DECLARE @EmailIntimationPolicy NVARCHAR(MAX),
+		@IsAllowedToSendOnClose BIT,@EmployeeCode NVARCHAR(MAX) ;
+
+		SELECT @EmailIntimationPolicy = Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --email intimation policy
+		SELECT @IsAllowedToSendOnClose = (JSON_VALUE(@EmailIntimationPolicy, '$."ProjectAndDAS"."IsClosed"'))
+		DECLARE @EmpCodes TABLE (EmployeeCode NVARCHAR(50));
+		INSERT INTO @EmpCodes (EmployeeCode)
+		SELECT EmployeeCode FROM dbo.fn_GetAuthoritieswiseEmpCode();
+		
+		IF(@IsAllowedToSendOnClose = 1)
+		BEGIN
+			-- First part: Records where EmpCode is in #EmployeeCodes
+			INSERT INTO @AllHeads
+			SELECT _emp.EmpId as SNo, 
+				   _emp.ReportTo, 
+				   _emp.dsgId, 
+				   _emp.FirstName, 
+				   _emp.EmpId,
+				   '' AS MainDepartment, 
+				   '' AS Department, 
+				   _emp.EmpCode, 
+				   '' AS Designation, 
+				   _emp.Active 
+			FROM TblEmployee AS _emp
+			WHERE EmpCode IN (SELECT EmployeeCode FROM @EmpCodes)
+			UNION
+			SELECT _emp.EmpId as SNo, 
+				   _emp.ReportTo, 
+				   _emp.dsgId, 
+				   _emp.FirstName, 
+				    _emp.EmpId,
+				   '' AS MainDepartment, 
+				   '' AS Department, 
+				   _emp.EmpCode, 
+				   '' AS Designation, 
+				   _emp.Active 
+			FROM TblEmployee AS _emp
+			INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.dsgId = roleMap.DsgIds
+			INNER JOIN tblEmpTeamsNew AS T ON T.EmpId = _emp.EmpId
+			WHERE roleMap.Role IN (SELECT Role FROM GetApprovalAuthoritiesRole_DD(9))
+			  AND T.TeamId = @TeamID;
+
+		END
     RETURN;
 END

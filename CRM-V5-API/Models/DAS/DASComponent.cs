@@ -1011,13 +1011,13 @@ namespace CRM_V5_API.Models.DAS
                                 ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
                             }
                             var VendorPolicy = GetRoleAndEmployeeCodesFromPolicy(vendorQuotaionPolicies.Settings);
-                            if (nextTrueRole == VendorPolicy.Role) {
+                            //if (nextTrueRole == VendorPolicy.Role) {
                                 foreach (var employeeCode in VendorPolicy.EmployeeCodes)
                                 {
                                     int EmployeeCode = GetEmployeeId(employeeCode);
                                     bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
                                 }
-                            }
+                            //}
                         }
                     }
                     else
@@ -1089,7 +1089,7 @@ namespace CRM_V5_API.Models.DAS
         {
             int EmpId = 0;
             string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "SELECT _emp.EmpId FROM TblEmployee AS _emp WHERE _emp.EmpCode = @EmpCode";
+            string query = "SELECT _emp.EmpId FROM TblEmployee AS _emp WHERE _emp.EmpCode = @EmpCode AND Active = 1";
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(query, connection);
