@@ -445,6 +445,13 @@ namespace CRM_V5_API.Models.Modules.Master
             using (ExcelRange rng = worksheet2.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeam.Rows.Count - 1, dtReportDataTeam.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
+
+                    var conditionalFormattingRule = rng.ConditionalFormatting.AddLessThan();
+                    conditionalFormattingRule.Formula = "1";
+                    conditionalFormattingRule.Style.Font.Color.SetColor(Color.White);
+                    conditionalFormattingRule.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    conditionalFormattingRule.Style.Fill.BackgroundColor.SetColor(Color.White);
+
             }
 
             //DataTable dtHeader = GetReportHeader(worksheet2);
