@@ -2467,15 +2467,13 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 UserRole = Utilities.GetUserRole(Prefix);
                 EntUserEmpName = Utilities.GetUserEmpName(Prefix);
                 companyName = Utilities.GetCompanyName(clientIP);
-
-                string companyId = Compcode;
-                string teamId = "1";
-                string LoginEmpid = "";
                 int Approvallevel = 0;
-                string SelectedEmployee = "";
-                string UserID = "";
 
-                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTeamBricksBrickWithoutShareingAllocation(companyId, teamId, LoginEmpid, Approvallevel, UserID, UserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+                string teamId = "1";
+                string SelectedEmployee = "";
+                
+
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTeamBricksBrickWithoutShareingAllocation(Compcode, teamId, EntUserEmpID, Approvallevel, EntUser, UserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
 
 
                 byte[] fileBytes = null;
