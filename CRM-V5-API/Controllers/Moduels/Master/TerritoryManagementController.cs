@@ -967,6 +967,23 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add rows to the DataTable
             foreach (var territoryBrick in TerritoryBricks)
             {
+                
+                    if (dataTable.Rows.Count > 0)
+                    {
+                        DataRow[] foundRows = dataTable.Select(
+                        $"Teamid = '{territoryBrick.Teamid}' AND " +
+                        $"TerritoryID = '{territoryBrick.TerritoryID}' AND " +
+                        $"BrickId = '{territoryBrick.BrickId}'");
+                        if (foundRows.Length > 0)
+                        {
+                            if ((foundRows[0]["Deallocatedwef"] == DBNull.Value || foundRows[0]["Deallocatedwef"].ToString() == "") &&
+                            (territoryBrick.Deallocatedwef == null || territoryBrick.Deallocatedwef.ToString() == ""))
+                            {
+                                continue;
+                            }
+                        }
+                    }
+                
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = territoryBrick.Compcode;
                 row["Teamid"] = territoryBrick.Teamid;
@@ -993,7 +1010,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["UserRole"] = UserRole;
                 row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
                 dataTable.Rows.Add(row);
-                ////////////////////////
+                
             }
 
             DataTable TeamDistrictTerritory = TerritoryManagementComponent.SaveTerritoryBricksReplica(dataTable, Operation, Approvallevel, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
