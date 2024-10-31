@@ -60,6 +60,41 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         }
+        [HttpGet("GetDistributorType/{companyid}/{TeamId}")]
+        public IActionResult GetDistributorType(string companyId,string TeamId)
+        {
+
+            DataTable DistributorType = GeneralComponent.GetDistributorType(companyId, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<GeneralComponent.DistributoryTypeModel> DistributoryTypeList = new List<GeneralComponent.DistributoryTypeModel>();
+            if (DistributorType.Rows.Count > 0)
+            {
+                for (int i = 0; i < DistributorType.Rows.Count; i++)
+                {
+                    DistributoryTypeModel ObjDistributoryType = new DistributoryTypeModel();
+                    ObjDistributoryType.DistributorTypeID = Convert.ToString(DistributorType.Rows[i]["DistributorTypeID"]);
+                    ObjDistributoryType.DistributorType = Convert.ToString(DistributorType.Rows[i]["DistributorType"]);
+                    DistributoryTypeList.Add(ObjDistributoryType);
+
+                }
+                if (DistributoryTypeList.Count > 0)
+
+                    return Ok(DistributoryTypeList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
 
         [HttpGet("GetDesignation/{companyid}/{EmployeeTypeCode}/{FiscalYearcode}/{TeamId}")]
         public IActionResult GetDesignation(string companyId, string EmployeeTypeCode, string FiscalYearcode, string TeamId)

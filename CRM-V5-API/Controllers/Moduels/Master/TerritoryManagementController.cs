@@ -591,6 +591,10 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     TeamTerritories.Empid = Convert.ToInt32(TerritoriesBricks.Rows[i]["Empid"]);
                     TeamTerritories.TerritoryID = Convert.ToString(TerritoriesBricks.Rows[i]["TerritoryID"]);
                     TeamTerritories.DistributoriId = Convert.ToString(TerritoriesBricks.Rows[i]["DistributoriId"]);
+
+                    TeamTerritories.DistributorType = Convert.ToString(TerritoriesBricks.Rows[i]["DistributorType"]);
+
+
                     TeamTerritories.Distributor = Convert.ToString(TerritoriesBricks.Rows[i]["Distributor"]);
                     TeamTerritories.BrickId = Convert.ToString(TerritoriesBricks.Rows[i]["BrickId"]);
                     TeamTerritories.Brick = Convert.ToString(TerritoriesBricks.Rows[i]["Brick"]);
@@ -941,6 +945,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
             dataTable.Columns.Add("Empid", typeof(int));
             dataTable.Columns.Add("TerritoryID", typeof(string));
             dataTable.Columns.Add("DistributoriId", typeof(string));
+            dataTable.Columns.Add("DistributorType", typeof(string));
             dataTable.Columns.Add("DID", typeof(int));
             dataTable.Columns.Add("BrickId", typeof(string));
             dataTable.Columns.Add("Allocatedwef", typeof(string));
@@ -962,12 +967,30 @@ namespace CRM_V5_API.Controllers.Modules.Master
             // Add rows to the DataTable
             foreach (var territoryBrick in TerritoryBricks)
             {
+                
+                    if (dataTable.Rows.Count > 0)
+                    {
+                        DataRow[] foundRows = dataTable.Select(
+                        $"Teamid = '{territoryBrick.Teamid}' AND " +
+                        $"TerritoryID = '{territoryBrick.TerritoryID}' AND " +
+                        $"BrickId = '{territoryBrick.BrickId}'");
+                        if (foundRows.Length > 0)
+                        {
+                            if ((foundRows[0]["Deallocatedwef"] == DBNull.Value || foundRows[0]["Deallocatedwef"].ToString() == "") &&
+                            (territoryBrick.Deallocatedwef == null || territoryBrick.Deallocatedwef.ToString() == ""))
+                            {
+                                continue;
+                            }
+                        }
+                    }
+                
                 DataRow row = dataTable.NewRow();
                 row["Compcode"] = territoryBrick.Compcode;
                 row["Teamid"] = territoryBrick.Teamid;
                 row["Empid"] = territoryBrick.Empid;
                 row["TerritoryID"] = territoryBrick.TerritoryID;
                 row["DistributoriId"] = territoryBrick.DistributoriId;
+                row["DistributorType"] = territoryBrick.DistributorType;
                 row["DID"] = territoryBrick.DID;
                 row["BrickId"] = territoryBrick.BrickId;
                 row["Allocatedwef"] = territoryBrick.Allocatedwef;
@@ -987,7 +1010,7 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 row["UserRole"] = UserRole;
                 row["EntUserEmpName"] = EntUserEmpName + " (" + UserRole + ")";
                 dataTable.Rows.Add(row);
-                ////////////////////////
+                
             }
 
             DataTable TeamDistrictTerritory = TerritoryManagementComponent.SaveTerritoryBricksReplica(dataTable, Operation, Approvallevel, _configuration.GetConnectionString("ConnectionString").ToString(), out Message);
@@ -1003,6 +1026,9 @@ namespace CRM_V5_API.Controllers.Modules.Master
                     ObjTeamTerritoryBrick.Empid = Convert.ToInt32(TeamDistrictTerritory.Rows[i]["Empid"]);
                     ObjTeamTerritoryBrick.TerritoryID = Convert.ToString(TeamDistrictTerritory.Rows[i]["TerritoryID"]);
                     ObjTeamTerritoryBrick.DistributoriId = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributoriId"]);
+                    ObjTeamTerritoryBrick.DistributorType = Convert.ToString(TeamDistrictTerritory.Rows[i]["DistributorType"]);
+
+
                     ObjTeamTerritoryBrick.Distributor = Convert.ToString(TeamDistrictTerritory.Rows[i]["Distributor"]);
                     ObjTeamTerritoryBrick.BrickId = Convert.ToString(TeamDistrictTerritory.Rows[i]["BrickId"]);
                     ObjTeamTerritoryBrick.Brick = Convert.ToString(TeamDistrictTerritory.Rows[i]["Brick"]);
@@ -2244,11 +2270,11 @@ namespace CRM_V5_API.Controllers.Modules.Master
 
 
 
-        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}")]
-        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID)
+        [HttpGet("GetDistributors/{companyId}/{teamId}/{TerritoryID}/{DistributorID}/{SelectedEmpID}/{DistributorTypeID}")]
+        public IActionResult GetDistributors(string companyId, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string DistributorTypeID)
         {
 
-            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, SelectedEmpID, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable Distributors = TerritoryManagementComponent.GetDistributor(companyId, teamId, TerritoryID, DistributorID, SelectedEmpID, DistributorTypeID, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorModel> DistributorList = new List<DistributorModel>();
             if (Distributors.Rows.Count > 0)
             {
@@ -2413,6 +2439,64 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
                 {
                     fileBytes = ExcelReportServicesUnallocatedBrick.GenerateExcelBrickReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "TerritoryManagementStatus.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "incentiveProcessReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
+        [HttpPost("GetTeamBricksBrickWithoutSharingAllocation")]
+        public IActionResult GetTeamBricksBrickWithoutSharingAllocation([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                 EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty; ;
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+                companyName = Utilities.GetCompanyName(clientIP);
+                int Approvallevel = 0;
+
+                string teamId = "1";
+                string SelectedEmployee = "";
+                
+
+                DataTable TerritoryManagementStatus = TerritoryManagementComponent.GetTeamBricksBrickWithoutShareingAllocation(Compcode, teamId, EntUserEmpID, Approvallevel, EntUser, UserRole, SelectedEmployee, _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+                if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServicesWithoutShareingAllocation.GenerateExcelWithoutSharingAllocation(TerritoryManagementStatus, companyName, EntUser, EntTerm);
                 }
 
                 if (fileBytes == null)

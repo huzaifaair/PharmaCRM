@@ -23,6 +23,10 @@ using System.Data.Common;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+using Azure.Storage.Blobs.Models;
+using System.Runtime.CompilerServices;
+using static CRM_V5_API.Models.Modules.Master.GeneralizeExcelReportComponent;
+
 
 namespace CRM_V5_API.Models.Modules.Master
 {
@@ -283,9 +287,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+        
 
 
-        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string ConnectionString)
+        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string DistributorTypeID,string ConnectionString)
         {
             using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -300,7 +305,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@teamId", teamId),
                     new SqlParameter("@TerritoryID", TerritoryID),
                     new SqlParameter("@DistributorID", DistributorID),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
+                    new SqlParameter("@SelectedEmpID", SelectedEmpID),
+                    new SqlParameter("@DistributorTypeID", DistributorTypeID)
                     });
                 billsStoredProc.Execute(DistributorsDataSet, "Teams");
                 if (DistributorsDataSet.Tables.Count > 0)
@@ -1148,6 +1154,40 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
+        public static DataTable GetTeamBricksBrickWithoutShareingAllocation(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksWithoutSharingForExcel";
+                GeneralStoredProc.CommandTimeout = 0;
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                new SqlParameter("@companyid", companyid),
+                new SqlParameter("@TeamId", teamId),
+                new SqlParameter("@LoginEmpid", LoginEmpid),
+                new SqlParameter("@Approvallevel", Approvallevel),
+                new SqlParameter("@UserID", UserID),
+                new SqlParameter("@LoginUserRole", LoginUserRole),
+                new SqlParameter("@SelectedEmployee", SelectedEmployee)
+                    });
+
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+
+
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
 
 
         public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString , string TerritoryId)
@@ -1236,16 +1276,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
                     
-                    AddDetailDataWithHeader(ws, table, 5, companyName, EntUser, EntTerm);
+                 GeneralizeExcelReportComponent.AddDetailDataWithHeaderWithoutSharingAllocation(ws, table, 5, companyName, EntUser, EntTerm);
 
-                  
-
-                    
                     return pck.GetAsByteArray();
                 }
             }
-
-
 
         }
 
@@ -1261,386 +1296,33 @@ namespace CRM_V5_API.Models.Modules.Master
                     ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
 
-                    AddDetailDataWithHeaderForBricks(ws, table, 5, companyName, EntUser, EntTerm);
-
-
-
+                    GeneralizeExcelReportComponent.AddDetailDataWithHeaderWithoutSharingAllocation(ws, table, 5, companyName, EntUser, EntTerm);
 
                     return pck.GetAsByteArray();
                 }
             }
 
-
-
         }
 
-        public static void AddDetailDataWithHeaderForBricks(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
+        public class ExcelReportServicesWithoutShareingAllocation
         {
-            int headerRowCount = dtheaderRowCount;
-
-            worksheet.Cells["A1"].Value = "Company Name";
-            worksheet.Cells["B1"].Value = companyName;
-            worksheet.Cells["A2"].Value = "Report Name";
-            worksheet.Cells["B2"].Value = "Unallocated Bricks";
-            worksheet.Cells["C1"].Value = "UserID";
-            worksheet.Cells["D1"].Value = EntUser;
-            worksheet.Cells["C2"].Value = "Terminal";
-            worksheet.Cells["D2"].Value = EntTerm;
-            worksheet.Cells["C3"].Value = "Print Date:";
-            worksheet.Cells["D3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-
-            // Style for header cells
-            ExcelReportStylev3.ReportLabel(worksheet, 1, 1, 1, 1);
-            ExcelReportStylev3.ReportLabel(worksheet, 2, 1, 2, 1);
-            ExcelReportStylev3.ReportLabel(worksheet, 3, 1, 3, 1);
-            ExcelReportStylev3.ReportLabel(worksheet, 4, 1, 4, 1);
-            ExcelReportStylev3.ReportLabel(worksheet, 1, 6, 1, 6);
-            ExcelReportStylev3.ReportLabel(worksheet, 2, 6, 2, 6);
-            ExcelReportStylev3.ReportLabel(worksheet, 3, 6, 3, 6);
-
-
-            ExcelReportStylev3.ReportValue(worksheet, 1, 2, 1, 2);
-            ExcelReportStylev3.ReportValue(worksheet, 2, 2, 2, 2);
-            ExcelReportStylev3.ReportValue(worksheet, 3, 2, 3, 2);
-            ExcelReportStylev3.ReportValue(worksheet, 4, 2, 4, 2);
-            ExcelReportStylev3.ReportValue(worksheet, 1, 7, 1, 7);
-            ExcelReportStylev3.ReportValue(worksheet, 2, 7, 2, 7);
-            ExcelReportStylev3.ReportValue(worksheet, 3, 7, 3, 7);
-
-            int dataStartRow = headerRowCount + 1;
-
-            using (ExcelRange rng = worksheet.Cells[4 + 1, 1, dataStartRow + TerritoryDT.Rows.Count - 1, TerritoryDT.Columns.Count])
+            public static byte[] GenerateExcelWithoutSharingAllocation(DataTable TerritoryDT, string companyName, string EntUser, string EntTerm)
             {
-                rng.Style.Numberformat.Format = "#,##0.00";
-            }
+                System.Data.DataTable table = TerritoryDT;
 
-            DataTable dtReportData = TerritoryDT;
-            int headerRowPosition = dtheaderRowCount + 3;
-            int freezeColumnPosition = 9;
-
-            ExcelReportStylev3.ReportHeaderPanelBackground(worksheet, 1, 1, dtheaderRowCount, TerritoryDT.Columns.Count);
-            ExcelReportStylev3.ReportDataHeader(worksheet, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, TerritoryDT.Columns.Count);
-            worksheet.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
-            ExcelReportStylev3.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, TerritoryDT.Columns.Count);
-
-            int colPos = 1;
-            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, 5].AutoFilter = true;
-            for (int i = 0; i < TerritoryDT.Columns.Count; i++)
-            {
-                string columnName = TerritoryDT.Columns[i].ColumnName;
-
-                
-                if (columnName == "CountBrickID")
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
                 {
-                    continue;
-                }
+                    ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    GeneralizeExcelReportComponent.AddDetailDataWithHeaderWithoutSharingAllocation(ws, table, 5, companyName, EntUser, EntTerm);
 
-                colPos++;
-            }
-
-
-            int rowPos = dtheaderRowCount + 3;
-            for (int i = 0; i < TerritoryDT.Rows.Count; i++)
-            {
-                int colDataPos = 1; 
-                for (int j = 0; j < TerritoryDT.Columns.Count; j++)
-                {
-                    
-                    if (TerritoryDT.Columns[j].ColumnName == "CountBrickID")
-                    {
-                        continue;
-                    }
-
-                    worksheet.Cells[rowPos, colDataPos].Value = TerritoryDT.Rows[i][j];
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, colDataPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-
-                    colDataPos++;
-                }
-                rowPos++;
-            }
-
-
-            worksheet.Cells.AutoFitColumns();
-
-
-            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count])
-            {
-                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
-                 rng.Style.Border.Right.Style = ExcelBorderStyle.None;
-            }
-        }
-            
-        public static void AddDetailDataWithHeader(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
-        {
-            int headerRowCount = dtheaderRowCount;
-
-            worksheet.Cells["A1"].Value = "Company Name";
-            worksheet.Cells["B1"].Value = companyName;
-            worksheet.Cells["A2"].Value = "Report Name";
-            worksheet.Cells["B2"].Value = "Territory Management Status";
-            worksheet.Cells["F1"].Value = "UserID";
-            worksheet.Cells["G1"].Value = EntUser;
-            worksheet.Cells["F2"].Value = "Terminal";
-            worksheet.Cells["G2"].Value = EntTerm;
-            worksheet.Cells["F3"].Value = "Print Date:";
-            worksheet.Cells["G3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-
-            // Style for header cells
-            ExcelReportStylev2.ReportLabel(worksheet, 1, 1, 1, 1);
-            ExcelReportStylev2.ReportLabel(worksheet, 2, 1, 2, 1);
-            ExcelReportStylev2.ReportLabel(worksheet, 3, 1, 3, 1);
-            ExcelReportStylev2.ReportLabel(worksheet, 4, 1, 4, 1);
-            ExcelReportStylev2.ReportLabel(worksheet, 1, 6, 1, 6);
-            ExcelReportStylev2.ReportLabel(worksheet, 2, 6, 2, 6);
-            ExcelReportStylev2.ReportLabel(worksheet, 3, 6, 3, 6);
-
-           
-            ExcelReportStylev2.ReportValue(worksheet, 1, 2, 1, 2);
-            ExcelReportStylev2.ReportValue(worksheet, 2, 2, 2, 2);
-            ExcelReportStylev2.ReportValue(worksheet, 3, 2, 3, 2);
-            ExcelReportStylev2.ReportValue(worksheet, 4, 2, 4, 2);
-            ExcelReportStylev2.ReportValue(worksheet, 1, 7, 1, 7);
-            ExcelReportStylev2.ReportValue(worksheet, 2, 7, 2, 7);
-            ExcelReportStylev2.ReportValue(worksheet, 3, 7, 3, 7);
-
-            int dataStartRow = headerRowCount + 1;
-
-            using (ExcelRange rng = worksheet.Cells[4 + 1, 1, dataStartRow + TerritoryDT.Rows.Count - 1, TerritoryDT.Columns.Count])
-            {
-                rng.Style.Numberformat.Format = "#,##0.00";
-            }
-
-            DataTable dtReportData = TerritoryDT;
-            int headerRowPosition = dtheaderRowCount + 3;
-            int freezeColumnPosition = 9;
-
-            ExcelReportStylev2.ReportHeaderPanelBackground(worksheet, 1, 1, dtheaderRowCount, TerritoryDT.Columns.Count);
-            ExcelReportStylev2.ReportDataHeader(worksheet, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, TerritoryDT.Columns.Count);
-            worksheet.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
-            ExcelReportStylev2.ReportData(worksheet, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, TerritoryDT.Columns.Count);
-
-            int colPos = 1;
-            worksheet.Cells[dtheaderRowCount + 2, colPos, dtheaderRowCount + 2, TerritoryDT.Columns.Count].AutoFilter = true;
-            for (int i = 0; i < TerritoryDT.Columns.Count; i++)
-            {
-                string columnName = TerritoryDT.Columns[i].ColumnName;
-
-                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Value = columnName;
-                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                worksheet.Cells[dtheaderRowCount + 2, i + colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-            }
-
-           
-            int rowPos = dtheaderRowCount + 3;
-            for (int i = 0; i < TerritoryDT.Rows.Count; i++)
-            {
-                for (int j = 0; j < TerritoryDT.Columns.Count; j++)
-                {
-                    worksheet.Cells[rowPos, j + 1].Value = TerritoryDT.Rows[i][j];
-                    
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                    worksheet.Cells[rowPos, j + 1].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-                }
-                rowPos++;
-            }
-
-            
-            worksheet.Cells.AutoFitColumns();
-
-            
-            using (ExcelRange rng = worksheet.Cells[rowPos, 1, rowPos + 1000, TerritoryDT.Columns.Count])
-            {
-                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
-                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
-            }
-        }
-        public static class ExcelReportStylev2
-        {
-
-
-            public static void ReportHeaderPanelBackground(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(211, 211, 211));
-                    rng.Style.Font.Size = 8;
+                    return pck.GetAsByteArray();
                 }
             }
-
-            public static void ReportLabel(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = false;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                    rng.Style.Font.Color.SetColor(Color.Black);
-                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                }
-            }
-
-            public static void ReportValue(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = true;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                    rng.Style.Font.Color.SetColor(Color.Black);
-                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                }
-            }
-
-            public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-                
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = true;
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.Font.Size = 8;  
-                    rng.Style.Font.Name = "Calibri";
-                    rng.Style.WrapText = true;  
-                }
-
-                
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 8])
-                {
-                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                    rng.Style.Font.Color.SetColor(Color.White);
-                }
-            }
-
-
-            public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = false;
-                    rng.Style.Font.Color.SetColor(Color.Black);
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                }
-
-
-            }
-
-
-
 
         }
-
-        public static class ExcelReportStylev3
-        {
-
-
-            public static void ReportHeaderPanelBackground(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(211, 211, 211));
-                    rng.Style.Font.Size = 8;
-                }
-            }
-
-            public static void ReportLabel(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = false;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                    rng.Style.Font.Color.SetColor(Color.Black);
-                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                }
-            }
-
-            public static void ReportValue(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = true;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                    rng.Style.Font.Color.SetColor(Color.Black);
-                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                }
-            }
-
-            public static void ReportDataHeader(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = true;
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                    rng.Style.WrapText = true;
-                }
-
-
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, FromColumn + 4])
-                {
-                    rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
-                    rng.Style.Font.Color.SetColor(Color.White);
-                }
-            }
-
-
-            public static void ReportData(ExcelWorksheet ws, int FromRow, int FromColumn, int ToRow, int ToColumn)
-            {
-                using (ExcelRange rng = ws.Cells[FromRow, FromColumn, ToRow, ToColumn])
-                {
-                    rng.Style.Font.Bold = false;
-                    rng.Style.Font.Color.SetColor(Color.Black);
-                    rng.Style.VerticalAlignment = ExcelVerticalAlignment.Top;
-                    rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                    rng.Style.Font.Size = 8;
-                    rng.Style.Font.Name = "Calibri";
-                }
-
-
-            }
-
-
-
-
-        }
-
+       
 
         private static DataTable GetReportHeader(ExcelWorksheet ws)
         {
@@ -1725,6 +1407,11 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? Teamid { get; set; }
             public string? TerritoryID { get; set; }
             public string? DistributoriId { get; set; }
+
+
+            public string? DistributorType { get; set; }
+
+
             public string? Distributor { get; set; }
             public int DID { get; set; }
             public string? BrickId { get; set; }
