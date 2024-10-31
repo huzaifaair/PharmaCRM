@@ -73,7 +73,7 @@ Begin
 				Where a.DID=@Param_ParentRecordId
 				SET @EmailFormat = @EmailFormat + '<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>';
 				-- Fetch Brick, Retailer, SalesShare details for the current ProjectId
-				DECLARE @VendorName NVARCHAR(100), @Quotation NVARCHAR(100),  @Recommended NVARCHAR(50);
+				DECLARE @VendorName NVARCHAR(100), @Quotation NVARCHAR(100), @Recommended NVARCHAR(50);
 
 				DECLARE VendorCursor CURSOR FOR 
 				Select Vendorname,Amount,
@@ -99,9 +99,9 @@ Begin
 								-- Add each row of data
 								SET @EmailFormat = @EmailFormat + 
 								'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
-									<td  style=''border: 1px solid black; padding: 8px;''>' + @VendorName + '</td>
-									<td  style=''border: 1px solid black; padding: 8px;''>' + @Quotation + '</td>
-									<td  style=''border: 1px solid black; padding: 8px;''>' + @Recommended + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@VendorName,'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@Quotation,'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@Recommended,'') + '</td>
 								</tr>';
 
 				FETCH NEXT FROM VendorCursor INTO @VendorName, @Quotation, @Recommended;
@@ -119,7 +119,7 @@ Begin
 						DP.SPO_Name,
 						DP.CustomerName,
 						DP.CustomerSpeciality,
-						ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-'),
+						DP.CustomerCity,
 						P.Honorarium,
 						P.MonthlyInstallments,
 						P.Beneficiary,
@@ -143,35 +143,35 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td> ' + CAST(@DASId AS VARCHAR(50)) + '</td>
+						<td> ' + ISNULL(CAST(@DASId AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
-						<td> ' + @CreatedByName + ' [' + @CreatedByRole + ']</td>
+						<td> ' + ISNULL(@CreatedByName,'') + ' [' + ISNULL(@CreatedByRole,'') + ']</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>' + @Team + '</td>
+						<td>' + ISNULL(@Team,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO_Name + '</td>
+						<td>' + ISNULL(@SPO_Name,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City,'') + '</td>
 					</tr></table>';
 
 					Set @SNo=@SNo+1

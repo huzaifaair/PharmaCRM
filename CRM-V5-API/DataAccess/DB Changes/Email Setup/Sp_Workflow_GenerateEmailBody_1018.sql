@@ -73,7 +73,7 @@ Begin
 				DP.SPO_Name,
 				DP.CustomerName,
 				DP.CustomerSpeciality,
-				ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-'),
+				DP.CustomerCity,
 				P.AcademicSpeciality,
 				P.Honorarium,
 				P.MonthlyInstallments,
@@ -85,55 +85,55 @@ Begin
 
 
 				OPEN Email    
-				FETCH NEXT FROM Email INTO @Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,@AcademicService,
-					@Honorarium ,@MonthlyInstallments, @ProjectDuration , @StartTrackingFrom;   
+				FETCH NEXT FROM Email INTO  @Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,@AcademicService,
+				@Honorarium ,@MonthlyInstallments, @ProjectDuration , @StartTrackingFrom; 
 			    WHILE @@FETCH_STATUS = 0     
 				BEGIN
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO_Name + '</td>
+						<td>' + ISNULL(@SPO_Name,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Academic Service: </th>
-						<td>' + @AcademicService + '</td>
+						<td>' + ISNULL(@AcademicService,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Honorarium: </th>
-						<td>Rs. ' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+						<td>Rs. ' + ISNULL(CAST(@Honorarium AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>No. of Installments: </th>
-						<td>' + CAST(@MonthlyInstallments AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@MonthlyInstallments AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Project Duration: </th>
-						<td>' + @ProjectDuration + ' months </td>
+						<td>' + ISNULL(@ProjectDuration,'') + ' months </td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 							<th>Start Tracking DAS From: </th>
-							<td>' + @StartTrackingFrom + '</td>
+							<td>' + ISNULL(@StartTrackingFrom,'') + '</td>
 					</tr>';
 
 					Set @SNo=@SNo+1
 					FETCH NEXT FROM Email INTO  @Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,@AcademicService,
-					@Honorarium ,@MonthlyInstallments, @ProjectDuration , @StartTrackingFrom;          
+					@Honorarium ,@MonthlyInstallments, @ProjectDuration , @StartTrackingFrom;        
 				END     
 				CLOSE Email  
 				DEALLOCATE Email
@@ -151,4 +151,5 @@ Begin
 		return
 	Print '--------------------------------------- Sp_Workflow_GenerateEmailBody_1018 End ---------------------------------------'
 END
+
 GO

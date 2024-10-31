@@ -25,7 +25,7 @@ BEGIN
 	DECLARE @Param_LoginEmpId INT = 8457;
 	DECLARE @Param_LoginUserId NVARCHAR(MAX)='pharmacrm.user';
 	DECLARE @Param_FormId NVARCHAR(MAX)= 'autoskippingapprovalpolicy';
-	DECLARE @Param_WorkflowCode INT = 1012;
+	DECLARE @Param_WorkflowCode INT = 1030;
 	DECLARE @Param_ParentRecordId INT = 1;
 	DECLARE @Param_RequestForEmpId INT = 8457;
 	DECLARE @Param_EntTerminal NVARCHAR(MAX) = '-';
@@ -52,12 +52,38 @@ BEGIN
     IF @formattedTime >= @intimationTime AND @formattedTime < DATEADD(HOUR, 1, @intimationTime)
     BEGIN
 	  Print 'Its Time to send summary'
+	  DECLARE @VerificationId INT, @VerificationDoneOn DATETIME, @VerificationDoneBy NVARCHAR(MAX); 
 
-        -- Call a email sending procedure
-      EXEC Sp_Workflow_Save
+		-- Declare the cursor to fetch records from yesterday
+		DECLARE VerificationCursor CURSOR FOR
+		SELECT DAS_ID, VerificationDoneOn, VerificationDoneby as EmpId
+		FROM DAS_DD_DASVerificationTable
+		WHERE CONVERT(DATE, VerificationDoneOn) = CONVERT(DATE, DATEADD(DAY, -1, GETDATE()));
+
+		-- Open the cursor and fetch the first row
+		OPEN VerificationCursor;
+		FETCH NEXT FROM VerificationCursor INTO @VerificationId, @VerificationDoneOn, @VerificationDoneBy;
+
+		-- Loop through each row
+		WHILE @@FETCH_STATUS = 0
+		BEGIN
+			PRINT 'VerificationId: ' + CAST(@VerificationId AS NVARCHAR(10)) +
+				  ', VerificationDoneOn: ' + CONVERT(NVARCHAR(30), @VerificationDoneOn, 120) + 
+				  ', VerificationDoneby: ' + ISNULL(@VerificationDoneby, ''); -- Adjust based on your columns
+			EXEC Sp_Workflow_Save
 			@Param_LoginCulture = @Param_LoginCulture, @Param_LoginApplication = @Param_LoginApplication, @Param_Module = @Param_Module, @Param_LoginCompanyId = @Param_LoginCompanyId,
 			@Param_LoginEmpId = @Param_LoginEmpId, @Param_LoginUserId = @Param_LoginUserId, @Param_EntTerminal = @Param_EntTerminal, @Param_EntTerminalIP = @Param_EntTerminalIP,
-			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @Param_ParentRecordId, @Param_RequestForEmpId = @Param_RequestForEmpId, @ReturnVal = NULL;
+			@Param_FormId = @Param_FormId, @Param_WorkflowCode = @Param_WorkflowCode, @Param_ParentRecordId = @VerificationId, @Param_RequestForEmpId = @VerificationDoneby, @ReturnVal = NULL;
+    
+			PRINT 'Send email'
+			-- Fetch the next row
+			FETCH NEXT FROM VerificationCursor INTO @VerificationId, @VerificationDoneOn, @VerificationDoneBy;
+		END
+
+		-- Close and deallocate the cursor
+		CLOSE VerificationCursor;
+		DEALLOCATE VerificationCursor;
+        -- Call a email sending procedure
     END
 	ELSE 
 	BEGIN
