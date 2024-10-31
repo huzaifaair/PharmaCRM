@@ -102,35 +102,35 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td> ' + CAST(@DASId AS VARCHAR(50)) + '</td>
+						<td> ' + isNull(CAST(@DASId AS VARCHAR(50)), '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
-						<td> ' + @CreatedByName + ' [' + @CreatedByRole + ']</td>
+						<td> ' + isNull(@CreatedByName, '') + ' [' + isNull(@CreatedByRole, '') + ']</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>' + @Team + '</td>
+						<td>' + isNull(@Team, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + isNull(@Territory, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO_Name + '</td>
+						<td>' + isNull(@SPO_Name, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + isNull(@CustomerName, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + isNull(@CustomerSpeciality, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + isNull(@City, '') + '</td>
 					</tr>';
 
 					Set @SNo=@SNo+1

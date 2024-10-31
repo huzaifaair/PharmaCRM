@@ -65,10 +65,8 @@ Begin
 
 
 		INSERT INTO #ProjectDetails
-		EXEC DD_SP_GetProjectDetailsWithRoles
+		EXEC DD_SP_GetProjectDetailsWithRoles @Param_ParentRecordId
 
-
-		
 		Set @EmailFormat = (Select dbo.fn_WorkFlow_GetEmailBody(@Param_LoginCulture, @Param_WorkFlowCode, @Param_EmailType))
 		Print '@EmailFormat: ' + isNull(@EmailFormat, '')
 		Set @EmailFormat =  REPLACE ( @EmailFormat , '</body>' , '' )
@@ -119,59 +117,59 @@ Begin
 					'<table style="font-family:Verdana; font-size:8.5pt;">
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td> ' + CAST(@DASId AS VARCHAR(50)) + '</td>
+						<td> ' + ISNULL(CAST(@DASId AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> Creation Date: </th>
-						<td> ' + CAST(@CreatedOn AS VARCHAR(50)) + '</td>
+						<td> ' + ISNULL(CAST(@CreatedOn AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Created by: </th>
-						<td> ' + @CreatedBy + '</td>
+						<td> ' + ISNULL(@CreatedBy,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Academic Service: </th>
-						<td>' + @AcademicSpeciality + '</td>
+						<td>' + ISNULL(@AcademicSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Honorarium: </th>
-						<td>Rs. ' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+						<td>Rs. ' + ISNULL(CAST(@Honorarium AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>Rs. ' + CAST(@TeamName AS VARCHAR(50)) + '</td>
+						<td> ' + ISNULL(CAST(@TeamName AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO + '</td>
+						<td>' + ISNULL(@SPO,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current DSM: </th>
-						<td>' + @DSM + '</td>
+						<td>' + ISNULL(@DSM,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SM: </th>
-						<td>' + @SM + '</td>
+						<td>' + ISNULL(@SM,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current BUH: </th>
-						<td>' + @BUH + '</td>
+						<td>' + ISNULL(@BUH,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current Team Head: </th>
-						<td>' + @TeamHead + '</td>
+						<td>' + ISNULL(@TeamHead,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current Team Director: </th>
-						<td>' + @TeamDirector + '</td>
+						<td>' + ISNULL(@TeamDirector,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Verification Done by: </th>
-						<td>' + @VerificationDoneby + '</td>
+						<td>' + ISNULL(@VerificationDoneby,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Verification Done On: </th>
-						<td>' + CAST(@VerificationDoneon AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@VerificationDoneon AS VARCHAR(50)),'') + '</td>
 					</tr>
 					</table>';
 
@@ -195,4 +193,5 @@ Begin
 		return
 	Print '--------------------------------------- Sp_Workflow_GenerateEmailBody_1030 End ---------------------------------------'
 END
+
 GO

@@ -32,6 +32,7 @@ Begin
 	@Team NVARCHAR(225),
 	@Territory NVARCHAR(225),
 	@CurrentSPO NVARCHAR(225),
+	@CustomerCode NVARCHAR(255),
 	@CustomerName NVARCHAR(255),
     @CustomerSpeciality NVARCHAR(255),
     @City NVARCHAR(255),
@@ -41,8 +42,8 @@ Begin
     @PaymentMode NVARCHAR(50),
 	@LastClosingMonthOfSales NVARCHAR(225),
 	@ProjectDuration NVARCHAR(225),
-	@StartTrackingFrom  NVARCHAR(225);
-
+	@StartTrackingFrom  NVARCHAR(225),
+	@PaymentDetails NVARCHAR(MAX);
 	-- Declare variables for the product metrics
 	DECLARE @ProductId NVARCHAR(100),
 			@Product NVARCHAR(100),
@@ -72,12 +73,18 @@ Begin
 		ExpectedSalesRate INT,
 		CompetitorProducts NVARCHAR(MAX)
 		);
-
+		CREATE TABLE #TeamHonorariumCompleted(
+			TeamName NVARCHAR(MAX),
+			TotalHonorarium DECIMAL(18, 2),
+			HonorariumPercentage DECIMAL(18, 2)
+		)
 
 		Select @DASProjectId = ProjectId from DAS_DD_DASProject Where DASId= @Param_ParentRecordId
 		-- Insert data into the temporary table from the stored procedure
 		INSERT INTO #ProductMetricsTable (ProductId, Product,LastMnthUnit,LastMnthRate,LastSixMnthAvgUnit,LastSixMnthAvgRate,ExpectedSalesUnit,ExpectedSalesRate, CompetitorProducts)
 		EXEC DD_GetProductMetrics @DASProjectId;
+		
+
 		
 		-- Now you can use the variables as needed
 
@@ -119,78 +126,94 @@ Begin
 					(SELECT TOP 1 Name FROM SS_Team WHERE TeamId = P.TeamId) AS TeamName, 
 					(SELECT TOP 1 TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = P.TerritoryId) AS Territory,
 					P.SPO_Name,
+					P.CustomerCode,
 					P.CustomerName, 
 					P.CustomerSpeciality, 
 					P.CustomerCity,
 					DP.Honorarium,
 					DP.MonthlyInstallments,
-					DP.Beneficiary,
-					DP.PaymentMode,
+					CASE 
+						WHEN DP.Beneficiary = 0 THEN 'Doctor'
+						WHEN DP.Beneficiary = 1 THEN 'Employee (Field Force)'
+						WHEN DP.Beneficiary = 2 THEN 'Vendor (Local)'
+						WHEN DP.Beneficiary = 3 THEN 'Vendor (Head Office)'
+						ELSE 'N/A' -- Default value 
+					END AS Beneficiary,
+					CASE 
+						WHEN DP.PaymentMode = 0 THEN 'Online'
+						WHEN DP.PaymentMode = 1 THEN 'Cheque'
+						ELSE 'N/A'
+					END AS PaymentMode,
 					FORMAT(TRY_PARSE(LEFT(P.LastClosingMonth, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy') AS LastClosingMonth, 
 					P.ProjectDuration, 
-					FORMAT(TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy')  AS TrackingRequest 
+					FORMAT(TRY_PARSE(LEFT(P.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy')  AS TrackingRequest,
+					CASE 
+					  WHEN DP.PaymentMode = 0 THEN DP.BankName
+					  WHEN DP.PaymentMode = 1 THEN DP.TitleOfAccount
+					  ELSE 'N/A'
+					END AS PaymentDetails
 				FROM DAS_DD_Project AS P
 				INNER JOIN DAS_DD_DASProject AS DP ON P.ProjectId = DP.ProjectId 
 				WHERE DP.DasID = @Param_ParentRecordId;
 
 				OPEN Email    
-				FETCH NEXT FROM Email INTO @DASId, @ProjectId , @RequestCreatedBy , @RequestCreatedByRole , @Team , @Territory , @CurrentSPO , @CustomerName , @CustomerSpeciality ,
-				@City,@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode , @LastClosingMonthOfSales , @ProjectDuration , @StartTrackingFrom;
+				FETCH NEXT FROM Email INTO @DASId, @ProjectId , @RequestCreatedBy , @RequestCreatedByRole , @Team , @Territory , @CurrentSPO,@CustomerCode , @CustomerName , @CustomerSpeciality ,
+				@City,@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode , @LastClosingMonthOfSales , @ProjectDuration , @StartTrackingFrom,@PaymentDetails;
 			    WHILE @@FETCH_STATUS = 0     
 				BEGIN
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td><a href=''pharmaCRM://open/page?formid=DAS_Pending_Approval''> ' + CAST(@DASId AS VARCHAR(50)) + ' </a>
+						<td><a href=''https://pharmacrm.page.link/?link=https://pharmaCRM.com&apn=com.pharmaCRM&formid=DAS_Pending_Approval''> ' + ISNULL(CAST(@DASId AS VARCHAR(50)), '') + ' </a>
 						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
-						<td> ' + @RequestCreatedBy + ' [' + @RequestCreatedByRole + ']</td>
+						<td> ' + ISNULL(@RequestCreatedBy, '') + ' [' + ISNULL(@RequestCreatedByRole, '') + ']</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>' + @Team + '</td>
+						<td>' + ISNULL(@Team, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @CurrentSPO + '</td>
+						<td>' + ISNULL(@CurrentSPO, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Honorarium: </th>
-						<td>Rs. ' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+						<td>Rs. ' + ISNULL(CAST(@Honorarium AS VARCHAR(50)), '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>No. of Installments: </th>
-						<td>' + CAST(@MonthlyInstallments AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@MonthlyInstallments AS VARCHAR(50)), '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Beneficiary:</th>
-						<td>' + @Beneficiary + '</td>
+						<td>' + ISNULL(@Beneficiary, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Payment Mode: </th>
-						<td>' + @PaymentMode + '</td>
+						<td>' + ISNULL(@PaymentMode, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Payment Details: </th>
-						<td>' + CAST(0 AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@PaymentDetails AS VARCHAR), 'N/A') + '</td>
 					</tr></table>';
 					SET @EmailFormat = @EmailFormat + '<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>';
 
@@ -219,9 +242,9 @@ Begin
 						-- Add each row of data
 						SET @EmailFormat = @EmailFormat + 
 						'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
-							<td style=''border: 1px solid black; padding: 8px;''>' + @Brick + '</td>
-							<td style=''border: 1px solid black; padding: 8px;''>' + @Retailer + '</td>
-							<td style=''border: 1px solid black; padding: 8px;''>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@Brick, '') + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@Retailer, '') + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(CAST(@SalesShare AS VARCHAR(50)), '') + '</td>
 						</tr>';
 
 						FETCH NEXT FROM BrickCursor INTO @Brick, @Retailer, @SalesShare;
@@ -234,15 +257,15 @@ Begin
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Last Closing month of Sales: </th>
-						<td>' + @LastClosingMonthOfSales + '</td>
+						<td>' + ISNULL(@LastClosingMonthOfSales, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Project Duration: </th>
-						<td>' + @ProjectDuration + ' months </td>
+						<td>' + ISNULL(@ProjectDuration, '') + ' months </td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Start Tracking DAS From: </th>
-						<td>' + @StartTrackingFrom + '</td>
+						<td>' + ISNULL(@StartTrackingFrom, '') + '</td>
 					</tr>';
 					SET @EmailFormat = @EmailFormat + '</table>';
 						SET @EmailFormat = @EmailFormat + '<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>';
@@ -273,12 +296,12 @@ Begin
 							SET @EmailFormat = @EmailFormat + 
 								'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
 									<td>' + @Product + '</td>
-									<td> Rs. ' + CAST(@LastMnthUnit AS VARCHAR(50)) + '</td>
-									<td> Rs. ' + CAST(@LastMnthRate AS VARCHAR(50)) + '</td>
-									<td> Rs. ' + CAST(@LastSixMnthAvgUnit AS VARCHAR(50)) + '</td>
-									<td> Rs. ' + CAST(@LastSixMnthAvgRate AS VARCHAR(50)) + '</td>
-									<td> Rs. ' + CAST(@ExpectedSalesUnit AS VARCHAR(50)) + '</td>
-									<td> Rs. ' + CAST(@ExpectedSalesRate AS VARCHAR(50)) + '</td>
+									<td> Rs. ' + ISNULL(CAST(@LastMnthUnit AS VARCHAR(50)), '') + '</td>
+									<td> Rs. ' + ISNULL(CAST(@LastMnthRate AS VARCHAR(50)), '') + '</td>
+									<td> Rs. ' + ISNULL(CAST(@LastSixMnthAvgUnit AS VARCHAR(50)), '') + '</td>
+									<td> Rs. ' + ISNULL(CAST(@LastSixMnthAvgRate AS VARCHAR(50)), '') + '</td>
+									<td> Rs. ' + ISNULL(CAST(@ExpectedSalesUnit AS VARCHAR(50)), '') + '</td>
+									<td> Rs. ' + ISNULL(CAST(@ExpectedSalesRate AS VARCHAR(50)), '') + '</td>
 									<td> ' + ISNULL(@CompetitorProducts, 'N/A') + '</td>
 								</tr>';
 
@@ -302,23 +325,54 @@ Begin
 							SET @EmailFormat = @EmailFormat + 
 								'<tr style=''height: 18px;text-align:left;color: black; background-color: #f2f2f2;border: 1px solid black;''>
 									<th>Total</th>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastMnthUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastMnthRate AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastSixMnthAvgUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastSixMnthAvgRate AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalExpectedSalesUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalExpectedSalesRate AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastMnthUnit AS VARCHAR(50)), '') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastMnthRate AS VARCHAR(50)), '') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastSixMnthAvgUnit AS VARCHAR(50)), '') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastSixMnthAvgRate AS VARCHAR(50)), '') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalExpectedSalesUnit AS VARCHAR(50)), '') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalExpectedSalesRate AS VARCHAR(50)), '') + '</td>
 									<td style=''border: 1px solid black; padding: 8px;''></td>
-								</tr>';
+								</tr></table>';
+					-- Loop through each team and append team name and honorarium percentage to email format
+					INSERT INTO #TeamHonorariumCompleted
+					EXEC DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium @CustomerCode, 3
+					
+					DECLARE @TeamName NVARCHAR(MAX), @HonorariumPercentage DECIMAL(18, 2);
+					DECLARE TeamCursor CURSOR FOR 
+					SELECT TeamName, HonorariumPercentage FROM #TeamHonorariumCompleted;
+					SET @EmailFormat = @EmailFormat + '<table  style="font-family:Verdana; font-size:8.5pt;">
+						<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+							<th> Team Share: </th>
+						</tr>';
+					
+					OPEN TeamCursor;
+					FETCH NEXT FROM TeamCursor INTO @TeamName, @HonorariumPercentage;
 
+					WHILE @@FETCH_STATUS = 0
+					BEGIN
+						SET @EmailFormat = @EmailFormat + 
+						'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
+							<th>' + ISNULL(@TeamName, '') + ': </th>
+							<td>' + ISNULL(CAST(@HonorariumPercentage AS NVARCHAR(10)),'') + '%</td>
+						</tr>';
+    
+						FETCH NEXT FROM TeamCursor INTO @TeamName, @HonorariumPercentage;
+					END
+
+					CLOSE TeamCursor;
+					DEALLOCATE TeamCursor;
+
+					-- Drop the temporary table
 					Set @SNo=@SNo+1
-					FETCH NEXT FROM Email INTO @DASId, @ProjectId , @RequestCreatedBy , @RequestCreatedByRole , @Team , @Territory , @CurrentSPO , @CustomerName , @CustomerSpeciality ,
-				@City, @Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode , @LastClosingMonthOfSales , @ProjectDuration , @StartTrackingFrom ;       
+					FETCH NEXT FROM Email INTO @DASId, @ProjectId , @RequestCreatedBy , @RequestCreatedByRole , @Team , @Territory , @CurrentSPO ,@CustomerCode, @CustomerName , @CustomerSpeciality ,
+				@City, @Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode , @LastClosingMonthOfSales , @ProjectDuration , @StartTrackingFrom,@PaymentDetails ;       
 				END     
 				CLOSE Email  
 				DEALLOCATE Email
 
 		DROP TABLE #ProductMetricsTable;
+		DROP TABLE #TeamHonorariumCompleted;
+
 		Set @EmailFormat = @EmailFormat +  '</table>'
 		Set @EmailBody = @EmailFormat +  '</table>'
 		Print '@EmailFormat3: ' + isNull(@EmailFormat, '')	

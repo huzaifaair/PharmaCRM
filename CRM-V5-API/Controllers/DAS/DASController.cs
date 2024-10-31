@@ -94,7 +94,12 @@ public class DASController : ControllerBase
         {
             foreach (var token in fcmTokens)
             {
+                _logger.LogInformation("CreateDAS sending Notification to {token} started", token);
+                _logger.LogInformation("CreateDAS Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                _logger.LogInformation("CreateDAS Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
                 Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                _logger.LogInformation("CreateDAS sending Notification to {token} ended", token);
 
                 //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
             }
@@ -174,7 +179,7 @@ public class DASController : ControllerBase
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
           
             if (projectStatus == (int)enProjectStatus.PendingAtPM || projectStatus == (int)enProjectStatus.PendingAtBUH || projectStatus == (int)enProjectStatus.PendingAtTH || projectStatus == (int)enProjectStatus.PendingAtTD) {
-                bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, "pharmacrm.user", 1, DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, userData.EmployeeId);
+                bool emailSent = await email.SendEmailAsync(userData.EmployeeId, userData.UserId, 1, DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, userData.EmployeeId);
             }
         }
         else
@@ -197,7 +202,12 @@ public class DASController : ControllerBase
         {
             foreach (var token in fcmTokens)
             {
+                _logger.LogInformation("ApproveRejectDASByDasId sending Notification to {token} started", token);
+                _logger.LogInformation("ApproveRejectDASByDasId Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                _logger.LogInformation("ApproveRejectDASByDasId Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
                 Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                _logger.LogInformation("ApproveRejectDASByDasId sending Notification to {token} ended", token);
 
                 //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
             }
