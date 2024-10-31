@@ -179,7 +179,7 @@ public class DASController : ControllerBase
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
           
             if (projectStatus == (int)enProjectStatus.PendingAtPM || projectStatus == (int)enProjectStatus.PendingAtBUH || projectStatus == (int)enProjectStatus.PendingAtTH || projectStatus == (int)enProjectStatus.PendingAtTD) {
-                bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, "pharmacrm.user", 1, DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, userData.EmployeeId);
+                bool emailSent = await email.SendEmailAsync(userData.EmployeeId, userData.UserId, 1, DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, userData.EmployeeId);
             }
         }
         else

@@ -90,36 +90,36 @@ Begin
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> Project ID: </th>
-						<td><a href=''https://pharmacrm.page.link/?link=https://pharmaCRM.com&apn=com.example.das?formid=DAS_Pending_Approval''> ' + CAST(@ProjectId AS VARCHAR(50)) + ' </a>
+						<td><a href=''https://pharmacrm.page.link/?link=https://pharmaCRM.com&apn=com.pharmaCRM&formid=DAS_Pending_Approval''> ' + ISNULL(CAST(@ProjectId AS VARCHAR(50)),'') + ' </a>
 						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
-						<td> ' + @RequestCreatedBy + ' [' + @RequestCreatedByRole + ']</td>
+						<td> ' + ISNULL(@RequestCreatedBy,'') + ' [' + ISNULL(@RequestCreatedByRole,'') + ']</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>' + @Team + '</td>
+						<td>' + ISNULL(@Team,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @CurrentSPO + '</td>
+						<td>' + ISNULL(@CurrentSPO,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City,'') + '</td>
 					</tr></table>';
 					SET @EmailFormat = @EmailFormat + '<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>';
 
@@ -148,9 +148,9 @@ Begin
 						-- Add each row of data
 						SET @EmailFormat = @EmailFormat + 
 						'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
-							<td style=''border: 1px solid black; padding: 8px;''>' + @Brick + '</td>
-							<td style=''border: 1px solid black; padding: 8px;''>' + @Retailer + '</td>
-							<td style=''border: 1px solid black; padding: 8px;''>' + CAST(@SalesShare AS VARCHAR(50)) + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@Brick,'') + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(@Retailer,'') + '</td>
+							<td style=''border: 1px solid black; padding: 8px;''>' + ISNULL(CAST(@SalesShare AS VARCHAR(50)),'') + '</td>
 						</tr>';
 
 						FETCH NEXT FROM BrickCursor INTO @Brick, @Retailer, @SalesShare;
@@ -163,11 +163,11 @@ Begin
 					'<table style=''border-collapse: collapse; width: 100%; font-family:Verdana; font-size:8.5pt;''>
 					  <tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Project Duration: </th>
-						<td>' + @ProjectDuration + ' months </td>
+						<td>' + ISNULL(@ProjectDuration,'') + ' months </td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Start Tracking DAS From: </th>
-						<td>' + @StartTrackingFrom + '</td>
+						<td>' + ISNULL(@StartTrackingFrom,'') + '</td>
 					</tr>';
 					
 	

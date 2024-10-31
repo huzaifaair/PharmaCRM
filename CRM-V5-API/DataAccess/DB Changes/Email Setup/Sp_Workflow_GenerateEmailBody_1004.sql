@@ -36,8 +36,8 @@ Begin
     @Beneficiary NVARCHAR(255),
     @PaymentMode NVARCHAR(50),
 	@ProjectDuration NVARCHAR(50),
-	@StartTrackingFrom NVARCHAR(50);
-
+	@StartTrackingFrom NVARCHAR(50),
+	@PaymentDetails NVARCHAR(MAX);
 	
 
 -- Now you can use the variables as needed
@@ -79,13 +79,28 @@ Begin
 				DP.SPO_Name,
 				DP.CustomerName,
 				DP.CustomerSpeciality,
-				ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-'),
+				DP.CustomerCity,
 				P.Honorarium,
 				P.MonthlyInstallments,
-				P.Beneficiary,
-				P.PaymentMode,
+				CASE 
+					WHEN P.Beneficiary = 0 THEN 'Doctor'
+					WHEN P.Beneficiary = 1 THEN 'Employee (Field Force)'
+					WHEN P.Beneficiary = 2 THEN 'Vendor (Local)'
+					WHEN P.Beneficiary = 3 THEN 'Vendor (Head Office)'
+					ELSE 'N/A' -- Default value 
+				END AS Beneficiary,
+				CASE 
+					WHEN P.PaymentMode = 0 THEN 'Online'
+					WHEN P.PaymentMode = 1 THEN 'Cheque'
+					ELSE 'N/A'
+				END AS PaymentMode,
 				DP.ProjectDuration, 
-				FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy')  AS TrackingRequest 
+				FORMAT(TRY_PARSE(LEFT(DP.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'),  'MMMM yyyy')  AS TrackingRequest,
+				CASE 
+				  WHEN P.PaymentMode = 0 THEN P.BankName
+				  WHEN P.PaymentMode = 1 THEN P.TitleOfAccount
+				  ELSE 'N/A'
+				END AS PaymentDetails
 			FROM DAS_DD_DASProject AS P 
 			LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 			WHERE P.DASId = @Param_ParentRecordId;
@@ -93,64 +108,64 @@ Begin
 
 				OPEN Email    
 				FETCH NEXT FROM Email INTO  @DASId,@ProjectId, @CreatedByName , @CreatedBy,@CreatedByRole, @Team ,@Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,
-				@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode , @ProjectDuration , @StartTrackingFrom;
+				@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode , @ProjectDuration , @StartTrackingFrom,@PaymentDetails;
 			    WHILE @@FETCH_STATUS = 0     
 				BEGIN
 					SET @EmailFormat = @EmailFormat + 
 					'<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td><a href=''https://pharmacrm.page.link/?link=https://pharmaCRM.com&apn=com.example.das?formid=DAS_Pending_Approval''> ' + CAST(@DASId AS VARCHAR(50)) + ' </a>
+						<td><a href=''https://pharmacrm.page.link/?link=https://pharmaCRM.com&apn=com.pharmaCRM&formid=DAS_Pending_Approval''> ' + ISNULL(CAST(@DASId AS VARCHAR(50)), '') + ' </a>
 						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
-						<td> ' + @CreatedByName + ' [' + @CreatedByRole + ']</td>
+						<td> ' + ISNULL(@CreatedByName, '') + ' [' + ISNULL(@CreatedByRole, '') + ']</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>' + @Team + '</td>
+						<td>' + ISNULL(@Team, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO_Name + '</td>
+						<td>' + ISNULL(@SPO_Name, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Honorarium: </th>
-						<td>Rs. ' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+						<td>Rs. ' + ISNULL(CAST(@Honorarium AS VARCHAR(50)), '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>No. of Installments: </th>
-						<td>' + CAST(@MonthlyInstallments AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@MonthlyInstallments AS VARCHAR(50)), '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Beneficiary:</th>
-						<td>' + @Beneficiary + '</td>
+						<td>' + ISNULL(@Beneficiary, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Payment Mode: </th>
-						<td>' + @PaymentMode + '</td>
+						<td>' + ISNULL(@PaymentMode, '') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Payment Details: </th>
-						<td>' + CAST(0 AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@PaymentDetails AS VARCHAR(50)), '') + '</td>
 					</tr></table>';
-					Set @EmailFormat= @EmailFormat + '<table style="font-family:Verdana; font-size:8.5pt;">'
+					Set @EmailFormat= @EmailFormat + '<table style="border-collapse: collapse;font-family:Verdana; font-size:8.5pt;">'
 					    -- Fetch Brick, Retailer, SalesShare details for the current ProjectId
 					DECLARE @Brick NVARCHAR(100), @Retailer NVARCHAR(100), @SalesShare FLOAT;
 
@@ -199,7 +214,7 @@ Begin
 
 					Set @SNo=@SNo+1
 					FETCH NEXT FROM Email INTO @DASId,@ProjectId , @CreatedByName , @CreatedBy,@CreatedByRole, @Team ,@Territory ,@SPO_Name ,@CustomerName, @CustomerSpeciality , @City,
-					@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode, @ProjectDuration , @StartTrackingFrom;       
+					@Honorarium ,@MonthlyInstallments, @Beneficiary ,@PaymentMode, @ProjectDuration , @StartTrackingFrom,@PaymentDetails;       
 				END     
 				CLOSE Email  
 				DEALLOCATE Email
