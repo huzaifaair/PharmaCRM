@@ -32,6 +32,12 @@ using System.Text.Json.Nodes;
 using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Claims;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using System.Xml.Serialization;
+using System.Xml;
+using StackExchange.Redis;
+using CRM_V5_API.Controllers.Project;
+using CRM_V5_API.Controllers.DAS;
+using System.Diagnostics;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -40,115 +46,157 @@ namespace CRM_V5_API.Models.DAS
         private static readonly IConfiguration _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
         static DataServices dataService = new DataServices(_configuration);
         private readonly string connectionString;
-
+        private readonly ILogger<DASController> _logger;
         public DASComponent(IConfiguration configuration)
         {
             connectionString = configuration.GetConnectionString("ConnectionString");
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
-
+        public DASComponent(IConfiguration configuration, ILogger<DASController> logger)
+        {
+            //_configuration = configuration;
+            connectionString = configuration.GetConnectionString("ConnectionString");
+            dataService = new DataServices(_configuration);
+            dataService.BeginProcess(connectionString);
+            _logger = logger;
+        }
         public DAS_DD_DAS CreateDAS(DAS_DD_DAS request, string role, int empId, int TeamId)
         {
-            string storedProcedureName = "DD_SP_InsertDASProject";
-            int dasId = 0;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
-                con.Open();
-                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
-                cmd.CommandType = CommandType.StoredProcedure;
+                _logger.LogInformation("CreateDAS for APP started");
+                Stopwatch stopwatch = new Stopwatch();
+                stopwatch.Start();
+                string storedProcedureName = "DD_SP_CreateDAS";
+                int dasId = 0;
+                var QuotationXml = ConvertObjectToXml(request.Quotations);
 
-                var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-                var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
-
-                if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
-                {
-                    var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
-                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus);
-                }
-                else
-                {
-                    request.DasStatusId = ProjectComponent.GetProjectStatusIdByRole(role);
-                }
                 var teamName = ProjectComponent.getTeamName(TeamId);
                 request.TeamName = teamName;
-
+                request.DasStatusId = GetProjectStatusId(role);
                 var DasCode = GenerateDASID(teamName, DateTime.Now.Year);
-
-                cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
-                cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
-
-                cmd.Parameters.AddWithValue("@DoctorName", request.CustomerDetail.Name);
-                cmd.Parameters.AddWithValue("@DoctorCode", request.CustomerDetail.DoctorCode);
-                cmd.Parameters.AddWithValue("@DoctorSpeciality", request.CustomerDetail.Speciality);
-                cmd.Parameters.AddWithValue("@DoctorCity", request.CustomerDetail.City);
-                cmd.Parameters.AddWithValue("@PendingCount", request.CustomerDetail.PendingRequestCount);
-                cmd.Parameters.AddWithValue("@ApprovedCount", request.CustomerDetail.ApprovedRequestCount);
-
-                cmd.Parameters.AddWithValue("@AcademicSpeciality", request.AcademicSpeciality);
-                cmd.Parameters.AddWithValue("@PlannedExecutionDate", request.PlannedExecutionDate);
-                cmd.Parameters.AddWithValue("@Honorarium", request.Honorarium);
-                cmd.Parameters.AddWithValue("@NoofMonths", request.NoofMonths);
-                cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
-                cmd.Parameters.AddWithValue("@TeamId", TeamId);
-
-                if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
+                using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname , ""));
-                    cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
-                    cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount , ""));
-                }
-                else
-                {
-                    if (request.PaymentMode == (int)enPaymentMode.Online)
+                    con.Open();
+                    SqlCommand cmd = new SqlCommand(storedProcedureName, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
+                    cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
+
+                    cmd.Parameters.AddWithValue("@DoctorName", request.CustomerDetail.Name);
+                    cmd.Parameters.AddWithValue("@DoctorCode", request.CustomerDetail.DoctorCode);
+                    cmd.Parameters.AddWithValue("@DoctorSpeciality", request.CustomerDetail.Speciality);
+                    cmd.Parameters.AddWithValue("@DoctorCity", request.CustomerDetail.City);
+                    cmd.Parameters.AddWithValue("@PendingCount", request.CustomerDetail.PendingRequestCount);
+                    cmd.Parameters.AddWithValue("@ApprovedCount", request.CustomerDetail.ApprovedRequestCount);
+
+                    cmd.Parameters.AddWithValue("@AcademicSpeciality", request.AcademicSpeciality);
+                    cmd.Parameters.AddWithValue("@PlannedExecutionDate", request.PlannedExecutionDate);
+                    cmd.Parameters.AddWithValue("@Honorarium", request.Honorarium);
+                    cmd.Parameters.AddWithValue("@NoofMonths", request.NoofMonths);
+                    cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
+                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
+
+                    if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
                     {
-                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname , ""));
-                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN , ""));
-                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount , ""));
+                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname, ""));
+                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
+                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount, ""));
                     }
                     else
                     {
-                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount , ""));
-                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname , ""));
-                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN , ""));
+                        if (request.PaymentMode == (int)enPaymentMode.Online)
+                        {
+                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname, ""));
+                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
+                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount, ""));
+                        }
+                        else
+                        {
+                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount, ""));
+                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname, ""));
+                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
+                        }
                     }
+
+                    cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
+                    cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
+
+                    cmd.Parameters.AddWithValue("@CreatedBy", empId);
+                    cmd.Parameters.AddWithValue("@UserRole", role);
+
+                    cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
+                    cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                    cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
+                    cmd.Parameters.AddWithValue("@DasCode", DasCode);
+                    cmd.Parameters.AddWithValue("@Quotation", QuotationXml);
+
+
+                    SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
+                    dasIdParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(dasIdParam);
+
+                    cmd.ExecuteNonQuery();
+
+                    if (dasIdParam.Value != DBNull.Value)
+                    {
+                        dasId = Convert.ToInt32(dasIdParam.Value);
+                    }
+                    else {
+                        request = null;
+                        return request;
+                    }
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateDAS: Stored procedure {SPName} executed in {ExecutionTime} minutes.", storedProcedureName, stopwatch.ElapsedMilliseconds / 60000.0);
+                   
+                    _logger.LogInformation("CreateDAS: EntryLogs started");
+                    stopwatch.Start();
+                    ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
+                    request.DasId = dasId;
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateDAS: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
+
+
+                    var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
+                    request.TerritoryName = territoryName;
+                    _logger.LogInformation("CreateDAS for APP ended");
+
+                    return request;
                 }
-
-                cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
-                cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
-
-                cmd.Parameters.AddWithValue("@CreatedBy", empId);
-                cmd.Parameters.AddWithValue("@UserRole", role);
-
-                cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
-                cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
-                cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
-                cmd.Parameters.AddWithValue("@DasCode", DasCode);
-
-               
-                SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
-                dasIdParam.Direction = ParameterDirection.Output;
-                cmd.Parameters.Add(dasIdParam);
-
-                cmd.ExecuteNonQuery();
-
-                if (dasIdParam.Value != DBNull.Value)
-                {
-                    dasId = Convert.ToInt32(dasIdParam.Value);
-                }
-
-                if (request.Quotations != null)
-                    SaveQuotations(request.Quotations, dasId);
-
-                ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
-                request.DasId = dasId;
-
-                var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
-                request.TerritoryName = territoryName;
-                
-                return request;
             }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong while creating das,Error: {error}", ex.Message);
+                return null;
+            }
+        }
+        public string ConvertObjectToXml<T>(T obj)
+        {
+            XmlSerializer serializer = new XmlSerializer(typeof(T));
+            using (StringWriter stringWriter = new StringWriter())
+            {
+                serializer.Serialize(stringWriter, obj);
+                return stringWriter.ToString();
+            }
+        }
+        public static int GetProjectStatusId(string userRole)
+        {
+            var DasStatusId = 0;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+            var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
+
+            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+            {
+                var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus);
+            }
+            else
+            {
+                DasStatusId = ProjectComponent.GetProjectStatusIdByRole(userRole);
+            }
+            return DasStatusId;
         }
 
         public static string GenerateDASID(string teamName, int year)
@@ -164,7 +212,7 @@ namespace CRM_V5_API.Models.DAS
                     newSequenceNumber = lastSequenceNumber + 1;
                 }
             }
-            
+
             string dasID = $"{teamName}-{year}-{newSequenceNumber:D4}";
 
             return dasID;
@@ -438,7 +486,7 @@ namespace CRM_V5_API.Models.DAS
                             das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
                             das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
                             das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-                            int paymentModeValue = (int)reader["PaymentMode"];
+                            int paymentModeValue = reader.TryGetValue<int>("PaymentMode");
                             switch (paymentModeValue)
                             {
                                 case 0:
@@ -962,14 +1010,18 @@ namespace CRM_V5_API.Models.DAS
                                 var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
                                 ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus.ToLower());
                             }
+                            if (ProjectStatusId == (int)enProjectStatus.PendingAtPM || ProjectStatusId == (int)enProjectStatus.PendingAtBUH || ProjectStatusId == (int)enProjectStatus.PendingAtTH || ProjectStatusId == (int)enProjectStatus.PendingAtTD)
+                            {
+                                bool emailSentFellowApprover = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, item.EmpId);
+                            }
                             var VendorPolicy = GetRoleAndEmployeeCodesFromPolicy(vendorQuotaionPolicies.Settings);
-                            if (nextTrueRole == VendorPolicy.Role) {
+                            //if (nextTrueRole == VendorPolicy.Role) {
                                 foreach (var employeeCode in VendorPolicy.EmployeeCodes)
                                 {
                                     int EmployeeCode = GetEmployeeId(employeeCode);
                                     bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
                                 }
-                            }
+                            //}
                         }
                     }
                     else
@@ -1041,7 +1093,7 @@ namespace CRM_V5_API.Models.DAS
         {
             int EmpId = 0;
             string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "SELECT _emp.EmpId FROM TblEmployee AS _emp WHERE _emp.EmpCode = @EmpCode";
+            string query = "SELECT _emp.EmpId FROM TblEmployee AS _emp WHERE _emp.EmpCode = @EmpCode AND Active = 1";
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(query, connection);

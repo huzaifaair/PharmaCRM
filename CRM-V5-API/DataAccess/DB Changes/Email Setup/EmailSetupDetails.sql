@@ -185,6 +185,11 @@ GO
  if not exists(select * from TblSetupsDetail where sdlid=100030)
 Insert into TblSetupsDetail values (100030,'1030',85, 'DAS verification',1,1); --5a
 GO
+USE [PharmaCRM]
+GO 
+ if not exists(select * from TblSetupsDetail where sdlid=100031)
+	Insert into TblSetupsDetail values (100031,'1031',85, 'Closing Approved DAS',1,1); --6a
+GO
 
 USE [PharmaCRM]
 GO 
@@ -366,6 +371,11 @@ GO
 Insert into TblStartupUtilitySetups values ('1030', 'DAS verification',85,'Work Flow Type');
 GO
 
+USE [PharmaCRM]
+GO 
+ if not exists(select * from TblStartupUtilitySetups where code='1031')
+Insert into TblStartupUtilitySetups values ('1031', 'Closing Approved DAS',85,'Work Flow Type');
+GO
 
 --just 1 entry needed
 GO
@@ -549,4 +559,10 @@ USE [PharmaCRM]
 GO 
 if not exists(select * from TblHRPolicyDetail where WFlowTypeId=100030 AND AuthorityType = 4)
 Insert into TblHRPolicyDetail values(1,100030,4,47,1,292,0,NULL,NULL,1,NULL,0,1,1,'','',0,1,0,NULL,'WorkFlowSetup',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'PharmaCRMV2',0,0,1,1,1,NULL,NULL,25,NULL,NULL,NULL)
+GO
+
+USE [PharmaCRM]
+GO 
+if not exists(select * from TblHRPolicyDetail where WFlowTypeId=100031 AND AuthorityType = 4)
+Insert into TblHRPolicyDetail values(1,100031,4,47,1,292,0,NULL,NULL,1,NULL,0,1,1,'','',0,1,0,NULL,'WorkFlowSetup',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'PharmaCRMV2',0,1,1,1,1,NULL,NULL,25,NULL,NULL,NULL)
 GO

@@ -124,7 +124,14 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     {
                         foreach (var token in fcmTokens)
                         {
-                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            _logger.LogInformation("InsertComment sending Notification to {token} started", token);
+                            _logger.LogInformation("InsertComment Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("InsertComment Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("InsertComment sending Notification to {token} ended", token);
+
+                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)
@@ -164,7 +171,14 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     {
                         foreach (var token in fcmTokens)
                         {
-                            notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            _logger.LogInformation("InsertComment sending Notification to {token} started", token);
+                            _logger.LogInformation("InsertComment Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("InsertComment Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("InsertComment sending Notification to {token} ended", token);
+
+                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)

@@ -83,10 +83,10 @@ namespace CRM_V5_API.Controllers.POR
                     }
                     else if (type == (int)enConsentForm.RefusualComments)
                     {
+                        bool emailUploadPorRefusal = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORRefusal, user.EmployeeId);
                         templateKey = enNotificationLabel.ProofofReceiptRefusedbyDoctor;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadPorRefusal = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORRefusal, user.EmployeeId);
 
                     }
                     else if (type == (int)enConsentForm.DelegateThisTask)
@@ -94,12 +94,12 @@ namespace CRM_V5_API.Controllers.POR
                         var employeeId = porData.delegateTaks.Select(x => x.EmpId).FirstOrDefault();
                         var designation = porData.delegateTaks.Select(x => x.Designation).FirstOrDefault();
 
+                        bool emailUploadPorDelegate = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORDelegate, employeeId);
                         templateKey = enNotificationLabel.ProofofReceiptDelegatedforDAS_DAS_ID;
                         var TeamNames = notification.getNameAndTeamByEmpId(employeeId);
                         
                         responseValue = new { DAS_ID = porData.Das_ID, NOTIFICATION_LABEL = templateKey.ToString(), DASID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName ,ROLE = designation, EMP_NAME = Name, TEAM = teamName};
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
-                        bool emailUploadPorDelegate = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORDelegate, employeeId);
 
                     }
 
@@ -115,7 +115,14 @@ namespace CRM_V5_API.Controllers.POR
                     {
                         foreach (var token in fcmTokens)
                         {
-                         notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            _logger.LogInformation("InsertSinglePOR sending Notification to {token} started", token);
+                            _logger.LogInformation("InsertSinglePOR Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("InsertSinglePOR Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("InsertSinglePOR sending Notification to {token} ended", token);
+
+                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)

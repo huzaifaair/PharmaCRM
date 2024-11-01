@@ -17,6 +17,8 @@ using System.Reflection.Emit;
 using System.Net.Http;
 using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
 using System.Diagnostics;
+using CRM_V5_API.Models.Dashboard.SalesVsTarget;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -38,29 +40,49 @@ namespace CRM_V5_API.Controllers.Project
             _logger = logger;
         }
 
+        [HttpPost("CreateProjectSample")]
+        [Service.Authorize]
+        public async Task<IActionResult> CreateProjectSample([FromBody] DAS_DD_Project projectList)
+        {
+            ProjectComponent PC = new ProjectComponent(_configuration, _logger);
+
+            var UserRole = "dsm";
+            var createdBy = 11505;
+            var TeamId = 13;
+            var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
+            return Ok();
+        }
+
         [HttpPost("CreateProject")]
         [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
             _logger.LogInformation("CreateProject For App API called");
+
+            string requestCreatedOnString = projectList.RequestCreatedOn.ToString();
+            if (!DateTime.TryParse(requestCreatedOnString, out DateTime validDate))
+            { 
+               return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_RequestCreatedOn_DATE_FORMAT);
+            }
             Stopwatch stopwatch = new Stopwatch();
             Stopwatch stopwatch2 = new Stopwatch();
             stopwatch.Start();
+
+            #region component Initialization
             ProjectComponent PC = new ProjectComponent(_configuration,_logger);
             NotificationsServices notification = new NotificationsServices(_configuration);
             EmailComponent email = new EmailComponent(_configuration);
 
-            enNotificationLabel templateKey = 0;
-            object responseValue = null;
-            object redirectionDetails = null;
-            var roleForStatus = string.Empty;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
+            var IsMatch = ProjectComponent.RoleList(policies.Settings);
+
             var data = _tokenService.GetUserData();
             var UserRole = data.UserRole;
             var createdBy = data.EmployeeId;
             var TeamId = data.TeamId;
 
-            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
-            var IsMatch = ProjectComponent.RoleList(policies.Settings);
+            #endregion
+
 
             if (IsMatch.Count > 0)
             {
@@ -68,8 +90,17 @@ namespace CRM_V5_API.Controllers.Project
                 {
                     if (data != null && UserRole != null)
                     {
-                        var createProject = PC.CreateProject(projectList, UserRole, createdBy, TeamId);
-                       
+                        var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
+                        if (createProject == null)
+                        {
+                            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.CREATE_PROJECT_FAILED);
+                        }
+                        #region Mobile Notifications
+                        enNotificationLabel templateKey = 0;
+                        object responseValue = null;
+                        object redirectionDetails = null;
+                        var roleForStatus = string.Empty;
+
                         if (createProject.Teams.Count > 0)
                         {
                             templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
@@ -83,8 +114,8 @@ namespace CRM_V5_API.Controllers.Project
                             redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                         }
 
-                        var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-                        var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+                        var ApprovalAuthoritypolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                        var roles = ProjectComponent.IsRoleMatch(ApprovalAuthoritypolicy.Settings);
                         if (roles != null && roles.Any(role => role.RoleVal == true))
                         {
                             roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
@@ -100,10 +131,19 @@ namespace CRM_V5_API.Controllers.Project
                         try
                         {
                             _logger.LogInformation("CreateProject send notification started");
+                            _logger.LogInformation("CreateProject send Notification to {number} token(s)", fcmTokens.Count);
+                            stopwatch2.Reset();
                             stopwatch2.Start();
                             foreach (var token in fcmTokens)
                             {
-                                notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                                _logger.LogInformation("CreateProject sending Notification to {token} started", token);
+                                _logger.LogInformation("CreateProject Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                                _logger.LogInformation("CreateProject Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                                Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                                _logger.LogInformation("CreateProject sending Notification to {token} ended", token);
+
+                                //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                             }
                             stopwatch2.Stop();
                             _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
@@ -117,13 +157,18 @@ namespace CRM_V5_API.Controllers.Project
                             _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
                             Console.WriteLine(notificationStatus);
                         }
+                        #endregion
+
+                        #region Email Notifications
                         _logger.LogInformation("CreateProject send email started");
+                        stopwatch2.Reset();
                         stopwatch2.Start();
                         bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
                         bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
                         stopwatch2.Stop();
                         _logger.LogInformation("CreateProject: send email ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
-
+                        #endregion
+                        
                         if (createProject != null)
                         {
                             stopwatch.Stop();
@@ -350,8 +395,8 @@ namespace CRM_V5_API.Controllers.Project
                     string nextRole = ProjectComponent.GetApprovalAuthorityNextRole(userRole);
                     if (!String.IsNullOrEmpty(nextRole)) {
                         int nextEmp = ProjectComponent.NextApprovalUserTeamwise(projectData.ProjectId ,nextRole);
-                        bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectApprovalDSM, nextEmp);
 
+                        bool emailSentFellowApprover = await email.SendEmailAsync(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectApprovalDSM, nextEmp);
                     }
                 }
             }
@@ -389,7 +434,14 @@ namespace CRM_V5_API.Controllers.Project
             {
                 foreach (var token in fcmTokens)
                 {
-                    notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                    _logger.LogInformation("ApprovedRejectProject sending Notification to {token} started", token);
+                    _logger.LogInformation("ApprovedRejectProject Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                    _logger.LogInformation("ApprovedRejectProject Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                    Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                    _logger.LogInformation("ApprovedRejectProject sending Notification to {token} ended", token);
+
+                    //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                 }
             }
             catch (Exception ex)
@@ -447,7 +499,10 @@ namespace CRM_V5_API.Controllers.Project
                             bool emailSent = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASDetails.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, DASDetails.CreatedBy.Value);
                             bool emailDAS = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreation, DASDetails.CreatedBy.Value);
                             bool emailSentFellowApprover = email.SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationFellowApprover, DASDetails.CreatedBy.Value);
-
+                            if (DASCreationForWeb.Project.ProjectStatusId == (int)enProjectStatus.PendingAtPM || DASCreationForWeb.Project.ProjectStatusId == (int)enProjectStatus.PendingAtBUH || DASCreationForWeb.Project.ProjectStatusId == (int)enProjectStatus.PendingAtTH || DASCreationForWeb.Project.ProjectStatusId == (int)enProjectStatus.PendingAtTD)
+                            {
+                                bool emailSentApprover = new EmailComponent(_configuration).SendEmail(DASDetails.CreatedBy.Value, EntUser, 1, DASId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, DASDetails.CreatedBy.Value);
+                            }
                             string successMessage = ConstantMessages.DAS_PROJECT_SUCCESS;
                             return Ok(new
                             {

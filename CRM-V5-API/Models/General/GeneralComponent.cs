@@ -373,8 +373,30 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
+        public static DataTable GetDistributorType(string companyid,string TeamId, string ConnectionString)
+        {
+            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (SPOEmployeesStoredProc.Connection == null)
+                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
 
-
+                DataSet GeneralDataSet = new DataSet();
+                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributorType";
+                SPOEmployeesStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    new SqlParameter("@TeamId", TeamId)
+                    });
+                SPOEmployeesStoredProc.Execute(GeneralDataSet, "Designation");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
 
 
 
@@ -586,6 +608,11 @@ namespace CRM_V5_API.Models.General
         {
             public int? dsgid { get; set; }
             public string? dsgName { get; set; }
+        }
+        public class DistributoryTypeModel
+        {
+            public string? DistributorTypeID { get; set; }
+            public string? DistributorType { get; set; }
         }
 
         public class ProvinceModel

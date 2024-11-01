@@ -1,13 +1,16 @@
-﻿using CRM_V5_API.Controllers.DAS;
+﻿using CRM_V5_API.Claims;
+using CRM_V5_API.Controllers.DAS;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using FirebaseAdmin.Messaging;
+using Google.Apis.Util;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Asn1.Pkcs;
@@ -97,7 +100,14 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                     {
                         foreach (var token in fcmTokens)
                         {
-                            notificationModel = await new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                            _logger.LogInformation("UpdateDoctorRefusalConsent sending Notification to {token} started", token);
+                            _logger.LogInformation("UpdateDoctorRefusalConsent Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("UpdateDoctorRefusalConsent Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                            Task.Run(() => new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("UpdateDoctorRefusalConsent sending Notification to {token} ended", token);
+
+                            //notificationModel = await new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
                         }
                     }
                     catch (Exception ex)
@@ -192,10 +202,25 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         [HttpPost("UpdateClosindDAS")]
         public IActionResult UpdateClosindDAS([FromBody] List<UpdateClosingApprovedDASRequest> request)
         {
+            EmailComponent email = new EmailComponent(_configuration);
 
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
             {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                Utilities Utilities = new Utilities(_configuration);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string EntUser = Utilities.GetUserid(Prefix);
+                int companyId = Convert.ToInt16(Utilities.GetCompanyId(clientIP));
+                int EntUserEmpID = Convert.ToInt16(Utilities.GetEmployeeId(HttpContext, EntUser));
+
                 var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateClosingDAS(request);
+                if (result) {
+                    foreach (var item in request)
+                    {
+                        bool emailSent = email.SendEmail(EntUserEmpID, EntUser, companyId, item.dasId, "closingapproveddas", (int)enEmail_Notifications.ClosingApprovedDAS, EntUserEmpID);
+                    }
+                }
                 var response = new
                 {
                     Result = result,

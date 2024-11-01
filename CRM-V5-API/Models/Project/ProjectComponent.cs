@@ -35,6 +35,8 @@ using CRM_V5_API.Models.Dashboard.SalesVsTarget;
 using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
 using CRM_V5_API.Controllers.Project;
 using System.Diagnostics;
+using System.Xml.Serialization;
+using System.Xml;
 
 
 
@@ -181,6 +183,136 @@ namespace CRM_V5_API.Models.Project
             _logger.LogInformation("CreateProject for APP ended");
             return project;
         }
+
+        public DAS_DD_Project AddProjectDetails(DAS_DD_Project project, string userRole, int CreatedBy, int TeamId)
+        {
+            try
+            {
+                var MedicalStoreXml = ConvertListToXml(project.MedicalStores);
+                var ProjectProductsXml = ConvertListToXml(project.Products);
+                var TeamsXml = ConvertListToXml(project.Teams);
+
+                _logger.LogInformation("CreateProject for APP started");
+                Stopwatch stopwatch = new Stopwatch();
+
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string insertProcedure = "DD_SP_CreateProject";
+                    SqlCommand cmd = new SqlCommand(insertProcedure, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    project.ProjectStatus = GetProjectStatusId(userRole);
+                    stopwatch.Start();
+
+                    project.CreatedBy = CreatedBy;
+                    project.UserRole = userRole;
+                    project.TeamId = TeamId;
+
+                    cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
+                    cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
+                    cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
+                    cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.CustomerCode);
+                    cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
+                    cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
+                    cmd.Parameters.AddWithValue("@LastClosingMonth", project.LastClosingMonth);
+                    cmd.Parameters.AddWithValue("@TrackingRequest", project.TrackingRequest);
+                    cmd.Parameters.AddWithValue("@ProjectDuration", project.ProjectDuration);
+                    cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
+                    cmd.Parameters.AddWithValue("@CreatedBy", CreatedBy);
+                    cmd.Parameters.AddWithValue("@UserRole", userRole);
+                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
+                    cmd.Parameters.AddWithValue("@MedicalStores", MedicalStoreXml);
+                    cmd.Parameters.AddWithValue("@ProjectProducts", ProjectProductsXml);
+                    cmd.Parameters.AddWithValue("@Teams", TeamsXml);
+
+                    if (project.RequestCreatedOn < SqlDateTime.MinValue.Value || project.RequestCreatedOn > SqlDateTime.MaxValue.Value)
+                    {
+                        _logger.LogError("RequestCreatedOn is not within valid range.");
+                        cmd.Parameters.AddWithValue("@RequestCreatedOn", DateTime.Now.ToLocalTime());
+                    }
+                    else
+                    {
+                        cmd.Parameters.AddWithValue("@RequestCreatedOn", project.RequestCreatedOn);
+                    }
+
+                    con.Open();
+
+                    SqlParameter projectIdParam = new SqlParameter("@ProjectId", SqlDbType.Int);
+                    projectIdParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(projectIdParam);
+
+                    cmd.ExecuteNonQuery();
+                    con.Close();
+
+                    stopwatch.Stop();
+                    _logger.LogInformation("Stored procedure {SPName} executed in {ExecutionTime} minutes.", insertProcedure, stopwatch.ElapsedMilliseconds / 60000.0);
+                    int projectId;
+                    if (projectIdParam.Value != DBNull.Value)
+                    {
+                        projectId = Convert.ToInt32(projectIdParam.Value);
+                    }
+                    else
+                    {
+                        project = null;
+                        return project;
+                    }
+                    project.ProjectId = projectId;
+
+                    var territoryName = getTerritoryName(project.TerritoryId);
+                    project.TerritoryName = territoryName;
+                    var teamName = getTeamName(project.TeamId);
+                    project.TeamName = teamName;
+
+                    _logger.LogInformation("CreateProject: EntryLogs started");
+                    stopwatch.Start();
+                    EntryLogs(projectId, CreatedBy, project.ProjectStatus, userRole);
+                    stopwatch.Stop();
+                    _logger.LogInformation("CreateProject: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
+
+                }
+                _logger.LogInformation("CreateProject for APP ended");
+                return project;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Something went wrong while creating project,Error: {error}", ex.Message);
+                return null;
+            }
+
+         
+        }
+
+        private string ConvertListToXml<T>(List<T> items)
+        {
+            XmlSerializer serializer = new XmlSerializer(typeof(List<T>));
+
+            using (StringWriter stringWriter = new StringWriter())
+            {
+                using (XmlWriter xmlWriter = XmlWriter.Create(stringWriter, new XmlWriterSettings { OmitXmlDeclaration = true }))
+                {
+                    serializer.Serialize(xmlWriter, items);
+                    return stringWriter.ToString();
+                }
+            }
+        }
+
+        public static int GetProjectStatusId(string userRole) {
+            int ProjectStatusId = 0;
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+            var IsMatch = IsRoleMatch(policies.Settings);
+            
+            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+            {
+                var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                ProjectStatusId = GetProjectStatusIdByPolicy(roleForStatus.ToLower());
+            }
+            else
+            {
+                ProjectStatusId = GetProjectStatusIdByRole(userRole);
+            }
+            return ProjectStatusId;
+        } 
         public static string GetEmployeeName(int empId)
         {
             string name = string.Empty;

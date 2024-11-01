@@ -33,15 +33,15 @@ BEGIN
                 -- Pending projects in my territory
                 SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
                 FROM DAS_DD_Project P
-                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-                JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-                JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-                LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId AND tr.TeamId = P.TeamId
+                --JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
+                --JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+                --JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+                JOIN SS_Team tm ON P.TeamId = tm.TeamId
+                --LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
                 WHERE P.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-                AND t.FK_TeamId = @TeamId
-                AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+                AND P.TeamId = @TeamId
+                --AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
             END
             ELSE IF (@Type = 3)
             BEGIN
