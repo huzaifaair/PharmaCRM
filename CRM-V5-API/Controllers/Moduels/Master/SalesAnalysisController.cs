@@ -108,7 +108,6 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         }//GetTeam End
 
         [HttpGet("GetRegion/{TeamId}")]
-
         public IActionResult GetRegion(string TeamId)
         {
 
@@ -563,8 +562,8 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 for (int i = 0; i < ProductData.Rows.Count; i++)
                 {
                     ProductModel ObjCustomerData = new ProductModel();
-                    ObjCustomerData.id = Convert.ToString(ProductData.Rows[i]["CompCode"]);
-                    ObjCustomerData.itemName = Convert.ToString(ProductData.Rows[i]["CompanyName"]);
+                    ObjCustomerData.id = Convert.ToString(ProductData.Rows[i]["ProductId"]);
+                    ObjCustomerData.itemName = Convert.ToString(ProductData.Rows[i]["Product"]);
                     ProductList.Add(ObjCustomerData);
 
                 }
