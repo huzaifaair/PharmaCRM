@@ -77,7 +77,7 @@ Begin
 				DP.SPO_Name,
 				DP.CustomerName,
 				DP.CustomerSpeciality,
-				ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-') AS City,
+				DP.CustomerCity,
 				P.AcademicSpeciality,
 				P.Honorarium,
 				P.MonthlyInstallments,

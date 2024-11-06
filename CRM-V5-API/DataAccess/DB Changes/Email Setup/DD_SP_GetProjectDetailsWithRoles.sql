@@ -41,7 +41,7 @@ BEGIN
 	FROM DAS_DD_DASProject AS P 
 	INNER JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 	INNER JOIN DAS_DD_DASVerificationTable AS DV ON DV.DAS_ID = P.DASId
-	Where CAST(DV.VerificationDoneon AS DATE) = CAST(DATEADD(DAY, -1, GETDATE()) AS DATE)
+	Where CAST(DV.VerificationDoneon AS DATE) = CAST(DATEADD(DAY, -1, GETDATE()) AS DATE) AND DV.DAS_ID = @DASId
 	GROUP BY  P.DASId, DP.CreatedBy, DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, 
     P.AcademicSpeciality, P.Honorarium, P.TeamId, DV.VerificationDoneon, DV.VerificationDoneby;
 
