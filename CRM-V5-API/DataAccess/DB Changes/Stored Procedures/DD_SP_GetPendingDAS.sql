@@ -11,7 +11,7 @@ CREATE PROCEDURE DD_SP_GetPendingDAS
 
 AS
 BEGIN
-	SELECT d.DASId,pro.RequestCreatedOn, d.TitleofAccount,team.Name, t.TerritoryName, d.SPO_Name, d.CustomerCode , d.CustomerName,d.CustomerSpeciality,d.CustomerCity, 
+	SELECT d.DASId,d.DASCode,pro.RequestCreatedOn, d.TitleofAccount,team.Name, t.TerritoryName, d.SPO_Name, d.CustomerCode , d.CustomerName,d.CustomerSpeciality,d.CustomerCity, 
 	d.AcademicSpeciality,d.NoofMonths,d.Honorarium , d.Beneficiary, d.PaymentMode, d.Bankname, d.IBAN,d.TitleofAccount,d.PlannedExecutionDate,d.PendingCount,d.ApprovedCount,
 	v.Vendorname,v.Amount,v.IsRecommended,v.FilePath FROM DAS_DD_DASProject AS d
 	INNER JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId

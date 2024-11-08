@@ -9,7 +9,7 @@ CREATE PROCEDURE DD_SP_GetApprovedDAS
 @ProjectStatusIds VARCHAR(50) = ''
 AS
 BEGIN
-	SELECT d.DASId, d.CreatedOn AS RequestCreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
+	SELECT d.DASId,d.DASCode, d.CreatedOn AS RequestCreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
 	d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate,d.TitleofAccount ,team.Name , 
 	(
 	 Select top 1 DataEntryDateTime  From DAS_DD_TransactionLogTAB trans 

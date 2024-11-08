@@ -9,6 +9,7 @@ using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
+using Microsoft.AspNetCore.Http;
 using Org.BouncyCastle.Ocsp;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
@@ -171,6 +172,11 @@ namespace CRM_V5_API.Models.Product
                         prod.LastMnthRate = productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Rate ?? 0;
                         prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
                         prod.LastSixMnthAvgRate = Convert.ToInt32(productList.Sum(i => i.Rate) / 6);
+                        prod.RateString = prod.Rate.ToString("N0");
+                        prod.LastMnthRateString = prod.LastMnthRate?.ToString("N0");
+                        prod.LastMnthUnitString = prod.LastMnthUnit?.ToString("N0");
+                        prod.LastSixMnthAvgRateString = prod.LastSixMnthAvgRate?.ToString("N0");
+                        prod.LastSixMnthAvgUnitString = prod.LastSixMnthAvgUnit?.ToString("N0");
                     }
                 }
             }
@@ -189,6 +195,11 @@ namespace CRM_V5_API.Models.Product
                 LastSixMnthAvgRate = prod?.LastSixMnthAvgRate ?? 0,
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
                 Rate = prod?.Rate ?? 0,
+                RateString = prod.RateString ?? string.Empty,
+                LastSixMnthAvgUnitString= prod.LastSixMnthAvgUnitString ?? string.Empty,
+                LastSixMnthAvgRateString= prod.LastSixMnthAvgRateString ?? string.Empty,
+                LastMnthRateString= prod.LastMnthRateString ?? string.Empty,
+                LastMnthUnitString= prod.LastMnthUnitString ?? string.Empty,
             };
         }
 
@@ -387,7 +398,7 @@ namespace CRM_V5_API.Models.Product
                 reader.Close();
             }
 
-            return fellowApprovers;
+            return fellowApprovers.OrderBy(x=> x.EmpIdName).ToList();
         }
 
         public List<Team> GetAllTeams()
@@ -413,7 +424,7 @@ namespace CRM_V5_API.Models.Product
                 }
                 reader.Close();
             }
-            return teams;
+            return teams.OrderBy(x => x.TeamName).ToList();
         }
         public string GetDsgIdAgainstEmpId(int empId)
         {
@@ -522,13 +533,19 @@ namespace CRM_V5_API.Models.Product
         public string ProductId { get; set; }
         public string ProductName { get; set; }
         public decimal Units { get; set; }
+        public string UnitString { get; set; }
         public decimal Rate { get; set; }
+        public string RateString { get; set; }
         public int Months { get; set; }
         public int Year { get; set; }
         public decimal? LastSixMnthAvgRate { get; set; }
+        public string LastSixMnthAvgRateString { get; set; }
         public decimal? LastMnthRate { get; set; }
+        public string LastMnthRateString { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
+        public string LastSixMnthAvgUnitString { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public string LastMnthUnitString { get; set; }
     }
 
     public class ProductUnitAsync

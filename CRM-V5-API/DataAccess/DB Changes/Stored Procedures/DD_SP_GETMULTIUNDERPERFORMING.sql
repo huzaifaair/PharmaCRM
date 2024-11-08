@@ -31,6 +31,7 @@ BEGIN
 
 		WITH ProjectCTE AS ( SELECT 
 			pr.ProjectId, 
+			pr.ProjectName,
 			-- Concatenate TeamIds
 			(
 				SELECT STRING_AGG(CAST(team.FK_TeamId AS VARCHAR(MAX)), ', ') AS TeamIds
@@ -92,7 +93,7 @@ BEGIN
 					HAVING COUNT(team.FK_TeamId) >= 1
 				)
 			GROUP BY 
-				pr.ProjectId, pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
+				pr.ProjectId,pr.ProjectName,  pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
 				pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn, 
 				cm.Id, cm.Comment, cm.AddedBy, emp1.Name, cm.AddedOn, cm.Attachment, rcm.Id, rcm.Comment, rcm.AddedBy, rcm.AddedOn, emp2.Name , das.NoofMonths , 
 				pr.TrackingRequest  
@@ -125,7 +126,7 @@ BEGIN
 	FROM #ProjectCTE p
 	LEFT JOIN #DASAssocitedProductSales  sales ON sales.ProjectId = p.ProjectId
 	LEFT JOIN #DASProjectDurationPercentage  duration ON duration.ProjectId = p.ProjectId
-	WHERE (duration.DurationPercentage - duration.SalesTargetPercentage) > @DeviationPercentage
+	WHERE (((duration.SalesTargetPercentage - duration.DurationPercentage) / duration.DurationPercentage) * 100) > @DeviationPercentage
 	ORDER BY p.AddedOn DESC, p.ReplyAddedOn DESC;
 
 

@@ -40,19 +40,6 @@ namespace CRM_V5_API.Controllers.Project
             _logger = logger;
         }
 
-        [HttpPost("CreateProjectSample")]
-        [Service.Authorize]
-        public async Task<IActionResult> CreateProjectSample([FromBody] DAS_DD_Project projectList)
-        {
-            ProjectComponent PC = new ProjectComponent(_configuration, _logger);
-
-            var UserRole = "dsm";
-            var createdBy = 11505;
-            var TeamId = 13;
-            var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
-            return Ok();
-        }
-
         [HttpPost("CreateProject")]
         [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
