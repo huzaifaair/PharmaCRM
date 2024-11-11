@@ -14,5 +14,7 @@ BEGIN
 	LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
 	LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
 	WHERE  d.ProjectStatusId IN (8, 9, 10, 11, 12, 13)
+	AND d.TeamId = @TeamId
+	AND d.CreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND d.CreatedOn <= GETDATE()
 	ORDER BY d.DASId DESC
 END

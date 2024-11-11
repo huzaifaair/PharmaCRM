@@ -103,7 +103,7 @@ namespace CRM_V5_API.Models.MedicalStore
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
-            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
+            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
                                            "FROM DAS_Doctor doc " +
                                            "INNER JOIN Speciality spec ON doc.SId = spec.SId "+
                                            "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId "+
@@ -126,7 +126,9 @@ namespace CRM_V5_API.Models.MedicalStore
                         Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
                         Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
                         Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
-                        Address1 = SPODetailsReader.TryGetValue<string>("Address")
+                        Address1 = SPODetailsReader.TryGetValue<string>("Address"),
+                        CityId = SPODetailsReader.TryGetValue<string>("CityId"),
+                        BrickId = SPODetailsReader.TryGetValue<string>("BrickId")
                     };
                     doctorDetailsList.Add(doctorData);
                 }
@@ -135,7 +137,7 @@ namespace CRM_V5_API.Models.MedicalStore
             {
                 MoveCustomerToFirst(doctorDetailsList , CustomerCode);
             }
-            return doctorDetailsList;
+            return doctorDetailsList.OrderBy(x => x.CustomerName).ToList();
         }
 
         private void MoveCustomerToFirst(List<CustomerDetail> doctorDetailsList, string id)

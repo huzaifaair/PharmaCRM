@@ -571,6 +571,7 @@ namespace CRM_V5_API.Models.Project
                         DAS_DD_ProjectPendingAtMyEnd projectDetails = new DAS_DD_ProjectPendingAtMyEnd
                         {
                             ProjectId = Convert.ToInt32(row["ProjectId"]),
+                            ProjectName = row.SafeGetValue<string>("ProjectName"),
                             TerritoryId = row.SafeGetValue<string>("TerritoryId"),
                             TerritoryName = row.SafeGetValue<string>("TerritoryName"),
                             SPO_Name = row.SafeGetValue<string>("SPO_Name"),
@@ -770,6 +771,7 @@ namespace CRM_V5_API.Models.Project
                                 projectDetails = new ProjectDetails
                                 {
                                     ProjectId = projectId,
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                                     SPO_Name = reader.TryGetValue<string>("SPO_Name"),
                                     CustomerName = reader.TryGetValue<string>("CustomerName"),
@@ -796,13 +798,16 @@ namespace CRM_V5_API.Models.Project
                                     NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
+                                product.NextSixMnthRateString = product.NextSixMnthRate?.ToString("N0");
+                                product.NextMnthUnitString = product.NextMnthUnit?.ToString("N0");
                                 projectDetails.ProductLists.Add(product);
                             }
 
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CP_NAME"),
-                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("Units"))
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
+                                UnitString = (reader.TryGetValue<decimal>("Units")).ToString("N0"),
                             });
                         }
                     }
@@ -821,6 +826,10 @@ namespace CRM_V5_API.Models.Project
                         product.LastMnthRate = unitsAndRate.LastMnthRate;
                         product.LastMnthUnit = unitsAndRate.LastMnthUnit;
 
+                        product.LastMnthRateString = product.LastMnthRate?.ToString("N0");
+                        product.LastMnthUnitString = product.LastMnthUnit?.ToString("N0");
+                        product.LastSixMnthAvgRateString = product.LastSixMnthAvgRate?.ToString("N0");
+                        product.LastSixMnthAvgUnitString = product.LastSixMnthAvgUnit?.ToString("N0");
                         projectDetails.SumOfProducts.UpdateWithProduct(product);
                     }
                 }
@@ -1002,14 +1011,14 @@ namespace CRM_V5_API.Models.Project
             return empId;
         }
 
-        public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
+        public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids, int EmpId = 0)
         {
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = string.Empty;
             roleUser = roleUser.ToLower();
 
-            string idsString = string.Join(",", ids);
+            //string idsString = string.Join(",", ids);
             DataTable pendingProjectsTable = new DataTable();
             DataSet pendingTerritoryProjectsTable = new DataSet();
 
@@ -1028,13 +1037,6 @@ namespace CRM_V5_API.Models.Project
                         query = "DD_SP_GetPendingProjectsInMyTerritories_For_DSM";
 
                     }
-                    //else if (roleUser == "dsm")
-                    //{
-                    //}
-                    //else if (roleUser == "sm")
-                    //{
-                    //    query = "DD_SP_GetPendingProjectsInMyTerritories_For_SM";
-                    //}
                 }
                 else if (status == (int)enStatusList.Approved)
                 {
@@ -1046,13 +1048,6 @@ namespace CRM_V5_API.Models.Project
                     {
                        query = "DD_SP_GetApprovedProjects_For_DSM";
                     }
-                    //else if (roleUser == "dsm")
-                    //{
-                    //}
-                    //else if (roleUser == "sm")
-                    //{
-                    //    query = "DD_SP_GetApprovedProjects_For_SM";
-                    //}
                 }
                 else if (status == (int)enStatusList.Rejected)
                 {
@@ -1064,21 +1059,22 @@ namespace CRM_V5_API.Models.Project
                     {
                         query = "DD_SP_GetRejectProjects_For_DSM";
                     }
-                    //else if (roleUser == "dsm")
-                    //{
-                    //    query = "DD_SP_GetRejectProjects_For_DSM";
-                    //}
-                    //else if (roleUser == "sm")
-                    //{
-                    //    query = "DD_SP_GetRejectProjects_For_SM";
-                    //}
                 }
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    if (status == (int)enStatusList.Rejected || status == (int)enStatusList.Approved)
-                        cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                    if (status == (int)enStatusList.Approved)
+                    { 
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enDASStatus.Approved);
+                        cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
+                    }
+                    if (status == (int)enStatusList.Rejected)
+                    { 
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enDASStatus.Rejected);
+                        cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
+                    }
+
                     cmd.CommandType = CommandType.StoredProcedure;
                     using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                     {
@@ -2093,6 +2089,7 @@ namespace CRM_V5_API.Models.Project
     public class DAS_DD_ProjectPendingAtMyEnd
     {
         public int ProjectId { get; set; }
+        public string ProjectName { get; set; }
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO_Name { get; set; }
@@ -2444,6 +2441,8 @@ namespace CRM_V5_API.Models.Project
         public decimal Longitude { get; set; }
         public string Address1 { get; set; }
         public decimal Distance { get; set; }
+        public string BrickId { get; set; }
+        public string CityId { get; set; }
     }
 
     public class DASTeamDetailsRequest

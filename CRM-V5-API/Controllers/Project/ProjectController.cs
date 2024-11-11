@@ -305,6 +305,7 @@ namespace CRM_V5_API.Controllers.Project
                 List<int> ids = new List<int>();
                 var teamId = userData.TeamId;
                 var roleUser = userData.UserRole;
+                var EmpId = userData.EmployeeId;
                 if (status == (int)enStatusList.Approved)
                 {
                     ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);
@@ -314,7 +315,7 @@ namespace CRM_V5_API.Controllers.Project
                     ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
                 }
 
-                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids);
+                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids, EmpId);
 
                 if (GetProjects != null)
                 {

@@ -7,7 +7,8 @@ GO
 
 CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 	@TeamId INT,
-	@ProjectStatusIds VARCHAR(50) = ''
+	@ProjectStatusIds INT = 0,
+	@LoginUserID INT = NULL
 	As
 	BEGIN
 		Select 
@@ -17,10 +18,9 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 			From DAS_DD_Project AS Proj
 			LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 			LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-			--LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
-				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
-				  --AND t.FK_TeamId = @TeamId
-				  --AND (p.UserRole = 'spo' OR p.UserRole ='dsm')
+				WHERE  Proj.ProjectStatusId = @ProjectStatusIds --IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
+			AND tr.TerritoryId <> '' AND CreatedBy = @LoginUserID 
+			AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
 			Order By Proj.ProjectId desc
 
 			Select ProjectId ,  ddProd.ProductId , prod.Product , SalesLastSixMonthsValue , Units  , Value  From DAS_DD_ProjProduct as ddProd

@@ -375,7 +375,9 @@ namespace CRM_V5_API.Models.DAS
                         }
                         else if (status == enDASStatus.Approved)
                         {
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", projectStatus);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enProjectStatus.Approved);
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+
                         }
                         cmd.CommandType = CommandType.StoredProcedure;
                         con.Open();

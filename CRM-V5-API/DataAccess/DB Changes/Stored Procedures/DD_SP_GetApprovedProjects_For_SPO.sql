@@ -7,7 +7,8 @@ GO
 
 CREATE PROCEDURE DD_SP_GetApprovedProjects_For_SPO
 	@TeamId INT,
-	@ProjectStatusIds VARCHAR(50) = ''
+	@ProjectStatusIds INT = 0,
+	@LoginUserID INT = NULL
 	As
 	BEGIN
 
@@ -18,10 +19,9 @@ CREATE PROCEDURE DD_SP_GetApprovedProjects_For_SPO
 			From DAS_DD_Project AS Proj
 			LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 			LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-			--LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
-			WHERE Proj.ProjectStatusId = 3
-			--AND (Proj.UserRole = 'dsm' OR Proj.UserRole = 'spo')
-			--and t.FK_TeamId = @TeamId 
+			WHERE  Proj.ProjectStatusId = @ProjectStatusIds
+			AND tr.TerritoryId <> '' AND CreatedBy = @LoginUserID 
+			AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
 			Order By Proj.ProjectId desc
 
 
