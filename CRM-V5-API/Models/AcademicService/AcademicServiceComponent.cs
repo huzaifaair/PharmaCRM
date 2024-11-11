@@ -91,7 +91,7 @@ namespace CRM_V5_API.Models.AcademicService
                     }
                 }
             }
-            return academicServiceList;
+            return academicServiceList.OrderBy(x => x.Description).ToList();
         }
 
 

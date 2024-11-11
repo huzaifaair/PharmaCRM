@@ -40,19 +40,6 @@ namespace CRM_V5_API.Controllers.Project
             _logger = logger;
         }
 
-        [HttpPost("CreateProjectSample")]
-        [Service.Authorize]
-        public async Task<IActionResult> CreateProjectSample([FromBody] DAS_DD_Project projectList)
-        {
-            ProjectComponent PC = new ProjectComponent(_configuration, _logger);
-
-            var UserRole = "dsm";
-            var createdBy = 11505;
-            var TeamId = 13;
-            var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
-            return Ok();
-        }
-
         [HttpPost("CreateProject")]
         [Service.Authorize]
         public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
@@ -318,6 +305,7 @@ namespace CRM_V5_API.Controllers.Project
                 List<int> ids = new List<int>();
                 var teamId = userData.TeamId;
                 var roleUser = userData.UserRole;
+                var EmpId = userData.EmployeeId;
                 if (status == (int)enStatusList.Approved)
                 {
                     ids = ProjectComponent.GetAcceptStatusIdByRole(userData.UserRole);
@@ -327,7 +315,7 @@ namespace CRM_V5_API.Controllers.Project
                     ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
                 }
 
-                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids);
+                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids, EmpId);
 
                 if (GetProjects != null)
                 {

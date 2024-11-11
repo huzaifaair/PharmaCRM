@@ -272,18 +272,18 @@ BEGIN
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1027) )
 	BEGIN
-	DECLARE @Honorarium INT = NULL;
-	DECLARE @ResponsiblePersonRole nvarchar(MAX) = NULL;
-	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 5; --POR policy
-	Select @Honorarium = Honorarium from DAS_DD_DASProject Where DASId = @Param_ParentRecordID
-	IF(@Honorarium > (JSON_VALUE(@json, '$.Amount')))
-	BEGIN
-	 select @ResponsiblePersonRole = (JSON_VALUE(@json, '$.ResponsiblePerson1'))
-	END
-	ELSE
-	BEGIN
-	 select @ResponsiblePersonRole = (JSON_VALUE(@json, '$.ResponsiblePerson2'))
-	END
+		DECLARE @Honorarium INT = NULL;
+		DECLARE @ResponsiblePersonRole nvarchar(MAX) = NULL;
+		SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 5; --POR policy
+		Select @Honorarium = Honorarium from DAS_DD_DASProject Where DASId = @Param_ParentRecordID
+		IF(@Honorarium > (JSON_VALUE(@json, '$.Amount')))
+		BEGIN
+		 select @ResponsiblePersonRole = (JSON_VALUE(@json, '$.ResponsiblePerson1'))
+		END
+		ELSE
+		BEGIN
+		 select @ResponsiblePersonRole = (JSON_VALUE(@json, '$.ResponsiblePerson2'))
+		END
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
 	  SELECT _emp.EmpId, 
 				_emp.ReportTo, 
@@ -546,12 +546,12 @@ BEGIN
 	END
 	ELSE IF(@Param_WorkFlowCode IN (1030) )
 	BEGIN
-	DECLARE @role NVARCHAR(50);
-	DECLARE @recipientEmail NVARCHAR(100);
-	SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
+		DECLARE @role NVARCHAR(50);
+		DECLARE @recipientEmail NVARCHAR(100);
+		SELECT  @json =  Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = 1; --EmailIntemation policy
 
-	SET @role = JSON_VALUE(@json, '$.DASVerificationSummary.Role');
-	SET @recipientEmail = JSON_VALUE(@json, '$.DASVerificationSummary.Email');
+		SET @role = JSON_VALUE(@json, '$.DASVerificationSummary.Role');
+		SET @recipientEmail = JSON_VALUE(@json, '$.DASVerificationSummary.Email');
 
 	 INSERT INTO @AllHeads (SNo, ReportTo, DesigId, EmpName, EmpId, MainDepartment, Department, EmpCode, Designation, Active)
 	 SELECT _emp.EmpId, 
@@ -613,5 +613,7 @@ BEGIN
 			  AND T.TeamId = @TeamID;
 
 		END
+	END
     RETURN;
 END
+GO
