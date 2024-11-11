@@ -92,6 +92,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                 data = new UNDERPERFORMING_DAS_SINGLE
                                 {
                                     ProjectID = projectId,
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     TeamId = reader.TryGetValue<int>("TeamId"),
                                     TeamName = reader.TryGetValue<string>("TeamName"),
                                     TerritoryId = reader.TryGetValue<int>("TerritoryId"),
@@ -109,8 +110,10 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
-
+                                data.TotalSalesTargetString = data.TotalSalesTarget.ToString("N0");
+                                data.SalesAchievedString = data.SalesAchieved.ToString("N0");
                                 data.FormattedCreatedOn = DateHelper.FormatDate(data.CreatedOn);
+                                data.HonorariumString = data.Honorarium.ToString("N0");
                                 underperformind_data.Add(data);
                             }
 
@@ -217,6 +220,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                 singleTeamdata = new UNDERPERFORMING_DAS_Multiple
                                 {
                                     ProjectID = projectId,
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     TeamId = reader.TryGetValue<string>("TeamIds"),
                                     TeamName = reader.TryGetValue<string>("TeamNames"),
                                     TerritoryId = reader.TryGetValue<int>("TerritoryId"),
@@ -236,7 +240,10 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
+                                singleTeamdata.SalesAchievedString = singleTeamdata.SalesAchieved.ToString("N0");
+                                singleTeamdata.TotalSalesTargetString = singleTeamdata.TotalSalesTarget.ToString("N0");
                                 singleTeamdata.FormattedCreatedOn = DateHelper.FormatDate(singleTeamdata.CreatedOn);
+                                singleTeamdata.HonorariumString = singleTeamdata.Honorarium.ToString("N0");
                                 underperformind_data.Add(singleTeamdata);
                             }
 
@@ -615,6 +622,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
     public class UNDERPERFORMING_DAS_SINGLE
     {
         public int ProjectID { get; set; }
+        public string ProjectName { get; set; }
         public int TeamId { get; set; }
         public string TeamName { get; set; }
         public int TerritoryId { get; set; }
@@ -625,11 +633,14 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         public string Speciality { get; set; }
         public string City { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public string AcademicService { get; set; }
         public DateTime CreatedOn { get; set; }
         public decimal TotalSalesTarget { get; set; }
+        public string TotalSalesTargetString { get; set; }
         public string DurationPassed { get; set; }
         public decimal SalesAchieved { get; set; }
+        public string SalesAchievedString { get; set; }
         public string TeamShare { get; set; }
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
         public string FormattedCreatedOn { get; set; }
@@ -637,6 +648,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
     public class UNDERPERFORMING_DAS_Multiple
     {
         public int ProjectID { get; set; }
+        public string ProjectName { get; set; }
         public string TeamId { get; set; }
         public string TeamName { get; set; }
         public int TerritoryId { get; set; }
@@ -647,11 +659,14 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         public string Speciality { get; set; }
         public string City { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public string AcademicService { get; set; }
         public DateTime CreatedOn { get; set; }
         public decimal TotalSalesTarget { get; set; }
+        public string TotalSalesTargetString { get; set; }
         public string DurationPassed { get; set; }
         public decimal SalesAchieved { get; set; }
+        public string SalesAchievedString { get; set; }
         public string TeamShare { get; set; }
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
         public string FormattedCreatedOn { get; set; }

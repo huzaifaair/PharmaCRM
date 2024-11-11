@@ -10,7 +10,7 @@ CREATE PROCEDURE DD_SP_GetProjectsById
 	@projectId INT
 AS
 BEGIN 
-	SELECT P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
+	SELECT P.ProjectId, P.ProjectName, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
 	cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
 	p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
 	SS_Product_Setup.Product, pr.Units, pr.Value, st.Name, P.CreatedBy as createdby

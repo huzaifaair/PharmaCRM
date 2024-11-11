@@ -7,6 +7,7 @@ GO
 
 CREATE PROCEDURE DD_SP_CreateProject
 (  
+    @ProjectName NVARCHAR(MAX),
     @TerritoryId NVARCHAR(50),
     @SPO_Name NVARCHAR(100),
     @CustomerName NVARCHAR(100),
@@ -61,9 +62,9 @@ BEGIN
 	
 		SET NOCOUNT ON;
 		INSERT INTO DAS_DD_Project (TerritoryId, SPO_Name, CustomerName, CustomerCode, CustomerSpeciality, CustomerCity, LastClosingMonth, 
-		TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole,TeamId,CreatedOn)
+		TrackingRequest, ProjectDuration, ProjectStatusId, CreatedBy, RequestCreatedOn,UserRole,TeamId,CreatedOn,ProjectName)
 		VALUES (@TerritoryId, @SPO_Name, @CustomerName, @CustomerCode, @CustomerSpeciality, @CustomerCity, @LastClosingMonth, 
-		@TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole,@TeamId,  @RequestCreatedOn);
+		@TrackingRequest, @ProjectDuration, @ProjectStatusId, @CreatedBy, @RequestCreatedOn,@UserRole,@TeamId,  @RequestCreatedOn,@ProjectName);
 	
 		SET @ProjectId = SCOPE_IDENTITY();
 		PRINT '@ProjectId ' + CAST(@ProjectId as VARCHAR)

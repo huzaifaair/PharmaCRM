@@ -431,6 +431,10 @@ ALTER TABLE DAS_DD_DASProject
 ADD RequestChangeTitleAcc nvarchar(max) default NULL
 GO
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'DAS_DD_Project' AND COLUMN_NAME = 'ProjectName')
+ALTER TABLE DAS_DD_Project
+ADD ProjectName nvarchar(max) default NULL
+GO
 
 
 

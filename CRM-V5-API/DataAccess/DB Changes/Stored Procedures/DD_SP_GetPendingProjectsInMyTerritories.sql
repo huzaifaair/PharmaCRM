@@ -11,7 +11,7 @@ CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories
 	BEGIN
 
 	Select 
-			Proj.ProjectId , tr.TerritoryId , tr.TerritoryName , 
+			Proj.ProjectId ,Proj.ProjectName , tr.TerritoryId , tr.TerritoryName , 
 			Proj.SPO_Name , Proj.CustomerCode as CustomerCode , Proj.CustomerName , Proj.CustomerCity , Proj.CustomerSpeciality ,  Proj.LastClosingMonth , Proj.TrackingRequest , Proj.ProjectDuration , Proj.ProjectStatusId
 			,Proj.RequestCreatedOn , Proj.CreatedBy ,	Proj.UserRole , Proj.TeamId , team.Name
 		From DAS_DD_Project AS Proj
