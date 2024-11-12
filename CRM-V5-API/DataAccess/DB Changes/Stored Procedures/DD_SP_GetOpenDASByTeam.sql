@@ -9,12 +9,12 @@ CREATE PROCEDURE DD_SP_GetOpenDASByTeam
 @TeamId INT 
 AS 
 BEGIN			
-	SELECT pro.ProjectId, das.DASCode,das.DASId,  
+	SELECT pro.ProjectId,pro.ProjectName, das.DASCode,das.DASId,  
 	(select RegionId from tblTerritoryMasterNew WHERE TerritoryId = pro.TerritoryId) as RegionId,
 	(select RegionName from tblregionmasternew Where RegionId IN( select RegionId from tblTerritoryMasterNew WHERE TerritoryId = pro.TerritoryId)) as Region,
 	(select DistrictId from tblTerritoryMasterNew WHERE TerritoryId = pro.TerritoryId) as DistrictId,
 	(select DistrictName from tblDistrictMasterNew Where DistrictId IN (select DistrictId from tblTerritoryMasterNew WHERE TerritoryId = pro.TerritoryId)) as District
-	,ter.TerritoryName, das.CustomerName, das.CustomerSpeciality, das.Honorarium, das.CreatedOn,pro.ProjectDuration,das.TeamId,
+	,ter.TerritoryName, das.CustomerName, das.CustomerSpeciality, das.Honorarium, ISNULL(das.CreatedOn,pro.CreatedOn) as CreatedOn,pro.ProjectDuration,das.TeamId,
 	DATEDIFF(DAY, das.CreatedOn, GETDATE()) AS DurationPassedDays,
 	(pro.ProjectDuration - DATEDIFF(DAY, das.CreatedOn, GETDATE())) AS DurationRemainingDays,
 	(SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = pro.ProjectId) AS SalesTarget

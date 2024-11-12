@@ -36,12 +36,12 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
         [HttpGet("GetMedicalStoreForApp")]
         [Service.Authorize]
-        public IActionResult GetMedicalStoreForApp()
+        public IActionResult GetMedicalStoreForApp(string brickId, string cityId)
         {
             _logger.LogInformation("In GetMedicalStore For App ");
             MedicalStoreComponent ms = new MedicalStoreComponent(_configuration);
 
-            var medicalStoreList = ms.GetMedicalStoreList();
+            var medicalStoreList = ms.GetMedicalStoreList(brickId,cityId);
             if (medicalStoreList != null)
                 return Ok(medicalStoreList);
             else
@@ -146,7 +146,7 @@ namespace CRM_V5_API.Controllers.MedicalStore
 
 
         [HttpGet("GetCustomerDetails")]
-        public IActionResult GetCustomerDetails()
+        public IActionResult c()
         {
             _logger.LogInformation("In GetCustomerDetails For Web ");
             MedicalStoreComponent MSC = new MedicalStoreComponent(_configuration);

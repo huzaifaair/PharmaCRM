@@ -1219,7 +1219,7 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 MoveTerritoryToFirst(TL, TerritoryId);
             }
-            return TL;
+            return TL.OrderBy(x =>x.TerritoryName).ToList();
         }
         private void MoveTerritoryToFirst(List<TerritoryList> territories, string id)
         {

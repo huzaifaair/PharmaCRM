@@ -359,6 +359,18 @@ namespace CRM_V5_API.Models.Modules.Master
                 //resultTable.Rows.Add(totalRow);
             }
 
+
+            foreach (DataRow row in resultTable.Rows)
+            {
+                foreach (DataColumn column in resultTable.Columns.Cast<DataColumn>().Skip(6))
+                {
+                    if (row[column] != DBNull.Value && Convert.ToDouble(row[column]) == 0)
+                    {
+                        row[column] = DBNull.Value;
+                    }
+                }
+            }
+
             return resultTable;
         }
 
@@ -446,11 +458,12 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
 
-                    var conditionalFormattingRule = rng.ConditionalFormatting.AddLessThan();
-                    conditionalFormattingRule.Formula = "1";
-                    conditionalFormattingRule.Style.Font.Color.SetColor(Color.White);
-                    conditionalFormattingRule.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    conditionalFormattingRule.Style.Fill.BackgroundColor.SetColor(Color.White);
+                    //var conditionalFormattingRule = rng.ConditionalFormatting.AddLessThan();
+                    //conditionalFormattingRule.Formula = "1";
+                    //conditionalFormattingRule.Style.Font.Color.SetColor(Color.White);
+                    //conditionalFormattingRule.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    //conditionalFormattingRule.Style.Fill.BackgroundColor.SetColor(Color.White);
+
 
             }
 
