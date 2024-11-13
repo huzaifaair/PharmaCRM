@@ -157,6 +157,7 @@ namespace CRM_V5_API.Models.DAS
                     stopwatch.Start();
                     ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                     request.DasId = dasId;
+                    request.DASCode = DasCode;
                     stopwatch.Stop();
                     _logger.LogInformation("CreateDAS: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
 
@@ -1638,6 +1639,7 @@ namespace CRM_V5_API.Models.DAS
         public int DasStatusId { get; set; }
         public string TeamName { get; set; }
         public string TerritoryName { get; set; }
+        public string DASCode { get; set; } = string.Empty;
     }
 
     public class GET_DAS_DD_DAS
