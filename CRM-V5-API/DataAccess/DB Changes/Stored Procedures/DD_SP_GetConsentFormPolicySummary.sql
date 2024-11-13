@@ -13,7 +13,7 @@ BEGIN
 	IF @nsType = 0
 	BEGIN
 		
-			SELECT das.DASId,t.TeamId, t.Name as TeamName ,tr.TerritoryId,tr.TerritoryName,das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium ,Apptrans.DataEntryDateTime, cf.Refusal , em.Name, reftrans.DataEntryDateTime as DataEntryDateTime
+			SELECT das.DASId,das.DASCode,t.TeamId, t.Name as TeamName ,tr.TerritoryId,tr.TerritoryName,das.SPO_Name, das.CustomerName, das.CustomerCity, das.Honorarium ,Apptrans.DataEntryDateTime, cf.Refusal , em.Name, reftrans.DataEntryDateTime as DataEntryDateTime
 			,cf.IsRefused , cf.UploadedOn AS RefusalDate
 			FROM DAS_DD_DASProject das
 			INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.IsRefused = 1)
@@ -31,7 +31,7 @@ BEGIN
 	ELSE
 	BEGIN
 
-		SELECT das.DASId, das.SPO_Name, das.CustomerName,das.CustomerCity,das.TerritoryId,ISNULL(das.TeamId , proj.TeamId) AS TeamId ,t.Name as TeamName,tr.TerritoryName, das.Honorarium ,cf.UploadConsent
+		SELECT das.DASId,das.DASCode, das.SPO_Name, das.CustomerName,das.CustomerCity,das.TerritoryId,ISNULL(das.TeamId , proj.TeamId) AS TeamId ,t.Name as TeamName,tr.TerritoryName, das.Honorarium ,cf.UploadConsent
 		,Apptrans.DataEntryDateTime , em.Name
 		, cf.IsRefused ,cf.UploadedOn AS UploadedDate
 
