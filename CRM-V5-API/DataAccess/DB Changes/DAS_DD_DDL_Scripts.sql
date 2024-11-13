@@ -60,7 +60,7 @@ BEGIN
         DAS_DD_ProjMedicalId INT PRIMARY KEY IDENTITY(1,1),
         ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),     
         MedicalStoreId VARCHAR(8),
-        SalesShare DECIMAL(5, 2),
+        SalesShare DECIMAL(18, 2),
         CityId VARCHAR(8) NULL,
         Brick VARCHAR(100) NULL
     );

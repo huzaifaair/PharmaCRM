@@ -58,6 +58,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             pendingConsentData.DasId = reader.TryGetValue<int>("DASId");
                             pendingConsentData.TeamId = reader.TryGetValue<int>("TeamId");
                             pendingConsentData.Team = reader.TryGetValue<string>("TeamName");
+                            pendingConsentData.DASCode = reader.TryGetValue<string>("DASCode");
                             pendingConsentData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             pendingConsentData.Territory = reader.TryGetValue<string>("TerritoryName");
                             pendingConsentData.SPO = reader.TryGetValue<string>("SPO_Name");
@@ -224,6 +225,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             ConsentFormPolicyData refusedData = new ConsentFormPolicyData();
 
                             refusedData.DasId = reader.TryGetValue<int>("DASId");
+                            refusedData.DASCode = reader.TryGetValue<string>("DASCode");
                             refusedData.TeamId = reader.TryGetValue<int>("TeamId");
                             refusedData.Team = reader.TryGetValue<string>("TeamName");
                             refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
@@ -272,6 +274,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.DasId = reader.TryGetValue<int>("DASId");
                             refusedData.TeamId = reader.TryGetValue<int>("TeamId");
                             refusedData.Team = reader.TryGetValue<string>("TeamName");
+                            refusedData.DASCode = reader.TryGetValue<string>("DASCode");
                             refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             refusedData.Territory = reader.TryGetValue<string>("TerritoryName");
                             refusedData.SPO = reader.TryGetValue<string>("SPO_Name");
@@ -646,6 +649,7 @@ namespace CRM_V5_API.Models.ConsentForm
     {
         public int DasId { get; set; }
         public int TeamId { get; set; }
+        public string DASCode { get; set; } = string.Empty;
         public string Team { get; set; }
         public string TerritoryId { get; set; }
         public string Territory { get; set; }
@@ -666,6 +670,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string Team { get; set; }
+        public string DASCode { get; set; }
         public string TerritoryId { get; set; }
         public string Territory { get; set; }
         public string SPO { get; set; }
