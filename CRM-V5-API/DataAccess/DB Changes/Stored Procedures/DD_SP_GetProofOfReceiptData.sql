@@ -16,7 +16,7 @@ BEGIN
     IF @ProofType = 1
     BEGIN
         PRINT 'Executing ProofType 1 Query';
-        SELECT das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 			
+        SELECT das.DASId,das.DASCode, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 			
 			das.Honorarium, por.uploadedOn as UploadedOn , por.UploadConsent AS Proof,
 			(SELECT TOP 1 trans.DataEntryDateTime f
 			FROM DAS_DD_TransactionLogTAB trans
@@ -41,7 +41,7 @@ BEGIN
     BEGIN
         PRINT 'Executing ProofType 2 Query';
         SELECT 
-            das.DASId, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 
+            das.DASId,das.DASCode, das.TeamId, tm.Name AS TeamName, das.TerritoryId, ter.TerritoryName, das.SPO_Name, das.CustomerName, das.CustomerCity, 
 			das.Honorarium, por.uploadedOn, por.Refusal AS Proof,
 		
 		(SELECT TOP 1 trans.DataEntryDateTime f

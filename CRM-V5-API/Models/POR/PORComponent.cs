@@ -58,6 +58,7 @@ namespace CRM_V5_API.Models.POR
                             pendingData.DasId = reader.TryGetValue<int>("DASId");
                             pendingData.TeamId = reader.TryGetValue<int>("TeamId");
                             pendingData.TeamName = reader.TryGetValue<string>("TeamName");
+                            pendingData.DASCode = reader.TryGetValue<string>("DASCode");
                             pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
                             pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
@@ -231,6 +232,7 @@ namespace CRM_V5_API.Models.POR
                                     DasId = dasId,
                                     TeamId = reader.TryGetValue<int>("TeamId"),
                                     TeamName = reader.TryGetValue<string>("TeamName"),
+                                    DASCode = reader.TryGetValue<string>("DASCode"),
                                     TerritoryId = reader.TryGetValue<string>("TerritoryId"),
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                                     SPO = reader.TryGetValue<string>("SPO_Name"),
@@ -568,6 +570,7 @@ namespace CRM_V5_API.Models.POR
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string TeamName { get; set; }
+        public string DASCode { get; set; }
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO { get; set; }
@@ -604,6 +607,7 @@ namespace CRM_V5_API.Models.POR
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string TeamName { get; set; }
+        public string DASCode { get; set; }
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO { get; set; }

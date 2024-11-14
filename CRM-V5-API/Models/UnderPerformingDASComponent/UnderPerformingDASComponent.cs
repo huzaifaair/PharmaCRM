@@ -192,7 +192,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     }
                 }
             }
-            return underperformind_data;
+            return underperformind_data.OrderByDescending(x => x.ProjectID).ToList();
         }
 
         public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS()
@@ -324,7 +324,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
             {
                 das.TeamwiseHonorarium = TeamSharePercentage(das.CustomerCode);
             }
-            return underperformind_data;
+            return underperformind_data.OrderByDescending(x => x.ProjectID).ToList(); ;
         }
 
         public List<TeamwiseHonorarium> TeamSharePercentage(string CustomerCode) {
