@@ -19,6 +19,7 @@ using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
 using System.Diagnostics;
 using CRM_V5_API.Models.Dashboard.SalesVsTarget;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using CRM_V5_API.DataAccess.CommonObjects;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -296,7 +297,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("GetProjects")]
         [Service.Authorize]
-        public async Task<IActionResult> GetProjects(int status)
+        public async Task<IActionResult> GetProjects(int status, int pageNumber = 1, int pageSize = 5)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             var userData = _tokenService.GetUserData();
@@ -315,14 +316,17 @@ namespace CRM_V5_API.Controllers.Project
                     ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
                 }
 
-                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids, EmpId);
-
-                if (GetProjects != null)
+                var projects = await PC.GetProjectList(teamId, roleUser, status, ids, EmpId);
+               
+                if (projects != null)
                 {
-                    return Ok(new
-                    {
-                        rejectProjectList = GetProjects
-                    });
+                    int totalCount = projects.Count;
+                    var paginatedData = projects
+                        .Skip((pageNumber - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                    var result = new PaginatedResult<ProjectDetails>(paginatedData, pageNumber, pageSize, totalCount);
+                    return Ok(result);
                 }
                 else
                 {
