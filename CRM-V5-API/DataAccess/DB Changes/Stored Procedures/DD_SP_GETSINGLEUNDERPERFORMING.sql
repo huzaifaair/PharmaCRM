@@ -32,19 +32,8 @@ BEGIN
 			WITH ProjectCTE AS ( SELECT 
 				pr.ProjectId, 
 				pr.ProjectName, 
-				-- Concatenate TeamIds
-				(
-					SELECT STRING_AGG(CAST(team.FK_TeamId AS VARCHAR(MAX)), ', ') AS TeamIds
-					FROM DAS_DD_ProjTeams team
-					WHERE team.FK_DAS_DD_ProjectId = pr.ProjectId
-				) AS TeamIds, 
-				-- Concatenate TeamNames
-				(
-						SELECT STRING_AGG(t.Name, ', ') AS TeamNames
-						FROM DAS_DD_ProjTeams team
-						JOIN SS_TEAM t ON team.FK_TeamId = t.TeamId
-						WHERE team.FK_DAS_DD_ProjectId = pr.ProjectId
-					) AS TeamNames,
+				pr.TeamId,
+					pr.TeamName AS TeamNames,
 					pr.TerritoryId, 
 					ter.TerritoryName, 
 					pr.SPO_Name, 
@@ -101,10 +90,10 @@ BEGIN
 						LEFT JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
 						WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
 						GROUP BY pr.ProjectId
-						HAVING COUNT(team.FK_TeamId) = 1
+						HAVING COUNT(team.FK_TeamId) = 0
 					)
 				GROUP BY 
-					pr.ProjectId,pr.ProjectName,  pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
+					pr.ProjectId,pr.ProjectName, pr.TeamId, pr.TeamName,   pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
 					pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn, 
 					cm.Id, cm.Comment, cm.AddedBy, emp1.Name, cm.AddedOn, cm.Attachment, rcm.Id, rcm.Comment, rcm.AddedBy, rcm.AddedOn, emp2.Name , das.NoofMonths , 
 					pr.TrackingRequest  
@@ -133,7 +122,8 @@ BEGIN
 		INSERT INTO #DASProjectDurationPercentage
 		Select Acheived.ProjectId , 
 				((CAST(DATEDIFF(DAY, pr.RequestCreatedOn, GETDATE()) AS DECIMAL(5, 2))) / (DATEDIFF(DAY, pr.RequestCreatedOn, DATEADD(MONTH, pr.NoofMonths, pr.RequestCreatedOn ) ))) * 100  as DurationPercentage , 
-				((Acheived.SalesAchieved * 100) / Acheived.SalesTarget) as SalesTargetPercentage   From #DASAssocitedProductSales Acheived
+				(CASE WHEN Acheived.SalesTarget = 0 THEN 0 
+					ELSE (Acheived.SalesAchieved * 100) / Acheived.SalesTarget END) as SalesTargetPercentage   From #DASAssocitedProductSales Acheived
 		LEFT JOIN #ProjectCTE as pr on Acheived.ProjectId = pr.ProjectId
 		Where pr.RowCounts = 1
 
@@ -178,5 +168,4 @@ BEGIN
 	--rcm.AddedOn DESC
 
 END
-GO
 
