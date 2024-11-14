@@ -121,12 +121,12 @@ BEGIN
 	LEFT JOIN #ProjectCTE as pr on Acheived.ProjectId = pr.ProjectId
 	Where pr.RowCounts = 1
 
-
 	SELECT p.*, ISNULL(sales.SalesAchieved, 0.00) AS SalesAchieved , duration.DurationPercentage , duration.SalesTargetPercentage
 	FROM #ProjectCTE p
 	LEFT JOIN #DASAssocitedProductSales  sales ON sales.ProjectId = p.ProjectId
 	LEFT JOIN #DASProjectDurationPercentage  duration ON duration.ProjectId = p.ProjectId
-	WHERE (((duration.SalesTargetPercentage - duration.DurationPercentage) / duration.DurationPercentage) * 100) > @DeviationPercentage
+	WHERE duration.DurationPercentage > 0 
+      AND (((duration.SalesTargetPercentage - duration.DurationPercentage) / duration.DurationPercentage) * 100) > @DeviationPercentage
 	ORDER BY p.AddedOn DESC, p.ReplyAddedOn DESC;
 
 
