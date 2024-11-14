@@ -188,19 +188,11 @@ namespace CRM_V5_API.Models.Project
         {
             try
             {
-
-                foreach (var medical in project.MedicalStores)
+                foreach (var product in project.Products)
                 {
-                    medical.SalesShare = string.IsNullOrEmpty(medical.SalesShareString) ? 0 : Convert.ToDecimal(medical.SalesShareString.Replace(",", ""));
-                }
-                foreach (var products in project.Products)
-                {
-                    products.ExpectedSalesValue = string.IsNullOrEmpty(products.ExpectedSalesValueString) ? 0 : Convert.ToDecimal(products.ExpectedSalesValueString.Replace(",", ""));
-                    products.ExpectedSalesUnits = string.IsNullOrEmpty(products.ExpectedSalesUnitsString) ? 0 : Convert.ToInt32(products.ExpectedSalesUnitsString.Replace(",", ""));
-
-                    foreach (var competitor in products.ProductUnitList)
-                    { 
-                        competitor.Units = string.IsNullOrEmpty(competitor.UnitString) ? 0 : Convert.ToInt32(competitor.UnitString.Replace(",", ""));
+                    foreach (var unit in product.ProductUnitList)
+                    {
+                        unit.Units = string.IsNullOrEmpty(unit.UnitString) ? 0 : Convert.ToInt32(unit.UnitString.Replace(",", ""));
                     }
                 }
                 var MedicalStoreXml = ConvertListToXml(project.MedicalStores);
@@ -2406,7 +2398,9 @@ namespace CRM_V5_API.Models.Project
         public decimal Longitude { get; set; }
         public List<Address> Addresses { get; set; }
         public int PendingRequestCount { get; set; }
+        public List<DASDoctorCountResponse> PendingRequestCountDetails { get; set; }
         public int ApprovedRequestCount { get; set; }
+        public List<DASDoctorCountResponse> ApprovedRequestCountDetails { get; set; }
 
     }
     public class CustomerDetailForCreateDASWeb

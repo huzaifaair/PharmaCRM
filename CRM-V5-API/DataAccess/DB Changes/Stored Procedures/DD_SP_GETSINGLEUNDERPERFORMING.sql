@@ -133,7 +133,8 @@ BEGIN
 		INSERT INTO #DASProjectDurationPercentage
 		Select Acheived.ProjectId , 
 				((CAST(DATEDIFF(DAY, pr.RequestCreatedOn, GETDATE()) AS DECIMAL(5, 2))) / (DATEDIFF(DAY, pr.RequestCreatedOn, DATEADD(MONTH, pr.NoofMonths, pr.RequestCreatedOn ) ))) * 100  as DurationPercentage , 
-				((Acheived.SalesAchieved * 100) / Acheived.SalesTarget) as SalesTargetPercentage   From #DASAssocitedProductSales Acheived
+				(CASE WHEN Acheived.SalesTarget = 0 THEN 0 
+					ELSE (Acheived.SalesAchieved * 100) / Acheived.SalesTarget END) as SalesTargetPercentage   From #DASAssocitedProductSales Acheived
 		LEFT JOIN #ProjectCTE as pr on Acheived.ProjectId = pr.ProjectId
 		Where pr.RowCounts = 1
 
