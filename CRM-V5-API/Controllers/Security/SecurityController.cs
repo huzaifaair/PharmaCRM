@@ -1252,6 +1252,33 @@ namespace CRM_V5_API.Controllers.Security
             return Ok(new { message = "Activity Logged Successfully" });
         }
 
+        [HttpGet("GetPasswordRetriesPolicy")]
+        public IActionResult GetPasswordRetriesPolicy()
+        {
+
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            var data = logactivity.FetchPasswordRetries();
+            if (data == null)
+            {
+                return BadRequest(new { message = "Something went wrong" });
+            }
+            return Ok(new { response = data, message = "Fetched Successfully" });
+
+        }
+        [HttpPost("LockAccount")]
+        public IActionResult LockAccount(int EmpId, string UserId)
+        {
+
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            var data = logactivity.LockUserAccount(EmpId,UserId);
+            if (!data)
+            {
+                return BadRequest(new { message = "Something went wrong" });
+            }
+            return Ok(new { response = data, message = "Updated Successfully" });
+
+        }
+
 
         public class RefreshTokenRequest
         {
