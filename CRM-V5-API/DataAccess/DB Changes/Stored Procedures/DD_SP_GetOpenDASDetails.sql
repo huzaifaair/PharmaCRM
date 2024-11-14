@@ -26,7 +26,7 @@ BEGIN
 	
 	INNER JOIN DAS_DD_Project pro ON das.ProjectId = pro.ProjectId
 	INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
-	WHERE pro.ProjectStatusId IN(1,2,4,5,6,7) AND pro.CreatedBy = @EmpId
+	WHERE pro.ProjectStatusId IN(1,2,4,5,6,7) AND das.CreatedBy = @EmpId
 
 END
 GO

@@ -28,6 +28,7 @@ using System.Management;
 using CRM_V5_API.Models.Policies;
 using System.Collections.Generic;
 using System.Security.AccessControl;
+using CRM_V5_API.App_Start;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -1734,6 +1735,98 @@ namespace CRM_V5_API.Models.Security
                 return false;
             }
         }
+        public PasswordPoliciesData FetchPasswordRetries()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string _sp = "DD_SP_GetPasswordPolicies";
+            PasswordPoliciesData data = new PasswordPoliciesData();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            data.PolicyLoginTimer = reader.TryGetValue<int>("PolicyLoginTimer");
+                            data.InvalidLoginTries = reader.TryGetValue<int>("InvalidLoginTries");
+                        }
+                    }
+                }
+                return data;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Error(String.Format("{0} {1}", "Unable to TRACK ACTIVITY Error :", ex.Message), ex);
+                return null;
+            }
+        }
+
+        public bool LockUserAccount(int empId,string userId) {
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                string SecurityConnectionString = _configuration.GetConnectionString("SecurityConnectionString");
+
+                DASMobileLogin securityUserData = new DASMobileLogin();
+                using (SqlConnection con = new SqlConnection(SecurityConnectionString))
+                {
+                    string GetUserSP = "SP_EXTERNAL_SECURITY_USERMAPPING";
+                    string Db = "HCMS";
+                    SqlCommand cmd = new SqlCommand(GetUserSP, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@DBName", Db);
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+
+                    con.Open();
+                    SqlDataReader GetUserReader = cmd.ExecuteReader();
+
+                    if (GetUserReader.Read())
+                    {
+                        securityUserData.UserId = GetUserReader.TryGetValue<string>("UserID");
+                        securityUserData.UserName = GetUserReader.TryGetValue<string>("Username");
+                        securityUserData.Password = GetUserReader.TryGetValue<string>("Password");
+                        securityUserData.EmployeeId = GetUserReader.TryGetValue<int>("EmpId");
+                        securityUserData.Name = GetUserReader.TryGetValue<string>("FullName");
+
+                    }
+                    GetUserReader.Close();
+                }
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    string query = "DD_SP_LockUserAccount";
+                    SqlCommand cmd = new SqlCommand(query, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@UserID", securityUserData.EmployeeId);
+                    cmd.Parameters.AddWithValue("@Delflag", "Y");
+                    cmd.Parameters.AddWithValue("@DisabledFrom", "Invalid Tries");
+                    cmd.Parameters.AddWithValue("@ENTUser", userId);
+                    cmd.Parameters.AddWithValue("@ENTDateTime", DateTime.Now.ToLocalTime());
+                    cmd.Parameters.AddWithValue("@ENTTerminal", System.Net.Dns.GetHostName());
+                    cmd.Parameters.AddWithValue("@EntTerminalIP", "");
+
+                    //cmd.ExecuteNonQuery();
+
+                }
+                return true;
+
+            }
+            catch (Exception)
+            {
+
+                return false;
+            }
+        }
+
+
+
         public void YourMethod()
         {
             // Example: Reading a connection string
@@ -1817,7 +1910,11 @@ namespace CRM_V5_API.Models.Security
         public DateTime LoginTime { get; set; }
         public int DeviceType { get; set; }
     }
-
+    public class PasswordPoliciesData
+    {
+        public int PolicyLoginTimer { get; set; }
+        public int InvalidLoginTries { get; set; }
+    }
 
 }
 
