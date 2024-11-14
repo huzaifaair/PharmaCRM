@@ -226,11 +226,13 @@ namespace CRM_V5_API.Models.DashboardAPIs
                         else if (type == (int)enCountStatusListing.RequestApproved)
                         {
                             cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@EmpId", EmpId);
                             cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                         }
                         else if (type == (int)enCountStatusListing.RequestTBD)
                         {
                             cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@EmpId", EmpId);
                             cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                         }
                     }
