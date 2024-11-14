@@ -277,7 +277,9 @@ namespace CRM_V5_API.Models.MedicalStore
                         BrickId = SPODetailsReader.TryGetValue<string>("BrickId")
                     };
                     spoData.PendingRequestCount = GetPendingRequestCount(spoData.DoctorCode);
+                    spoData.PendingRequestCountDetails = GetRequestCountDetails(spoData.DoctorCode, (int)enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd);
                     spoData.ApprovedRequestCount = GetApprovedRequestCount(spoData.DoctorCode);
+                    spoData.ApprovedRequestCountDetails = GetRequestCountDetails(spoData.DoctorCode, (int)enDAS_DD_DoctorRefusalStatus.Approved);
                     spoDataList.Add(spoData);
                 }
                 SPODetailsReader.Close();
@@ -344,6 +346,38 @@ namespace CRM_V5_API.Models.MedicalStore
             }
             return count;
         }
+        public List<DASDoctorCountResponse> GetRequestCountDetails(int code, int reqType)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            List<DASDoctorCountResponse> list = new List<DASDoctorCountResponse>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DD_SP_GetCustomerRequestCountDetails", con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@CustomerCode", code);
+                cmd.Parameters.AddWithValue("@ReqType", reqType);
+                con.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        DASDoctorCountResponse response = new DASDoctorCountResponse
+                        {
+                            DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0,
+                            DASCode = reader["DASCode"] != DBNull.Value ? reader["DASCode"].ToString()! : string.Empty,
+                            CreatedOn = reader["CreatedOn"] != DBNull.Value ? DateTime.Parse(reader["CreatedOn"].ToString()!) : (DateTime?)null,
+                            CreatedOnFormatted = reader["CreatedOn"] != DBNull.Value
+                                ? DateTime.Parse(reader["CreatedOn"].ToString()!).ToString("dd-MMM-yyyy") // or any desired format
+                                : string.Empty
+                        };
+                        list.Add(response);
+                    }
+                    reader.Close();
+                }
+            }
+            return list;
+        }
+
 
         public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request)
         {
@@ -872,5 +906,13 @@ namespace CRM_V5_API.Models.MedicalStore
     {
         public int ProjMedId { get; set; }
         public int ProjectId { get; set; }
+    }
+
+    public class DASDoctorCountResponse
+    {
+        public int DASId { get; set; }
+        public string DASCode { get; set; } = string.Empty;
+        public DateTime? CreatedOn { get; set; }
+        public string CreatedOnFormatted { get; set; } = string.Empty;
     }
 }
