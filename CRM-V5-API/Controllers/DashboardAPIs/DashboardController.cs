@@ -157,7 +157,7 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
                 count = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS(enRequestForType.ByTeam, teamId, 0).Count;
             }
             else if(modules == 5 && type == 2){
-                count = new UnderPerformingDASComponent(_configuration).GetMultipleUnderperformingDAS().Count;
+                count = new UnderPerformingDASComponent(_configuration).GetMultipleUnderperformingDAS(enRequestForType.ByTeam, teamId, 0).Count;
             }
             else
             {
