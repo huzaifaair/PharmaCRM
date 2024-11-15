@@ -13,7 +13,7 @@ BEGIN
     SET NOCOUNT ON;
 
 	SELECT 
-		das.DASId, t.TerritoryName, pro.SPO_Name, pro.RequestCreatedOn, 
+		das.DASId,das.DASCode, t.TerritoryName, pro.SPO_Name, pro.RequestCreatedOn, 
 		das.CustomerName, das.CustomerSpeciality, das.CustomerCity, 
 		tm.Name AS TeamName, das.AcademicSpeciality, das.Honorarium, 
 		das.Beneficiary, das.PaymentMode,das.IBAN,das.TitleofAccount,das.Bankname, v.Vendorname, v.Amount, 

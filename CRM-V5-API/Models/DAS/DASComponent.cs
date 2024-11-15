@@ -65,6 +65,8 @@ namespace CRM_V5_API.Models.DAS
         {
             try
             {
+                request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
+                request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
                 _logger.LogInformation("CreateDAS for APP started");
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
@@ -155,6 +157,7 @@ namespace CRM_V5_API.Models.DAS
                     stopwatch.Start();
                     ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                     request.DasId = dasId;
+                    request.DASCode = DasCode;
                     stopwatch.Stop();
                     _logger.LogInformation("CreateDAS: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
 
@@ -310,6 +313,7 @@ namespace CRM_V5_API.Models.DAS
                     das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
                     das.TerritoryId = reader.TryGetValue<int>("TerritoryId");
                     das.TeamId = reader.TryGetValue<int>("TeamId");
+                    das.DasCode = reader.TryGetValue<string>("DASCode");
                     das.TeamName = reader.TryGetValue<string>("Name");
                     das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
 
@@ -374,7 +378,9 @@ namespace CRM_V5_API.Models.DAS
                         }
                         else if (status == enDASStatus.Approved)
                         {
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", projectStatus);
+                            cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enProjectStatus.Approved);
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+
                         }
                         cmd.CommandType = CommandType.StoredProcedure;
                         con.Open();
@@ -385,6 +391,7 @@ namespace CRM_V5_API.Models.DAS
                                 GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
 
                                 das.DasId = reader.TryGetValue<int>("DASId");
+                                das.DasCode = reader.TryGetValue<string>("DASCode");
                                 das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
                                 das.TeamId = reader.TryGetValue<string>("Name");
                                 das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
@@ -418,7 +425,7 @@ namespace CRM_V5_API.Models.DAS
                                 das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
                                 das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
                                 das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
-
+                                das.HonorariumString = das.Honorarium.ToString("N0");
                                 dasList.Add(das);
 
                             }
@@ -470,6 +477,7 @@ namespace CRM_V5_API.Models.DAS
                         {
                             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
                             das.DasId = reader.TryGetValue<int>("DASId");
+                            das.DasCode = reader.TryGetValue<string>("DASCode");
                             das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
                             das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                             das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
@@ -512,6 +520,8 @@ namespace CRM_V5_API.Models.DAS
 
                             das.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
                             das.ApprovalPendingAt = GetRoleByStatusId((int)das.ProjectStatusId);
+                            das.HonorariumString = das.Honorarium.ToString("N0");
+                            das.AmountString = das.Amount.ToString("N0");
                             dasList.Add(das);
                         }
                     }
@@ -1558,7 +1568,7 @@ namespace CRM_V5_API.Models.DAS
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT p.projectId, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
+                string _sp = "SELECT p.projectId,p.ProjectName, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
 
@@ -1569,13 +1579,14 @@ namespace CRM_V5_API.Models.DAS
                 {
                     Get_ProjectIds projectId = new Get_ProjectIds();
                     projectId.ProjectId = reader.TryGetValue<int>("ProjectId");
+                    projectId.ProjectName = reader.TryGetValue<string>("ProjectName");
                     projectId.Duration = reader.TryGetValue<int>("ProjectDuration");
                     projectId.StartTrackingFrom = reader.TryGetValue<string>("TrackingRequest");
                     projectIds.Add(projectId);
                 }
                 reader.Close();
             }
-            return projectIds;
+            return projectIds.OrderByDescending(x => x.ProjectId).ToList();
         }
 
         public Get_ProjectIds GetDurationByProjectId(int projectId)
@@ -1584,7 +1595,7 @@ namespace CRM_V5_API.Models.DAS
             int duration = 0;
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT ProjectDuration , TrackingRequest FROM DAS_DD_Project WHERE ProjectId = @ProjectId";
+                string _sp = "SELECT ProjectDuration ,ProjectName, TrackingRequest FROM DAS_DD_Project WHERE ProjectId = @ProjectId";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
 
@@ -1594,6 +1605,7 @@ namespace CRM_V5_API.Models.DAS
                 if (reader.Read())
                 {
                     getDuration.ProjectId = projectId;
+                    getDuration.ProjectName = reader.TryGetValue<string>("ProjectName");
                     getDuration.Duration = reader.TryGetValue<int>("ProjectDuration");
                     getDuration.StartTrackingFrom = reader.TryGetValue<string>("TrackingRequest");
                 }
@@ -1611,6 +1623,7 @@ namespace CRM_V5_API.Models.DAS
         public string AcademicSpeciality { get; set; } = string.Empty;
         public string PlannedExecutionDate { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; } = string.Empty;
         public int NoofMonths { get; set; }
         public decimal MonthlyInstallments { get; set; }
         public enBeneficiary Beneficiary { get; set; }
@@ -1626,11 +1639,13 @@ namespace CRM_V5_API.Models.DAS
         public int DasStatusId { get; set; }
         public string TeamName { get; set; }
         public string TerritoryName { get; set; }
+        public string DASCode { get; set; } = string.Empty;
     }
 
     public class GET_DAS_DD_DAS
     {
         public int DasId { get; set; }
+        public string DasCode { get; set; }
         public string TerritoryId { get; set; } = string.Empty;
         public string TeamId { get; set; }
         public string TeamName { get; set; } = string.Empty;
@@ -1639,6 +1654,7 @@ namespace CRM_V5_API.Models.DAS
         public string AcademicSpeciality { get; set; } = string.Empty;
         public DateTime CreatedOn { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public string Beneficiary { get; set; } = string.Empty;
         public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
@@ -1649,6 +1665,7 @@ namespace CRM_V5_API.Models.DAS
         public DateTime ApprovedOn { get; set; }
         public string Vendorname { get; set; }
         public decimal Amount { get; set; }
+        public string AmountString { get; set; }
         public bool IsRecommended { get; set; }
         public string File { get; set; }
         public string FormattedCreatedOn { get; set; }
@@ -1672,6 +1689,7 @@ namespace CRM_V5_API.Models.DAS
         public int PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
         public int DasId { get; set; }
+        public string DasCode { get; set; }
         public int CreatedBy { get; set; }
         public string TerritoryName { get; set; }
     }
@@ -1680,6 +1698,7 @@ namespace CRM_V5_API.Models.DAS
     public class GET_DAS_DD_DAS_Get_Pending
     {
         public int DasId { get; set; }
+        public string DasCode { get; set; }
         public string TerritoryId { get; set; } = string.Empty;
         public string TeamId { get; set; } = string.Empty;
         public string TeamName { get; set; } = string.Empty;
@@ -1688,6 +1707,7 @@ namespace CRM_V5_API.Models.DAS
         public string AcademicSpeciality { get; set; } = string.Empty;
         public DateTime CreatedOn { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public string Beneficiary { get; set; } = string.Empty;
         public string PaymentMode { get; set; }
         public enProjectStatus ProjectStatusId { get; set; }
@@ -1773,6 +1793,7 @@ namespace CRM_V5_API.Models.DAS
         public int Id { get; set; }
         public string Vendorname { get; set; }
         public decimal Amount { get; set; }
+        public string AmountString { get; set; } = string.Empty;
         public bool IsRecommended { get; set; }
         public string File { get; set; }
         public int DasId { get; set; }
@@ -1846,6 +1867,7 @@ namespace CRM_V5_API.Models.DAS
     public class Get_ProjectIds
     {
         public int ProjectId { get; set; }
+        public string ProjectName { get; set; }
         public int Duration { get; set; }
         public string StartTrackingFrom { get; set; } = DateTime.Now.ToString();
     }

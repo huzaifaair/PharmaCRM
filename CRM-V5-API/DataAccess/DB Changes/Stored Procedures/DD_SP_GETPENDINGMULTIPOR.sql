@@ -17,6 +17,7 @@ BEGIN
 	CREATE TABLE #TempDASProject
 	(
 		DASId INT,
+		DASCode NVARCHAR(255),
 		TeamId INT,
 		TeamName NVARCHAR(255),
 		TerritoryId INT,
@@ -34,11 +35,11 @@ BEGIN
 	-- Insert data into the temporary table
 	INSERT INTO #TempDASProject
 	(
-		DASId, TeamId, TeamName, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerCity, 
+		DASId,DASCode, TeamId, TeamName, TerritoryId, TerritoryName, SPO_Name, CustomerName, CustomerCity, 
 		Honorarium, NoofMonths, ProjectId, DataEntryDateTime, Brick
 	)
 	SELECT 
-		das.DASId, 
+		das.DASId, das.DASCode,
 		tm.TeamId,
 		tm.Name as TeamName, 
 		das.TerritoryId, 

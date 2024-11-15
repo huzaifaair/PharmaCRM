@@ -188,10 +188,29 @@ namespace CRM_V5_API.Models.Project
         {
             try
             {
+
+                foreach (var medical in project.MedicalStores)
+                {
+                    medical.SalesShare = string.IsNullOrEmpty(medical.SalesShareString) ? 0 : Convert.ToDecimal(medical.SalesShareString.Replace(",", ""));
+                }
+                foreach (var products in project.Products)
+                {
+                    products.ExpectedSalesValue = string.IsNullOrEmpty(products.ExpectedSalesValueString) ? 0 : Convert.ToDecimal(products.ExpectedSalesValueString.Replace(",", ""));
+                    products.ExpectedSalesUnits = string.IsNullOrEmpty(products.ExpectedSalesUnitsString) ? 0 : Convert.ToInt32(products.ExpectedSalesUnitsString.Replace(",", ""));
+
+                    foreach (var competitor in products.ProductUnitList)
+                    { 
+                        competitor.Units = string.IsNullOrEmpty(competitor.UnitString) ? 0 : Convert.ToInt32(competitor.UnitString.Replace(",", ""));
+                    }
+                }
                 var MedicalStoreXml = ConvertListToXml(project.MedicalStores);
                 var ProjectProductsXml = ConvertListToXml(project.Products);
                 var TeamsXml = ConvertListToXml(project.Teams);
-
+                
+                string monthYear = project.LastClosingMonth;
+                string dateString = "1 " + monthYear;  // Adding "1" as the default day
+                DateTime LastClosingMonth = DateTime.Parse(dateString);
+                
                 _logger.LogInformation("CreateProject for APP started");
                 Stopwatch stopwatch = new Stopwatch();
 
@@ -208,14 +227,17 @@ namespace CRM_V5_API.Models.Project
                     project.CreatedBy = CreatedBy;
                     project.UserRole = userRole;
                     project.TeamId = TeamId;
+                    var teamName = getTeamName(project.TeamId);
+                    var projectCode = $"{project.ProjectName}-{teamName}-{DateTime.Now.Year}";
 
+                    cmd.Parameters.AddWithValue("@ProjectName", projectCode);
                     cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                     cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
                     cmd.Parameters.AddWithValue("@CustomerName", project.CustomerDetail.CustomerName);
                     cmd.Parameters.AddWithValue("@CustomerCode", project.CustomerDetail.CustomerCode);
                     cmd.Parameters.AddWithValue("@CustomerSpeciality", project.CustomerDetail.Speciality);
                     cmd.Parameters.AddWithValue("@CustomerCity", project.CustomerDetail.City);
-                    cmd.Parameters.AddWithValue("@LastClosingMonth", project.LastClosingMonth);
+                    cmd.Parameters.AddWithValue("@LastClosingMonth", LastClosingMonth);
                     cmd.Parameters.AddWithValue("@TrackingRequest", project.TrackingRequest);
                     cmd.Parameters.AddWithValue("@ProjectDuration", project.ProjectDuration);
                     cmd.Parameters.AddWithValue("@ProjectStatusId", project.ProjectStatus);
@@ -261,8 +283,9 @@ namespace CRM_V5_API.Models.Project
 
                     var territoryName = getTerritoryName(project.TerritoryId);
                     project.TerritoryName = territoryName;
-                    var teamName = getTeamName(project.TeamId);
+                    
                     project.TeamName = teamName;
+                    project.ProjectName = projectCode;
 
                     _logger.LogInformation("CreateProject: EntryLogs started");
                     stopwatch.Start();
@@ -563,6 +586,7 @@ namespace CRM_V5_API.Models.Project
                         DAS_DD_ProjectPendingAtMyEnd projectDetails = new DAS_DD_ProjectPendingAtMyEnd
                         {
                             ProjectId = Convert.ToInt32(row["ProjectId"]),
+                            ProjectName = row.SafeGetValue<string>("ProjectName"),
                             TerritoryId = row.SafeGetValue<string>("TerritoryId"),
                             TerritoryName = row.SafeGetValue<string>("TerritoryName"),
                             SPO_Name = row.SafeGetValue<string>("SPO_Name"),
@@ -600,7 +624,8 @@ namespace CRM_V5_API.Models.Project
                                 CityId = CityId,
                                 Brick = Brick,
                                 MedicalStoreId = MedicalStoreId,
-                                SalesShare = SalesShare
+                                SalesShare = SalesShare,
+                                SalesShareString = SalesShare.ToString("N0")
                             });
 
                         }
@@ -619,8 +644,11 @@ namespace CRM_V5_API.Models.Project
                                 Product = Product,
                                 ProductId = ProductId,
                                 ExpectedSalesUnits = ExpectedSalesUnits,
+                                ExpectedSalesUnitsString = ExpectedSalesUnits.ToString("N0"),
                                 ExpectedSalesValue = ExpectedSalesValue,
+                                ExpectedSalesValueString = ExpectedSalesValue.ToString("N0"),
                                 SalesLastSixMonthsValue = SalesLastSixMonthsValue,
+                                SalesLastSixMonthsValueString = SalesLastSixMonthsValue.ToString("N0"),
                                 ProductUnitList = new List<CompetitorListForEdit>()
                             });
                             if (!string.IsNullOrEmpty(ProductId))
@@ -639,7 +667,8 @@ namespace CRM_V5_API.Models.Project
                                         projectDetails.Products[productrowcount].ProductUnitList.Add(new CompetitorListForEdit()
                                         {
                                             Name = Name,
-                                            Units = Units
+                                            Units = Units,
+                                            UnitString = Units.ToString("N0")
                                         });
                                     }
                                 }
@@ -709,10 +738,15 @@ namespace CRM_V5_API.Models.Project
                         {
                             var UnitsandRate = await pc.GetUnitsAndRateFromProductIds(products.ProductId);
                             products.LastSixMnthAvgRate = UnitsandRate?.LastSixMnthAvgRate ?? 0;
+                            products.LastSixMnthAvgRateString = products.LastSixMnthAvgRate?.ToString("N0");
                             products.Rate = UnitsandRate?.Rate  ?? 0;
+                            products.RateString = products.Rate?.ToString("N0");
                             products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
+                            products.LastSixMnthAvgUnitString = products.LastSixMnthAvgUnit?.ToString("N0");
                             products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
+                            products.LastMnthRateString = products.LastMnthRate?.ToString("N0");
                             products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+                            products.LastMnthUnitString = products.LastMnthUnit?.ToString("N0");
                             existingProject.SumOfProducts.UpdateWithProduct(products);
                         }
                     }
@@ -752,6 +786,7 @@ namespace CRM_V5_API.Models.Project
                                 projectDetails = new ProjectDetails
                                 {
                                     ProjectId = projectId,
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                                     SPO_Name = reader.TryGetValue<string>("SPO_Name"),
                                     CustomerName = reader.TryGetValue<string>("CustomerName"),
@@ -778,13 +813,16 @@ namespace CRM_V5_API.Models.Project
                                     NextMnthUnit = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
                                     CompetitorProducts = new List<CompititorList>(),
                                 };
+                                product.NextSixMnthRateString = product.NextSixMnthRate?.ToString("N0");
+                                product.NextMnthUnitString = product.NextMnthUnit?.ToString("N0");
                                 projectDetails.ProductLists.Add(product);
                             }
 
                             product.CompetitorProducts.Add(new CompititorList
                             {
                                 Name = reader.TryGetValue<string>("CP_NAME"),
-                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("Units"))
+                                Units = Convert.ToInt32(reader.TryGetValue<decimal>("Units")),
+                                UnitString = (reader.TryGetValue<decimal>("Units")).ToString("N0"),
                             });
                         }
                     }
@@ -803,6 +841,10 @@ namespace CRM_V5_API.Models.Project
                         product.LastMnthRate = unitsAndRate.LastMnthRate;
                         product.LastMnthUnit = unitsAndRate.LastMnthUnit;
 
+                        product.LastMnthRateString = product.LastMnthRate?.ToString("N0");
+                        product.LastMnthUnitString = product.LastMnthUnit?.ToString("N0");
+                        product.LastSixMnthAvgRateString = product.LastSixMnthAvgRate?.ToString("N0");
+                        product.LastSixMnthAvgUnitString = product.LastSixMnthAvgUnit?.ToString("N0");
                         projectDetails.SumOfProducts.UpdateWithProduct(product);
                     }
                 }
@@ -984,14 +1026,14 @@ namespace CRM_V5_API.Models.Project
             return empId;
         }
 
-        public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids)
+        public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids, int EmpId = 0)
         {
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = string.Empty;
             roleUser = roleUser.ToLower();
 
-            string idsString = string.Join(",", ids);
+            //string idsString = string.Join(",", ids);
             DataTable pendingProjectsTable = new DataTable();
             DataSet pendingTerritoryProjectsTable = new DataSet();
 
@@ -1010,13 +1052,6 @@ namespace CRM_V5_API.Models.Project
                         query = "DD_SP_GetPendingProjectsInMyTerritories_For_DSM";
 
                     }
-                    //else if (roleUser == "dsm")
-                    //{
-                    //}
-                    //else if (roleUser == "sm")
-                    //{
-                    //    query = "DD_SP_GetPendingProjectsInMyTerritories_For_SM";
-                    //}
                 }
                 else if (status == (int)enStatusList.Approved)
                 {
@@ -1028,13 +1063,6 @@ namespace CRM_V5_API.Models.Project
                     {
                        query = "DD_SP_GetApprovedProjects_For_DSM";
                     }
-                    //else if (roleUser == "dsm")
-                    //{
-                    //}
-                    //else if (roleUser == "sm")
-                    //{
-                    //    query = "DD_SP_GetApprovedProjects_For_SM";
-                    //}
                 }
                 else if (status == (int)enStatusList.Rejected)
                 {
@@ -1046,21 +1074,22 @@ namespace CRM_V5_API.Models.Project
                     {
                         query = "DD_SP_GetRejectProjects_For_DSM";
                     }
-                    //else if (roleUser == "dsm")
-                    //{
-                    //    query = "DD_SP_GetRejectProjects_For_DSM";
-                    //}
-                    //else if (roleUser == "sm")
-                    //{
-                    //    query = "DD_SP_GetRejectProjects_For_SM";
-                    //}
                 }
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    if (status == (int)enStatusList.Rejected || status == (int)enStatusList.Approved)
-                        cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
+                    if (status == (int)enStatusList.Approved)
+                    { 
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enDASStatus.Approved);
+                        cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
+                    }
+                    if (status == (int)enStatusList.Rejected)
+                    { 
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enDASStatus.Rejected);
+                        cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
+                    }
+
                     cmd.CommandType = CommandType.StoredProcedure;
                     using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                     {
@@ -1078,6 +1107,7 @@ namespace CRM_V5_API.Models.Project
                         ProjectDetails projectDetails = new ProjectDetails
                         {
                             ProjectId = Convert.ToInt32(row["ProjectId"]),
+                            ProjectName = row["ProjectName"] as string,
                             TerritoryName = row["TerritoryName"] as string,
                             TerritoryId = Convert.ToInt32(row["TerritoryId"]),
                             SPO_Name = row["SPO_Name"] as string,
@@ -1086,6 +1116,8 @@ namespace CRM_V5_API.Models.Project
                             City = row["CustomerCity"] as string,
                             RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
                             TeamName = row["Name"] as string,
+                            ProjectDuration = (row["ProjectDuration"]).ToString(),
+                            LastClosingMonth = row["LastClosingMonth"] is DateTime date ? date.ToString("MMMM yyyy") : row["LastClosingMonth"]?.ToString(),
                             ProductLists = new List<ProjectList>(),
                             SumOfProducts = new SumOfProducts()
                         };
@@ -1098,7 +1130,9 @@ namespace CRM_V5_API.Models.Project
                             ProductId = row1["ProductId"] as string,
                             ProductName = row1.Field<string>("Product"),
                             NextSixMnthRate = SafeDecimalToInt32(row1.Field<decimal>("Value")),
+                            NextSixMnthRateString = (SafeDecimalToInt32(row1.Field<decimal>("Value"))).ToString("N0"),
                             NextMnthUnit = SafeDecimalToInt32(row1.Field<decimal?>("Units") ?? 0),
+                            NextMnthUnitString = (SafeDecimalToInt32(row1.Field<decimal?>("Units") ?? 0)).ToString("N0"),
                             CompetitorProducts = new List<CompititorList>(),
 
                         }).Where(z => z.ProjectId == ProjectId).ToList();
@@ -1114,7 +1148,8 @@ namespace CRM_V5_API.Models.Project
                                 Name = row2.Field<string>("Name"),
                                 ProductId = row2.Field<string>("ProductId"),
                                 ProjectId = row2.Field<int>("projectId"),
-                                Units = SafeDecimalToInt32(row2.Field<decimal?>("Units") ?? 0)
+                                Units = SafeDecimalToInt32(row2.Field<decimal?>("Units") ?? 0),
+                                UnitString = (SafeDecimalToInt32(row2.Field<decimal?>("Units") ?? 0)).ToString("N0")
                             }).Where(z => z.ProductId == item.ProductId && z.ProjectId == item.ProjectId).ToList();
 
                             item.CompetitorProducts.AddRange(CompetitorProducts);
@@ -1187,12 +1222,16 @@ namespace CRM_V5_API.Models.Project
                         products.LastSixMnthAvgUnit = UnitsandRate?.LastSixMnthAvgUnit ?? 0;
                         products.LastMnthRate = UnitsandRate?.LastMnthRate ?? 0;
                         products.LastMnthUnit = UnitsandRate?.LastMnthUnit ?? 0;
+                        products.LastSixMnthAvgRateString = products.LastSixMnthAvgRate?.ToString("N0");
+                        products.LastSixMnthAvgUnitString = products.LastSixMnthAvgUnit?.ToString("N0"); ;
+                        products.LastMnthRateString = products.LastMnthRate?.ToString("N0"); ;
+                        products.LastMnthUnitString = products.LastMnthUnit?.ToString("N0"); ;
 
                         existingProject.SumOfProducts.UpdateWithProduct(products);
                     }
                 }
             }
-            return projectDetailsList;
+            return projectDetailsList.OrderByDescending(x => x.ProjectId).ToList();
         }
         int SafeDecimalToInt32(decimal value)
         {
@@ -1755,7 +1794,9 @@ namespace CRM_V5_API.Models.Project
 
                 project.CreatedBy = CreatedBy;
                 project.UserRole = UserRole;
+                var projectCode = $"Project-{project.TeamName}-{DateTime.Now.Year}";
 
+                cmd.Parameters.AddWithValue("@ProjectName", projectCode);
                 cmd.Parameters.AddWithValue("@TerritoryId", project.TerritoryId);
                 cmd.Parameters.AddWithValue("@SPO_Name", project.SPO_Name);
                 cmd.Parameters.AddWithValue("@DoctorCode", project.CustomerDetail.DoctorCode);
@@ -2041,11 +2082,12 @@ namespace CRM_V5_API.Models.Project
     public class DAS_DD_Project
     {
         public int ProjectId { get; set; }
+        public string ProjectName { get; set; } = string.Empty;
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO_Name { get; set; }
         public CustomerDetail CustomerDetail { get; set; }
-        public DateTime LastClosingMonth { get; set; }
+        public string LastClosingMonth { get; set; }
         public string TrackingRequest { get; set; }
         public int ProjectDuration { get; set; }
         public List<ProjectMedicalStore> MedicalStores { get; set; }
@@ -2062,6 +2104,7 @@ namespace CRM_V5_API.Models.Project
     public class DAS_DD_ProjectPendingAtMyEnd
     {
         public int ProjectId { get; set; }
+        public string ProjectName { get; set; }
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO_Name { get; set; }
@@ -2105,6 +2148,7 @@ namespace CRM_V5_API.Models.Project
         public string Brick { get; set; } = string.Empty;
         public string MedicalStoreId { get; set; }
         public decimal SalesShare { get; set; }
+        public string SalesShareString { get; set; }
         public string AddedBy { get; set; } = string.Empty;
     }
     public class CompititorList
@@ -2113,6 +2157,7 @@ namespace CRM_V5_API.Models.Project
         public int ProjectId { get; set; }
         public string Name { get; set; }
         public int Units { get; set; }
+        public string UnitString { get; set; }
     }
 
     public class ProjProd
@@ -2121,7 +2166,9 @@ namespace CRM_V5_API.Models.Project
         public int ProjectId { get; set; }
         public decimal SalesLastSixMonthsValue { get; set; } = 0;
         public int ExpectedSalesUnits { get; set; }
+        public string ExpectedSalesUnitsString { get; set; } = string.Empty;
         public decimal ExpectedSalesValue { get; set; }
+        public string ExpectedSalesValueString { get; set; } = string.Empty;
         public List<CompetitorListForEdit> ProductUnitList { get; set; }
     }
 
@@ -2131,14 +2178,22 @@ namespace CRM_V5_API.Models.Project
         public int ProjectId { get; set; }
         public string Product { get; set; }
         public decimal SalesLastSixMonthsValue { get; set; } = 0;
+        public string SalesLastSixMonthsValueString { get; set; }
         public int? ExpectedSalesUnits { get; set; }
+        public string ExpectedSalesUnitsString { get; set; }
         public decimal? ExpectedSalesValue { get; set; }
+        public string ExpectedSalesValueString { get; set; }
 
         public decimal? LastSixMnthAvgRate { get; set; }
+        public string LastSixMnthAvgRateString { get; set; }
         public decimal? LastMnthRate { get; set; }
+        public string LastMnthRateString { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
+        public string LastSixMnthAvgUnitString { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public string LastMnthUnitString { get; set; }
         public decimal? Rate { get; set; }
+        public string RateString { get; set; }
         public List<CompetitorListForEdit> ProductUnitList { get; set; }
     }
     public class ProjectProduct
@@ -2154,6 +2209,7 @@ namespace CRM_V5_API.Models.Project
     {
         public string Name { get; set; }
         public int Units { get; set; }
+        public string UnitString { get; set; }
     }
 
 
@@ -2176,15 +2232,18 @@ namespace CRM_V5_API.Models.Project
     public class ProjectDetails
     {
         public int ProjectId { get; set; }
+        public string ProjectName { get; set; } = string.Empty;
         public int TerritoryId { get; set; }
         public string? TerritoryName { get; set; }
         public string SPO_Name { get; set; }
         public DateTime RequestCreatedOn { get; set; }
+        public string LastClosingMonth { get; set; } = string.Empty;
         public string CustomerName { get; set; }
         public string Speciality { get; set; }
         public string City { get; set; }
         public string TeamName { get; set; }
         public int CreatedBy { get; set; }
+        public string ProjectDuration { get; set; }
         public List<ProjectList> ProductLists { get; set; } = new List<ProjectList>();
         public SumOfProducts SumOfProducts { get; set; }
         public string FormattedCreatedOn { get; set; }
@@ -2194,38 +2253,62 @@ namespace CRM_V5_API.Models.Project
     public class SumOfProducts
     {
         public decimal? LastMnthRate { get; set; }
+        public string LastMnthRateString { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public string LastMnthUnitString { get; set; }
         public decimal? LastSixMnthAvgRate { get; set; }
+        public string LastSixMnthAvgRateString { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
+        public string LastSixMnthAvgUnitString { get; set; }
         public decimal? NextSixMnthRate { get; set; }
+        public string NextSixMnthRateString { get; set; }
         public decimal? NextMnthUnit { get; set; }
+        public string NextMnthUnitString { get; set; }
         public void UpdateWithProduct(ProjectList product)
         {
             LastMnthRate = (LastMnthRate ?? 0) + (product.LastMnthRate ?? 0);
+            LastMnthRateString = LastMnthRate?.ToString("N0");
             LastMnthUnit = (LastMnthUnit ?? 0) + (product.LastMnthUnit ?? 0);
+            LastMnthUnitString = LastMnthUnit?.ToString("N0");
             LastSixMnthAvgRate = (LastSixMnthAvgRate ?? 0) + (product.LastSixMnthAvgRate ?? 0);
+            LastSixMnthAvgRateString = LastSixMnthAvgRate?.ToString("N0");
             LastSixMnthAvgUnit = (LastSixMnthAvgUnit ?? 0) + (product.LastSixMnthAvgUnit ?? 0);
+            LastSixMnthAvgUnitString = LastSixMnthAvgUnit?.ToString("N0");
             NextSixMnthRate = (NextSixMnthRate ?? 0) + (product.NextSixMnthRate ?? 0);
+            NextSixMnthRateString = NextSixMnthRate?.ToString("N0");
             NextMnthUnit = (NextMnthUnit ?? 0) + (product.NextMnthUnit ?? 0);
+            NextMnthUnitString = NextMnthUnit?.ToString("N0");
         }
     }
 
     public class SumOfProductsPendingAtMyEnd
     {
         public decimal? LastMnthRate { get; set; }
+        public string LastMnthRateString { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public string LastMnthUnitString { get; set; }
         public decimal? LastSixMnthAvgRate { get; set; }
+        public string LastSixMnthAvgRateString { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
+        public string LastSixMnthAvgUnitString { get; set; }
         public decimal? NextSixMnthRate { get; set; }
+        public string NextSixMnthRateString { get; set; }
         public decimal? NextMnthUnit { get; set; }
+        public string NextMnthUnitString { get; set; }
         public void UpdateWithProduct(ProjProductPendingMyEnd product)
         {
             LastMnthRate = (LastMnthRate ?? 0) + (product.LastMnthRate ?? 0);
+            LastMnthRateString = LastMnthRate?.ToString("N0");
             LastMnthUnit = (LastMnthUnit ?? 0) + (product.LastMnthUnit ?? 0);
+            LastMnthUnitString = LastMnthUnit?.ToString("N0");
             LastSixMnthAvgRate = (LastSixMnthAvgRate ?? 0) + (product.LastSixMnthAvgRate ?? 0);
+            LastSixMnthAvgRateString = LastSixMnthAvgRate?.ToString("N0");
             LastSixMnthAvgUnit = (LastSixMnthAvgUnit ?? 0) + (product.LastSixMnthAvgUnit ?? 0);
+            LastSixMnthAvgUnitString = LastSixMnthAvgUnit?.ToString("N0");
             NextSixMnthRate = (NextSixMnthRate ?? 0) + (product.ExpectedSalesValue ?? 0);
+            NextSixMnthRateString = NextSixMnthRate?.ToString("N0");
             NextMnthUnit = (NextMnthUnit ?? 0) + Convert.ToDecimal((product.ExpectedSalesUnits ?? 0));
+            NextMnthUnitString = NextMnthUnit?.ToString("N0");
         }
     }
 
@@ -2235,11 +2318,17 @@ namespace CRM_V5_API.Models.Project
         public int ProjectId { get; set; }
         public string ProductName { get; set; }
         public decimal? LastSixMnthAvgRate { get; set; }
+        public string LastSixMnthAvgRateString { get; set; }
         public decimal? LastMnthRate { get; set; }
+        public string LastMnthRateString { get; set; }
         public decimal? LastSixMnthAvgUnit { get; set; }
+        public string LastSixMnthAvgUnitString { get; set; }
         public decimal? LastMnthUnit { get; set; }
+        public string LastMnthUnitString { get; set; }
         public int? NextSixMnthRate { get; set; }
+        public string NextSixMnthRateString { get; set; }
         public int? NextMnthUnit { get; set; }
+        public string NextMnthUnitString { get; set; }
         public List<CompititorList> CompetitorProducts { get; set; } = new List<CompititorList>();
     }
     public class projectclass
@@ -2311,6 +2400,8 @@ namespace CRM_V5_API.Models.Project
         public int SpecialityId { get; set; }
         public string Speciality { get; set; }
         public string City { get; set; }
+        public string CityId { get; set; } = string.Empty;
+        public string BrickId { get; set; } = string.Empty;
         public decimal Latitude { get; set; }
         public decimal Longitude { get; set; }
         public List<Address> Addresses { get; set; }
@@ -2367,6 +2458,8 @@ namespace CRM_V5_API.Models.Project
         public decimal Longitude { get; set; }
         public string Address1 { get; set; }
         public decimal Distance { get; set; }
+        public string BrickId { get; set; }
+        public string CityId { get; set; }
     }
 
     public class DASTeamDetailsRequest
