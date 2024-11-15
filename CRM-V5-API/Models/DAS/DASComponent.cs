@@ -439,6 +439,7 @@ namespace CRM_V5_API.Models.DAS
                                         Id = x.Id,
                                         Vendorname = x.VenderName,
                                         Amount = x.QuotationRPs,
+                                        AmountString = x.QuotationRPs > 0 ? x.QuotationRPs.ToString("N0"): string.Empty,
                                         File = x.Attacthments,
                                         IsRecommended = x.IsRecommended,
                                         FileUrl = x.fileUrl
