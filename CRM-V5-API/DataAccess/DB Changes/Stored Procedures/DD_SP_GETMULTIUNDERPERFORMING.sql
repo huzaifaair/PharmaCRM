@@ -7,6 +7,8 @@ GO
 
 
 CREATE PROCEDURE DD_SP_GETMULTIUNDERPERFORMING
+ @TeamId INT = NULL,
+ @CreatedBy INT = NULL
 AS
 BEGIN	
 
@@ -88,10 +90,12 @@ BEGIN
 					SELECT pr.ProjectId 
 					FROM DAS_DD_Project pr
 					LEFT JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
-					WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+					WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)AND 
+						( (@TeamId IS NULL OR pr.TeamId = @TeamId) AND (@CreatedBy IS NULL OR pr.CreatedBy = @CreatedBy) )
 					GROUP BY pr.ProjectId
 					HAVING COUNT(team.FK_TeamId) >= 1
 				)
+			AND ( (@TeamId IS NULL OR pr.TeamId = @TeamId) AND (@CreatedBy IS NULL OR pr.CreatedBy = @CreatedBy) )
 			GROUP BY 
 				pr.ProjectId,pr.ProjectName,  pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
 				pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn, 
@@ -102,6 +106,7 @@ BEGIN
 	SELECT * INTO #ProjectCTE FROM ProjectCTE;
 	INSERT INTO #DASTargetSalesProduct
 	Select ProjectId ,ISNULL(SUM(Value),0) From DAS_DD_ProjProduct
+	Where ProjectId IN (Select distinct(ProjectId) from #ProjectCTE)
 	GROUP By ProjectId
 
 
