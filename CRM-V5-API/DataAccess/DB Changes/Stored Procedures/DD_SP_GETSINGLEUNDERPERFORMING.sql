@@ -62,8 +62,8 @@ BEGIN
 					emp2.Name AS ReplyAddedByName, 
 					das.NoofMonths , 
 					pr.TrackingRequest,
-					TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') as FromDate,
-					DATEADD(MONTH, NoofMonths, TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')) as ToDate,
+					CAST(TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') as datetime) as FromDate,
+					CAST(DATEADD(MONTH, NoofMonths, TRY_PARSE(LEFT(TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'))as datetime) as ToDate,
 					ROW_NUMBER() OVER (PARTITION BY pr.ProjectId ORDER BY pr.ProjectId) AS RowCounts 
 				FROM DAS_DD_Project pr
 				LEFT JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
@@ -105,11 +105,11 @@ BEGIN
 
 		-- Insert sales data into the temporary table
 		INSERT INTO #DASAssocitedProductSales
-		SELECT DISTINCT p.ProjectId, SUM(S.Rate) AS SalesAchieved , sales.SalesTarget
-		FROM SS_Vw_Sales S
-		Left JOIN #ProjectCTE p ON S.[3S ProductID] = p.ProductId
-		LEFT JOIN #DASTargetSalesProduct sales On p.ProjectId = sales.ProjectId
-		WHERE S.InvoiceDate BETWEEN p.FromDate AND  p.ToDate And p.RowCounts = 1
+		SELECT DISTINCT p.ProjectId, SUM(S.Rate) AS SalesAchieved , sales.SalesTarget FROM SS_Vw_Sales S
+		JOIN #ProjectCTE p ON S.[3S ProductID] = p.ProductId
+		JOIN #DASTargetSalesProduct sales On p.ProjectId = sales.ProjectId
+		WHERE  p.FromDate IS NOT NULL AND p.ToDate IS NOT NULL AND 
+		S.InvoiceDate BETWEEN p.FromDate AND  p.ToDate And p.RowCounts = 1
 		GROUP BY p.ProjectId , sales.SalesTarget
 
 

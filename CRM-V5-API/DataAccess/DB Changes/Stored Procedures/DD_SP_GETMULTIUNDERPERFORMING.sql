@@ -73,8 +73,8 @@ BEGIN
 				emp2.Name AS ReplyAddedByName, 
 				das.NoofMonths, 
 				 FORMAT(TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'), 'MMMM yyyy') AS TrackingRequest,
-				TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') AS FromDate,
-				ISNULL(DATEADD(MONTH, das.NoofMonths, TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')), GETDATE()) AS ToDate,
+				CAST(TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')as datetime) AS FromDate,
+				CAST(ISNULL(DATEADD(MONTH, das.NoofMonths, TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')), GETDATE())as datetime) AS ToDate,
 				ROW_NUMBER() OVER (PARTITION BY pr.ProjectId ORDER BY pr.ProjectId) AS RowCounts 
 			FROM DAS_DD_DASProject das
 			LEFT JOIN  DAS_DD_Project pr ON pr.ProjectId = das.ProjectId
@@ -116,7 +116,7 @@ BEGIN
 	FROM #ProjectCTE p
 	LEFT JOIN SS_Vw_Sales S ON S.[3S ProductID] = p.ProductId AND S.InvoiceDate BETWEEN p.FromDate AND p.ToDate  -- Match sales data within the date range
 	LEFT JOIN #DASTargetSalesProduct sales On p.ProjectId = sales.ProjectId
-	WHERE p.RowCounts = 1
+	WHERE  p.FromDate IS NOT NULL AND p.ToDate IS NOT NULL AND  p.RowCounts = 1 
 	GROUP BY p.ProjectId , sales.SalesTarget
 
 	INSERT INTO #DASProjectDurationPercentage
