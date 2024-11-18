@@ -553,6 +553,31 @@ namespace CRM_V5_API.Models.General
                 }
             }
         }
+        public static DataTable GetMonthAgainstFiscalYear(string compCode, string SelectedFiscalYear, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_GetMonthAgainstFiscalYear";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", compCode),
+                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveReportMonth");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
 
 
 
@@ -651,6 +676,11 @@ namespace CRM_V5_API.Models.General
         {
             public string? search { get; set; }
             public string? fieldName { get; set; }
+        }
+        public class FiscalYearMonthModel
+        {
+            public string? id { get; set; }
+            public string? itemName { get; set; }
         }
     }
 }

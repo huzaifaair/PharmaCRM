@@ -1188,6 +1188,39 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+       
+        public static DataSet GetDistributorSaleReport(string Compcode, string SelectedFiscalYear, string MonthIDs, string TeamIDs, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDS = new DataSet();
+                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetSalesData";
+                GeneralStoredProc.CommandTimeout = 0;
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@Compcode", Compcode),
+                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear),
+                        new SqlParameter("@MonthIDs", MonthIDs),
+                        new SqlParameter("@TeamIDs", TeamIDs),
+                    });
+
+                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
+
+
+                if (GeneralDS.Tables.Count > 0)
+                {
+                    return GeneralDS;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
 
 
         public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString , string TerritoryId)
@@ -1322,7 +1355,37 @@ namespace CRM_V5_API.Models.Modules.Master
             }
 
         }
-       
+
+        public class ExcelReportServicesDistributorSale
+        {
+            public static byte[] GenerateDistributorSale(DataTable distrubtortab2, string companyName, string EntUser, string EntTerm)
+            {
+               // System.Data.DataTable table = DistributorDt;
+               // System.Data.DataTable tabletba1 = distrubtortab1;
+                System.Data.DataTable tabletab2 = distrubtortab2;
+
+
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    //ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Detail");
+                   // ExcelWorksheet w1 = pck.Workbook.Worksheets.Add("Summary ");
+                    ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Unallocated Brick");
+
+
+                    //GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSale(ws, table, 5, companyName, EntUser, EntTerm);
+                    //GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl1(w1, tabletba1, 5, companyName, EntUser, EntTerm);
+                    GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl12(ws2, tabletab2, 5, companyName, EntUser, EntTerm);
+
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+        }
+
 
         private static DataTable GetReportHeader(ExcelWorksheet ws)
         {
@@ -1668,6 +1731,14 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
+        }
+        public class DistributorSaleModel
+        {
+            public string? Compcode { get; set; }
+            public string? SelectedFiscalYear { get; set; }
+            public string? MonthIDs { get; set; }
+            public string? TeamIDs { get; set; }
+          
         }
 
         public class SaveTerritoryBricksResponse
