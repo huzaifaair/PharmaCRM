@@ -34,7 +34,7 @@ namespace CRM_V5_API.Models.MedicalStore
             dataService.BeginProcess(connectionString);
             _logger = logger;
         }
-        public List<MedicalStoreList> GetMedicalStoreList()
+        public List<MedicalStoreList> GetMedicalStoreList(string brickId = "", string cityId = "")
         {
             List<MedicalStoreList> medicalStores = new List<MedicalStoreList>();
             try
@@ -43,10 +43,33 @@ namespace CRM_V5_API.Models.MedicalStore
 
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
-                    string getMedicalStoresQuery = @"SELECT top(20) R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID";
+                    string getMedicalStoresQuery = @"SELECT R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick, C.CityId, C.City FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID INNER JOIN SS_City C ON C.RegionID = B.RegionID";
+                    // Add WHERE conditions if parameters are not empty
+                    List<string> conditions = new List<string>();
+                    if (!string.IsNullOrEmpty(brickId))
+                    {
+                        conditions.Add("B.BrickID = @brickId");
+                    }
+                    if (!string.IsNullOrEmpty(cityId))
+                    {
+                        conditions.Add("C.CityID = @cityId");
+                    }
 
+                    if (conditions.Count > 0)
+                    {
+                        getMedicalStoresQuery += " WHERE " + string.Join(" AND ", conditions);
+                    }
                     SqlCommand cmd = new SqlCommand(getMedicalStoresQuery, con);
                     cmd.CommandTimeout = 0;
+                    // Add parameters to the command
+                    if (!string.IsNullOrEmpty(brickId))
+                    {
+                        cmd.Parameters.AddWithValue("@brickId", brickId);
+                    }
+                    if (!string.IsNullOrEmpty(cityId))
+                    {
+                        cmd.Parameters.AddWithValue("@cityId", cityId);
+                    }
                     con.Open();
 
                     SqlDataReader reader = cmd.ExecuteReader();
@@ -65,7 +88,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
                     reader.Close();
 
-                    return medicalStores;
+                    return medicalStores.OrderBy(x => x.RetailerName).ToList();
                 }
             }
             catch (Exception ex)
@@ -80,7 +103,7 @@ namespace CRM_V5_API.Models.MedicalStore
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
-            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
+            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
                                            "FROM DAS_Doctor doc " +
                                            "INNER JOIN Speciality spec ON doc.SId = spec.SId "+
                                            "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId "+
@@ -103,7 +126,9 @@ namespace CRM_V5_API.Models.MedicalStore
                         Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
                         Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
                         Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
-                        Address1 = SPODetailsReader.TryGetValue<string>("Address")
+                        Address1 = SPODetailsReader.TryGetValue<string>("Address"),
+                        CityId = SPODetailsReader.TryGetValue<string>("CityId"),
+                        BrickId = SPODetailsReader.TryGetValue<string>("BrickId")
                     };
                     doctorDetailsList.Add(doctorData);
                 }
@@ -112,7 +137,7 @@ namespace CRM_V5_API.Models.MedicalStore
             {
                 MoveCustomerToFirst(doctorDetailsList , CustomerCode);
             }
-            return doctorDetailsList;
+            return doctorDetailsList.OrderBy(x => x.CustomerName).ToList();
         }
 
         private void MoveCustomerToFirst(List<CustomerDetail> doctorDetailsList, string id)
@@ -173,7 +198,8 @@ namespace CRM_V5_API.Models.MedicalStore
                 }
             }
             var nearestDoctors = doctorDetailsList.OrderBy(d => d.Distance).Take(5).ToList();
-            return nearestDoctors;
+            var Doctors = nearestDoctors.OrderBy(d => d.CustomerName).ToList();
+            return Doctors;
         }
 
         public decimal GetDistance(decimal lat1, decimal lon1, decimal lat2, decimal lon2)
@@ -216,7 +242,7 @@ namespace CRM_V5_API.Models.MedicalStore
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
+                string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
                                            "FROM DAS_Doctor doc " +
                                            "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
                                            "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
@@ -246,10 +272,14 @@ namespace CRM_V5_API.Models.MedicalStore
                                 Address1 = SPODetailsReader.TryGetValue<string>("Address"),
                                 Address2 = SPODetailsReader.TryGetValue<string>("Address2")
                             }
-                        }
+                        },
+                        CityId = SPODetailsReader.TryGetValue<string>("CityId"),
+                        BrickId = SPODetailsReader.TryGetValue<string>("BrickId")
                     };
                     spoData.PendingRequestCount = GetPendingRequestCount(spoData.DoctorCode);
+                    spoData.PendingRequestCountDetails = GetRequestCountDetails(spoData.DoctorCode, (int)enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd);
                     spoData.ApprovedRequestCount = GetApprovedRequestCount(spoData.DoctorCode);
+                    spoData.ApprovedRequestCountDetails = GetRequestCountDetails(spoData.DoctorCode, (int)enDAS_DD_DoctorRefusalStatus.Approved);
                     spoDataList.Add(spoData);
                 }
                 SPODetailsReader.Close();
@@ -316,6 +346,38 @@ namespace CRM_V5_API.Models.MedicalStore
             }
             return count;
         }
+        public List<DASDoctorCountResponse> GetRequestCountDetails(int code, int reqType)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            List<DASDoctorCountResponse> list = new List<DASDoctorCountResponse>();
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DD_SP_GetCustomerRequestCountDetails", con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@CustomerCode", code);
+                cmd.Parameters.AddWithValue("@ReqType", reqType);
+                con.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        DASDoctorCountResponse response = new DASDoctorCountResponse
+                        {
+                            DASId = reader["DASId"] != DBNull.Value ? (int)reader["DASId"] : 0,
+                            DASCode = reader["DASCode"] != DBNull.Value ? reader["DASCode"].ToString()! : string.Empty,
+                            CreatedOn = reader["CreatedOn"] != DBNull.Value ? DateTime.Parse(reader["CreatedOn"].ToString()!) : (DateTime?)null,
+                            CreatedOnFormatted = reader["CreatedOn"] != DBNull.Value
+                                ? DateTime.Parse(reader["CreatedOn"].ToString()!).ToString("dd-MMM-yyyy") // or any desired format
+                                : string.Empty
+                        };
+                        list.Add(response);
+                    }
+                    reader.Close();
+                }
+            }
+            return list;
+        }
+
 
         public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request)
         {
@@ -844,5 +906,13 @@ namespace CRM_V5_API.Models.MedicalStore
     {
         public int ProjMedId { get; set; }
         public int ProjectId { get; set; }
+    }
+
+    public class DASDoctorCountResponse
+    {
+        public int DASId { get; set; }
+        public string DASCode { get; set; } = string.Empty;
+        public DateTime? CreatedOn { get; set; }
+        public string CreatedOnFormatted { get; set; } = string.Empty;
     }
 }

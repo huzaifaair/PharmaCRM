@@ -89,7 +89,7 @@ Begin
 				DP.SPO_Name,
 				DP.CustomerName,
 				DP.CustomerSpeciality,
-				ISNULL((SELECT City FROM SS_City WHERE RegionId IN (SELECT RegionId FROM tblTerritoryMasterNew WHERE TerritoryId = DP.TerritoryId)), '-'),
+				DP.CustomerCity,
 				P.Honorarium,
 				P.MonthlyInstallments,
 				CASE 
@@ -99,7 +99,11 @@ Begin
 					WHEN P.Beneficiary = 3 THEN 'Vendor (Head Office)'
 					ELSE '' -- Default value for unexpected IDs
 				END AS Beneficiary,
-				P.PaymentMode,
+				CASE 
+						WHEN P.PaymentMode = 0 THEN 'Online'
+						WHEN P.PaymentMode = 1 THEN 'Cheque'
+						ELSE 'N/A'
+				END AS PaymentMode,
 				P.TitleofAccount,
 				P.RequestChangeTitleAcc
 			FROM DAS_DD_DASProject AS P 
@@ -118,48 +122,48 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> DAS ID: </th>
-						<td><a href=''https://testdev.atcolab.com/PharmaCRMv3/crm/dascreationandapproval''> ' + CAST(@DASId AS VARCHAR(50)) + ' </a>
+						<td><a href=''https://testdev.atcolab.com/PharmaCRMv3/crm/dascreationandapproval''>' + ISNULL(CAST(@DASId AS VARCHAR(50)),'') + ' </a>
 						</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Request Created by: </th>
-						<td> ' + @CreatedByName + ' [' + @CreatedByRole + ']</td>
+						<td> ' + ISNULL(@CreatedByName,'') + ' [' + ISNULL(@CreatedByRole,'') + ']</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Team: </th>
-						<td>' + @Team + '</td>
+						<td>' + ISNULL(@Team,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO_Name + '</td>
+						<td>' + ISNULL(@SPO_Name,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Honorarium: </th>
-						<td>Rs. ' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+						<td>Rs. ' + ISNULL(CAST(@Honorarium AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>No. of Installments: </th>
-						<td>' + CAST(@MonthlyInstallments AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@MonthlyInstallments AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Beneficiary:</th>
-						<td>' + @Beneficiary + '</td>
+						<td>' + ISNULL(@Beneficiary,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Payment Mode: </th>
@@ -167,11 +171,11 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Title of Cheque (Previous):  </th>
-							<td>' + @TitleOfAccount + '</td>
+							<td>' + ISNULL(@TitleOfAccount,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Title of Cheque( Proposed now): </th>
-						<td>' + @NewTitleofAccount + '</td>
+						<td>' + ISNULL(@NewTitleofAccount,'') + '</td>
 					</tr>';
 
 					Set @SNo=@SNo+1
