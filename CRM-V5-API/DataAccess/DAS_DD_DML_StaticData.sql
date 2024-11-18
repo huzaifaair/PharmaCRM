@@ -57,6 +57,7 @@ GO
 
 
 --CONSTANT queries of DAS_DD_PushNotificationContent
+SET IDENTITY_INSERT DAS_DD_PoliciesMasterTAB ON;
 INSERT INTO DAS_DD_PushNotificationContent
 (
     NotificationLabel,
@@ -67,7 +68,7 @@ VALUES
 (
     1,
     'New Project Request',
-    '[ROLE_NAME]-[TEAM]-[TERRITORY] has created a new Project Request for Doctor [DOCTOR]. Please review and take action.'
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br> [ROLE_NAME]-[TEAM]-[TERRITORY] has created a new Project Request for Doctor [DOCTOR]. Please review and take action.'
 );
 
 GO
@@ -82,7 +83,7 @@ VALUES
 (
      2,
     'New Multi-Team Project Request',
-    '[ROLE_NAME] - [PERFORMEDBY] -[TEAM] - [TERRITORY] has created a new Project Request for Doctor [DOCTOR] and has invited you to participate. Please review and take action.'
+    '<bold>[NOTIFICATION_LABEL]</bold><br><br> [ROLE_NAME] Performed by -[TEAM] - [TERRITORY] has created a new Project Request for Doctor [DOCTOR] and has invited you to participate. Please review and take action.'
 );
 
 GO
@@ -98,7 +99,7 @@ VALUES
 (
      3,
     'Project Request Update',
-    'The Project Request [PROJECT_ID] for Doctor [DOCTOR] has been Approved By [ROLE_NAME] - [PERFORMEDBY] - [TEAM] - [TERRITORY]'
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br> The Project Request [PROJECT_ID] for Doctor [DOCTOR] has been Approved By [ROLE_NAME] Performed by [TEAM] - [TERRITORY]'
 );
 GO
 
@@ -111,9 +112,22 @@ INSERT INTO DAS_DD_PushNotificationContent
 )
 VALUES
 (
+     4,
+    'Project Request Update',
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br> The Project Request [PROJECT_ID] for Doctor [DOCTOR] has been Rejected by [ROLE_NAME] -  [TEAM] - [TERRITORY].'
+);
+
+INSERT INTO DAS_DD_PushNotificationContent
+(
+    NotificationLabel,
+    NotificationSubject,
+    NotificationContent
+)
+VALUES
+(
      5,
     'New DAS Request',
-    '[ROLE_NAME] - [PERFORMEDBY] - [TEAM] has created a new DAS Request for Doctor [DOCTOR]. Please review and take action. '
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  [ROLE_NAME] Performed by [TEAM] has created a new DAS Request for Doctor [DOCTOR]. Please review and take action. '
 );
 
 GO
@@ -130,7 +144,7 @@ VALUES
 (
      6,
     'DAS Request Update',
-    'The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] - [PERFORMEDBY] - [TEAM] and forwarded to next approval authority . '
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] Performed by [TEAM] and forwarded to next approval authority. '
 );
 
 
@@ -146,7 +160,7 @@ VALUES
 (
      7,
     'DAS Request Update',
-    'The DAS Request [DASID] for Doctor [DOCTOR] has been rejected by [ROLE_NAME] - [PERFORMEDBY] - [TEAM]. '
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  The DAS Request [DASID] for Doctor [DOCTOR] has been rejected by [ROLE_NAME] Performed by [TEAM]. '
 );
 
 GO
@@ -161,7 +175,7 @@ VALUES
 (
      8,
     'DAS Request Received',
-    'The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] - [PERFORMEDBY] - [TEAM] - [TERRITORY]. Please review and take action. '
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  The DAS Request [DASID] for Doctor [DOCTOR] has been approved by [ROLE_NAME] Performed by [TEAM] - [TERRITORY]. Please review and take action.  '
 );
 GO
 
@@ -177,7 +191,7 @@ VALUES
 (
      9,
     'Review Required for Underperfoming DAS',
-    'Your DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] is not performing well. Please tap here to add comments in the App. '
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  Your DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] is not performing well. Please tap here to add comments in the App.'
 );
 GO
 
@@ -191,7 +205,7 @@ VALUES
 (
      10,
     'Underperforming DAS-Update',
-    '[ROLE] - [ADDEDBY] DAS Doctor [DOCTOR] [COMMENTS].'
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  [ROLE] - [ADDEDBY] DAS Doctor [DOCTOR] [COMMENTS]. '
 );
 GO
 
@@ -205,7 +219,7 @@ VALUES
 (
      11,
     'Consent Form Required',
-    'You are required to upload the Consent Form against DAS [DAS_ID] - [DOCTOR] in Territory [TERRITORY_NAME] of Team [TEAM].'
+    '<bold> [NOTIFICATION_LABEL] </bold><br><br>  You are required to upload the Consent Form against DAS [DAS_ID] - [DOCTOR] in Territory [TERRITORY_NAME] of Team [TEAM].'
 );
 GO
 
@@ -219,7 +233,7 @@ VALUES
 (
      12,
     'Consent Form has been Uploaded',
-	'[ROLE] - [UPLOADER_NAME] - [TEAM] has uploaded theConsent Form against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME].'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  [ROLE] - [UPLOADER_NAME] - [TEAM] has uploaded theConsent Form against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME].'
 );
 GO
 
@@ -234,7 +248,7 @@ VALUES
 (
      13,
     'Consent Form Refused by Doctor',
-	'Consent against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been refused by the Doctor. Please acknowledge the refusal and validate the remarks.'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  Consent against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been refused by the Doctor. Please acknowledge the refusal and validate the remarks.'
 );
 GO
 
@@ -250,7 +264,7 @@ VALUES
 (
      14,
     'Consent Form Refusal has been Acknowledgment',
-	'Refusal againt Consent Form for [DAS_ID] for [DOCTOR] in Territory <TERRITORY_NAME> has been acknowledged by the [ROLE] - [EMP_NAME] in Team [TEAM].'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  Refusal againt Consent Form for [DAS_ID] for [DOCTOR] in Territory <TERRITORY_NAME> has been acknowledged by the [ROLE] - [EMP_NAME] in Team [TEAM].'
 
 );
 GO
@@ -267,7 +281,7 @@ VALUES
 (
      15,
     'Consent Form Delegated',
-	'Task to upload Consent against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been delegated to you by [ROLE] - [EMP_NAME] in Team [TEAM].'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  Task to upload Consent against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been delegated to you by [ROLE] - [EMP_NAME] in Team [TEAM].'
 );
 GO
 
@@ -282,7 +296,7 @@ VALUES
 (
      16,
     'Proof of Receipt Required',
-	'You are required to upload the Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] of [TEAM].'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br> You are required to upload the Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] of [TEAM].'
 );
 GO
 
@@ -297,7 +311,7 @@ VALUES
 (
      17,
     'Proof of Receipt Uploaded',
-	'[ROLE] - [UPLOADER_NAME] - [TEAM] has uploaded the Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME].'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  [ROLE] - [UPLOADER_NAME] - [TEAM] has uploaded the Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME].'
 );
 
 GO
@@ -312,7 +326,7 @@ VALUES
 (
      18,
     'Proof of Receipt Refused by Doctor',
-	'Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been refused by the Doctor. Please acknowledge the refusal and validate the remarks.'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  Proof of Receipt against DAS [DAS_ID] for [DOCTOR] in Territory [TERRITORY_NAME] has been refused by the Doctor. Please acknowledge the refusal and validate the remarks.'
 );
 GO
 
@@ -327,23 +341,12 @@ VALUES
 (
      19,
     'Proof of Receipt Delegated for DAS [DAS_ID]',
-	'Task to upload Proof of Receipt against DAS [DASID] for [DOCTOR] in Territory [TERRITORY_NAME] has been delegated to you by [ROLE] - [EMP_NAME] in Team [TEAM].'
+	'<bold> [NOTIFICATION_LABEL] </bold><br><br>  Task to upload Proof of Receipt against DAS [DASID] for [DOCTOR] in Territory [TERRITORY_NAME] has been delegated to you by [ROLE] - [EMP_NAME] in Team [TEAM].'
 );
+SET IDENTITY_INSERT DAS_DD_PoliciesMasterTAB OFF;
 GO
 
-INSERT INTO DAS_DD_PushNotificationContent
-(
-    NotificationLabel,
-    NotificationSubject,
-    NotificationContent
-)
-VALUES
-(
-     4,
-    'Project Request Update',
-	'The Project Request [PROJECT_ID] for Doctor [DOCTOR] has been Rejected by [ROLE_NAME] -  [TEAM] - [TERRITORY].'
-);
-GO
+
 
 -- Insert project status values into DAS_DD_ProjectStatus table
 SET IDENTITY_INSERT DAS_DD_ProjectStatus ON;
