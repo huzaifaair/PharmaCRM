@@ -2157,7 +2157,7 @@ namespace CRM_V5_API.Models.Project
         public string ProductId { get; set; }
         public int ProjectId { get; set; }
         public decimal SalesLastSixMonthsValue { get; set; } = 0;
-        public int ExpectedSalesUnits { get; set; }
+        public double ExpectedSalesUnits { get; set; }
         public string ExpectedSalesUnitsString { get; set; } = string.Empty;
         public decimal ExpectedSalesValue { get; set; }
         public string ExpectedSalesValueString { get; set; } = string.Empty;
