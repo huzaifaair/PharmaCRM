@@ -10,6 +10,7 @@ using System.Net;
 using System.Text.Json.Nodes;
 using System.Net.Http.Headers;
 using static CRM_V5_API.Models.Modules.Master.SalesAnalysisComponent;
+using static CRM_V5_API.Models.Modules.Master.TerritoryManagementComponent;
 
 namespace CRM_V5_API.Controllers.Moduels.Master
 {
@@ -313,14 +314,20 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
 
             DataTable DistributorData = SalesAnalysisComponent.GetDistributorReport(Compcode,DistributorType, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<DistributorModel> DistributorList = new List<DistributorModel>();
+            List<ProductPairingDataModel> DistributorList = new List<ProductPairingDataModel>();
             if (DistributorData.Rows.Count > 0)
             {
                 for (int i = 0; i < DistributorData.Rows.Count; i++)
                 {
-                    DistributorModel ObjCustomerData = new DistributorModel();
-                    ObjCustomerData.id = Convert.ToString(DistributorData.Rows[i]["DistirbutorId"]);
-                    ObjCustomerData.itemName = Convert.ToString(DistributorData.Rows[i]["Distributor"]);
+                    ProductPairingDataModel ObjCustomerData = new ProductPairingDataModel();
+                    ObjCustomerData.TeamId = Convert.ToString(DistributorData.Rows[i]["TeamId"]);
+                    ObjCustomerData.Team = Convert.ToString(DistributorData.Rows[i]["Team"]);
+                    ObjCustomerData.BrandGroupId = Convert.ToString(DistributorData.Rows[i]["BrandGroupId"]);
+                    ObjCustomerData.BrandGroupName = Convert.ToString(DistributorData.Rows[i]["BrandGroupName"]);
+                    ObjCustomerData.BrandID = Convert.ToString(DistributorData.Rows[i]["BrandID"]);
+                    ObjCustomerData.BrandName = Convert.ToString(DistributorData.Rows[i]["BrandName"]);
+                    ObjCustomerData.ProductId = Convert.ToString(DistributorData.Rows[i]["ProductId"]);
+                    ObjCustomerData.ProductName = Convert.ToString(DistributorData.Rows[i]["ProductName"]);
                     DistributorList.Add(ObjCustomerData);
 
                 }
@@ -623,10 +630,57 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 string SelectedBrandId = incentiveData.SelectedBrandId;
                 string SelectedProductId = incentiveData.SelectedProductId;
                 string SelectedSales = incentiveData.SelectedSales;
+                if (SelectedSales == "1")
+                    SelectedSales = "V";
+                else if (SelectedSales == "0")
+                    SelectedSales = "U";
+                else
+                    SelectedSales = "UV";
+
+
                 string SelectedGroup1 = incentiveData.SelectedGroup1;
                 string SelectedGroup2 = incentiveData.SelectedGroup2;
                 string SelectedGroup3 = incentiveData.SelectedGroup3;
                 string SelectedGroup4 = incentiveData.SelectedGroup4;
+
+                if (SelectedGroup1 == "1")
+                    SelectedGroup1 = "DistributorId";
+                else if (SelectedGroup1 == "3")
+                    SelectedGroup1 = "ProductId";
+                else if (SelectedGroup1 == "5")
+                    SelectedGroup1 = "CustomerId";
+                else if (SelectedGroup1 == "10")
+                    SelectedGroup1 = "BrickrId";
+
+
+                if (SelectedGroup2 == "1")
+                    SelectedGroup2 = "DistributorId";
+                else if (SelectedGroup2 == "3")
+                    SelectedGroup2 = "ProductId";
+                else if (SelectedGroup2 == "5")
+                    SelectedGroup2 = "CustomerId";
+                else if (SelectedGroup2 == "10")
+                    SelectedGroup2 = "BrickrId";
+
+
+                if (SelectedGroup3 == "1")
+                    SelectedGroup3 = "DistributorId";
+                else if (SelectedGroup3 == "3")
+                    SelectedGroup3 = "ProductId";
+                else if (SelectedGroup3 == "5")
+                    SelectedGroup3 = "CustomerId";
+                else if (SelectedGroup3 == "10")
+                    SelectedGroup3 = "BrickrId";
+
+
+                if (SelectedGroup4 == "1")
+                    SelectedGroup4 = "DistributorId";
+                else if (SelectedGroup4 == "3")
+                    SelectedGroup4 = "ProductId";
+                else if (SelectedGroup4 == "5")
+                    SelectedGroup4 = "CustomerId";
+                else if (SelectedGroup4 == "10")
+                    SelectedGroup4 = "BrickrId";
 
 
                 DateTime dtFromDate = new DateTime(Convert.ToInt32(SelectedFY), Convert.ToInt32(SelectedFM), 01);
@@ -686,6 +740,66 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             }
         }
 
+
+
+        [HttpPost("GetProductPairing")]
+        public IActionResult GetProductPairing([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                 EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty; ;
+                Utilities Utilities = new Utilities(_configuration);
+                Compcode = Utilities.GetCompanyId(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntUserCode = Utilities.UserIdCode(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
+                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+                companyName = Utilities.GetCompanyName(clientIP);
+
+                string companyId = Compcode;
+                string teamId = "1";
+                string LoginEmpid = "0";
+                int Approvallevel = 0;
+                string SelectedEmployee = "0";
+                string UserID = "0";
+
+                DataTable TerritoryManagementStatus = SalesAnalysisComponent.GetProductPairing(companyId, _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+                if (TerritoryManagementStatus != null && TerritoryManagementStatus.Rows.Count > 0)
+                {
+                    fileBytes = ExcelReportServicesproductpairing.GenerateExcelproductpairingReports(TerritoryManagementStatus, companyName, EntUser, EntTerm);
+                }
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "ProductPairingReport.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ProductPairingReport.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
 
 
     }
