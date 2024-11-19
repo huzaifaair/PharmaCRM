@@ -19,14 +19,12 @@ BEGIN
 	DATEDIFF(DAY, das.CreatedOn, GETDATE()) AS DurationPassedDays,
 	(pro.ProjectDuration - DATEDIFF(DAY, das.CreatedOn, GETDATE())) AS DurationRemainingDays,
 	(SELECT SUM(Value) FROM DAS_DD_ProjProduct WHERE ProjectId = pro.ProjectId) AS SalesTarget
-	--(SELECT SUM(sales.Rate) FROM Ss_vw_sales sales 		 JOIN DAS_DD_ProjProduct prod ON sales.[3S ProductID] = prod.ProductId
-	--		WHERE prod.ProjectId = pro.ProjectId) AS SalesAchieved
 	
 	FROM DAS_DD_DASProject das
 	
 	INNER JOIN DAS_DD_Project pro ON das.ProjectId = pro.ProjectId
 	INNER JOIN tblTerritoryMasterNew ter ON das.TerritoryId = ter.TerritoryId
-	WHERE pro.ProjectStatusId IN(1,2,4,5,6,7) AND pro.CreatedBy = @EmpId
+	WHERE das.ProjectStatusId IN(1,2,4,5,6,7) AND das.CreatedBy = @EmpId
 
 END
 GO

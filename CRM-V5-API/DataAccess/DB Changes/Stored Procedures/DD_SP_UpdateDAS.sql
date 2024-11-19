@@ -12,7 +12,7 @@ CREATE PROCEDURE DD_SP_UpdateDAS
     @AcademicSpeciality NVARCHAR(MAX),
     @Honorarium DECIMAL,
     @MonthlyInstallments INT,
-    @PaymentMode INT,
+    @PaymentMode INT = NULL,
     @Beneficiary NVARCHAR(MAX),
     @Bankname NVARCHAR(MAX),
     @IBAN NVARCHAR(MAX),
