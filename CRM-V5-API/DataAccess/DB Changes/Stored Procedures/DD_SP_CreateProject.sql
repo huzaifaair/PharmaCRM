@@ -43,7 +43,7 @@ BEGIN
 		CREATE TABLE #TempProductData (
 			ProjectId INT,                   
 			ProductId NVARCHAR(50),     
-			ExpectedSalesUnits INT,        
+			ExpectedSalesUnits DECIMAL(18, 2),        
 			ExpectedSalesValue DECIMAL(18, 2)  
 		);
 		CREATE TABLE #TempCompetitorProducts (
@@ -108,7 +108,7 @@ BEGIN
 		
 			DECLARE @ProjectProductxml XML = CAST(@ProjectProducts AS XML);
 			INSERT INTO #TempProductData
-			SELECT @ProjectId as ProjectId, P.value('(ProductId)[1]', 'NVARCHAR(50)') AS ProductId, P.value('(ExpectedSalesUnits)[1]', 'INT') AS Units,
+			SELECT @ProjectId as ProjectId, P.value('(ProductId)[1]', 'NVARCHAR(50)') AS ProductId, P.value('(ExpectedSalesUnits)[1]', 'DECIMAL(18,2)') AS Units,
 			P.value('(ExpectedSalesValue)[1]', 'DECIMAL(18,2)') AS Value
 			FROM @ProjectProductxml.nodes('/ArrayOfProjProd/ProjProd') AS P(P)
 
