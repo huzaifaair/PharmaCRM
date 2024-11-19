@@ -35,7 +35,7 @@ BEGIN
 				pr.ProjectId, 
 				pr.ProjectName, 
 				pr.TeamId,
-					pr.TeamName AS TeamNames,
+					ISNULL(pr.TeamName, (Select Name as TeamName FROM SS_Team Where TeamID = pr.TeamID)) AS TeamName,
 					pr.TerritoryId, 
 					ter.TerritoryName, 
 					pr.SPO_Name, 

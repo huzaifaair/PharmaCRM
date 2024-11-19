@@ -10,7 +10,7 @@ CREATE PROCEDURE DD_SP_GetApprovedDAS
 @TeamId INT = NULL
 AS
 BEGIN
-	SELECT d.DASId,d.DASCode, d.CreatedOn AS RequestCreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium,
+	SELECT d.DASId,d.DASCode, d.CreatedOn AS RequestCreatedOn, t.TerritoryName, d.SPO_Name, d.CustomerName,d.CustomerSpeciality,d.CustomerCity ,d.AcademicSpeciality,d.Honorarium, ISNULL(pro.ProjectDuration, 0) as ProjectDuration,
 	d.Beneficiary,d.PaymentMode, d.Bankname,d.IBAN,d.PlannedExecutionDate,d.TitleofAccount ,team.Name , 
 	(
 	 Select top 1 DataEntryDateTime  From DAS_DD_TransactionLogTAB trans 
