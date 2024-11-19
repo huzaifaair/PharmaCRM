@@ -21,7 +21,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
             dataService.BeginProcess(connectionString);
         }
 
-        public DashboardAPIResult GetCountOfDashboardAPIs(int status)
+        public DashboardAPIResult GetCountOfDashboardAPIs(int status,int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DashboardAPIResult result = new DashboardAPIResult();
@@ -50,7 +50,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             }
                             else if (dashboardType == "PendingUnderperforming")
                             {
-                                result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
+                                result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS(enRequestForType.AtMyEnd,teamId,0).Count;
                             }
                             else if (dashboardType == "PendingPOR")
                             {

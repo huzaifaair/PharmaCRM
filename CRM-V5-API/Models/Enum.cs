@@ -317,4 +317,9 @@
         Upload_Consent = 2,
         Underperforming_DAS_Review = 3,
     }
+    public enum enRequestForType
+    {
+        AtMyEnd = 1,
+        ByTeam = 2,
+    }
 }
