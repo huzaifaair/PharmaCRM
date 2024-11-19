@@ -42,7 +42,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var isCheck = under.IsDasAccessible(role.ToUpper());
             if (isCheck)
             {
-                var underPerformingSingleTeam = under.GetSingleUnderperformingDAS();
+                var underPerformingSingleTeam = under.GetSingleUnderperformingDAS(enRequestForType.ByTeam,user.TeamId,0);
                 foreach (var item in underPerformingSingleTeam)
                 {
                     bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
@@ -67,7 +67,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var isCheck = under.IsDasAccessible(role.ToUpper());
             if (isCheck)
             {
-                var underPerformingSingleTeam = under.GetMultipleUnderperformingDAS();
+                var underPerformingSingleTeam = under.GetMultipleUnderperformingDAS(enRequestForType.ByTeam, user.TeamId, 0);
                 foreach (var item in underPerformingSingleTeam)
                 {
                     bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);

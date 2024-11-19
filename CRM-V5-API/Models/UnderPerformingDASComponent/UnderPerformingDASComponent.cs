@@ -68,7 +68,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
 
 
 
-        public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS()
+        public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             string baseUrl = _configuration["CorsSettings:BaseUrl"];
@@ -80,7 +80,14 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    if (listType == enRequestForType.AtMyEnd) {
+                        cmd.Parameters.AddWithValue("@CreatedBy", createdBy);
+                    }
+                    else if(listType == enRequestForType.ByTeam) { 
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
                     cmd.CommandTimeout = 0;
+                    cmd.ExecuteNonQuery();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -195,7 +202,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
             return underperformind_data.OrderByDescending(x => x.ProjectID).ToList();
         }
 
-        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS()
+        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<UNDERPERFORMING_DAS_Multiple> underperformind_data = new List<UNDERPERFORMING_DAS_Multiple>();
@@ -207,7 +214,16 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    if (listType == enRequestForType.AtMyEnd)
+                    {
+                        cmd.Parameters.AddWithValue("@CreatedBy", createdBy);
+                    }
+                    else if (listType == enRequestForType.ByTeam)
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
                     cmd.CommandTimeout = 0;
+                    cmd.ExecuteNonQuery();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
