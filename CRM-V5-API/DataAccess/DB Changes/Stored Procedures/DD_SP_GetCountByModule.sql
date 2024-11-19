@@ -50,7 +50,7 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE Proj.ProjectStatusId = 2 AND CreatedBy = @EmpID 
+				WHERE Proj.ProjectStatusId = 3 AND CreatedBy = @EmpID 
 				AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
             END
             ELSE IF (@Type = 4)	
@@ -60,7 +60,7 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE Proj.ProjectStatusId = 3 AND CreatedBy = @EmpID 
+				WHERE Proj.ProjectStatusId IN (8,9,10,11,12,13) AND CreatedBy = @EmpID 
 				AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
             END
         END
@@ -80,7 +80,7 @@ BEGIN
             ELSE IF (@Type = 2)
             BEGIN
                 -- Pending DAS In my Territory
-                SELECT COUNT(DISTINCT das.DASId) AS TotalCount
+                SELECT COUNT(das.DASId) AS TotalCount
                 FROM DAS_DD_DASProject das
                 INNER JOIN DAS_DD_Project pro ON das.ProjectId = pro.ProjectId
                 INNER JOIN DAS_DD_DASVendorQuotation v ON das.DASId = v.DASId

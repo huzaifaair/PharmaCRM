@@ -65,8 +65,8 @@ namespace CRM_V5_API.Models.DAS
         {
             try
             {
-                request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
-                request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
+                //request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
+                //request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
                 _logger.LogInformation("CreateDAS for APP started");
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
@@ -439,6 +439,7 @@ namespace CRM_V5_API.Models.DAS
                                         Id = x.Id,
                                         Vendorname = x.VenderName,
                                         Amount = x.QuotationRPs,
+                                        AmountString = x.QuotationRPs > 0 ? x.QuotationRPs.ToString("N0"): string.Empty,
                                         File = x.Attacthments,
                                         IsRecommended = x.IsRecommended,
                                         FileUrl = x.fileUrl

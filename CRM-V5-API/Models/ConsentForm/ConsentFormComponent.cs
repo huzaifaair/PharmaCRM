@@ -70,7 +70,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             // Convert datetime fields
                             pendingConsentData.DASApprovedOnFormatted = DateHelper.FormatDate(pendingConsentData.DASApprovedOn);
-
+                            pendingConsentData.HonorariumAmountString = pendingConsentData.HonorariumAmount.ToString("N0");
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
                                 int beneficiaryValue = reader.TryGetValue<int>("Beneficiary");
@@ -241,7 +241,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
                             refusedData.FormattedConsentOn = DateHelper.FormatDate(refusedData.ConsentRefusedOn);
-
+                            refusedData.HonorariumAmountString = refusedData.HonorariumAmount.ToString("N0");
                             ConsentData.Add(refusedData);
                         }
                     }
@@ -314,7 +314,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             {
                                 refusedData.FormattedConsentOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
                             }
-
+                            refusedData.HonorariumAmountString = refusedData.HonorariumAmount.ToString("N0");
                             consentData.Add(refusedData);
                         }
                     }
@@ -657,6 +657,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public string CustomerName { get; set; }
         public string City { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string HonorariumAmountString { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public string? Beneficiary { get; set; }
         public string? PaymentMode { get; set; }
@@ -677,6 +678,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public string CustomerName { get; set; }
         public string City { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string HonorariumAmountString { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public string UploadConsent { get; set; }
         public string ImageUrl { get; set; }

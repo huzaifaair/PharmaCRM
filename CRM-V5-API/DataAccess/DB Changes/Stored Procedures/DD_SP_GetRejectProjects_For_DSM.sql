@@ -18,7 +18,7 @@ CREATE PROCEDURE DD_SP_GetRejectProjects_For_DSM
 			From DAS_DD_Project AS Proj
 			LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 			LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE  Proj.ProjectStatusId = @ProjectStatusIds --IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
+				WHERE  Proj.ProjectStatusId IN (8,9,10,11,12,13) --IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
 			AND tr.TerritoryId <> '' AND CreatedBy = @LoginUserID 
 			AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
 			Order By Proj.ProjectId desc

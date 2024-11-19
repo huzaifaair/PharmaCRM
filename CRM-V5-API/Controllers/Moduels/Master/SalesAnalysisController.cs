@@ -3,7 +3,6 @@ using CRM_V5_API.Models.Modules.Master;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using CRM_V5_API.Service;
-using static CRM_V5_API.Models.Modules.Master.CustomerSalesComponent;
 using System.Reflection.Emit;
 using Newtonsoft.Json;
 using static CRM_V5_API.Models.Modules.Master.SalesTargetComponent;
@@ -585,6 +584,109 @@ namespace CRM_V5_API.Controllers.Moduels.Master
 
 
         }
+
+
+        [HttpPost("GetSalesWeeklyReport")]
+        public IActionResult GetSalesWeeklyReport([FromBody] JsonObject Json)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                WeeklySalesReportDataModel incentiveData = JsonConvert.DeserializeObject<WeeklySalesReportDataModel>(Json.ToString());
+
+                // Extract data from the deserialized object
+                string companyId = incentiveData.companyId;
+                string SelectedFY = incentiveData.SelectedFY;
+                string SelectedFM = incentiveData.SelectedFM;
+                string SelectedTY = incentiveData.SelectedTY;
+                string SelectedTM = incentiveData.SelectedTM;
+                string SelectedTeamId = incentiveData.SelectedTeamId;
+                string SelectedRegionId = incentiveData.SelectedRegionId;
+                string SelectedDistrictId = incentiveData.SelectedDistrictId;
+                string SelectedTerritoryId = incentiveData.SelectedTerritoryId;
+                string SelectedCityId = incentiveData.SelectedCityId;
+                string SelectedDistributorType = incentiveData.SelectedDistributorType;
+                if (SelectedDistributorType == "---Select---")
+                    SelectedDistributorType = "0";
+
+                string SelectedDistributorId = incentiveData.SelectedDistributorId;
+                string SelectedBrickId = incentiveData.SelectedBrickId;
+
+                if (!(SelectedBrickId != null ))
+                    SelectedBrickId = "0";
+
+                string SelectedCustomerId = incentiveData.SelectedCustomerId;
+                string SelectedCompanyId = incentiveData.SelectedCompanyId;
+                string SelectedBrandGroupId = incentiveData.SelectedBrandGroupId;
+                string SelectedBrandId = incentiveData.SelectedBrandId;
+                string SelectedProductId = incentiveData.SelectedProductId;
+                string SelectedSales = incentiveData.SelectedSales;
+                string SelectedGroup1 = incentiveData.SelectedGroup1;
+                string SelectedGroup2 = incentiveData.SelectedGroup2;
+                string SelectedGroup3 = incentiveData.SelectedGroup3;
+                string SelectedGroup4 = incentiveData.SelectedGroup4;
+
+
+                DateTime dtFromDate = new DateTime(Convert.ToInt32(SelectedFY), Convert.ToInt32(SelectedFM), 01);
+                DateTime dtToDate = new DateTime(Convert.ToInt32(SelectedTY), Convert.ToInt32(SelectedTM), DateTime.DaysInMonth(Convert.ToInt32(SelectedTY), Convert.ToInt32(SelectedTM)));
+
+
+                //string SelectedDType = incentiveData.SelectedDType;
+                //if (SelectedDType == "---Select---")
+                //    SelectedDType = "0";
+                //string SelectedDId = incentiveData.SelectedDId;
+                //string SelectedCustId = incentiveData.SelectedCustId;
+                //if (SelectedCustId == null)
+                //    SelectedCustId = "0";
+                //string SelectedBrickId = incentiveData.SelectedBrickId;
+                //string SelectedTeamId = incentiveData.SelectedTeamId;
+                //string SelectedProductId = incentiveData.SelectedProductId;
+                //if (SelectedProductId == null)
+                //    SelectedProductId = "0";
+
+
+                string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
+                EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty, companyName = string.Empty;
+                Utilities Utilities = new Utilities(_configuration);
+                companyName = Utilities.GetCompanyName(clientIP);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                EntUser = Utilities.GetUserid(Prefix);
+                EntTerm = Utilities.GetTerminalId(HttpContext);
+                EntTermIP = Utilities.GetTerminalIP(HttpContext);
+
+                DataTable incentiveProcessDataTable = SalesAnalysisComponent.GetWeeklySales(dtFromDate, dtToDate,SelectedTeamId,SelectedRegionId,SelectedDistributorId,SelectedTerritoryId,SelectedCityId,SelectedDistributorType,SelectedDistrictId,SelectedBrickId,SelectedCustomerId,SelectedCompanyId,SelectedBrandGroupId,SelectedBrandId,SelectedProductId,SelectedGroup1,SelectedGroup2,SelectedGroup3,SelectedGroup4,SelectedSales , _configuration.GetConnectionString("ConnectionString").ToString());
+
+
+                byte[] fileBytes = null;
+
+                fileBytes = ExcelReportServicesForWeeklySales.GenerateExcelReports(incentiveProcessDataTable, companyName, EntUser, EntTerm);
+
+
+
+                if (fileBytes == null)
+                {
+                    return BadRequest("Error generating report.");
+                }
+
+                var content = new ByteArrayContent(fileBytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+                {
+                    FileName = "SalesAnalysisWeekly.xlsx"
+                };
+
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "SalesAnalysisWeekly.xlsx");
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Occurred.");
+            }
+        }
+
+
 
     }
 }
