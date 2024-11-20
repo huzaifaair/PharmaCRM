@@ -185,14 +185,14 @@ app.Services.UseScheduler(scheduler =>
 {
     scheduler
         .Schedule<CronJobCheckAndSkipRequestTask>()
-        .EveryThirtyMinutes(); // Schedule to run every 30 minutes
+        .HourlyAt(240); // Schedule to run 4 every hour
 });
 
 app.Services.UseScheduler(scheduler =>
 {
     scheduler
         .Schedule<CronJobDasVerficationSummaryTask>()
-        .Hourly(); // Schedule to run every hour
+        .HourlyAt(240); // Schedule to run 4 every hour
 });
 
 app.Services.UseScheduler(scheduler =>
