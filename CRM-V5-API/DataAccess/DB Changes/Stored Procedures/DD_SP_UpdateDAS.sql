@@ -25,6 +25,7 @@ BEGIN
         AcademicSpeciality = @AcademicSpeciality,
         Honorarium = @Honorarium,
         MonthlyInstallments = @MonthlyInstallments,
+		NoofMonths = @MonthlyInstallments,
         PaymentMode = @PaymentMode,
         Beneficiary = @Beneficiary,
         Bankname = @Bankname,

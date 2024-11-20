@@ -77,10 +77,10 @@ BEGIN
 				CAST(ISNULL(DATEADD(MONTH, das.NoofMonths, TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')), GETDATE())as datetime) AS ToDate,
 				ROW_NUMBER() OVER (PARTITION BY pr.ProjectId ORDER BY pr.ProjectId) AS RowCounts 
 			FROM DAS_DD_DASProject das
-			LEFT JOIN  DAS_DD_Project pr ON pr.ProjectId = das.ProjectId
+			JOIN  DAS_DD_Project pr ON pr.ProjectId = das.ProjectId
 			LEFT JOIN  DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
 			LEFT JOIN  SS_TEAM t ON team.FK_TeamId = t.TeamId
-			LEFT JOIN  DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
+			JOIN  DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
 			LEFT JOIN  tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
 			LEFT JOIN  DAS_DD_InsertUnderperformingComment cm ON pr.ProjectId = cm.ProjectId
 			LEFT JOIN  DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID
@@ -95,6 +95,7 @@ BEGIN
 					GROUP BY pr.ProjectId
 					HAVING COUNT(team.FK_TeamId) >= 1
 				)
+			AND pro.ProductId <> '' AND pro.Value <> 0 AND das.Honorarium != 0
 			AND ( (@TeamId IS NULL OR pr.TeamId = @TeamId) AND (@CreatedBy IS NULL OR pr.CreatedBy = @CreatedBy) )
 			GROUP BY 
 				pr.ProjectId,pr.ProjectName,  pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
@@ -106,7 +107,7 @@ BEGIN
 	SELECT * INTO #ProjectCTE FROM ProjectCTE;
 	INSERT INTO #DASTargetSalesProduct
 	Select ProjectId ,ISNULL(SUM(Value),0) From DAS_DD_ProjProduct
-	Where ProjectId IN (Select distinct(ProjectId) from #ProjectCTE)
+	Where ProjectId IN (Select distinct(ProjectId) from #ProjectCTE) AND Value > 0
 	GROUP By ProjectId
 
 
