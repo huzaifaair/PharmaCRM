@@ -60,6 +60,41 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         }
+        [HttpGet("GetDistributorType/{companyid}/{TeamId}")]
+        public IActionResult GetDistributorType(string companyId,string TeamId)
+        {
+
+            DataTable DistributorType = GeneralComponent.GetDistributorType(companyId, TeamId, _configuration.GetConnectionString("ConnectionString").ToString());
+            List<GeneralComponent.DistributoryTypeModel> DistributoryTypeList = new List<GeneralComponent.DistributoryTypeModel>();
+            if (DistributorType.Rows.Count > 0)
+            {
+                for (int i = 0; i < DistributorType.Rows.Count; i++)
+                {
+                    DistributoryTypeModel ObjDistributoryType = new DistributoryTypeModel();
+                    ObjDistributoryType.DistributorTypeID = Convert.ToString(DistributorType.Rows[i]["DistributorTypeID"]);
+                    ObjDistributoryType.DistributorType = Convert.ToString(DistributorType.Rows[i]["DistributorType"]);
+                    DistributoryTypeList.Add(ObjDistributoryType);
+
+                }
+                if (DistributoryTypeList.Count > 0)
+
+                    return Ok(DistributoryTypeList);
+
+
+                else
+                {
+                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+                }
+
+            }
+            else
+                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
+
+
+        }
+
 
         [HttpGet("GetDesignation/{companyid}/{EmployeeTypeCode}/{FiscalYearcode}/{TeamId}")]
         public IActionResult GetDesignation(string companyId, string EmployeeTypeCode, string FiscalYearcode, string TeamId)
@@ -130,119 +165,6 @@ namespace CRM_V5_API.Controllers.Moduels.General
 
 
         }
-
-        [HttpGet("GetProvinceExpensePolicy/{companyid}")]
-        public IActionResult GetProvinceExpensePolicy(string companyId)
-        {
-
-            DataTable Provinces = GeneralComponent.GetProvinceExpensePolicy(companyId, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<GeneralComponent.ProvinceModel> ProvincesList = new List<GeneralComponent.ProvinceModel>();
-            if (Provinces.Rows.Count > 0)
-            {
-                for (int i = 0; i < Provinces.Rows.Count; i++)
-                {
-                    ProvinceModel ObjProvinces = new ProvinceModel();
-                    ObjProvinces.ProvinceID = Convert.ToInt32(Provinces.Rows[i]["ProvinceID"]);
-                    ObjProvinces.ProvinceName = Convert.ToString(Provinces.Rows[i]["ProvinceName"]);
-                    ProvincesList.Add(ObjProvinces);
-
-                }
-                if (ProvincesList.Count > 0)
-
-                    return Ok(ProvincesList);
-
-
-                else
-                {
-                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-                }
-
-            }
-            else
-                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-        }
-
-
-
-
-        [HttpGet("GetCityExpensePolicy/{companyid}/{provinceId}")]
-        public IActionResult GetCityExpensePolicy(string companyId,int provinceid)
-        {
-
-            DataTable Cities = GeneralComponent.GetCityExpensePolicy(companyId, provinceid, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<GeneralComponent.CitiesModel> CitiesList = new List<GeneralComponent.CitiesModel>();
-            if (Cities.Rows.Count > 0)
-            {
-                for (int i = 0; i < Cities.Rows.Count; i++)
-                {
-                    CitiesModel ObjCities = new CitiesModel();
-                    ObjCities.id = Convert.ToInt32(Cities.Rows[i]["CityID"]);
-                    ObjCities.itemName = Convert.ToString(Cities.Rows[i]["CityName"]);
-                    CitiesList.Add(ObjCities);
-
-                }
-                if (CitiesList.Count > 0)
-
-                    return Ok(CitiesList);
-
-
-                else
-                {
-                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-                }
-
-            }
-            else
-                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-        }
-
-
-
-        [HttpGet("GetAllowanceExpensePolicy/{companyid}")]
-        public IActionResult GetAllowanceExpensePolicy(string companyId)
-        {
-
-            DataTable Allowances = GeneralComponent.GetAllowanceExpensePolicy(companyId, _configuration.GetConnectionString("ConnectionString").ToString());
-            List<GeneralComponent.AllowanceModel> AllowancesList = new List<GeneralComponent.AllowanceModel>();
-            if (Allowances.Rows.Count > 0)
-            {
-                for (int i = 0; i < Allowances.Rows.Count; i++)
-                {
-                    AllowanceModel ObjAllowances = new AllowanceModel();
-                    ObjAllowances.allowanceID = Convert.ToInt32(Allowances.Rows[i]["allowanceID"]);
-                    ObjAllowances.AllowanceName = Convert.ToString(Allowances.Rows[i]["AllowanceName"]);
-                    AllowancesList.Add(ObjAllowances);
-
-                }
-                if (AllowancesList.Count > 0)
-
-                    return Ok(AllowancesList);
-
-
-                else
-                {
-                    return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-                }
-
-            }
-            else
-                return NotFound(new Response { StatusCode = 100, ErrorMessage = "No data found" });
-
-
-        }
-
-
-
         [HttpGet("GetBrandGroups/{companyId}/{FiscalYearCode}/{TeamID}")]
         //[CheckSecurityRightsAttribute(Constants.RegionManagementSetup, Rights.Insert)]
         public IActionResult GetBrandGroups(string companyId, string FiscalYearCode, int TeamID)
@@ -935,6 +857,46 @@ namespace CRM_V5_API.Controllers.Moduels.General
             {
                 return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
             }
+        }
+
+
+
+        [HttpGet("GetMonthAgainstFiscalYear/{compCode}/{SelectedFiscalYear}")]
+
+        public IActionResult GetMonthAgainstFiscalYear(string compCode, string SelectedFiscalYear)
+        {
+            DataTable IncentiveProcessMonths =  GeneralComponent.GetMonthAgainstFiscalYear(compCode, SelectedFiscalYear, _configuration.GetConnectionString("ConnectionString").ToString());
+
+            List<FiscalYearMonthModel> IncentiveProcessMonthList = new List<FiscalYearMonthModel>();
+            if (IncentiveProcessMonths.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveProcessMonths.Rows.Count; i++)
+                {
+                    FiscalYearMonthModel ObjIncentiveProcessMonth = new FiscalYearMonthModel();
+                    ObjIncentiveProcessMonth.itemName = Convert.ToString(IncentiveProcessMonths.Rows[i]["MonthValue"]);
+                    ObjIncentiveProcessMonth.id = Convert.ToString(IncentiveProcessMonths.Rows[i]["MonthID"]);
+
+
+                    IncentiveProcessMonthList.Add(ObjIncentiveProcessMonth);
+
+                }
+                if (IncentiveProcessMonthList.Count > 0)
+
+                    return Ok(IncentiveProcessMonthList);
+
+
+                else
+                {
+                    return Ok(IncentiveProcessMonthList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveProcessMonthList);
+
+
         }
 
 

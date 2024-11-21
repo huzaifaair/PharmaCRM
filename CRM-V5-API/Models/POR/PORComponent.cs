@@ -58,6 +58,7 @@ namespace CRM_V5_API.Models.POR
                             pendingData.DasId = reader.TryGetValue<int>("DASId");
                             pendingData.TeamId = reader.TryGetValue<int>("TeamId");
                             pendingData.TeamName = reader.TryGetValue<string>("TeamName");
+                            pendingData.DASCode = reader.TryGetValue<string>("DASCode");
                             pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
                             pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
@@ -73,7 +74,7 @@ namespace CRM_V5_API.Models.POR
 
                             pendingData.noOfMonths = reader.TryGetValue<int>("NoofMonths");
                             pendingData.Count = uploadedProofCount(pendingData.DasId);
-
+                            pendingData.HonorariumAmountString = pendingData.HonorariumAmount.ToString("N0");
                             pendingSinglePORs.Add(pendingData);
                         }
                     }
@@ -231,6 +232,7 @@ namespace CRM_V5_API.Models.POR
                                     DasId = dasId,
                                     TeamId = reader.TryGetValue<int>("TeamId"),
                                     TeamName = reader.TryGetValue<string>("TeamName"),
+                                    DASCode = reader.TryGetValue<string>("DASCode"),
                                     TerritoryId = reader.TryGetValue<string>("TerritoryId"),
                                     TerritoryName = reader.TryGetValue<string>("TerritoryName"),
                                     SPO = reader.TryGetValue<string>("SPO_Name"),
@@ -245,7 +247,8 @@ namespace CRM_V5_API.Models.POR
                                 };
                                 newData.FormattedDASApprovedOn = DateHelper.FormatDate(newData.DASApprovedOn);
                                 newData.FormattedUploaded = DateHelper.FormatDate(newData.UploadedOn);
-                                if(type == 2)
+                                newData.HonorariumAmountString = newData.HonorariumAmount.ToString("N0");
+                                if (type == 2)
                                 {
                                     newData.Refusal = reader.TryGetValue<string>("Proof");
                                 }
@@ -568,6 +571,7 @@ namespace CRM_V5_API.Models.POR
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string TeamName { get; set; }
+        public string DASCode { get; set; }
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO { get; set; }
@@ -575,6 +579,7 @@ namespace CRM_V5_API.Models.POR
         public string City { get; set; }
         public string Brick { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string HonorariumAmountString { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public DateTime ProofRequiredSince { get; set; }
         public int noOfMonths { get; set; }
@@ -604,6 +609,7 @@ namespace CRM_V5_API.Models.POR
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string TeamName { get; set; }
+        public string DASCode { get; set; }
         public string TerritoryId { get; set; }
         public string TerritoryName { get; set; }
         public string SPO { get; set; }
@@ -611,6 +617,7 @@ namespace CRM_V5_API.Models.POR
         public string City { get; set; }
         public string Brick { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string HonorariumAmountString { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public DateTime UploadedOn { get; set; }
         public string Message { get; set; }

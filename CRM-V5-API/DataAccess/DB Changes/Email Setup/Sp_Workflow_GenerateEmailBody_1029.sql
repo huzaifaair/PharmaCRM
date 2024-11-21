@@ -125,9 +125,10 @@ Begin
 				Select @AllDIDs=a.AllDID From tblDistrictTerritoriesDetailNew a inner join tblDistrictTerritoriesDetailNewHistory b on  a.DID = b.AllDID  
 				Where a.DID=@Param_ParentRecordId
 
-
+				DECLARE @DASID NVARCHAR(MAX);
+				Select @DASID = DASId from DAS_DD_DASProject Where ProjectId = @Param_ParentRecordId 
 				INSERT INTO #DASProgressAndOutcome
-				EXEC DD_SP_GetDASDetailsForEmail @Param_ParentRecordId
+				EXEC DD_SP_GetDASDetailsForEmail @DASID
 				DECLARE Email CURSOR FOR 
 				SELECT * FROM #DASProgressAndOutcome
 
@@ -143,59 +144,59 @@ Begin
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Territory: </th>
-						<td>' + @Territory + '</td>
+						<td>' + ISNULL(@Territory,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Current SPO: </th>
-						<td>' + @SPO_Name + '</td>
+						<td>' + ISNULL(@SPO_Name,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Doctor: </th>
-						<td>' + @CustomerName + '</td>
+						<td>' + ISNULL(@CustomerName,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Specialty: </th>
-						<td>' + @CustomerSpeciality + '</td>
+						<td>' + ISNULL(@CustomerSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>City: </th>
-						<td>' + @City + '</td>
+						<td>' + ISNULL(@City,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Academic Service: </th>
-						<td>Rs. ' + @AcademicSpeciality + '</td>
+						<td>Rs. ' + ISNULL(@AcademicSpeciality,'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Honorarium: </th>
-						<td>' + CAST(@Honorarium AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@Honorarium AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th> Installments: </th>
-						<td>' + CAST(@MonthlyInstallments AS VARCHAR(50)) + '</td>
+						<td>' + ISNULL(CAST(@MonthlyInstallments AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Project Duration: </th>
-						<td>' + CAST(@ProjectDuration AS VARCHAR(50))  + ' months </td>
+						<td>' + ISNULL(CAST(@ProjectDuration AS VARCHAR(50)),'')  + ' months </td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Duration Passed:  </th>
-						<td>' + CAST(@DurationPassedMonths AS VARCHAR(50)) + ' months ('+ CAST(@DurationPassedPercentage AS VARCHAR(50))+' %) </td>
+						<td>' + ISNULL(CAST(@DurationPassedMonths AS VARCHAR(50)),'') + ' months ('+ ISNULL(CAST(@DurationPassedPercentage AS VARCHAR(50)),'')+' %) </td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Start Tracking DAS From: </th>
-						<td>' +  CAST(@TrackingRequest AS VARCHAR(50)) + '</td>
+						<td>' +  ISNULL(CAST(@TrackingRequest AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Sales Target for this DAS:  </th>
-						<td>Rs. ' +  CAST(@SalesTarget AS VARCHAR(50)) + '</td>
+						<td>Rs. ' +  ISNULL(CAST(@SalesTarget AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px;text-align:left;color: black; background-color: white''>
 						<th>Sales Achieved (Rs.):  </th>
-						<td>Rs. ' +  CAST(@SalesAchieved AS VARCHAR(50)) + '</td>
+						<td>Rs. ' +  ISNULL(CAST(@SalesAchieved AS VARCHAR(50)),'') + '</td>
 					</tr>
 					<tr style=''height: 18px; text-align: left; color: black; background-color: white''>
 						<th>Sales Calculated till:  </th>
-						<td>Rs. ' + FORMAT(GETDATE(), 'dd MMMM yyyy') + '</td>
+						<td>Rs. ' + ISNULL(FORMAT(GETDATE(), 'dd MMMM yyyy'),'') + '</td>
 					</tr>
 					</table>';
 					SET @EmailFormat = @EmailFormat + '<p  style=''width: 100%; font-family:Verdana; font-size:8.5pt;''>Products approved in this DAS:</p>'
@@ -226,12 +227,12 @@ Begin
 							SET @EmailFormat = @EmailFormat + 
 								'<tr style=''height: 18px;text-align:left;color: black; background-color: white;border: 1px solid black;''>
 									<td style=''border: 1px solid black; padding: 8px;''>' + @Product + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + CAST(@LastMnthUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + CAST(@LastMnthRate AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + CAST(@LastSixMnthAvgUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + CAST(@LastSixMnthAvgRate AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + CAST(@ExpectedSalesUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + CAST(@ExpectedSalesRate AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + ISNULL(CAST(@LastMnthUnit AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + ISNULL(CAST(@LastMnthRate AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + ISNULL(CAST(@LastSixMnthAvgUnit AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + ISNULL(CAST(@LastSixMnthAvgRate AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + ISNULL(CAST(@ExpectedSalesUnit AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs. ' + ISNULL(CAST(@ExpectedSalesRate AS VARCHAR(50)),'') + '</td>
 									<td style=''border: 1px solid black; padding: 8px;''> ' + ISNULL(@CompetitorProducts, 'N/A') + '</td>
 								</tr>';
 
@@ -255,12 +256,12 @@ Begin
 							SET @EmailFormat = @EmailFormat + 
 								'<tr style=''height: 18px;text-align:left;color: black; background-color: #f2f2f2;border: 1px solid black;''>
 									<th style=''border: 1px solid black; padding: 8px;''>Total</th>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastMnthUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastMnthRate AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastSixMnthAvgUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalLastSixMnthAvgRate AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalExpectedSalesUnit AS VARCHAR(50)) + '</td>
-									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + CAST(@TotalExpectedSalesRate AS VARCHAR(50)) + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastMnthUnit AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastMnthRate AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastSixMnthAvgUnit AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalLastSixMnthAvgRate AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalExpectedSalesUnit AS VARCHAR(50)),'') + '</td>
+									<td style=''border: 1px solid black; padding: 8px;''> Rs.' + ISNULL(CAST(@TotalExpectedSalesRate AS VARCHAR(50)),'') + '</td>
 									<td style=''border: 1px solid black; padding: 8px;''></td>
 								</tr></table>';
 

@@ -60,7 +60,7 @@ BEGIN
         DAS_DD_ProjMedicalId INT PRIMARY KEY IDENTITY(1,1),
         ProjectId INT FOREIGN KEY REFERENCES DAS_DD_Project(ProjectId),     
         MedicalStoreId VARCHAR(8),
-        SalesShare DECIMAL(5, 2),
+        SalesShare DECIMAL(18, 2),
         CityId VARCHAR(8) NULL,
         Brick VARCHAR(100) NULL
     );
@@ -103,7 +103,7 @@ CREATE TABLE DAS_DD_DASProject (
     CustomerCode VARCHAR(50),
     CustomerSpeciality VARCHAR(50),
     CustomerCity VARCHAR(50),
-    AcademicSpeciality VARCHAR(50),
+    AcademicSpeciality VARCHAR(MAX),
     PlannedExecutionDate DATETIME,
     CreatedOn DATETIME,
     Honorarium DECIMAL(18, 2),
@@ -431,6 +431,10 @@ ALTER TABLE DAS_DD_DASProject
 ADD RequestChangeTitleAcc nvarchar(max) default NULL
 GO
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'DAS_DD_Project' AND COLUMN_NAME = 'ProjectName')
+ALTER TABLE DAS_DD_Project
+ADD ProjectName nvarchar(max) default NULL
+GO
 
 
 

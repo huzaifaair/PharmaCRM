@@ -308,6 +308,7 @@
         Underperforming = 1028,
         UnderperformingComment = 1029,
         DASVerification = 1030,
+        ClosingApprovedDAS = 1031,
     }
 
     public enum enFormRedirections
@@ -315,5 +316,10 @@
         DAS_Pending_Approval = 1,
         Upload_Consent = 2,
         Underperforming_DAS_Review = 3,
+    }
+    public enum enRequestForType
+    {
+        AtMyEnd = 1,
+        ByTeam = 2,
     }
 }

@@ -68,7 +68,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
 
 
 
-        public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS()
+        public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             string baseUrl = _configuration["CorsSettings:BaseUrl"];
@@ -80,7 +80,14 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    if (listType == enRequestForType.AtMyEnd) {
+                        cmd.Parameters.AddWithValue("@CreatedBy", createdBy);
+                    }
+                    else if(listType == enRequestForType.ByTeam) { 
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
                     cmd.CommandTimeout = 0;
+                    cmd.ExecuteNonQuery();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -92,6 +99,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                 data = new UNDERPERFORMING_DAS_SINGLE
                                 {
                                     ProjectID = projectId,
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     TeamId = reader.TryGetValue<int>("TeamId"),
                                     TeamName = reader.TryGetValue<string>("TeamName"),
                                     TerritoryId = reader.TryGetValue<int>("TerritoryId"),
@@ -109,8 +117,10 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
-
+                                data.TotalSalesTargetString = data.TotalSalesTarget.ToString("N0");
+                                data.SalesAchievedString = data.SalesAchieved.ToString("N0");
                                 data.FormattedCreatedOn = DateHelper.FormatDate(data.CreatedOn);
+                                data.HonorariumString = data.Honorarium.ToString("N0");
                                 underperformind_data.Add(data);
                             }
 
@@ -189,10 +199,10 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     }
                 }
             }
-            return underperformind_data;
+            return underperformind_data.OrderByDescending(x => x.ProjectID).ToList();
         }
 
-        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS()
+        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<UNDERPERFORMING_DAS_Multiple> underperformind_data = new List<UNDERPERFORMING_DAS_Multiple>();
@@ -204,7 +214,16 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 {
                     con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
+                    if (listType == enRequestForType.AtMyEnd)
+                    {
+                        cmd.Parameters.AddWithValue("@CreatedBy", createdBy);
+                    }
+                    else if (listType == enRequestForType.ByTeam)
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
                     cmd.CommandTimeout = 0;
+                    cmd.ExecuteNonQuery();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -217,6 +236,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                 singleTeamdata = new UNDERPERFORMING_DAS_Multiple
                                 {
                                     ProjectID = projectId,
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     TeamId = reader.TryGetValue<string>("TeamIds"),
                                     TeamName = reader.TryGetValue<string>("TeamNames"),
                                     TerritoryId = reader.TryGetValue<int>("TerritoryId"),
@@ -236,7 +256,10 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
                                     Comments = new List<CommentList>()
                                 };
+                                singleTeamdata.SalesAchievedString = singleTeamdata.SalesAchieved.ToString("N0");
+                                singleTeamdata.TotalSalesTargetString = singleTeamdata.TotalSalesTarget.ToString("N0");
                                 singleTeamdata.FormattedCreatedOn = DateHelper.FormatDate(singleTeamdata.CreatedOn);
+                                singleTeamdata.HonorariumString = singleTeamdata.Honorarium.ToString("N0");
                                 underperformind_data.Add(singleTeamdata);
                             }
 
@@ -317,7 +340,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
             {
                 das.TeamwiseHonorarium = TeamSharePercentage(das.CustomerCode);
             }
-            return underperformind_data;
+            return underperformind_data.OrderByDescending(x => x.ProjectID).ToList(); ;
         }
 
         public List<TeamwiseHonorarium> TeamSharePercentage(string CustomerCode) {
@@ -615,6 +638,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
     public class UNDERPERFORMING_DAS_SINGLE
     {
         public int ProjectID { get; set; }
+        public string ProjectName { get; set; }
         public int TeamId { get; set; }
         public string TeamName { get; set; }
         public int TerritoryId { get; set; }
@@ -625,11 +649,14 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         public string Speciality { get; set; }
         public string City { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public string AcademicService { get; set; }
         public DateTime CreatedOn { get; set; }
         public decimal TotalSalesTarget { get; set; }
+        public string TotalSalesTargetString { get; set; }
         public string DurationPassed { get; set; }
         public decimal SalesAchieved { get; set; }
+        public string SalesAchievedString { get; set; }
         public string TeamShare { get; set; }
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
         public string FormattedCreatedOn { get; set; }
@@ -637,6 +664,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
     public class UNDERPERFORMING_DAS_Multiple
     {
         public int ProjectID { get; set; }
+        public string ProjectName { get; set; }
         public string TeamId { get; set; }
         public string TeamName { get; set; }
         public int TerritoryId { get; set; }
@@ -647,11 +675,14 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         public string Speciality { get; set; }
         public string City { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public string AcademicService { get; set; }
         public DateTime CreatedOn { get; set; }
         public decimal TotalSalesTarget { get; set; }
+        public string TotalSalesTargetString { get; set; }
         public string DurationPassed { get; set; }
         public decimal SalesAchieved { get; set; }
+        public string SalesAchievedString { get; set; }
         public string TeamShare { get; set; }
         public List<CommentList> Comments { get; set; } = new List<CommentList>();
         public string FormattedCreatedOn { get; set; }

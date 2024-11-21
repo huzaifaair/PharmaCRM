@@ -1696,6 +1696,44 @@ namespace CRM_V5_API.Models.Security
 
             return emp;
         }
+
+        public bool LogPageAccessActivity(LogUserActivityRequest request) {
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("SecurityConnectionString");
+
+                string storedProcedureName = "SP_SaveApplicationAccessLog";
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand(storedProcedureName, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Param_UserId", request.UserId);
+                    cmd.Parameters.AddWithValue("@Param_UserEmpId", request.UserEmpId);
+                    cmd.Parameters.AddWithValue("@Param_appRelativeVirtualPath", request.AppRelativeVirtualPath);
+                    cmd.Parameters.AddWithValue("@Param_LoginCompanyId", request.LoginCompanyId);
+                    cmd.Parameters.AddWithValue("@Param_AppCode", request.AppCode);
+                    cmd.Parameters.AddWithValue("@Param_EntTerminal", request.EntTerminal);
+                    cmd.Parameters.AddWithValue("@Param_EntTerminalIP", request.EntTerminalIP);
+                    cmd.Parameters.AddWithValue("@Param_EntDevice", request.EntDevice);
+                    cmd.Parameters.AddWithValue("@Param_MachineId", request.MachineId);
+                    cmd.Parameters.AddWithValue("@Param_GeoLocation", request.GeoLocation);
+                    cmd.Parameters.AddWithValue("@Param_DevicePlatform", request.DevicePlatform);
+                    cmd.Parameters.AddWithValue("@Param_Model", request.Model);
+                    cmd.Parameters.AddWithValue("@Param_Manufacturer", request.Manufacturer);
+                    cmd.Parameters.AddWithValue("@Param_Version", request.Version);
+                    con.Open();
+
+                    cmd.ExecuteNonQuery();
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Error(String.Format("{0} {1}", "Unable to TRACK ACTIVITY Error :", ex.Message), ex);
+                return false;
+            }
+        }
         public void YourMethod()
         {
             // Example: Reading a connection string
@@ -1723,6 +1761,24 @@ namespace CRM_V5_API.Models.Security
         }
 
         public DbSet<UniqueKeyEntity> UniqueKeys { get; set; }
+    }
+
+    public class LogUserActivityRequest
+    {
+        public string UserId { get; set; }
+        public int UserEmpId { get; set; }
+        public string AppRelativeVirtualPath { get; set; }
+        public int LoginCompanyId { get; set; }
+        public string AppCode { get; set; }
+        public string EntTerminal { get; set; }
+        public string EntTerminalIP { get; set; }
+        public string? EntDevice { get; set; } = string.Empty;
+        public string? MachineId { get; set; } = string.Empty;
+        public string? GeoLocation { get; set; } = string.Empty;
+        public string? DevicePlatform { get; set; } = string.Empty;
+        public string? Model { get; set; } = string.Empty;
+        public string? Manufacturer { get; set; } = string.Empty;
+        public string? Version { get; set; } = string.Empty;
     }
     public class UniqueKeyEntity
     {

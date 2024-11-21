@@ -21,7 +21,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
             dataService.BeginProcess(connectionString);
         }
 
-        public DashboardAPIResult GetCountOfDashboardAPIs(int status)
+        public DashboardAPIResult GetCountOfDashboardAPIs(int status,int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DashboardAPIResult result = new DashboardAPIResult();
@@ -50,7 +50,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             }
                             else if (dashboardType == "PendingUnderperforming")
                             {
-                                result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS().Count;
+                                result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS(enRequestForType.AtMyEnd,teamId,0).Count;
                             }
                             else if (dashboardType == "PendingPOR")
                             {
@@ -96,6 +96,8 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                 {
                                     ProjectId = projectId,
                                     DAS_ID = reader.TryGetValue<int>("DASId"),
+                                    DASCode = reader.TryGetValue<string>("DASCode"),
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     Region = reader.TryGetValue<string>("Region"),
                                     District = reader.TryGetValue<string>("District"),
                                     Territory = reader.TryGetValue<string>("TerritoryName"),
@@ -109,13 +111,16 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                     CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
                                     Duration = reader.TryGetValue<int>("ProjectDuration"),
                                 };
+                                data.HonorariumString = data.Honorarium.ToString("N0");
+                                data.SalesTargetString = data.SalesTarget.ToString("N0");
+                                data.SalesAchievedString = data.SalesAchieved.ToString("N0");
                                 openDas.Add(data);
                             }
                         }
                     }
                 }
             }
-            return openDas;
+            return openDas.OrderByDescending(x => x.CreatedOn).ToList();
         }
 
         public List<GetOpenDAS> GetOpenDasDetailsByTeamId(int TeamId)
@@ -144,6 +149,8 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                 {
                                     ProjectId = projectId,
                                     DAS_ID = reader.TryGetValue<int>("DASId"),
+                                    DASCode = reader.TryGetValue<string>("DASCode"),
+                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
                                     Region = reader.TryGetValue<string>("Region"),
                                     District = reader.TryGetValue<string>("District"),
                                     Territory = reader.TryGetValue<string>("TerritoryName"),
@@ -157,13 +164,16 @@ namespace CRM_V5_API.Models.DashboardAPIs
                                     CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
                                     Duration = reader.TryGetValue<int>("ProjectDuration"),
                                 };
+                                data.SalesAchievedString = data.SalesAchieved.ToString("N0");
+                                data.SalesTargetString = data.SalesTarget.ToString("N0");
+                                data.HonorariumString = data.Honorarium.ToString("N0");
                                 openDas.Add(data);
                             }
                         }
                     }
                 }
             }
-            return openDas;
+            return openDas.OrderBy(x => x.CreatedOn).ToList();
         }
 
         private string FormatDuration(int totalDays)
@@ -216,11 +226,13 @@ namespace CRM_V5_API.Models.DashboardAPIs
                         else if (type == (int)enCountStatusListing.RequestApproved)
                         {
                             cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@EmpId", EmpId);
                             cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                         }
                         else if (type == (int)enCountStatusListing.RequestTBD)
                         {
                             cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("@EmpId", EmpId);
                             cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                         }
                     }
@@ -316,6 +328,8 @@ namespace CRM_V5_API.Models.DashboardAPIs
     public class GetOpenDAS
     {
         public int DAS_ID { get; set; }
+        public string DASCode { get; set; }
+        public string ProjectName { get; set; }
         public int ProjectId { get; set; }
         public string Region { get; set; }
         public string District { get; set; }
@@ -323,8 +337,11 @@ namespace CRM_V5_API.Models.DashboardAPIs
         public string Doctor { get; set; }
         public string Speciality { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; }
         public decimal SalesTarget { get; set; }
+        public string SalesTargetString { get; set; }
         public decimal SalesAchieved { get; set; }
+        public string SalesAchievedString { get; set; }
         public string DurationPassed { get; set; }
         public string DurationRemaining { get; set; }
         public DateTime CreatedOn { get; set; }

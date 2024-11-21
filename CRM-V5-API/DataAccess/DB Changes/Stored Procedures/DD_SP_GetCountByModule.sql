@@ -33,15 +33,15 @@ BEGIN
                 -- Pending projects in my territory
                 SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
                 FROM DAS_DD_Project P
-                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-                JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
-                JOIN SS_Team tm ON t.FK_TeamId = tm.TeamId
-                LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
+                JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId AND tr.TeamId = P.TeamId
+                --JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
+                --JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
+                --JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
+                JOIN SS_Team tm ON P.TeamId = tm.TeamId
+                --LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
                 WHERE P.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
-                AND t.FK_TeamId = @TeamId
-                AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
+                AND P.TeamId = @TeamId
+                --AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
             END
             ELSE IF (@Type = 3)
             BEGIN
@@ -50,7 +50,8 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) AND tr.TerritoryId <> ''
+				WHERE Proj.ProjectStatusId = 3 AND CreatedBy = @EmpID 
+				AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
             END
             ELSE IF (@Type = 4)	
             BEGIN
@@ -59,7 +60,8 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','))
+				WHERE Proj.ProjectStatusId IN (8,9,10,11,12,13) AND CreatedBy = @EmpID 
+				AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
             END
         END
         ELSE IF (@Module = 2)
@@ -78,7 +80,7 @@ BEGIN
             ELSE IF (@Type = 2)
             BEGIN
                 -- Pending DAS In my Territory
-                SELECT COUNT(DISTINCT das.DASId) AS TotalCount
+                SELECT COUNT(das.DASId) AS TotalCount
                 FROM DAS_DD_DASProject das
                 INNER JOIN DAS_DD_Project pro ON das.ProjectId = pro.ProjectId
                 INNER JOIN DAS_DD_DASVendorQuotation v ON das.DASId = v.DASId
@@ -95,9 +97,8 @@ BEGIN
                 LEFT JOIN DAS_DD_Project pro ON d.ProjectId = pro.ProjectId
                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                WHERE 
-				--team.TeamId = @TeamId AND 
-				d.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ','));
+                WHERE d.TeamId = @TeamId AND d.ProjectStatusId = 3
+				AND d.CreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND d.CreatedOn <= GETDATE()
             END
             -- Reject DAS
             ELSE IF (@Type = 4)
@@ -107,7 +108,8 @@ BEGIN
                 LEFT JOIN DAS_DD_Project pro ON d.ProjectId = pro.ProjectId
                 LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
                 LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId
-                WHERE   d.ProjectStatusId IN (8, 9, 10, 11, 12, 13)
+                WHERE   d.ProjectStatusId IN (8, 9, 10, 11, 12, 13) AND d.TeamId = @TeamId
+				AND d.CreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND d.CreatedOn <= GETDATE()
             END
         END
         ELSE IF (@Module = 3)

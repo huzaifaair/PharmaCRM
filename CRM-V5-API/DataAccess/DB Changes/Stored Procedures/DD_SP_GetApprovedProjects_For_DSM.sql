@@ -7,19 +7,22 @@ GO
 
 CREATE PROCEDURE DD_SP_GetApprovedProjects_For_DSM
 @TeamId INT,
-@ProjectStatusIds VARCHAR(50) = ''
+@ProjectStatusIds INT = 0,
+@LoginUserID INT = NULL
 As
 BEGIN
 
 	Select 
-		Proj.ProjectId , tr.TerritoryId , tr.TerritoryName , 
+		Proj.ProjectId ,Proj.ProjectName , tr.TerritoryId , tr.TerritoryName , 
 		Proj.SPO_Name , Proj.CustomerCode as CustomerCode , Proj.CustomerName , Proj.CustomerCity , Proj.CustomerSpeciality ,  Proj.LastClosingMonth , Proj.TrackingRequest , Proj.ProjectDuration , Proj.ProjectStatusId
 		,Proj.RequestCreatedOn , Proj.CreatedBy ,	Proj.UserRole , Proj.TeamId , team.Name
 	From DAS_DD_Project AS Proj
 	LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 	LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
 	--LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
-	WHERE  Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) AND tr.TerritoryId <> ''
+	WHERE  Proj.ProjectStatusId = 3 --IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
+	AND tr.TerritoryId <> '' AND CreatedBy = @LoginUserID 
+	AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
 	--AND (Proj.UserRole = 'dsm' OR Proj.UserRole = 'spo')
 	--and t.FK_TeamId = @TeamId 
 	Order By Proj.ProjectId desc
