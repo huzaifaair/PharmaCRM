@@ -70,7 +70,8 @@
         td,
         sdsm,
         rsm,
-        sgm
+        sgm,
+        tsm
     }
 
     public enum enConsent

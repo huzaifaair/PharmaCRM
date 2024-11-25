@@ -1354,7 +1354,7 @@ namespace CRM_V5_API.Models.Security
                 }
                 GetUserReader.Close();
 
-                if (securityUserData.UserId == username && securityUserData.Password == password)
+                if (string.Equals(securityUserData.UserId, username, StringComparison.OrdinalIgnoreCase) && securityUserData.Password == password)
                 {
                     using (SqlConnection con1 = new SqlConnection(connectionString))
                     {

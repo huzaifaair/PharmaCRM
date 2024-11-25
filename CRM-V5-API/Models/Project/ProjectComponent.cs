@@ -1632,9 +1632,9 @@ namespace CRM_V5_API.Models.Project
                 return (int)enProjectStatus.PendingAtPM;
             else if (NextRole == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (NextRole == enApproverAuthority.th.ToString())
+            else if (NextRole == enApproverAuthority.th.ToString() || NextRole ==  "teamhead")
                 return (int)enProjectStatus.PendingAtTH;
-            else if (NextRole == enApproverAuthority.td.ToString())
+            else if (NextRole == enApproverAuthority.td.ToString() || NextRole == "teamdirector")
                 return (int)enProjectStatus.PendingAtTD;
             else if (string.IsNullOrEmpty(NextRole))
                 return (int)enProjectStatus.Approved;
