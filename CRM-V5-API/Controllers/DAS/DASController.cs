@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Claims;
+using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
@@ -250,7 +251,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDAS")]
     [Service.Authorize]
-    public IActionResult GetPendingDAS()
+    public IActionResult GetPendingDAS(int pageNumber = 1, int pageSize = 5)
     {
         _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
@@ -258,7 +259,15 @@ public class DASController : ControllerBase
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
         if (das != null)
-            return Ok(das);
+        {
+            int totalCount = das.Count;
+            var paginatedData = das
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            var result = new PaginatedResult<GET_DAS_DD_DAS_Get_Pending>(paginatedData, pageNumber, pageSize, totalCount);
+            return Ok(result);
+        }
         else
             return BadRequest();
     }
@@ -266,7 +275,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDASInTerritories")]
     [Service.Authorize]
-    public IActionResult GetPendingDASInTerritories()
+    public IActionResult GetPendingDASInTerritories(int pageNumber = 1, int pageSize = 5)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
@@ -275,7 +284,15 @@ public class DASController : ControllerBase
         var das = new DASComponent(_configuration).GeDASInMyTerritories(EmpId);
 
         if (das != null)
-            return Ok(das);
+        {
+            int totalCount = das.Count;
+            var paginatedData = das
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            var result = new PaginatedResult<GET_DAS_DD_DAS>(paginatedData, pageNumber, pageSize, totalCount);
+            return Ok(result);
+        } 
         else
             return BadRequest();
     }
@@ -283,7 +300,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetApprovedDAS")]
     [Service.Authorize]
-    public IActionResult GetApprovedDAS()
+    public IActionResult GetApprovedDAS(int pageNumber = 1, int pageSize = 5)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
@@ -291,21 +308,37 @@ public class DASController : ControllerBase
         var ids = ProjectComponent.GetAcceptStatusIdByRole(data.UserRole);
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, string.Join(",", ids), data.UserRole);
         if (das != null)
-            return Ok(das);
+        {
+            int totalCount = das.Count;
+            var paginatedData = das
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            var result = new PaginatedResult<GET_DAS_DD_DAS_Get_Pending>(paginatedData, pageNumber, pageSize, totalCount);
+            return Ok(result);
+        }
         else
             return BadRequest();
     }
 
     [HttpGet("GetRejectedDAS")]
     [Service.Authorize]
-    public IActionResult GetRejectedDAS()
+    public IActionResult GetRejectedDAS(int pageNumber = 1, int pageSize = 5)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId , data.UserRole);
         if (das != null)
-            return Ok(das);
+        {
+            int totalCount = das.Count;
+            var paginatedData = das
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            var result = new PaginatedResult<GET_DAS_DD_DAS_Get_Pending>(paginatedData, pageNumber, pageSize, totalCount);
+            return Ok(result);
+        }
         else
             return BadRequest();
     }
