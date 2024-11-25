@@ -65,6 +65,8 @@ namespace CRM_V5_API.Models.DAS
         {
             try
             {
+                //request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
+                //request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
                 _logger.LogInformation("CreateDAS for APP started");
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
@@ -155,6 +157,7 @@ namespace CRM_V5_API.Models.DAS
                     stopwatch.Start();
                     ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
                     request.DasId = dasId;
+                    request.DASCode = DasCode;
                     stopwatch.Stop();
                     _logger.LogInformation("CreateDAS: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
 
@@ -423,6 +426,7 @@ namespace CRM_V5_API.Models.DAS
                                 das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
                                 das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                                 das.HonorariumString = das.Honorarium.ToString("N0");
+                                das.Duration = reader.TryGetValue<int>("ProjectDuration");
                                 dasList.Add(das);
 
                             }
@@ -436,6 +440,7 @@ namespace CRM_V5_API.Models.DAS
                                         Id = x.Id,
                                         Vendorname = x.VenderName,
                                         Amount = x.QuotationRPs,
+                                        AmountString = x.QuotationRPs > 0 ? x.QuotationRPs.ToString("N0"): string.Empty,
                                         File = x.Attacthments,
                                         IsRecommended = x.IsRecommended,
                                         FileUrl = x.fileUrl
@@ -1620,10 +1625,11 @@ namespace CRM_V5_API.Models.DAS
         public string AcademicSpeciality { get; set; } = string.Empty;
         public string PlannedExecutionDate { get; set; }
         public decimal Honorarium { get; set; }
+        public string HonorariumString { get; set; } = string.Empty;
         public int NoofMonths { get; set; }
         public decimal MonthlyInstallments { get; set; }
         public enBeneficiary Beneficiary { get; set; }
-        public enPaymentMode? PaymentMode { get; set; }
+        public int? PaymentMode { get; set; } = null;
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
@@ -1635,6 +1641,7 @@ namespace CRM_V5_API.Models.DAS
         public int DasStatusId { get; set; }
         public string TeamName { get; set; }
         public string TerritoryName { get; set; }
+        public string DASCode { get; set; } = string.Empty;
     }
 
     public class GET_DAS_DD_DAS
@@ -1719,6 +1726,7 @@ namespace CRM_V5_API.Models.DAS
         public int PendingCount { get; set; }
         public string PlannedExecutionDate { get; set; }
         public int NoOfMonths { get; set; }
+        public int Duration { get; set; }
     }
 
     public class GET_DAS_DD_FilterDAS
@@ -1788,6 +1796,7 @@ namespace CRM_V5_API.Models.DAS
         public int Id { get; set; }
         public string Vendorname { get; set; }
         public decimal Amount { get; set; }
+        public string AmountString { get; set; } = string.Empty;
         public bool IsRecommended { get; set; }
         public string File { get; set; }
         public int DasId { get; set; }
@@ -1851,7 +1860,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal Honorarium { get; set; }
         public decimal MonthlyInstallments { get; set; }
         public enBeneficiary Beneficiary { get; set; }
-        public enPaymentMode? PaymentMode { get; set; }
+        public int? PaymentMode { get; set; } = null;
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;

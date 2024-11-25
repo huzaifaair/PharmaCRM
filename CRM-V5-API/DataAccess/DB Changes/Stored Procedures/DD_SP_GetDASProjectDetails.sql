@@ -17,6 +17,7 @@ BEGIN
 	CREATE TABLE #TempDASProject
 		(
 			DASId INT,
+			DASCode NVARCHAR(255),
 			SPO_Name NVARCHAR(255),
 			CustomerName  NVARCHAR(255),
 			CustomerCity NVARCHAR(255),
@@ -33,11 +34,11 @@ BEGIN
 
 		INSERT INTO #TempDASProject
 		(
-			DASId, SPO_Name , CustomerName,  CustomerCity, TerritoryId, TeamId, TeamName,  TerritoryName, Honorarium,
+			DASId, DASCode, SPO_Name , CustomerName,  CustomerCity, TerritoryId, TeamId, TeamName,  TerritoryName, Honorarium,
 			 DataEntryDateTime, TitleofAccount , Beneficiary , PaymentMode
 		)
 		SELECT 
-			das.DASId, das.SPO_Name, das.CustomerName,
+			das.DASId,das.DASCode , das.SPO_Name, das.CustomerName,
 			das.CustomerCity,    das.TerritoryId,    t.TeamId,
 			t.Name AS TeamName,    tr.TerritoryName,     das.Honorarium, 
 			MAX(trans.DataEntryDateTime) AS DataEntryDateTime,     das.TitleofAccount,    das.Beneficiary,    das.PaymentMode
@@ -57,7 +58,7 @@ BEGIN
 			das.ProjectStatusId = 3 
 			AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId AND EmpId Is Null)
 		GROUP BY 
-			das.DASId, das.SPO_Name, das.CustomerName, das.CustomerCity, das.TerritoryId, t.TeamId, t.Name, tr.TerritoryName, das.Honorarium, das.TitleofAccount, das.Beneficiary,das.PaymentMode
+			das.DASId, das.DASCode, das.SPO_Name, das.CustomerName, das.CustomerCity, das.TerritoryId, t.TeamId, t.Name, tr.TerritoryName, das.Honorarium, das.TitleofAccount, das.Beneficiary,das.PaymentMode
 		ORDER BY 
 			das.DASId ASC;
 

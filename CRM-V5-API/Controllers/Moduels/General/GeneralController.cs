@@ -860,5 +860,45 @@ namespace CRM_V5_API.Controllers.Moduels.General
         }
 
 
+
+        [HttpGet("GetMonthAgainstFiscalYear/{compCode}/{SelectedFiscalYear}")]
+
+        public IActionResult GetMonthAgainstFiscalYear(string compCode, string SelectedFiscalYear)
+        {
+            DataTable IncentiveProcessMonths =  GeneralComponent.GetMonthAgainstFiscalYear(compCode, SelectedFiscalYear, _configuration.GetConnectionString("ConnectionString").ToString());
+
+            List<FiscalYearMonthModel> IncentiveProcessMonthList = new List<FiscalYearMonthModel>();
+            if (IncentiveProcessMonths.Rows.Count > 0)
+            {
+                for (int i = 0; i < IncentiveProcessMonths.Rows.Count; i++)
+                {
+                    FiscalYearMonthModel ObjIncentiveProcessMonth = new FiscalYearMonthModel();
+                    ObjIncentiveProcessMonth.itemName = Convert.ToString(IncentiveProcessMonths.Rows[i]["MonthValue"]);
+                    ObjIncentiveProcessMonth.id = Convert.ToString(IncentiveProcessMonths.Rows[i]["MonthID"]);
+
+
+                    IncentiveProcessMonthList.Add(ObjIncentiveProcessMonth);
+
+                }
+                if (IncentiveProcessMonthList.Count > 0)
+
+                    return Ok(IncentiveProcessMonthList);
+
+
+                else
+                {
+                    return Ok(IncentiveProcessMonthList);
+
+
+                }
+
+            }
+            else
+                return Ok(IncentiveProcessMonthList);
+
+
+        }
+
+
     }
 }

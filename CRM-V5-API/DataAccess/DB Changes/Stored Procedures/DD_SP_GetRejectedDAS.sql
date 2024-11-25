@@ -9,7 +9,7 @@ CREATE PROCEDURE DD_SP_GetRejectedDAS
 	@TeamId INT
 AS
 BEGIN
-	SELECT d.DASId,d.DASCode,d.TitleofAccount,team.Name, * FROM DAS_DD_DASProject AS d                   
+	SELECT d.DASId,d.DASCode,d.TitleofAccount,team.Name,ISNULL( pro.ProjectDuration,0) as ProjectDuration, * FROM DAS_DD_DASProject AS d                   
 	LEFT JOIN DAS_DD_Project pro ON  d.ProjectId = pro.ProjectId
 	LEFT JOIN tblTerritoryMasterNew AS t ON d.TerritoryId = t.TerritoryId
 	LEFT JOIN SS_Team as team ON pro.TeamId = team.TeamId

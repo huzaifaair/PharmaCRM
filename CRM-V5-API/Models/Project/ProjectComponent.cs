@@ -188,6 +188,13 @@ namespace CRM_V5_API.Models.Project
         {
             try
             {
+                foreach (var product in project.Products)
+                {
+                    foreach (var unit in product.ProductUnitList)
+                    {
+                        unit.Units = string.IsNullOrEmpty(unit.UnitString) ? 0 : Convert.ToInt32(unit.UnitString.Replace(",", ""));
+                    }
+                }
                 var MedicalStoreXml = ConvertListToXml(project.MedicalStores);
                 var ProjectProductsXml = ConvertListToXml(project.Products);
                 var TeamsXml = ConvertListToXml(project.Teams);
@@ -2150,8 +2157,10 @@ namespace CRM_V5_API.Models.Project
         public string ProductId { get; set; }
         public int ProjectId { get; set; }
         public decimal SalesLastSixMonthsValue { get; set; } = 0;
-        public int ExpectedSalesUnits { get; set; }
+        public double ExpectedSalesUnits { get; set; }
+        public string ExpectedSalesUnitsString { get; set; } = string.Empty;
         public decimal ExpectedSalesValue { get; set; }
+        public string ExpectedSalesValueString { get; set; } = string.Empty;
         public List<CompetitorListForEdit> ProductUnitList { get; set; }
     }
 
@@ -2389,7 +2398,9 @@ namespace CRM_V5_API.Models.Project
         public decimal Longitude { get; set; }
         public List<Address> Addresses { get; set; }
         public int PendingRequestCount { get; set; }
+        public List<DASDoctorCountResponse> PendingRequestCountDetails { get; set; }
         public int ApprovedRequestCount { get; set; }
+        public List<DASDoctorCountResponse> ApprovedRequestCountDetails { get; set; }
 
     }
     public class CustomerDetailForCreateDASWeb

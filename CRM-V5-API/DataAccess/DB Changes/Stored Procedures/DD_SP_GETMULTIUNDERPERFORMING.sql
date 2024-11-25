@@ -7,6 +7,8 @@ GO
 
 
 CREATE PROCEDURE DD_SP_GETMULTIUNDERPERFORMING
+ @TeamId INT = NULL,
+ @CreatedBy INT = NULL
 AS
 BEGIN	
 
@@ -71,14 +73,14 @@ BEGIN
 				emp2.Name AS ReplyAddedByName, 
 				das.NoofMonths, 
 				 FORMAT(TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US'), 'MMMM yyyy') AS TrackingRequest,
-				TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US') AS FromDate,
-				ISNULL(DATEADD(MONTH, das.NoofMonths, TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')), GETDATE()) AS ToDate,
+				CAST(TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')as datetime) AS FromDate,
+				CAST(ISNULL(DATEADD(MONTH, das.NoofMonths, TRY_PARSE(LEFT(pr.TrackingRequest, 23) AS DATETIMEOFFSET USING 'en-US')), GETDATE())as datetime) AS ToDate,
 				ROW_NUMBER() OVER (PARTITION BY pr.ProjectId ORDER BY pr.ProjectId) AS RowCounts 
 			FROM DAS_DD_DASProject das
-			LEFT JOIN  DAS_DD_Project pr ON pr.ProjectId = das.ProjectId
+			JOIN  DAS_DD_Project pr ON pr.ProjectId = das.ProjectId
 			LEFT JOIN  DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
 			LEFT JOIN  SS_TEAM t ON team.FK_TeamId = t.TeamId
-			LEFT JOIN  DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
+			JOIN  DAS_DD_ProjProduct pro ON pr.ProjectId = pro.ProjectId
 			LEFT JOIN  tblTerritoryMasterNew ter ON pr.TerritoryId = ter.TerritoryId
 			LEFT JOIN  DAS_DD_InsertUnderperformingComment cm ON pr.ProjectId = cm.ProjectId
 			LEFT JOIN  DAS_DD_InsertReplyComment rcm ON cm.Id = rcm.CommentID
@@ -88,10 +90,13 @@ BEGIN
 					SELECT pr.ProjectId 
 					FROM DAS_DD_Project pr
 					LEFT JOIN DAS_DD_ProjTeams team ON pr.ProjectId = team.FK_DAS_DD_ProjectId
-					WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+					WHERE pr.ProjectStatusId IN (1, 2, 4, 5, 6, 7)AND 
+						( (@TeamId IS NULL OR pr.TeamId = @TeamId) AND (@CreatedBy IS NULL OR pr.CreatedBy = @CreatedBy) )
 					GROUP BY pr.ProjectId
 					HAVING COUNT(team.FK_TeamId) >= 1
 				)
+			AND pro.ProductId <> '' AND pro.Value <> 0 AND das.Honorarium != 0
+			AND ( (@TeamId IS NULL OR pr.TeamId = @TeamId) AND (@CreatedBy IS NULL OR pr.CreatedBy = @CreatedBy) )
 			GROUP BY 
 				pr.ProjectId,pr.ProjectName,  pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
 				pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn, 
@@ -102,6 +107,7 @@ BEGIN
 	SELECT * INTO #ProjectCTE FROM ProjectCTE;
 	INSERT INTO #DASTargetSalesProduct
 	Select ProjectId ,ISNULL(SUM(Value),0) From DAS_DD_ProjProduct
+	Where ProjectId IN (Select distinct(ProjectId) from #ProjectCTE) AND Value > 0
 	GROUP By ProjectId
 
 
@@ -111,7 +117,7 @@ BEGIN
 	FROM #ProjectCTE p
 	LEFT JOIN SS_Vw_Sales S ON S.[3S ProductID] = p.ProductId AND S.InvoiceDate BETWEEN p.FromDate AND p.ToDate  -- Match sales data within the date range
 	LEFT JOIN #DASTargetSalesProduct sales On p.ProjectId = sales.ProjectId
-	WHERE p.RowCounts = 1
+	WHERE  p.FromDate IS NOT NULL AND p.ToDate IS NOT NULL AND  p.RowCounts = 1 
 	GROUP BY p.ProjectId , sales.SalesTarget
 
 	INSERT INTO #DASProjectDurationPercentage
@@ -121,12 +127,12 @@ BEGIN
 	LEFT JOIN #ProjectCTE as pr on Acheived.ProjectId = pr.ProjectId
 	Where pr.RowCounts = 1
 
-
 	SELECT p.*, ISNULL(sales.SalesAchieved, 0.00) AS SalesAchieved , duration.DurationPercentage , duration.SalesTargetPercentage
 	FROM #ProjectCTE p
 	LEFT JOIN #DASAssocitedProductSales  sales ON sales.ProjectId = p.ProjectId
 	LEFT JOIN #DASProjectDurationPercentage  duration ON duration.ProjectId = p.ProjectId
-	WHERE (((duration.SalesTargetPercentage - duration.DurationPercentage) / duration.DurationPercentage) * 100) > @DeviationPercentage
+	WHERE duration.DurationPercentage > 0 
+      AND (((duration.SalesTargetPercentage - duration.DurationPercentage) / duration.DurationPercentage) * 100) > @DeviationPercentage
 	ORDER BY p.AddedOn DESC, p.ReplyAddedOn DESC;
 
 

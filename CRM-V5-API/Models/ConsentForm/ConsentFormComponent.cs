@@ -58,6 +58,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             pendingConsentData.DasId = reader.TryGetValue<int>("DASId");
                             pendingConsentData.TeamId = reader.TryGetValue<int>("TeamId");
                             pendingConsentData.Team = reader.TryGetValue<string>("TeamName");
+                            pendingConsentData.DASCode = reader.TryGetValue<string>("DASCode");
                             pendingConsentData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             pendingConsentData.Territory = reader.TryGetValue<string>("TerritoryName");
                             pendingConsentData.SPO = reader.TryGetValue<string>("SPO_Name");
@@ -69,7 +70,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             // Convert datetime fields
                             pendingConsentData.DASApprovedOnFormatted = DateHelper.FormatDate(pendingConsentData.DASApprovedOn);
-
+                            pendingConsentData.HonorariumAmountString = pendingConsentData.HonorariumAmount.ToString("N0");
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
                                 int beneficiaryValue = reader.TryGetValue<int>("Beneficiary");
@@ -224,6 +225,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             ConsentFormPolicyData refusedData = new ConsentFormPolicyData();
 
                             refusedData.DasId = reader.TryGetValue<int>("DASId");
+                            refusedData.DASCode = reader.TryGetValue<string>("DASCode");
                             refusedData.TeamId = reader.TryGetValue<int>("TeamId");
                             refusedData.Team = reader.TryGetValue<string>("TeamName");
                             refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
@@ -239,7 +241,7 @@ namespace CRM_V5_API.Models.ConsentForm
 
                             refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
                             refusedData.FormattedConsentOn = DateHelper.FormatDate(refusedData.ConsentRefusedOn);
-
+                            refusedData.HonorariumAmountString = refusedData.HonorariumAmount.ToString("N0");
                             ConsentData.Add(refusedData);
                         }
                     }
@@ -272,6 +274,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             refusedData.DasId = reader.TryGetValue<int>("DASId");
                             refusedData.TeamId = reader.TryGetValue<int>("TeamId");
                             refusedData.Team = reader.TryGetValue<string>("TeamName");
+                            refusedData.DASCode = reader.TryGetValue<string>("DASCode");
                             refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
                             refusedData.Territory = reader.TryGetValue<string>("TerritoryName");
                             refusedData.SPO = reader.TryGetValue<string>("SPO_Name");
@@ -311,7 +314,7 @@ namespace CRM_V5_API.Models.ConsentForm
                             {
                                 refusedData.FormattedConsentOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
                             }
-
+                            refusedData.HonorariumAmountString = refusedData.HonorariumAmount.ToString("N0");
                             consentData.Add(refusedData);
                         }
                     }
@@ -646,6 +649,7 @@ namespace CRM_V5_API.Models.ConsentForm
     {
         public int DasId { get; set; }
         public int TeamId { get; set; }
+        public string DASCode { get; set; } = string.Empty;
         public string Team { get; set; }
         public string TerritoryId { get; set; }
         public string Territory { get; set; }
@@ -653,6 +657,7 @@ namespace CRM_V5_API.Models.ConsentForm
         public string CustomerName { get; set; }
         public string City { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string HonorariumAmountString { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public string? Beneficiary { get; set; }
         public string? PaymentMode { get; set; }
@@ -666,12 +671,14 @@ namespace CRM_V5_API.Models.ConsentForm
         public int DasId { get; set; }
         public int TeamId { get; set; }
         public string Team { get; set; }
+        public string DASCode { get; set; }
         public string TerritoryId { get; set; }
         public string Territory { get; set; }
         public string SPO { get; set; }
         public string CustomerName { get; set; }
         public string City { get; set; }
         public decimal HonorariumAmount { get; set; }
+        public string HonorariumAmountString { get; set; }
         public DateTime DASApprovedOn { get; set; }
         public string UploadConsent { get; set; }
         public string ImageUrl { get; set; }

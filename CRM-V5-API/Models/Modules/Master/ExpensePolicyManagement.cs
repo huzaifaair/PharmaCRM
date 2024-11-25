@@ -115,9 +115,155 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
+        public static DataTable GetVehicleExpensePolicy(string companyid, string ConnectionString)
+        {
+            using (SqlStoredProcedure SPOVehiclesStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (SPOVehiclesStoredProc.Connection == null)
+                    SPOVehiclesStoredProc.Connection = new SqlConnection(ConnectionString);
 
+                DataSet VehiclesDataSet = new DataSet();
+                SPOVehiclesStoredProc.ProcedureName = "Sp_PharmaCRM_GetVehicle";
+                SPOVehiclesStoredProc.AddParameterRange(
+                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
+                    });
+                SPOVehiclesStoredProc.Execute(VehiclesDataSet, "Vehicles");
+                if (VehiclesDataSet.Tables.Count > 0)
+                {
+                    return VehiclesDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static bool SaveExpencePolicyData(DataTable dataTable, DataTable GenerateDetailtb, string Connectionstring, out string Message)
+        {
+            DataSet dsGeneral = new DataSet("ds");
+            dsGeneral.Tables.Add(GenerateDetailtb);
+            dsGeneral.Tables[0].TableName = "tblExpensePolicyDetail";
+            string tblExpensePolicyDetailXML = dsGeneral.GetXml();
+            Message = string.Empty;
+            SqlTransaction oTransaction = null;
+
+            try
+            {
+                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                {
+                    if (objStoredProc.Connection == null)
+                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+
+                    objStoredProc.ProcedureName = "PharmaCRM_SaveExpensePolicyCopy";
+                    oTransaction = objStoredProc.BeginTransaction();
+
+                    objStoredProc.AddParameterRange(
+                        new SqlParameter[]
+                        {
+                    new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
+                    new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
+                    new SqlParameter("@DID", dataTable.Rows[0]["DID"]),
+                    new SqlParameter("@DesignationID", dataTable.Rows[0]["designationId"]),
+                    new SqlParameter("@ProvinceID", dataTable.Rows[0]["provinceId"]),
+                    new SqlParameter("@Cities", dataTable.Rows[0]["Cities"]),
+                    new SqlParameter("@Allocatedwef", Utilities.SaveDate(dataTable.Rows[0]["Allocatedwef"])),
+                    new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
+                    new SqlParameter("@EntUserCode", dataTable.Rows[0]["EntUserCode"]),
+                    new SqlParameter("@EntTerm", dataTable.Rows[0]["EntTerm"]),
+                    new SqlParameter("@EntTermIP", dataTable.Rows[0]["EntTermIP"]),
+                    new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
+                    new SqlParameter("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]),
+                    new SqlParameter("@UpdUser", dataTable.Rows[0]["EntUser"]),
+                    new SqlParameter("@UpdTerminal", dataTable.Rows[0]["EntTerm"]),
+                    new SqlParameter("@tblExpensePolicyDetailXML", tblExpensePolicyDetailXML),
+                    new SqlParameter("@Message", SqlDbType.NVarChar, 1000) { Direction = ParameterDirection.Output }
+                        }
+                    );
+
+                    objStoredProc.Parameters["@Message"].Direction = ParameterDirection.Output;
+                    int recordsAffected = objStoredProc.Execute();
+                    Message = objStoredProc.Parameters["@Message"].Value.ToString().Trim();
+
+                    if (Message.Contains("Successful"))
+                    {
+                        oTransaction.Commit();
+                        return true;
+                    }
+                    else
+                    {
+                        oTransaction.Rollback();
+                        return false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                oTransaction?.Rollback();
+                Message = "Error: " + ex.Message;
+                return false;
+            }
+        }
+
+
+        public static DataTable GetExpensePolicyData(string compCode, int designationId, int provinceId, string Cities, DateTime Allocatedwef, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyData";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", compCode),
+                        new SqlParameter("@DesignationID", designationId),
+                        new SqlParameter("@ProvinceID", provinceId),
+                        new SqlParameter("@Cities", Cities),
+                        new SqlParameter("@Allocatedwef", Utilities.SaveDate(Allocatedwef)),
+
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+
+        public static DataTable GetExpensePolicyDataCopy(string compCode, string ConnectionString) 
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyDataCopy";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@compCode", compCode),
+
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet.Tables[0];
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
     }
-
 
 
 }
@@ -146,3 +292,59 @@ public class AllowanceModel
     public int? allowanceID { get; set; }
     public string? AllowanceName { get; set; }
 }
+
+public class VehicleModel
+{
+    public int? vehicleID { get; set; }
+    public string? VehicleName { get; set; }
+}
+
+
+
+
+public class SaveExpensePolicyModel
+{
+    public int? ID { get; set; }
+    public int? DID { get; set; }
+    public int? designationId { get; set; }
+    public string? designationName { get; set; }
+    public int? provinceId { get; set; }
+    public string? provinceName { get; set; }
+    public string? Cities { get; set; }
+     public DateTime Allocatedwef { get; set; }
+}
+
+
+public class SaveExpensePolicyDetailModel
+{
+    public string? Compcode { get; set; }
+
+    public int ID { get; set; }
+
+    public int DID { get; set; }
+
+    public string? Allowance { get; set; }
+
+    public bool Capped { get; set; }
+
+    public int? Amount { get; set; }
+
+    public int? AWBCF { get; set; }
+
+    public string? LSB { get; set; }
+
+    public DateTime? LSO { get; set; }
+}
+
+
+public class ExpencePolicyTypeData
+{
+   public List<SaveExpensePolicyDetailModel> ExpensePolicyDetailList { get; set; }
+}
+
+public class ExpensePolicyData
+{
+    public SaveExpensePolicyModel? MasterEFI { get; set; }
+    public List<SaveExpensePolicyDetailModel> ExpensePolicyDetailList { get; set; }
+}
+

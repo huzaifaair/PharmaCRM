@@ -360,16 +360,16 @@ namespace CRM_V5_API.Models.Modules.Master
             }
 
 
-            foreach (DataRow row in resultTable.Rows)
-            {
-                foreach (DataColumn column in resultTable.Columns.Cast<DataColumn>().Skip(6))
-                {
-                    if (row[column] != DBNull.Value && Convert.ToDouble(row[column]) == 0)
-                    {
-                        row[column] = DBNull.Value;
-                    }
-                }
-            }
+            //foreach (DataRow row in resultTable.Rows)
+            //{
+            //    foreach (DataColumn column in resultTable.Columns.Cast<DataColumn>().Skip(6))
+            //    {
+            //        if (row[column] != DBNull.Value && Convert.ToDouble(row[column]) == 0)
+            //        {
+            //            row[column] = DBNull.Value;
+            //        }
+            //    }
+            //}
 
             return resultTable;
         }
@@ -414,9 +414,9 @@ namespace CRM_V5_API.Models.Modules.Master
             ExcelReportStylev4.ReportLabel(worksheet2, 2, 1, 2, 1);
             ExcelReportStylev4.ReportLabel(worksheet2, 3, 1, 3, 1);
             ExcelReportStylev4.ReportLabel(worksheet2, 4, 1, 4, 1);
-            ExcelReportStylev4.ReportLabel(worksheet2, 1, 6, 1, 6);
-            ExcelReportStylev4.ReportLabel(worksheet2, 2, 6, 2, 6);
-            ExcelReportStylev4.ReportLabel(worksheet2, 3, 6, 3, 6);
+            ExcelReportStylev4.ReportLabel(worksheet2, 1, 7, 1, 7);
+            ExcelReportStylev4.ReportLabel(worksheet2, 2, 7, 2, 7);
+            ExcelReportStylev4.ReportLabel(worksheet2, 3, 7, 3, 7);
 
 
             ExcelReportStylev4.ReportValue(worksheet2, 1, 2, 1, 2);
@@ -454,7 +454,7 @@ namespace CRM_V5_API.Models.Modules.Master
             }
 
 
-            using (ExcelRange rng = worksheet2.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeam.Rows.Count - 1, dtReportDataTeam.Columns.Count])
+            using (ExcelRange rng = worksheet2.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeam.Rows.Count, dtReportDataTeam.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
 
@@ -470,7 +470,7 @@ namespace CRM_V5_API.Models.Modules.Master
             //DataTable dtHeader = GetReportHeader(worksheet2);
             DataTable dtReportData = dtReportDataTeam;
             int headerRowPosition = dtheaderRowCount + 3;
-            int freezeColumnPosition = 8;
+            int freezeColumnPosition =7;
             ExcelReportStylev4.ReportHeaderPanelBackground(worksheet2, 1, 1, dtheaderRowCount, dtReportDataTeam.Columns.Count);
             ExcelReportStylev4.ReportDataHeader(worksheet2, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count); // Editing
             worksheet2.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
@@ -486,7 +486,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             // Render header
             int colPos = 1;
-            worksheet2.Cells[dtheaderRowCount + 2, 2, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count].AutoFilter = true;
+            worksheet2.Cells[dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count].AutoFilter = true;
             for (int i = 0; i < dtReportDataTeam.Columns.Count; i++)
             {
                 string columnName = dtReportDataTeam.Columns[i].ColumnName;
@@ -525,8 +525,12 @@ namespace CRM_V5_API.Models.Modules.Master
                         }
                         else
                         {
-                            cell.Value = Math.Round(decimalValue, 0);
+                           // cell.Value = Math.Round(decimalValue, 0);
+                            if (Math.Round(decimalValue, 0).ToString() != "0")
+                                cell.Value = Math.Round(decimalValue, 0);
+
                             cell.Style.Numberformat.Format = "#,##0";
+
                         }
                     }
                     else if (value is double doubleValue)
@@ -775,7 +779,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
                 // Apply background color only for the first 11 columns
-                using (ExcelRange rng = ws2.Cells[FromRow, FromColumn, ToRow, FromColumn + 6])
+                using (ExcelRange rng = ws2.Cells[FromRow, FromColumn, ToRow, FromColumn + 5])
                 {
                     rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));

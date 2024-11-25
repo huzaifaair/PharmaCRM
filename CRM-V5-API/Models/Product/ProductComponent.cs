@@ -132,7 +132,7 @@ namespace CRM_V5_API.Models.Product
                         using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.CommandTimeout = 30;
+                            cmd.CommandTimeout = 0;
                             cmd.Parameters.AddWithValue("@productId", ProductId);
 
                             using (SqlDataAdapter da = new SqlDataAdapter(cmd))
@@ -188,7 +188,7 @@ namespace CRM_V5_API.Models.Product
 
             return new Product()
             {
-                ProductId = prod?.ProductId ?? string.Empty,
+                ProductId = ProductId ?? string.Empty,
                 ProductName = prod?.ProductName ?? string.Empty,
                 LastMnthRate = prod?.LastMnthRate ?? 0,
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,
