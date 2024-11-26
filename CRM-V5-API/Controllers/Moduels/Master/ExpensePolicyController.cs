@@ -10,6 +10,9 @@ using static CRM_V5_API.Models.General.GeneralComponent;
 using CRM_V5_API.Models.Modules.Setup;
 using System.Reflection.Emit;
 using FirebaseAdmin.Messaging;
+using System.Linq;
+using static CRM_V5_API.Models.Modules.Master.IncentivePolicyManagement;
+using System.Net;
 
 
 namespace CRM_V5_API.Controllers.Moduels.Master
@@ -145,8 +148,8 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 for (int i = 0; i < Allowances.Rows.Count; i++)
                 {
                     AllowanceModel ObjAllowances = new AllowanceModel();
-                    ObjAllowances.allowanceID = Convert.ToInt32(Allowances.Rows[i]["allowanceID"]);
-                    ObjAllowances.AllowanceName = Convert.ToString(Allowances.Rows[i]["AllowanceName"]);
+                    ObjAllowances.allowanceId = Convert.ToInt32(Allowances.Rows[i]["allowanceID"]);
+                    ObjAllowances.allowanceName = Convert.ToString(Allowances.Rows[i]["AllowanceName"]);
                     AllowancesList.Add(ObjAllowances);
 
                 }
@@ -311,13 +314,21 @@ namespace CRM_V5_API.Controllers.Moduels.Master
 
         public IActionResult SaveExpensePolicy([FromBody] ExpensePolicyData data)
         {
-            //if (data == null)
-            //{
-            //    return BadRequest("Expense policy data is missing.");
-            //}
-
+            string message;
             APIResponse response = new APIResponse();
+            Utilities Utilities = new Utilities(_configuration);
             var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Compcode = Utilities.GetCompanyId(clientIP);
+            string Prefix = Utilities.GetPrefix(clientIP);
+            string EntUser = Utilities.GetUserid(Prefix);
+            string EntUserCode = Utilities.UserIdCode(Prefix);
+            string EntUserEmpName = Utilities.GetUserEmpName(Prefix);
+            string EntTerm = Utilities.GetTerminalId(HttpContext);
+            string EntTermIP = Utilities.GetTerminalIP(HttpContext);
+            string EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+
+            string EntDateTime = DateTime.Now.ToString("yyyy-MM-dd"); // Format as date only
+
             var masterEFI = data.MasterEFI;
             var expensePolicyDetailList = data.ExpensePolicyDetailList;
 
@@ -326,93 +337,78 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 return BadRequest("No data received.");
             }
 
-            Utilities Utilities = new Utilities(_configuration);
-            string Compcode = Utilities.GetCompanyId(clientIP);
-            string Prefix = Utilities.GetPrefix(clientIP);
-            string EntUser = Utilities.GetUserid(Prefix);
-            string EntUserCode = Utilities.UserIdCode(Prefix);
-            string EntTerm = Utilities.GetTerminalId(HttpContext);
-            string EntTermIP = Utilities.GetTerminalIP(HttpContext);
-            string EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
-            string EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-            string EntDateTime = DateTime.Now.ToString("yyyy-MM-dd"); // Format as date only
-
             // Prepare main data table
             DataTable mainDataTable = new DataTable();
-            mainDataTable.Columns.AddRange(new DataColumn[]
-            {
-        new DataColumn("Compcode", typeof(string)),
-        new DataColumn("ID", typeof(int)),
-        new DataColumn("DID", typeof(int)),
-        new DataColumn("designationId", typeof(int)),
-        new DataColumn("provinceId", typeof(int)),
-        new DataColumn("Cities", typeof(string)),
-        new DataColumn("Allocatedwef", typeof(string)),
-        new DataColumn("EntUser", typeof(string)),
-        new DataColumn("EntTerm", typeof(string)),
-        new DataColumn("EntUserCode", typeof(string)),
-        new DataColumn("EntTermIP", typeof(string)),
-        new DataColumn("EntUserEmpID", typeof(string)),
-        new DataColumn("EntUserEmpName", typeof(string))
-            });
 
-            var mainRow = mainDataTable.NewRow();
-            mainRow["Compcode"] = Compcode;
-            mainRow["ID"] = masterEFI.ID;
-            mainRow["DID"] = masterEFI.DID;
-            mainRow["designationId"] = masterEFI.designationId;
-            mainRow["provinceId"] = masterEFI.provinceId;
-            mainRow["Cities"] = masterEFI.Cities;
-            mainRow["Allocatedwef"] = masterEFI.Allocatedwef.ToString("yyyy-MM-dd");
-            mainRow["EntUser"] = EntUser;
-            mainRow["EntUserCode"] = EntUserCode;
-            mainRow["EntTerm"] = EntTerm;
-            mainRow["EntTermIP"] = EntTermIP;
-            mainRow["EntUserEmpID"] = EntUserEmpID;
-            mainRow["EntUserEmpName"] = EntUserEmpName;
+            mainDataTable.Columns.Add("Compcode", typeof(string));
+            mainDataTable.Columns.Add("ID", typeof(int));
+            mainDataTable.Columns.Add("designationId", typeof(int));
+            mainDataTable.Columns.Add("provinceId", typeof(int));
+            mainDataTable.Columns.Add("Cities", typeof(string));
+            mainDataTable.Columns.Add("Allocatedwef", typeof(string));
+            mainDataTable.Columns.Add("EntUser", typeof(string));
+            mainDataTable.Columns.Add("EntUserCode", typeof(string));
+            mainDataTable.Columns.Add("EntUserEmpID", typeof(string));
+            mainDataTable.Columns.Add("EntUserEmpName", typeof(string));
+            mainDataTable.Columns.Add("EntTerm", typeof(string));
+            mainDataTable.Columns.Add("EntTermIP", typeof(string));
 
-            mainDataTable.Rows.Add(mainRow);
+            var mainDataTableRow = mainDataTable.NewRow();
+            mainDataTableRow["Compcode"] = Compcode;
+            mainDataTableRow["ID"] = masterEFI.ID;
+            mainDataTableRow["designationId"] = masterEFI.designationId;
+            mainDataTableRow["provinceId"] = masterEFI.provinceId;
+            mainDataTableRow["Cities"] = masterEFI.Cities;
+            mainDataTableRow["Allocatedwef"] = masterEFI.Allocatedwef.ToString("yyyy-MM-dd");
+            mainDataTableRow["EntUser"] = EntUser;
+            mainDataTableRow["EntUserCode"] = EntUserCode;
+            mainDataTableRow["EntUserEmpID"] = EntUserEmpID;
+            mainDataTableRow["EntUserEmpName"] = EntUserEmpName;
+            mainDataTableRow["EntTerm"] = EntTerm;
+            mainDataTableRow["EntTermIP"] = EntTermIP;
+
+            mainDataTable.Rows.Add(mainDataTableRow);
+
+
 
             // Prepare details data table
-            DataTable detailsDataTable = new DataTable();
-            detailsDataTable.Columns.AddRange(new DataColumn[]
-            {
-                new DataColumn("DID", typeof(int)),
-                new DataColumn("ID", typeof(int)),
-                new DataColumn("Compcode", typeof(string)),
-                new DataColumn("Allowance", typeof(string)),
-                new DataColumn("Capped", typeof(Boolean)),
-                new DataColumn("Amount", typeof(int)),
-                new DataColumn("Amountcarriedf", typeof(string)),
-                new DataColumn("LSB", typeof(string)),
-                new DataColumn("LSO", typeof(string)),
-                new DataColumn("EntUser", typeof(string)),
-                new DataColumn("EntDateTime", typeof(string)),
-                new DataColumn("EntTerm", typeof(string)),
-                    });
+            DataTable detailDataTable = new DataTable();
+
+            detailDataTable.Columns.Add("Compcode", typeof(string));
+            detailDataTable.Columns.Add("ID", typeof(int));
+            detailDataTable.Columns.Add("DID", typeof(int));
+            detailDataTable.Columns.Add("Allowance", typeof(string));
+            detailDataTable.Columns.Add("Capped", typeof(Boolean));
+            detailDataTable.Columns.Add("Amount", typeof(int));
+            detailDataTable.Columns.Add("Amountcarriedf", typeof(string));
+            detailDataTable.Columns.Add("LSB", typeof(string));
+            detailDataTable.Columns.Add("LSO", typeof(string));
+            detailDataTable.Columns.Add("EntUser", typeof(string));
+            detailDataTable.Columns.Add("EntTerm", typeof(string));
+            detailDataTable.Columns.Add("EntDateTime", typeof(string));
 
             foreach (var expenseDetail in expensePolicyDetailList)
             {
-                var detailRow = detailsDataTable.NewRow();
-                detailRow["ID"] = expenseDetail.DID;
-                detailRow["DID"] = expenseDetail.DID;
+                var detailRow = detailDataTable.NewRow();
                 detailRow["Compcode"] = Compcode;
-                detailRow["Allowance"] = expenseDetail.Allowance;
+                detailRow["ID"] = expenseDetail.ID;
+                detailRow["DID"] = expenseDetail.DID;
+                detailRow["Allowance"] = expenseDetail.allowanceName;
                 detailRow["Capped"] = expenseDetail.Capped;
-                detailRow["Amount"] = expenseDetail.Amount ?? 0;
-                detailRow["Amountcarriedf"] = expenseDetail.AWBCF;
+                detailRow["Amount"] = expenseDetail.CappedAmountRs;
+                detailRow["Amountcarriedf"] = expenseDetail.AWBCFname;
                 detailRow["LSB"] = expenseDetail.LSB;
                 detailRow["LSO"] = expenseDetail.LSO;
                 detailRow["EntUser"] = EntUser;
-                detailRow["EntDateTime"] = EntDateTime;
                 detailRow["EntTerm"] = EntTerm;
+                detailRow["EntDateTime"] = EntDateTime;
 
-                detailsDataTable.Rows.Add(detailRow);
+                detailDataTable.Rows.Add(detailRow);
             }
 
-            // Save to database
-            string message;
-            if (ExpensePolicyManagement.SaveExpencePolicyData(mainDataTable, detailsDataTable, _configuration.GetConnectionString("ConnectionString"), out message))
+
+            
+            if (ExpensePolicyManagement.SaveExpencePolicyData(mainDataTable, detailDataTable, _configuration.GetConnectionString("ConnectionString"), out message))
             {
                 response.IsValid = true;
                 response.Message = message;
@@ -424,59 +420,70 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 response.Message = "Failed";
                 return Ok(response);
             }
+
         }
 
 
         [HttpGet("GetExpensePolicyData/{compCode}/{designationId}/{provinceId}/{Cities}/{Allocatedwef}")]
-
-        public IActionResult GetExpensePolicyData(string compCode,  int designationId, int provinceId, string Cities , DateTime Allocatedwef)
+        public IActionResult GetExpensePolicyData(string compCode, int designationId, int provinceId, string Cities, DateTime Allocatedwef)
         {
-
-            Console.WriteLine("compCode: " + compCode);
-            Console.WriteLine("designationId: " + designationId);
-            Console.WriteLine("provinceId: " + provinceId);
-            Console.WriteLine("Cities: " + Cities);
-            Console.WriteLine("Allocatedwef: " + Allocatedwef);
-
-            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
-
-            string Compcode = string.Empty, EntUser = string.Empty, EntTerm = string.Empty, EntTermIP = string.Empty, EntUserCode = string.Empty,
-            EntUserEmpName = string.Empty, UserRole = string.Empty, EntUserEmpID = string.Empty;
-            Utilities Utilities = new Utilities(_configuration);
-            Compcode = Utilities.GetCompanyId(clientIP);
-            string Prefix = Utilities.GetPrefix(clientIP);
-            EntUser = Utilities.GetUserid(Prefix);
-
-
-            DataTable ExpensePolicyData = ExpensePolicyManagement.GetExpensePolicyData(compCode, designationId, provinceId, Cities, Allocatedwef, _configuration.GetConnectionString("ConnectionString"));
-
-
-            if (ExpensePolicyData.Rows.Count > 0)
+            try
             {
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                Utilities Utilities = new Utilities(_configuration);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Prefix = Utilities.GetPrefix(clientIP);
 
-                List<SaveExpensePolicyDetailModel> ObjEmailPolicyList = new List<SaveExpensePolicyDetailModel>();
-                for (int i = 0; i < ExpensePolicyData.Rows.Count; i++)
+                // Get data from the database
+                DataSet ExpensePolicyData = ExpensePolicyManagement.GetExpensePolicyData(compCode, designationId, provinceId, Cities, Allocatedwef, connectionString);
+
+                SaveExpensePolicyModel objExpensePolicyMaster = new SaveExpensePolicyModel();
+                List<SaveExpensePolicyDetailModel> ObjExpensePolicyDataList = new List<SaveExpensePolicyDetailModel>();
+
+                if (ExpensePolicyData != null && ExpensePolicyData.Tables.Count > 0)
                 {
-                    SaveExpensePolicyDetailModel ObjEmailPolicy = new SaveExpensePolicyDetailModel();
-                    ObjEmailPolicy.Allowance = Convert.ToString(ExpensePolicyData.Rows[i]["Allowance"]);
-                    ObjEmailPolicy. Capped = Convert.ToBoolean(ExpensePolicyData.Rows[i]["Capped"]);
-                    ObjEmailPolicy.Amount = Convert.ToInt32(ExpensePolicyData.Rows[i]["Amount"]);
-                    ObjEmailPolicy.AWBCF = Convert.ToInt32(ExpensePolicyData.Rows[i]["Amountcarriedf"]);
-                    ObjEmailPolicy.LSB = Convert.ToString(ExpensePolicyData.Rows[i]["LastSavedby"]);
-                    ObjEmailPolicy.LSO = Convert.ToDateTime(ExpensePolicyData.Rows[i]["LastSavedon"]);
+                    DataTable ExpensePlicyMaster = ExpensePolicyData.Tables[0];
+                    DataTable ExpensePolicyDetail = ExpensePolicyData.Tables[1];
 
-                    ObjEmailPolicyList.Add(ObjEmailPolicy);
+                   
+                    if (ExpensePlicyMaster.Rows.Count > 0)
+                    {
+                        DataRow masterRow = ExpensePlicyMaster.Rows[0];
+                        objExpensePolicyMaster = new SaveExpensePolicyModel
+                        {
+                            ID = Convert.ToInt32(masterRow["ID"]),
+                            designationId = Convert.ToInt32(masterRow["designationId"]),
+                            provinceId = Convert.ToInt32(masterRow["provinceId"]),
+                            Cities = Convert.ToString(masterRow["Cities"]),
+                            Allocatedwef = Convert.ToDateTime(masterRow["Allocatedwef"])
+                        };
+                    }
+
+                   
+                    for (int i = 0; i < ExpensePolicyDetail.Rows.Count; i++)
+                    {
+                        SaveExpensePolicyDetailModel ObjExpensePolicyData = new SaveExpensePolicyDetailModel
+                        {
+                            ID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["ID"]),
+                            DID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["DID"]),
+                            allowanceName = Convert.ToString(ExpensePolicyDetail.Rows[i]["Allowance"]),
+                            Capped = Convert.ToBoolean(ExpensePolicyDetail.Rows[i]["Capped"]),
+                            CappedAmountRs = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["Amount"]),
+                            AWBCFname = Convert.ToString(ExpensePolicyDetail.Rows[i]["Amountcarriedf"]),
+                            LSB = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedby"]),
+                            LSO = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedon"])
+                        };
+                        ObjExpensePolicyDataList.Add(ObjExpensePolicyData);
+                    }
                 }
-                return Ok(ObjEmailPolicyList);
+                return Ok(new { objExpensePolicyMaster, ObjExpensePolicyDataList });
+
             }
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine("No data found in the database for the given compCode and selectedTeamListRole.");
-                return Ok(new List<SaveApprovalAuthorityModel>());
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
             }
         }
-
 
         //[HttpGet("GetExpensePolicyDataCopy/{compCode}")]
 
@@ -554,13 +561,14 @@ namespace CRM_V5_API.Controllers.Moduels.Master
 
 
             var ObjEmailPolicyList = new List<SaveExpensePolicyDetailModel>
-            {
-                new SaveExpensePolicyDetailModel
-                {
-                    LSB = EntUserEmpName,
-                    LSO = DateTime.Parse(EntDateTime)
-                }
-            };
+{
+                        new SaveExpensePolicyDetailModel
+                        {
+                            LSB = EntUserEmpName,
+                            LSO = DateTime.Parse(EntDateTime).ToString("yyyy-MM-dd") // Format the date
+                        }
+                    };
+
 
             // Return the result
             return Ok(ObjEmailPolicyList);
