@@ -7,7 +7,9 @@
         public static readonly string NO_RECORD_FOUND = "No record found";
         public static readonly string GENERIC_ERROR = "An error has been occured. Please contact system administrator";
         public static readonly string INVALID_USERNAME = "Invalid Username";
+        public static readonly string LOCK_ACCOUNT = "Account is Locked";
         public static readonly string INVALID_PASSWORD = "Invalid Password";
+        public static readonly string PASSWORD_EXPIRED = "Your Password has been Expired. Please change your Password to access Softronic Applications.";
         public static readonly string INVALID_USERNAMEORPASSWORD = "Invalid Username Or Password";
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
