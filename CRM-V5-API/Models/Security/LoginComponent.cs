@@ -1351,9 +1351,14 @@ namespace CRM_V5_API.Models.Security
                     securityUserData.Password = GetUserReader.TryGetValue<string>("Password");
                     securityUserData.EmployeeId = GetUserReader.TryGetValue<int>("EmpId");
                     securityUserData.Name = GetUserReader.TryGetValue<string>("FullName");
+                    securityUserData.DelFlag = GetUserReader.TryGetValue<string>("DelFlag");
 
                 }
                 GetUserReader.Close();
+                if (securityUserData.DelFlag == "Y") {
+                    securityUserData.ErrorMessage = ConstantMessages.LOCK_ACCOUNT;
+                    return securityUserData;
+                }
 
                 if (securityUserData.UserId == username && securityUserData.Password == password)
                 {
@@ -1765,7 +1770,8 @@ namespace CRM_V5_API.Models.Security
             }
         }
 
-        public bool LockUserAccount(string userId) {
+        public bool LockUserAccount(string userId)
+        {
 
             try
             {
@@ -1818,6 +1824,7 @@ namespace CRM_V5_API.Models.Security
                 return false;
             }
         }
+
         public bool PasswordExpiryPolicy(string userId, string password)
         {
             bool allow = true;
