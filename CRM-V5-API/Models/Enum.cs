@@ -71,7 +71,9 @@
         sdsm,
         rsm,
         sgm,
-        tsm
+        tsm,
+        teamhead,
+        teamdirector
     }
 
     public enum enConsent
@@ -322,5 +324,16 @@
     {
         AtMyEnd = 1,
         ByTeam = 2,
+    }
+
+    public enum enApproverAuthority_wrt_roles
+    {
+        spo_tsm = 1,
+        dsm = 2,
+        sm,
+        pm,
+        buh,
+        teamhead,
+        teamdirector
     }
 }
