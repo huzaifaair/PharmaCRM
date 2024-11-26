@@ -21,7 +21,7 @@ BEGIN
     INSERT INTO [Security].[dbo].[AuditTrail] 
     (AuditDate, AuditUser, AppId, LoggedIn, LoggedFrom, Terminal, AuditFlag) 
     VALUES
-    (@AuditDate, @AuditUser, @AppId, @LoggedIn, @LoggedFrom, @Terminal, @AuditFlag);
+    (HCMS.dbo.fn_general_getlocaldatetimeCompanyWise(1), @AuditUser, @AppId, @LoggedIn, @LoggedFrom, @Terminal, @AuditFlag);
 
     -- Return the generated AuditId
     SET @AuditId = SCOPE_IDENTITY();

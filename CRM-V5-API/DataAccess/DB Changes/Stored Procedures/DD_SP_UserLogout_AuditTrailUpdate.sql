@@ -15,7 +15,7 @@ BEGIN
     SET NOCOUNT ON;
 
     UPDATE [Security].[dbo].[AuditTrail]
-    SET LogoutDate = @LogoutDate, 
+    SET LogoutDate = HCMS.dbo.fn_general_getlocaldatetimeCompanyWise(1), --@LogoutDate, 
         LoggedIn = 'N'
     WHERE AuditId = @AuditId 
       AND AppId = @AppId 

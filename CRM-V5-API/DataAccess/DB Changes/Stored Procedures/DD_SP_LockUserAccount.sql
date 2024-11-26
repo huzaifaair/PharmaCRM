@@ -24,7 +24,7 @@ BEGIN
             Delflag = @Delflag,
             DisabledFrom = @DisabledFrom,
             ENTUser = @ENTUser,
-            ENTDateTime = @ENTDateTime,
+            ENTDateTime = HCMS.dbo.fn_general_getlocaldatetimeCompanyWise(1), --@ENTDateTime,
             ENTTerminal = @ENTTerminal,
             EntTerminalIP = @EntTerminalIP
         WHERE 
