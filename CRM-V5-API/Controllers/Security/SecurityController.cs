@@ -1202,12 +1202,12 @@ namespace CRM_V5_API.Controllers.Security
                         response = StatusCode(404, new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
                         return response;
                     }
-                    response = StatusCode(404, new { message = "Login failed: Please try again..", IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                    response = StatusCode(404, new { message = ConstantMessages.LOGIN_FAILED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
                     return response;
                 }
             }
             else {
-                return BadRequest(new { message = "You're not allowed to Login in this region or network.", IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                return BadRequest(new { message = ConstantMessages.INVALID_REGION_LOGIN , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
             }
           
         }
@@ -1286,10 +1286,10 @@ namespace CRM_V5_API.Controllers.Security
                 logactivity.LogPageAccessActivity(user);
             }
             else { 
-                return BadRequest(new { message = "Invalid request" });
+                return BadRequest(new { message = ConstantMessages.INVALID_REQUEST });
             }
 
-            return Ok(new { message = "Activity Logged Successfully" });
+            return Ok(new { message = ConstantMessages.ACTIVITY_LOGGED_SUCCESS });
         }
 
         [HttpPost("TrackUserPageAccess")]
@@ -1298,17 +1298,17 @@ namespace CRM_V5_API.Controllers.Security
         {
             if (request == null)
             {
-                return BadRequest(new { message = "Invalid request" });
+                return BadRequest(new { message = ConstantMessages.INVALID_REQUEST });
             }
             if (string.IsNullOrEmpty(request.UserId) || request.UserEmpId == 0 || string.IsNullOrEmpty(request.AppRelativeVirtualPath) ||
                 request.LoginCompanyId == 0 || string.IsNullOrEmpty(request.AppCode))
             {
-                return BadRequest(new { message = "One or more required fields are missing or null" });
+                return BadRequest(new { message = ConstantMessages.MISSING_NULL_FIELDS });
             }
             LoginComponent logactivity = new LoginComponent(_configuration);
             logactivity.LogPageAccessActivity(request);
 
-            return Ok(new { message = "Activity Logged Successfully" });
+            return Ok(new { message = ConstantMessages.ACTIVITY_LOGGED_SUCCESS });
         }
 
         [HttpGet("GetPasswordRetriesPolicy")]
@@ -1319,9 +1319,9 @@ namespace CRM_V5_API.Controllers.Security
             var data = logactivity.FetchPasswordRetries();
             if (data == null)
             {
-                return BadRequest(new { message = "Something went wrong" });
+                return BadRequest(new { message = ConstantMessages.GENERIC_ERROR });
             }
-            return Ok(new { response = data, message = "Fetched Successfully" });
+            return Ok(new { response = data, message = ConstantMessages.FETCHED_SUCCESS });
 
         }
         [HttpPost("LockAccount")]
@@ -1332,16 +1332,9 @@ namespace CRM_V5_API.Controllers.Security
             var data = logactivity.LockUserAccount(UserId);
             if (!data)
             {
-                return BadRequest(new { message = "Something went wrong" });
+                return BadRequest(new { message = ConstantMessages.GENERIC_ERROR });
             }
-            var policiesData = logactivity.FetchPasswordRetries();
-            if (policiesData != null)
-            {
-                return Ok(new { response = data, message = "Your Password has been Expired. Please change your Password to access Softronic Applications." });
-            }
-            else {
-                return Ok(new { response = data, message = "Your account is locked please try again later." });
-            }
+            return Ok(new { response = data, message = ConstantMessages.LOCK_ACCOUNT });
 
         }
 
@@ -1353,11 +1346,11 @@ namespace CRM_V5_API.Controllers.Security
             var data = logactivity.PasswordExpiryPolicy(UserId, Password);
             if (!data)
             {
-                return Ok(new { response = data, message = "Your Password has been Expired. Please change your Password to access Softronic Applications." });
+                return Ok(new { response = data, message = ConstantMessages.PASSWORD_EXPIRY });
             }
             else
             {
-                return Ok(new { response = data, message = "Successfull " });
+                return Ok(new { response = data, message = ConstantMessages.FETCHED_SUCCESS });
             }
 
 
