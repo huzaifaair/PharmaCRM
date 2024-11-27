@@ -704,7 +704,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     if (objStoredProc.Connection == null)
                         objStoredProc.Connection = new SqlConnection(Connectionstring);
                     objStoredProc.CommandTimeout = 0;
-                    objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritory_UpdateReplica";
+                    objStoredProc.ProcedureName = "SP_CRM_TeamDistrictTerritory_UpdateReplicaCopy";
                     oTransaction = objStoredProc.BeginTransaction();
 
                     objStoredProc.AddParameterRange(
