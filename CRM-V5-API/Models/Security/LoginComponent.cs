@@ -28,6 +28,7 @@ using System.Management;
 using CRM_V5_API.Models.Policies;
 using System.Collections.Generic;
 using System.Security.AccessControl;
+using CRM_V5_API.App_Start;
 
 namespace CRM_V5_API.Models.Security
 {
@@ -1350,11 +1351,16 @@ namespace CRM_V5_API.Models.Security
                     securityUserData.Password = GetUserReader.TryGetValue<string>("Password");
                     securityUserData.EmployeeId = GetUserReader.TryGetValue<int>("EmpId");
                     securityUserData.Name = GetUserReader.TryGetValue<string>("FullName");
+                    securityUserData.DelFlag = GetUserReader.TryGetValue<string>("DelFlag");
 
                 }
                 GetUserReader.Close();
+                if (securityUserData.DelFlag == "Y") {
+                    securityUserData.ErrorMessage = ConstantMessages.LOCK_ACCOUNT;
+                    return securityUserData;
+                }
 
-                if (securityUserData.UserId == username && securityUserData.Password == password)
+                if (string.Equals(securityUserData.UserId, username, StringComparison.OrdinalIgnoreCase) && securityUserData.Password == password)
                 {
                     using (SqlConnection con1 = new SqlConnection(connectionString))
                     {
@@ -1734,6 +1740,294 @@ namespace CRM_V5_API.Models.Security
                 return false;
             }
         }
+        public PasswordPoliciesData FetchPasswordRetries()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string _sp = "DD_SP_GetPasswordPolicies";
+            PasswordPoliciesData data = new PasswordPoliciesData();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            data.PolicyLoginTimer = reader.TryGetValue<int>("PolicyLoginTimer");
+                            data.InvalidLoginTries = reader.TryGetValue<int>("InvalidLoginTries");
+                        }
+                    }
+                }
+                return data;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Error(String.Format("{0} {1}", "Unable to TRACK ACTIVITY Error :", ex.Message), ex);
+                return null;
+            }
+        }
+
+        public bool LockUserAccount(string userId)
+        {
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+                DASMobileLogin securityUserData = new DASMobileLogin();
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    string GetUserSP = "DD_SP_GetUserAccountDetails";
+                    SqlCommand cmd = new SqlCommand(GetUserSP, con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+
+                    con.Open();
+                    SqlDataReader GetUserReader = cmd.ExecuteReader();
+
+                    if (GetUserReader.Read())
+                    {
+                        securityUserData.UserId = GetUserReader.TryGetValue<string>("UserID");
+                    }
+                    GetUserReader.Close();
+                }
+                if (!string.IsNullOrEmpty(securityUserData.UserId))
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        con.Open();
+                        string query = "DD_SP_LockUserAccount";
+                        SqlCommand cmd = new SqlCommand(query, con);
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.AddWithValue("@UserID", securityUserData.EmployeeId);
+                        cmd.Parameters.AddWithValue("@Delflag", "Y");
+                        cmd.Parameters.AddWithValue("@DisabledFrom", "Invalid Tries");
+                        cmd.Parameters.AddWithValue("@ENTUser", userId);
+                        cmd.Parameters.AddWithValue("@ENTDateTime", DateTime.Now.ToLocalTime());
+                        cmd.Parameters.AddWithValue("@ENTTerminal", System.Net.Dns.GetHostName());
+                        cmd.Parameters.AddWithValue("@EntTerminalIP", "");
+
+                        cmd.ExecuteNonQuery();
+
+                    }
+                }
+                return true;
+
+            }
+            catch (Exception)
+            {
+
+                return false;
+            }
+        }
+
+        public bool PasswordExpiryPolicy(string userId, string password)
+        {
+            bool allow = true;
+            bool notallowed = false;
+            string diffquery = "Select PwdExpiryDays, AlertDays, RestrictLogin," +
+                                "(select DATEDIFF (day,(select PwdUPDDateTime from Users where UserID ='" + userId + "')," +
+                                "[dbo].[fn_General_GetLocalDateTime]())) as DateDifference, (SELECT DATEADD(DAY, (select CONVERT(int, '-'+convert(varchar(10)," +
+                                "(select AlertDays from PasswordPolicies )))), (DATEADD(day,(select PwdExpiryDays from PasswordPolicies)," +
+                                "(select PwdUPDDateTime from Users where UserID ='" + userId + "'))))) AS PromptDate," +
+                                "(select DATEADD(day,(select PwdExpiryDays from PasswordPolicies), " +
+                                "(select PwdUPDDateTime from Users where UserID ='" + userId + "'))) as ExpiryDate, " +
+                                "(select DATEDIFF (day, [dbo].[fn_General_GetLocalDateTime](), (select DATEADD(day,(select PwdExpiryDays from PasswordPolicies)," +
+                                "(select PwdUPDDateTime from Users where UserID ='" + userId + "'))))) as DaysLeft from PasswordPolicies";
+            string connectionString = _configuration.GetConnectionString("SecurityConnectionString");
+            SqlConnection connectionpolicy = new SqlConnection(connectionString);
+            connectionpolicy.Open();
+            try
+            {
+                DataTable dt = new DataTable();
+                SqlCommand command = new SqlCommand(diffquery, connectionpolicy);
+                SqlDataAdapter adp = new SqlDataAdapter(diffquery, connectionpolicy);
+                command.ExecuteNonQuery();
+                adp.Fill(dt);
+                if (dt.Rows.Count > 0)
+                {
+                    if (dt.Rows[0]["PwdExpiryDays"].ToString() == "")
+                    {
+                        return allow;
+                    }
+                    else if (dt.Rows[0]["PwdExpiryDays"].ToString() != "")
+                    {
+                        if (dt.Rows[0]["ExpiryDate"].ToString() == "")
+                        {
+                            return allow;
+                        }
+                        else if (DateTime.Now.Date > Convert.ToDateTime(dt.Rows[0]["ExpiryDate"]))// Convert.ToInt32(dt.Rows[0]["DateDifference"]) > Convert.ToInt32(dt.Rows[0]["PwdExpiryDays"]))
+                        {
+                            if (dt.Rows[0]["RestrictLogin"].ToString() == "True")
+                            {
+                                return notallowed;
+                            }
+                            else if (dt.Rows[0]["RestrictLogin"].ToString() == "False")
+                            {
+                                return allow;
+                            }
+                        }
+                        else if (DateTime.Now.Date < Convert.ToDateTime(dt.Rows[0]["ExpiryDate"])) //Convert.ToInt32(dt.Rows[0]["DateDifference"]) < Convert.ToInt32(dt.Rows[0]["PwdExpiryDays"]))
+                        {
+                            return allow;
+                        }
+
+                    }
+                }
+                else
+                    return allow;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+            finally
+            {
+                connectionpolicy.Close();
+            }
+            return true;
+            ///end of Password Expiry Policy check.
+        }
+
+        public bool CheckIPConfigExists(string ip, string userId, string cCode, bool isValidationCheck)
+        {
+            bool isExist = false;
+
+            try
+            {
+                // If the user is an admin and validation check is not required
+                if (userId.Equals("Admin", StringComparison.OrdinalIgnoreCase) && !isValidationCheck)
+                {
+                    return true;
+                }
+
+                string connectionString = _configuration.GetConnectionString("SecurityConnectionString");
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+
+                    if (isValidationCheck)
+                    {
+                        // SQL query to check if IP and CCode exist
+                        string query = @" SELECT COUNT(1) FROM tblIPConfiguration WHERE IPAddress = @IPAddress AND CCode = @CCode";
+
+                        using (var command = new SqlCommand(query, connection))
+                        {
+                            command.Parameters.AddWithValue("@IPAddress", ip);
+                            command.Parameters.AddWithValue("@CCode", cCode);
+
+                            isExist = (int)command.ExecuteScalar() > 0;
+                        }
+                    }
+                    else
+                    {
+                        // SQL query to check if any record exists for the given CCode
+                        string query = @" SELECT COUNT(1) FROM tblIPConfiguration WHERE CCode = @CCode";
+
+                        using (var command = new SqlCommand(query, connection))
+                        {
+                            command.Parameters.AddWithValue("@CCode", cCode);
+
+                            int compCount = (int)command.ExecuteScalar();
+
+                            if (compCount > 0)
+                            {
+                                // Further query to check if specific IP exists for the given CCode
+                                string ipQuery = @"SELECT COUNT(1) FROM tblIPConfiguration WHERE IPAddress = @IPAddress AND CCode = @CCode";
+
+                                using (var ipCommand = new SqlCommand(ipQuery, connection))
+                                {
+                                    ipCommand.Parameters.AddWithValue("@IPAddress", ip);
+                                    ipCommand.Parameters.AddWithValue("@CCode", cCode);
+
+                                    isExist = (int)ipCommand.ExecuteScalar() > 0;
+                                }
+                            }
+                            else
+                            {
+                                isExist = true; // If no configuration exists for the CCode, consider it valid
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                isExist = false; 
+            }
+
+            return isExist;
+        }
+        public int UpdateUserLoginForAuditTrail(string auditUser, string appId, string terminal)
+        {
+            int generatedAuditId = 0;
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("DD_SP_UserLogin_AuditTrailUpdate", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters
+                    command.Parameters.AddWithValue("@AuditDate", DateTime.Now);
+                    command.Parameters.AddWithValue("@AuditUser", auditUser);
+                    command.Parameters.AddWithValue("@AppId", appId);
+                    command.Parameters.AddWithValue("@LoggedIn", 'Y');
+                    command.Parameters.AddWithValue("@LoggedFrom", 'D');
+                    command.Parameters.AddWithValue("@Terminal", terminal);
+                    command.Parameters.AddWithValue("@AuditFlag", 'L');
+
+                    // Add output parameter
+                    SqlParameter outputParam = new SqlParameter("@AuditId", SqlDbType.Int)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    command.Parameters.Add(outputParam);
+
+                    // Open connection, execute command, and retrieve the AuditId
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                    generatedAuditId = Convert.ToInt32(outputParam.Value);
+                }
+            }
+
+            return generatedAuditId;
+        }
+
+        public void UpdateUserLogoutForAuditTrail(int auditId, string appId, string auditUser)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("DD_SP_UserLogout_AuditTrailUpdate", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters
+                    command.Parameters.AddWithValue("@LogoutDate", DateTime.Now);
+                    command.Parameters.AddWithValue("@AuditId", auditId);
+                    command.Parameters.AddWithValue("@AppId", appId);
+                    command.Parameters.AddWithValue("@AuditUser", auditUser);
+                    command.Parameters.AddWithValue("@AuditFlag", "L");
+
+                    // Open connection and execute command
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+
+
+
+
         public void YourMethod()
         {
             // Example: Reading a connection string
@@ -1817,7 +2111,11 @@ namespace CRM_V5_API.Models.Security
         public DateTime LoginTime { get; set; }
         public int DeviceType { get; set; }
     }
-
+    public class PasswordPoliciesData
+    {
+        public int PolicyLoginTimer { get; set; }
+        public int InvalidLoginTries { get; set; }
+    }
 
 }
 
