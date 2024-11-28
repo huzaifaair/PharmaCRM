@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
+using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
@@ -16,6 +17,7 @@ using Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
 using StackExchange.Redis;
+using System.Drawing.Printing;
 using System.Numerics;
 using System.Xml.Linq;
 using static CRM_V5_API.Controllers.Security.SecurityController;
@@ -39,7 +41,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpGet("getDataforSingleTeam")]
         [Service.Authorize]
-        public IActionResult getDataforSingleTeam()
+        public IActionResult getDataforSingleTeam(int pageNumber = 1, int pageSize = 5)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -47,13 +49,26 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             var isCheck = under.IsDasAccessible(role.ToUpper());
             if (isCheck)
             {
-                var underPerformingSingleTeam = under.GetSingleUnderperformingDAS(enRequestForType.ByTeam,user.TeamId,0);
-                foreach (var item in underPerformingSingleTeam)
+                var underPerformingSingleTeam = under.GetSingleUnderperformingDAS(enRequestForType.ByTeam, user.TeamId, 0);
+                if (underPerformingSingleTeam != null)
                 {
-                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+                    foreach (var item in underPerformingSingleTeam)
+                    {
+                        bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
 
+                    }
+                    int totalCount = underPerformingSingleTeam.Count;
+                    var paginatedData = underPerformingSingleTeam
+                        .Skip((pageNumber - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                    var result = new PaginatedResult<UNDERPERFORMING_DAS_SINGLE>(paginatedData, pageNumber, pageSize, totalCount);
+                    return Ok(result);
                 }
-                return Ok(underPerformingSingleTeam);
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                }
             }
             else
             {
@@ -64,7 +79,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpGet("getDataforMultipleTeam")]
         [Service.Authorize]
-        public IActionResult getDataforMultipleTeam()
+        public IActionResult getDataforMultipleTeam(int pageNumber = 1, int pageSize = 5)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -73,11 +88,25 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             if (isCheck)
             {
                 var underPerformingSingleTeam = under.GetMultipleUnderperformingDAS(enRequestForType.ByTeam, user.TeamId, 0);
-                foreach (var item in underPerformingSingleTeam)
+                if (underPerformingSingleTeam != null)
                 {
-                    bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+                    
+                    foreach (var item in underPerformingSingleTeam)
+                    {
+                        bool emailunderperformingDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, item.ProjectID, "underperformingdasresponsibility", (int)enEmail_Notifications.Underperforming, user.EmployeeId);
+                    }
+                    int totalCount = underPerformingSingleTeam.Count;
+                    var paginatedData = underPerformingSingleTeam
+                        .Skip((pageNumber - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                    var result = new PaginatedResult<UNDERPERFORMING_DAS_Multiple>(paginatedData, pageNumber, pageSize, totalCount);
+                    return Ok(result);
                 }
-                return Ok(underPerformingSingleTeam);
+                else
+                {
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                }
             }
             else
             {

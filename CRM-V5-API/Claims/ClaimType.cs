@@ -20,6 +20,7 @@ namespace CRM_V5_API.Claims
                 TeamId = user.TeamId,     
                 EmployeeId = user.EmployeeId,
                 FCMToken = user.FCMToken,
+                AuditTrailId = user.AuditTrailId
             };
             return new List<Claim>
             {
@@ -39,5 +40,6 @@ namespace CRM_V5_API.Claims
         public int TeamId { get; set; }
         public int EmployeeId { get; set; }
         public string FCMToken { get; set; }
+        public int AuditTrailId { get; set; }
     }
 }

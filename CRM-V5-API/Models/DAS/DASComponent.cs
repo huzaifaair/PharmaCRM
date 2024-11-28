@@ -186,20 +186,47 @@ namespace CRM_V5_API.Models.DAS
         }
         public static int GetProjectStatusId(string userRole)
         {
-            var DasStatusId = 0;
-            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-            var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
+            int ProjectStatusId = 0;
 
-            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+            // Get the enum values in their hierarchy order
+            var roleHierarchy = Enum.GetValues(typeof(enApproverAuthority_wrt_roles))
+                                    .Cast<enApproverAuthority_wrt_roles>()
+                                    .ToList();
+
+            // Get the hierarchy index of the user's role
+            var userRoleEnum = roleHierarchy.FirstOrDefault(r => r.ToString().ToLower() == userRole.ToLower());
+            int userRoleIndex = roleHierarchy.IndexOf(userRoleEnum);
+
+            var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+            var matchedRoles = ProjectComponent.IsRoleMatch(policies.Settings);
+
+            if (matchedRoles != null && matchedRoles.Any(r => r.RoleVal == true))
             {
-                var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
-                DasStatusId = ProjectComponent.GetProjectStatusIdByPolicy(roleForStatus);
+                foreach (var matchedRole in matchedRoles.Where(r => r.RoleVal == true))
+                {
+                    // Convert the matched role to its enum equivalent
+                    var matchedRoleEnum = roleHierarchy
+                        .FirstOrDefault(r => r.ToString().ToLower() == matchedRole.Role.ToLower());
+
+                    int matchedRoleIndex = roleHierarchy.IndexOf(matchedRoleEnum);
+
+                    if (matchedRoleIndex <= userRoleIndex)
+                        continue;
+
+                    // Use this role if it satisfies the hierarchy condition
+                    ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(matchedRole.Role.ToLower());
+                    break;
+                }
             }
-            else
+
+            // If no valid role is found in the hierarchy, fall back to user's role
+            if (ProjectStatusId == 0)
             {
-                DasStatusId = ProjectComponent.GetProjectStatusIdByRole(userRole);
+                ProjectStatusId = ProjectComponent.GetProjectStatusIdByRole(userRole);
             }
-            return DasStatusId;
+
+            return ProjectStatusId;
+            
         }
 
         public static string GenerateDASID(string teamName, int year)

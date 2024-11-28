@@ -314,18 +314,44 @@ namespace CRM_V5_API.Models.Project
 
         public static int GetProjectStatusId(string userRole) {
             int ProjectStatusId = 0;
+          
+            // Get the enum values in their hierarchy order
+            var roleHierarchy = Enum.GetValues(typeof(enApproverAuthority_wrt_roles))
+                                    .Cast<enApproverAuthority_wrt_roles>()
+                                    .ToList();
+
+            // Get the hierarchy index of the user's role
+            var userRoleEnum = roleHierarchy.FirstOrDefault(r => r.ToString().ToLower() == userRole.ToLower());
+            int userRoleIndex = roleHierarchy.IndexOf(userRoleEnum);
+
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-            var IsMatch = IsRoleMatch(policies.Settings);
-            
-            if (IsMatch != null && IsMatch.Any(role => role.RoleVal == true))
+            var matchedRoles = IsRoleMatch(policies.Settings);
+
+            if (matchedRoles != null && matchedRoles.Any(r => r.RoleVal == true))
             {
-                var roleForStatus = IsMatch.FirstOrDefault(x => x.RoleVal == true)?.Role;
-                ProjectStatusId = GetProjectStatusIdByPolicy(roleForStatus.ToLower());
+                foreach (var matchedRole in matchedRoles.Where(r => r.RoleVal == true))
+                {
+                    // Convert the matched role to its enum equivalent
+                    var matchedRoleEnum = roleHierarchy
+                        .FirstOrDefault(r => r.ToString().ToLower() == matchedRole.Role.ToLower());
+
+                    int matchedRoleIndex = roleHierarchy.IndexOf(matchedRoleEnum);
+
+                    if (matchedRoleIndex <= userRoleIndex)
+                        continue;
+
+                    // Use this role if it satisfies the hierarchy condition
+                    ProjectStatusId = GetProjectStatusIdByPolicy(matchedRole.Role.ToLower());
+                    break;
+                }
             }
-            else
+
+            // If no valid role is found in the hierarchy, fall back to user's role
+            if (ProjectStatusId == 0)
             {
                 ProjectStatusId = GetProjectStatusIdByRole(userRole);
             }
+
             return ProjectStatusId;
         } 
         public static string GetEmployeeName(int empId)
@@ -1622,19 +1648,19 @@ namespace CRM_V5_API.Models.Project
         {
             role = role.ToLower();
 
-            string NextRole = GetApprovalAuthorityNextRole(role);
+            string NextRole = GetApprovalAuthorityNextRole(role).ToLower();
 
             if (NextRole == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
-            else if (NextRole == enApproverAuthority.sm.ToString())
+            else if (NextRole == enApproverAuthority.sm.ToString() || NextRole == enApproverAuthority.rsm.ToString())
                 return (int)enProjectStatus.PendingAtSM;
             else if (NextRole == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
             else if (NextRole == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (NextRole == enApproverAuthority.th.ToString())
+            else if (NextRole == enApproverAuthority.th.ToString() || NextRole == enApproverAuthority.teamhead.ToString())
                 return (int)enProjectStatus.PendingAtTH;
-            else if (NextRole == enApproverAuthority.td.ToString())
+            else if (NextRole == enApproverAuthority.td.ToString() || NextRole == enApproverAuthority.teamdirector.ToString())
                 return (int)enProjectStatus.PendingAtTD;
             else if (string.IsNullOrEmpty(NextRole))
                 return (int)enProjectStatus.Approved;

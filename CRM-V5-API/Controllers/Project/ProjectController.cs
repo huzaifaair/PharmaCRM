@@ -19,6 +19,9 @@ using CRM_V5_API.Controllers.AcknoledgementDoctorRefusal;
 using System.Diagnostics;
 using CRM_V5_API.Models.Dashboard.SalesVsTarget;
 using static CRM_V5_API.Controllers.Security.SecurityController;
+using CRM_V5_API.DataAccess.CommonObjects;
+using CRM_V5_API.Models.DAS;
+using System.Drawing.Printing;
 
 
 namespace CRM_V5_API.Controllers.Project
@@ -236,7 +239,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public async Task<IActionResult> PendingRequestAtMyEnd()
+        public async Task<IActionResult> PendingRequestAtMyEnd(int pageNumber = 1, int pageSize = 5)
         {
             try
             {
@@ -252,10 +255,20 @@ namespace CRM_V5_API.Controllers.Project
                     LogHelper.Info("Successfully execute Pending Request At My End : ");
                     if (pendingProjects != null)
                     {
-                        return Ok(new
+                        if (pendingProjects != null)
                         {
-                            PendingProjects = pendingProjects
-                        });
+                            int totalCount = pendingProjects.Count;
+                            var paginatedData = pendingProjects
+                                .Skip((pageNumber - 1) * pageSize)
+                                .Take(pageSize)
+                                .ToList();
+                            var result = new PaginatedResult<DAS_DD_ProjectPendingAtMyEnd>(paginatedData, pageNumber, pageSize, totalCount);
+                            return Ok(result);
+                        }
+                        else
+                        {
+                            return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
+                        }
                     }
                     else
                     {
@@ -296,7 +309,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("GetProjects")]
         [Service.Authorize]
-        public async Task<IActionResult> GetProjects(int status)
+        public async Task<IActionResult> GetProjects(int status, int pageNumber = 1, int pageSize = 10)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             var userData = _tokenService.GetUserData();
@@ -315,18 +328,21 @@ namespace CRM_V5_API.Controllers.Project
                     ids = ProjectComponent.GetRejectStatusIdByRole(userData.UserRole);
                 }
 
-                var GetProjects = await PC.GetProjectList(teamId, roleUser, status, ids, EmpId);
-
-                if (GetProjects != null)
+                var projects = await PC.GetProjectList(teamId, roleUser, status, ids, EmpId);
+               
+                if (projects != null)
                 {
-                    return Ok(new
-                    {
-                        rejectProjectList = GetProjects
-                    });
+                    int totalCount = projects.Count;
+                    var paginatedData = projects
+                        .Skip((pageNumber - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                    var result = new PaginatedResult<ProjectDetails>(paginatedData, pageNumber, pageSize, totalCount);
+                    return Ok(result);
                 }
                 else
                 {
-                    return StatusCode(404, ConstantMessages.FETCH_DETAIL_FAILED);
+                    return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.FETCH_DETAIL_FAILED);
                 }
             }
             else
