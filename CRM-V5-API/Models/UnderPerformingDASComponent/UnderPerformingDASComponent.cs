@@ -10,6 +10,7 @@ using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
 using System.Net.Mail;
+using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
 
@@ -614,6 +615,40 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 }
             }
             return request;
+        }
+        public List<int> GetEmployeeIdsByTeam(int teamId)
+        {
+            List<int> empIds = new List<int>();
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+
+                    using (SqlCommand command = new SqlCommand("GetEmployeesByPolicy_ForUndrperforming", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("@TeamId", teamId);
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                if (int.TryParse(reader["EmpId"].ToString(), out int empId))
+                                {
+                                    empIds.Add(empId);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+            return empIds;
         }
     }
 

@@ -3,17 +3,22 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
+using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
+using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Bcpg.OpenPgp;
+using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
+using StackExchange.Redis;
 using System.Numerics;
 using System.Xml.Linq;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Controllers.UnderPerformingDAS
 {
@@ -79,7 +84,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                 return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.RESTRICTED_MSG);
             }
         }
-
+   
         [HttpPost("InsertComment")]
         [Service.Authorize]
         public async Task<IActionResult> InsertComment([FromBody] InsertComment request, bool IsAttach, int type)
@@ -98,7 +103,6 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
             object redirectionDetails = null;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);           
             var isCheck  = under.IsRoleMatch(policies.Settings, role.ToUpper());
-            var policiesForEmailIntimation = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy);
             var projectData = await PC.GetProjectById(request.ProjectId);
 
             if (isCheck)
@@ -112,9 +116,8 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     int notificationLabel = type == 1 ? (int)enNotificationLabel.UnderperformingAdded_single : (int)enNotificationLabel.UnderperformingAdded_multiple;
                     redirectionDetails = new { notificationLabel = notificationLabel, Id = insertRequest.ProjectId };
 
-                    var responsiblePerson = cfc.getRole(policies.Settings);
-                    var userRole = PC.getRolesByCharacters(responsiblePerson);
-                    var tokenList = notification.getFcmTokenByDesignation(userRole);
+                    var Employees = under.GetEmployeeIdsByTeam(user.TeamId);
+                    var tokenList = notification.returnEmployeeTokenLists(Employees);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
                     NotificationServiceRequest? notificationModel = null;
@@ -159,9 +162,11 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                     int notificationLabel = type == 1 ? (int)enNotificationLabel.UnderperformingAdded_single : (int)enNotificationLabel.UnderperformingAdded_multiple;
                     redirectionDetails = new { notificationLabel = notificationLabel, Id = insertRequest.ProjectId};
 
-                    var responsiblePerson = cfc.getRole(policies.Settings);
-                    var userRole = PC.getRolesByCharacters(responsiblePerson);
-                    var tokenList = notification.getFcmTokenByDesignation(userRole);
+                    //var responsiblePerson = cfc.getRole(policies.Settings);
+                    //var userRole = PC.getRolesByCharacters(responsiblePerson);
+                    //var tokenList = notification.getFcmTokenByDesignation(userRole);
+                    var Employees = under.GetEmployeeIdsByTeam(user.TeamId);
+                    var tokenList = notification.returnEmployeeTokenLists(Employees);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
                     NotificationServiceRequest? notificationModel = null;

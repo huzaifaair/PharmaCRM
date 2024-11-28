@@ -579,6 +579,31 @@ namespace CRM_V5_API.Models.ConsentForm
                 return "false";
             }
         }
+        public ProofOfReceiptPolicy getPORPolicyData(string roleJson)
+        {
+            try
+            {
+                var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
+                return roleData;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        public string getUnderperformingPolicyData(string roleJson)
+        {
+            try
+            {
+                var roleData = JsonSerializer.Deserialize<UnderPerformingDAS.RoleData>(roleJson);
+                return roleData.Role;
+            }
+            catch (JsonException)
+            {
+                return string.Empty;
+            }
+        }
 
         public string ChangeReqTitleOfAccount(int dasId, string RequestedAccountTitle)
         {

@@ -17,6 +17,7 @@ using CRM_V5_API.NotificationService;
 using CRM_V5_API.Models.POR;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using CRM_V5_API.Models.Email;
+using CRM_V5_API.Claims;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -95,11 +96,56 @@ namespace CRM_V5_API.Controllers.ConsentForm
                     if (consentFormType == (int)enConsentForm.uploadConsent)
                     {
 
+                        #region POR upload Required
+                        try
+                        {
+                            var porUploadRequired = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+                            var por = cfc.getPORPolicyData(porUploadRequired.Settings);
+                            if (por != null)
+                            {
+                                var Employees = new List<int>();
+                                templateKey = enNotificationLabel.ProofofReceiptRequired;
+                                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
+                                redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                                if (dasData.Honorarium > por.Amount)
+                                {
+                                    Employees = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, por.ResponsiblePerson1);
+                                }
+                                else
+                                {
+                                    Employees = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, por.ResponsiblePerson2);
+                                }
+                                var tokenListforPOR = notification.returnEmployeeTokenLists(Employees);
+                                var fcmTokensforPOR = tokenListforPOR.Select(t => t.FcmToken).ToList();
+                                foreach (var token in fcmTokensforPOR)
+                                {
+                                    _logger.LogInformation("InsertConsentForm- POR Required sending Notification to {token} started", token);
+                                    _logger.LogInformation("InsertConsentForm- POR Required Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                                    _logger.LogInformation("InsertConsentForm- POR Required Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                                    Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                                    _logger.LogInformation("InsertConsentForm- POR Required sending Notification to {token} ended", token);
+
+                                    //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogInformation("InsertConsentForm- POR Required Notification failed : {reason}", ex.Message);
+
+                        }
+
+
+                        #endregion
                         templateKey = enNotificationLabel.ConsentFormhasbeenUploaded;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
                         //SendEmail on upload consent
                         bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, dasData.DasId, "Dascreationandapproval", (int)enEmail_Notifications.ConsentUploaded, user.EmployeeId);
+                    
+
+
                     }
                     else if (consentFormType == (int)enConsentForm.RefusualComments)
                     {

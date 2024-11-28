@@ -248,6 +248,43 @@ namespace CRM_V5_API.Models.DAS
                 }
             }
         }
+        public async Task<List<UnderperformingResponse>> CronJob_NotifyUnderperformingDAS()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "DD_SP_NotifyForUnderPerformingDAS";
+
+            List<UnderperformingResponse> das = new List<UnderperformingResponse>();
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandTimeout = 0;
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (reader.Read())
+                        {
+                            var model = new UnderperformingResponse
+                            {
+                                DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId")),
+                                TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                            };
+                            das.Add(model); 
+                        }
+                    }
+
+                    return das;
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"SQL Error: {ex.Message}");
+                    return null;
+                }
+            }
+        }
 
 
         public static string getLastDasCode()
@@ -1615,6 +1652,41 @@ namespace CRM_V5_API.Models.DAS
             }
             return getDuration;
         }
+
+        public List<int> GetEmployeeIdsByTeamAndPolicy(int teamId,string role)
+        {
+            List<int> empIds = new List<int>();
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand command = new SqlCommand("GetEmployees_UploadConsent", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("@TeamId", teamId);
+                        command.Parameters.AddWithValue("@Role", role);
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                if (int.TryParse(reader["EmpId"].ToString(), out int empId))
+                                {
+                                    empIds.Add(empId);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+            return empIds;
+        }
     }
 
     public class DAS_DD_DAS
@@ -1879,6 +1951,13 @@ namespace CRM_V5_API.Models.DAS
     {
         public string Role { get; set; }
         public List<string> EmployeeCodes { get; set; }
+    }
+
+    public class UnderperformingResponse
+    {
+        public int DasId { get; set; }
+        public string TerritoryName { get; set; }
+        public string CustomerName { get; set; }
     }
 
 

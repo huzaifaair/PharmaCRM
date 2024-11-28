@@ -1698,6 +1698,8 @@ namespace CRM_V5_API.Models.Project
                 return role = "Sales Manager";
             else if (role == enApproverAuthority.pm.ToString())
                 return role = "Product Manager";
+            else if (role == enApproverAuthority.buh.ToString())
+                return role = "Business Unit Head";
             return string.Empty;
         }
 
