@@ -13,6 +13,8 @@ using FirebaseAdmin.Messaging;
 using System.Linq;
 using static CRM_V5_API.Models.Modules.Master.IncentivePolicyManagement;
 using System.Net;
+using CRM_V5_API.Controllers.Lookup;
+using Newtonsoft.Json;
 
 
 namespace CRM_V5_API.Controllers.Moduels.Master
@@ -437,6 +439,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 // Get data from the database
                 DataSet ExpensePolicyData = ExpensePolicyManagement.GetExpensePolicyData(compCode, designationId, provinceId, Cities, Allocatedwef, connectionString);
 
+
                 SaveExpensePolicyModel objExpensePolicyMaster = new SaveExpensePolicyModel();
                 List<SaveExpensePolicyDetailModel> ObjExpensePolicyDataList = new List<SaveExpensePolicyDetailModel>();
 
@@ -445,7 +448,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                     DataTable ExpensePlicyMaster = ExpensePolicyData.Tables[0];
                     DataTable ExpensePolicyDetail = ExpensePolicyData.Tables[1];
 
-                   
+
                     if (ExpensePlicyMaster.Rows.Count > 0)
                     {
                         DataRow masterRow = ExpensePlicyMaster.Rows[0];
@@ -458,26 +461,32 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                             Allocatedwef = Convert.ToDateTime(masterRow["Allocatedwef"])
                         };
                     }
-
-                   
-                    for (int i = 0; i < ExpensePolicyDetail.Rows.Count; i++)
+                    else 
                     {
-                        SaveExpensePolicyDetailModel ObjExpensePolicyData = new SaveExpensePolicyDetailModel
-                        {
-                            ID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["ID"]),
-                            DID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["DID"]),
-                            allowanceName = Convert.ToString(ExpensePolicyDetail.Rows[i]["Allowance"]),
-                            Capped = Convert.ToBoolean(ExpensePolicyDetail.Rows[i]["Capped"]),
-                            CappedAmountRs = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["Amount"]),
-                            AWBCFname = Convert.ToString(ExpensePolicyDetail.Rows[i]["Amountcarriedf"]),
-                            LSB = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedby"]),
-                            LSO = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedon"])
-                        };
-                        ObjExpensePolicyDataList.Add(ObjExpensePolicyData);
+                        return Ok(null);
                     }
+
+                    if (ExpensePolicyDetail.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < ExpensePolicyDetail.Rows.Count; i++)
+                        {
+                            SaveExpensePolicyDetailModel ObjExpensePolicyData = new SaveExpensePolicyDetailModel
+                            {
+                                ID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["ID"]),
+                                DID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["DID"]),
+                                allowanceName = Convert.ToString(ExpensePolicyDetail.Rows[i]["Allowance"]),
+                                Capped = Convert.ToBoolean(ExpensePolicyDetail.Rows[i]["Capped"]),
+                                CappedAmountRs = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["Amount"]),
+                                AWBCFname = Convert.ToString(ExpensePolicyDetail.Rows[i]["Amountcarriedf"]),
+                                LSB = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedby"]),
+                                LSO = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedon"])
+                            };
+                            ObjExpensePolicyDataList.Add(ObjExpensePolicyData);
+                        }
+                    }
+
                 }
                 return Ok(new { objExpensePolicyMaster, ObjExpensePolicyDataList });
-
             }
             catch (Exception ex)
             {
@@ -573,6 +582,75 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             // Return the result
             return Ok(ObjEmailPolicyList);
         }
+
+        [HttpPost("ExpensePolicyLookupSearch")]
+        public async Task<ActionResult<List<object>>> ExpensePolicyLookupSearch([FromBody] object value, string Compcode)
+        {
+            try
+            {
+
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                dynamic serializeObject = JsonConvert.DeserializeObject<LookupSearchModel>(value.ToString());
+
+                //string CompanyID = serializeObject.CompanyID.ToString();
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                string ColumnsToHide = "";
+
+                string WhereClause = " 1=1 ";
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetExpensePolicyLookup(" + LoginCompanyId + ")"
+                             , ColumnsToHide
+                             ,"ID", "Compcode", "DesignationName", "ProvinceName", "CityNames", "Allocatedwef"
+                            );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
+
+        [HttpPost("ExpensePolicyLookup")]
+        public async Task<ActionResult<List<object>>> ExpensePolicyLookup([FromBody] object value, string Compcode)
+        {
+            try
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                dynamic serializeObject = JsonConvert.DeserializeObject<dynamic>(value.ToString());
+
+                Utilities Utilities = new Utilities(_configuration);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+
+                List<object> list = new List<object>();
+
+                await Task.Run(() =>
+                {
+
+                    LookupController obj = new LookupController(_configuration);
+                    list = obj.GetLookupQuery("1=1", "PharmaCRM_fn_GetExpensePolicyLookup(" + LoginCompanyId + ")",
+                          "ID", "Compcode", "DesignationName", "ProvinceName", "CityNames", "Allocatedwef"
+                          );
+                });
+
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, ex.Message);
+            }
+        }
+
 
         //[HttpGet("GetExpensePolicyDataCopy/{compCode}")]
         //public IActionResult GetExpensePolicyDataCopy(string compCode)
