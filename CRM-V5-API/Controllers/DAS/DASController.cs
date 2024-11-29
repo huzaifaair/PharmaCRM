@@ -305,6 +305,28 @@ public class DASController : ControllerBase
             return BadRequest();
     }
 
+    [HttpGet("GetPendingDASTeams")]
+    [Service.Authorize]
+    public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = 5)
+    {
+        _logger.LogInformation("In GetPendingDAS");
+        var data = _tokenService.GetUserData();
+        var teamId = data.TeamId;
+        var das = new DASComponent(_configuration).GetpendingDASTeam(teamId);
+        if (das != null)
+        {
+            int totalCount = das.Count;
+            var paginatedData = das
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            var result = new PaginatedResult<GET_DAS_DD_DAS_Get_Pending>(paginatedData, pageNumber, pageSize, totalCount);
+            return Ok(result);
+        }
+        else
+            return BadRequest();
+    }
+
 
     [HttpGet("GetPendingDASInTerritories")]
     [Service.Authorize]

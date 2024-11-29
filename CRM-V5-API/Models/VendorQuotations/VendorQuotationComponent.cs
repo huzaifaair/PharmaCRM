@@ -236,7 +236,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                                      "WHERE Id = @Id";
 
-                var file = FileHelper.SaveImage(vendorData.Attacthments);
+                var file = FileHelper.SaveImageWeb(vendorData.Attacthments);
 
                 SqlCommand updateCmd = new SqlCommand(updateQuery, con);
                 updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VenderName);

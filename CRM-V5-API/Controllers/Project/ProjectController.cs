@@ -306,7 +306,28 @@ namespace CRM_V5_API.Controllers.Project
             }
         }
 
-
+        [HttpGet("GetPendingProjectsTeams")]
+        [Service.Authorize]
+        public async Task<IActionResult> GetPendingProjectsTeams(int pageNumber = 1, int pageSize = 5)
+        {
+            _logger.LogInformation("In GetPendingProjectsTeams");
+            var data = _tokenService.GetUserData();
+            var teamId = data.TeamId;
+            ProjectComponent PC = new ProjectComponent(_configuration);
+            var project = await PC.GetPendingProjectsTeams(teamId);
+            if (project != null)
+            {
+                int totalCount = project.Count;
+                var paginatedData = project
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+                var result = new PaginatedResult<DAS_DD_ProjectPendingAtMyEnd>(paginatedData, pageNumber, pageSize, totalCount);
+                return Ok(result);
+            }
+            else
+                return BadRequest();
+        }
         [HttpGet("GetProjects")]
         [Service.Authorize]
         public async Task<IActionResult> GetProjects(int status, int pageNumber = 1, int pageSize = 10)
