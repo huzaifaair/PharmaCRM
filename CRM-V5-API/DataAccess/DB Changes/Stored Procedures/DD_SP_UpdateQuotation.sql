@@ -7,6 +7,7 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_UpdateQuotation
+		@Id INT,
 		@Vendorname NVARCHAR(100),
 		@Amount DECIMAL(18, 2),
 		@IsRecommended BIT,
@@ -19,7 +20,7 @@ CREATE PROCEDURE DD_SP_UpdateQuotation
 			Amount = @Amount , 
 			IsRecommended = @IsRecommended ,
 			FilePath = @FilePath 
-			Where DASId = @DASId
+			Where DASId = @DASId AND Id = @Id
 	END 
 
 GO

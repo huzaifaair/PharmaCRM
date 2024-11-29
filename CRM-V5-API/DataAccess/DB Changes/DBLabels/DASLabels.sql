@@ -19,6 +19,24 @@ GO
 	insert into tbllabeldetailformwise (Code,formid) values ('FellowApprover','dascreationandapproval')
 GO
 
+USE [PharmaCRM]
+GO 
+ if not exists(select * from tblLabelMaster where Code='BeneficiaryEmployeeType' and Culture='en-GB')
+	insert into tblLabelMaster (Code,LabelDescription,Culture,IsCustomizable) values ('BeneficiaryEmployeeType','Beneficiary Employee Type','en-GB',null)
+ 
+GO
+
+USE [PharmaCRM]
+GO 
+if not exists(select * from tblLabelMaster where Code='BeneficiaryEmployeeType' and Culture='ar-SA')
+	insert into tblLabelMaster (Code,LabelDescription,Culture,IsCustomizable) values ('BeneficiaryEmployeeType','Beneficiary Employee Type','ar-SA',null)
+GO
+USE [PharmaCRM]
+GO 
+ if not exists(select * from tbllabeldetailformwise where code='BeneficiaryEmployeeType' and formid='dascreationandapproval')
+	insert into tbllabeldetailformwise (Code,formid) values ('BeneficiaryEmployeeType','dascreationandapproval')
+GO
+
  ---------------------------------------------Chemist Change---------------------------------------------------------------------------
  USE [PharmaCRM]
 GO 

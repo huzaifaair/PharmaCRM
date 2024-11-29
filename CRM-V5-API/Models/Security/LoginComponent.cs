@@ -1381,7 +1381,7 @@ namespace CRM_V5_API.Models.Security
                             securityUserData.Designation = GetEmployeeReader.TryGetValue<string>("Designation");
                             securityUserData.City = GetEmployeeReader.TryGetValue<string>("city");
                             securityUserData.DepartmentId = GetEmployeeReader.TryGetValue<int>("TeamId");
-                            securityUserData.DepartmentName = GetEmployeeReader.TryGetValue<string>("Name");
+                            securityUserData.DepartmentName = GetEmployeeReader.TryGetValue<string>("TeamName");
                         }
                         GetEmployeeReader.Close();
 
