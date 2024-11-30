@@ -644,13 +644,27 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 string SelectedGroup4 = incentiveData.SelectedGroup4;
 
                 if (SelectedGroup1 == "1")
-                    SelectedGroup1 = "DistributorId";
+                    SelectedGroup1 = "Distributor";
+                else if (SelectedGroup1 == "2")
+                    SelectedGroup1 = "Team";
                 else if (SelectedGroup1 == "3")
-                    SelectedGroup1 = "ProductId";
+                    SelectedGroup1 = "Product";
+                else if (SelectedGroup1 == "4")
+                    SelectedGroup1 = "Brand";
                 else if (SelectedGroup1 == "5")
-                    SelectedGroup1 = "CustomerId";
+                    SelectedGroup1 = "Customer";
+                else if (SelectedGroup1 == "6")
+                    SelectedGroup1 = "SalesType";
+                else if (SelectedGroup1 == "7")
+                    SelectedGroup1 = "Region";
+                else if (SelectedGroup1 == "8")
+                    SelectedGroup1 = "District";
+                else if (SelectedGroup1 == "9")
+                    SelectedGroup1 = "Territory";
                 else if (SelectedGroup1 == "10")
-                    SelectedGroup1 = "BrickrId";
+                    SelectedGroup1 = "Brick";
+                else if (SelectedGroup1 == "11")
+                    SelectedGroup1 = "DistributorType";
 
 
                 if (SelectedGroup2 == "1")
@@ -713,9 +727,29 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 DataTable incentiveProcessDataTable = SalesAnalysisComponent.GetWeeklySales(dtFromDate, dtToDate,SelectedTeamId,SelectedRegionId,SelectedDistributorId,SelectedTerritoryId,SelectedCityId,SelectedDistributorType,SelectedDistrictId,SelectedBrickId,SelectedCustomerId,SelectedCompanyId,SelectedBrandGroupId,SelectedBrandId,SelectedProductId,SelectedGroup1,SelectedGroup2,SelectedGroup3,SelectedGroup4,SelectedSales , _configuration.GetConnectionString("ConnectionString").ToString());
 
 
+                string GroupCount = "1";
+
+                if (SelectedGroup4 != "0")
+                    GroupCount = "4";
+
+                if (SelectedGroup3 != "0")
+                    GroupCount = "3";
+
+                if (SelectedGroup2 != "0")
+                    GroupCount = "2";
+
+
+
                 byte[] fileBytes = null;
 
-                fileBytes = ExcelReportServicesForWeeklySales.GenerateExcelReports(incentiveProcessDataTable, companyName, EntUser, EntTerm);
+                if(GroupCount=="1" && incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                    fileBytes = ExcelReportServicesForWeeklySales.GenerateExcelReports(incentiveProcessDataTable, companyName, EntUser, EntTerm,SelectedGroup1);
+                else if (GroupCount == "2" && incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                    fileBytes = ExcelReportServicesWith2Groups.GenerateExcelReports(incentiveProcessDataTable, companyName, EntUser, EntTerm,SelectedGroup1,SelectedGroup2 );
+                //else if (GroupCount == "3" && incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                //    fileBytes = ExcelReportServicesWith3Groups.GenerateExcelReports(incentiveProcessDataTable, companyName, EntUser, EntTerm);
+                //else if (GroupCount == "4" && incentiveProcessDataTable != null && incentiveProcessDataTable.Rows.Count > 0)
+                //    fileBytes = ExcelReportServicesWith4Groups.GenerateExcelReports(incentiveProcessDataTable, companyName, EntUser, EntTerm);
 
 
 

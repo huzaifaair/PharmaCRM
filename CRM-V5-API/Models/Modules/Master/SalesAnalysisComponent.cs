@@ -539,7 +539,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public class ExcelReportServicesForWeeklySales
         {
-            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeam, string CompName, string UserID, string TermId)
+            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeam, string CompName, string UserID, string TermId,string GName)
             {
                 string query = string.Empty;
 
@@ -559,17 +559,17 @@ namespace CRM_V5_API.Models.Modules.Master
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 using (var pck = new ExcelPackage())
                 {
-                    ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Group by Team");
+                    ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Group by " + GName  + "");
 
 
 
                     DataTable dtReportDataTeam = incentiveProcessDataTableGrpupByTeam;
-                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam);
+                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam, GName);
 
 
 
 
-                    AddDetailDataGrpupByTeamWithHeader(ws2, dtReportDataTeam, 5, CompName, "", "", "", UserID, TermId);
+                    AddDetailDataGrpupByTeamWithHeader(ws2, dtReportDataTeam, 5, CompName, "", "", "", UserID, TermId,GName);
 
 
 
@@ -578,21 +578,154 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        private static DataTable ManipulateReportColsAndAddNetTotalTeam(DataTable dtReportDataTeam)
+
+        public class ExcelReportServicesWith2Groups
+        {
+            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeamRole, string CompName, string UserID, string TermId, string GName, string GName2)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+
+
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRowTeamRole = tableGrpupByTeamRole.Rows.Count;
+
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumnTeamRole = tableGrpupByTeamRole.Columns.Count;
+
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws1 = pck.Workbook.Worksheets.Add("Group by " + GName + " " + GName2  + " ");
+
+
+
+                    DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalTeamRole(dtReportDataTeamRole,GName,GName2 );
+
+
+
+
+                    //AddDetailDataGrpupByTeamRoleWithHeader(ws1, dtReportDataTeamRole, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+
+        }
+
+        public class ExcelReportServicesWith3Groups
+        {
+            //public static byte[] GenerateExcelReports(DataTable IncenTiveDT, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+            //{
+            //    string query = string.Empty;
+
+            //    System.Data.DataTable table = IncenTiveDT;
+
+            //    DataTable Groups = new DataTable();
+            //    int StartRow = 1;
+            //    int EndRow = table.Rows.Count;
+
+            //    int StartColumn = 1;
+            //    int startRew = 0;
+            //    int EndColumn = table.Columns.Count;
+
+
+            //    int currentRow = 0;
+            //    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            //    using (var pck = new ExcelPackage())
+            //    {
+            //        ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
+
+
+
+            //        DataTable dtHeader = GetReportHeader(ws);
+            //        DataTable dtReportData = IncenTiveDT;
+            //        dtReportData = ManipulateReportColsAndAddNetTotal(dtReportData);
+
+
+
+
+            //        // Apply formatting
+            //        AddDetailDataWithHeader(ws, dtReportData, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+
+
+
+            //        return pck.GetAsByteArray();
+            //    }
+            //}
+
+
+        }
+
+        public class ExcelReportServicesWith4Groups
+        {
+            //public static byte[] GenerateExcelReports(DataTable IncenTiveDT, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+            //{
+            //    string query = string.Empty;
+
+            //    System.Data.DataTable table = IncenTiveDT;
+
+            //    DataTable Groups = new DataTable();
+            //    int StartRow = 1;
+            //    int EndRow = table.Rows.Count;
+
+            //    int StartColumn = 1;
+            //    int startRew = 0;
+            //    int EndColumn = table.Columns.Count;
+
+
+            //    int currentRow = 0;
+            //    ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            //    using (var pck = new ExcelPackage())
+            //    {
+            //        ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
+
+
+
+            //        DataTable dtHeader = GetReportHeader(ws);
+            //        DataTable dtReportData = IncenTiveDT;
+            //        dtReportData = ManipulateReportColsAndAddNetTotal(dtReportData);
+
+
+
+
+            //        // Apply formatting
+            //        AddDetailDataWithHeader(ws, dtReportData, 5, companyName, SelectedMonth, SelectedFiscalYear, SelectedRoleName, EntUser, EntTerm);
+
+
+
+            //        return pck.GetAsByteArray();
+            //    }
+            //}
+
+
+        }
+        private static DataTable ManipulateReportColsAndAddNetTotalTeam(DataTable dtReportDataTeam,string GName)
         {
 
+             
             DataTable resultTable = dtReportDataTeam.Clone();
 
+            //return resultTable;
 
             var teamNames = dtReportDataTeam.AsEnumerable()
-                                       .Select(row => row.Field<string>("Team"))
+                                       .Select(row => row.Field<string>(GName))
                                        .Distinct();
 
             foreach (var teamName in teamNames)
             {
 
                 var teamRows = dtReportDataTeam.AsEnumerable()
-                                           .Where(row => row.Field<string>("Team") == teamName);
+                                           .Where(row => row.Field<string>(GName) == teamName);
 
 
                 foreach (var row in teamRows)
@@ -601,59 +734,131 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                //DataRow totalRow = resultTable.NewRow();
-                //totalRow["Team"] = " Total:";
+                DataRow totalRow = resultTable.NewRow();
+                totalRow[GName] = " Total:";
 
 
-                //string[] suffixes = {
-                //    " Sales Target (Rs.)",
-                //    " Sales Achievement (Rs.)",
-                //    " Total Earned Incentive (Rs.)",
-                //    " Total Deduction (Rs.)",
-                //    " Net Incentive (Rs.)"
-                //};
+                string[] suffixes = {
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec"
+                };
 
 
-                //foreach (DataColumn col in dtReportDataTeam.Columns)
-                //{
-                //    string colName = col.ColumnName;
+                foreach (DataColumn col in dtReportDataTeam.Columns)
+                {
+                    string colName = col.ColumnName;
 
 
-                //    if (suffixes.Any(suffix => colName.EndsWith(suffix)))
-                //    {
-                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
-                //    }
-                //    else if (colName.Contains(" Achievement %"))
-                //    {
+                    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                    {
+                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                    }
+                    else if (colName.Contains(" Achievement %"))
+                    {
 
-                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
-
-
-                //        if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))
-                //        {
-                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
-                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
-                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
-                //        }
-                //    }
-                //}
+                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
 
 
-                //resultTable.Rows.Add(totalRow);
+                        if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))
+                        {
+                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                        }
+                    }
+                }
+
+
+                resultTable.Rows.Add(totalRow);
             }
 
 
-            //foreach (DataRow row in resultTable.Rows)
-            //{
-            //    foreach (DataColumn column in resultTable.Columns.Cast<DataColumn>().Skip(6))
-            //    {
-            //        if (row[column] != DBNull.Value && Convert.ToDouble(row[column]) == 0)
-            //        {
-            //            row[column] = DBNull.Value;
-            //        }
-            //    }
-            //}
+            return resultTable;
+        }
+
+
+        private static DataTable ManipulateReportColsAndAddNetTotalTeamRole(DataTable dtReportDataTeamRole,string GName,string GName2)
+        {
+
+            DataTable resultTable = dtReportDataTeamRole.Clone();
+
+
+            var teamNames = dtReportDataTeamRole.AsEnumerable()
+                                        .Select(row => row.Field<string>(GName ))
+                                        .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+
+                var teamRows = dtReportDataTeamRole.AsEnumerable()
+                                           .Where(row => row.Field<string>(GName ) == teamName);
+
+
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+
+                DataRow totalRow = resultTable.NewRow();
+                totalRow[GName ] = " Total:";
+
+
+                string[] suffixes = {
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec"
+                };
+
+
+                foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                {
+                    string colName = col.ColumnName;
+
+
+                    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                    {
+                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                    }
+                    else if (colName.Contains(" Achievement %"))
+                    {
+
+                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+
+
+                        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                        {
+                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                        }
+                    }
+                }
+
+
+                resultTable.Rows.Add(totalRow);
+            }
 
             return resultTable;
         }
@@ -819,10 +1024,10 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static void AddDetailDataGrpupByTeamWithHeader(ExcelWorksheet worksheet2, DataTable dtReportDataTeam, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+        public static void AddDetailDataGrpupByTeamWithHeader(ExcelWorksheet worksheet2, DataTable dtReportDataTeam, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm,string GName)
         {
 
-            var excludedColumns = new List<string> { "Team" };
+            var excludedColumns = new List<string> { GName  };
 
             var uniqueMonths = dtReportDataTeam.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
@@ -1004,7 +1209,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeam.Rows[i]["Team"].ToString() == " Total:")
+                if (dtReportDataTeam.Rows[i][GName].ToString() == " Total:")
                 {
                     using (ExcelRange rng = worksheet2.Cells[rowPos, 1, rowPos, dtReportDataTeam.Columns.Count])
                     {

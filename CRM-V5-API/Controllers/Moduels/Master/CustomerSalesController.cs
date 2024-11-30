@@ -297,10 +297,16 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 if (SelectedDType == "---Select---")
                     SelectedDType = "0";
                 string SelectedDId = incentiveData.SelectedDId;
+                if (SelectedDId == null)
+                    SelectedDId = "0";
+
                 string SelectedCustId = incentiveData.SelectedCustId;
                 if (SelectedCustId == null)
                     SelectedCustId = "0";
                 string SelectedBrickId = incentiveData.SelectedBrickId;
+                if (SelectedBrickId == null)
+                    SelectedBrickId = "0";
+
                 string SelectedTeamId = incentiveData.SelectedTeamId;
                 string SelectedProductId = incentiveData.SelectedProductId;
                 if (SelectedProductId == null)
@@ -315,8 +321,10 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                 EntUser = Utilities.GetUserid(Prefix);
                 EntTerm = Utilities.GetTerminalId(HttpContext);
                 EntTermIP = Utilities.GetTerminalIP(HttpContext);
+                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
+                UserRole = Utilities.GetUserRole(Prefix);
 
-                DataTable incentiveProcessDataTable = CustomerSalesComponent.GetCustomerSalesYtd(companyId,  SelectedFY, SelectedFM,SelectedTY,SelectedTM,SelectedDType,SelectedDId, SelectedCustId,SelectedBrickId,SelectedTeamId,SelectedProductId , _configuration.GetConnectionString("ConnectionString").ToString());
+                DataTable incentiveProcessDataTable = CustomerSalesComponent.GetCustomerSalesYtd(companyId,  SelectedFY, SelectedFM,SelectedTY,SelectedTM,SelectedDType,SelectedDId, SelectedCustId,SelectedBrickId,SelectedTeamId,SelectedProductId,UserRole,EntUserEmpID , _configuration.GetConnectionString("ConnectionString").ToString());
 
 
                 byte[] fileBytes = null;
