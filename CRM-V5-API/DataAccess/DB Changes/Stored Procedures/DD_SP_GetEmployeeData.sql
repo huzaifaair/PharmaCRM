@@ -11,7 +11,7 @@ CREATE PROCEDURE dbo.DD_SP_GetEmployeeData
  @EmployeeId INT
 AS
 	BEGIN
-		SELECT vemployeeAll.EmpId, vemployeeAll.Name, vemployeeAll.Email, vemployeeAll.Mobile, vemployeeAll.Designation, vemployeeAll.city,tblEmpTeamsNew.TeamId,SS_Team.Name from vemployeeAll 
+		SELECT vemployeeAll.EmpId, vemployeeAll.Name, vemployeeAll.Email, vemployeeAll.Mobile, vemployeeAll.Designation, vemployeeAll.city,tblEmpTeamsNew.TeamId,SS_Team.Name as TeamName from vemployeeAll 
 		left join tblEmpTeamsNew on tblEmpTeamsNew.EmpId = vemployeeAll.EmpId
 		left join SS_RoleDesignationMapping on SS_RoleDesignationMapping.EmpId = vemployeeAll.EmpId
 		left join SS_Team on SS_Team.TeamId = tblEmpTeamsNew.TeamId

@@ -579,6 +579,17 @@ namespace CRM_V5_API.Models.ConsentForm
                 return "false";
             }
         }
+      
+        public T? Deserialize<T>(string data)
+        {
+            if (string.IsNullOrEmpty(data))
+            {
+                return default;
+            }
+
+            return JsonSerializer.Deserialize<T>(data);
+        }
+
 
         public string ChangeReqTitleOfAccount(int dasId, string RequestedAccountTitle)
         {
@@ -688,5 +699,4 @@ namespace CRM_V5_API.Models.ConsentForm
         public string dasDateFormat { get; set; }
         public string FormattedConsentOn { get; set; }      
     }
-
 }

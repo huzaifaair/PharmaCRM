@@ -76,7 +76,7 @@ BEGIN
 			SELECT Quotation.value('(Vendorname)[1]', 'NVARCHAR(255)') AS Vendorname, Quotation.value('(Amount)[1]', 'DECIMAL(18, 2)') AS Amount,
 				CASE WHEN Quotation.value('(IsRecommended)[1]', 'BIT') = 1 THEN 1 ELSE 0 END AS IsRecommended,
 				ISNULL(Quotation.value('(File)[1]', 'NVARCHAR(MAX)'), '') AS FilePath, @DASID AS DASId
-			FROM @XMLData.nodes('/Quotation') AS XMLTable(Quotation);
+			FROM @XMLData.nodes('/ArrayOfQuotation/Quotation') AS XMLTable(Quotation);
 
 			INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, IsRecommended, FilePath, DASId) 
 			Select * from #TempVendor

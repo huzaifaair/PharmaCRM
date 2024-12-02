@@ -1,21 +1,27 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models;
+using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using FirebaseAdmin.Messaging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using OfficeOpenXml.FormulaParsing.LexicalAnalysis;
+using Org.BouncyCastle.Asn1.Pkcs;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
+using RoleData = CRM_V5_API.Models.UnderPerformingDAS.RoleData;
 
 namespace CRM_V5_API.Controllers.DAS;
 
@@ -159,6 +165,7 @@ public class DASController : ControllerBase
         DASComponent dasComponent = new DASComponent(_configuration);
         ProjectComponent projectComponent = new ProjectComponent(_configuration);
         EmailComponent email = new EmailComponent(_configuration);
+        ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
 
         var dasData = dasComponent.GetDAS(DasId);
         var userData = _tokenService.GetUserData();
@@ -172,11 +179,38 @@ public class DASController : ControllerBase
         int EmpId = dasData.CreatedBy;
         if (IsApproved)
         {
+            
+            projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
+
+            #region Sent consent Required Notification
+            if (projectStatus == (int)enProjectStatus.Approved)
+            {
+                var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+
+                templateKey = enNotificationLabel.ConsentFormRequired;
+                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TERRITORY_NAME = dasData.TerritoryName, TEAM = dasData.TeamName };
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
+                
+                var responsiblePerson = cfc.getRole(policy.Settings);
+                var Employees = dasComponent.GetEmployeeIdsByTeamAndPolicy(userData.TeamId,responsiblePerson);
+                var tokenListforConsent = notification.returnEmployeeTokenLists(Employees);
+                var fcmTokensforConsent = tokenListforConsent.Select(t => t.FcmToken).ToList();
+                foreach (var token in fcmTokensforConsent)
+                {
+                    _logger.LogInformation("ApproveRejectDASByDasId-Require Consent sending Notification to {token} started", token);
+                    _logger.LogInformation("ApproveRejectDASByDasId-Require Consent Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                    _logger.LogInformation("ApproveRejectDASByDasId-Require Consent Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                    Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                    _logger.LogInformation("ApproveRejectDASByDasId-Require Consent sending Notification to {token} ended", token);
+                }
+            }
+            #endregion
+
             templateKey = enNotificationLabel.DASRequestUpdateForInitiatorOnApproval;
             responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId), TEAM = dasData.TeamName };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
-            projectStatus = ProjectComponent.ApprovedStatusByRole(UserRole);
             message = ConstantMessages.UPDATE_APPROVED_DAS_SUCCESS;
           
             if (projectStatus == (int)enProjectStatus.PendingAtPM || projectStatus == (int)enProjectStatus.PendingAtBUH || projectStatus == (int)enProjectStatus.PendingAtTH || projectStatus == (int)enProjectStatus.PendingAtTD) {
@@ -199,6 +233,7 @@ public class DASController : ControllerBase
         
         var tokenList = notification.getFcmTokenByEmpId(EmpId);
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+        //for das accept reject
         try
         {
             foreach (var token in fcmTokens)
@@ -258,6 +293,28 @@ public class DASController : ControllerBase
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
+        if (das != null)
+        {
+            int totalCount = das.Count;
+            var paginatedData = das
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            var result = new PaginatedResult<GET_DAS_DD_DAS_Get_Pending>(paginatedData, pageNumber, pageSize, totalCount);
+            return Ok(result);
+        }
+        else
+            return BadRequest();
+    }
+
+    [HttpGet("GetPendingDASTeams")]
+    [Service.Authorize]
+    public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = 5)
+    {
+        _logger.LogInformation("In GetPendingDAS w.r.t employee team");
+        var data = _tokenService.GetUserData();
+        var teamId = data.TeamId;
+        var das = new DASComponent(_configuration).GetpendingDASByTeam(teamId);
         if (das != null)
         {
             int totalCount = das.Count;
@@ -510,6 +567,60 @@ public class DASController : ControllerBase
         else
         {
             return StatusCode((int)enStatusCodes.InternalServerError, ConstantMessages.GENERIC_ERROR);
+        }
+    }
+
+    [HttpGet("CronJob_NotifyUnderperformingDAS")]
+    public async Task<IActionResult> CronJob_NotifyUnderperformingDAS()
+    {
+        DASComponent dasComponent = new DASComponent(_configuration);
+        ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
+        var underperformingPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);
+
+        enNotificationLabel templateKey = 0;
+        object responseValue = null;
+        object redirectionDetails = null;
+
+        var underperformings = await dasComponent.CronJob_NotifyUnderperformingDAS();
+        if (underperformings!= null && underperformings.Any())
+        {
+            foreach (var underperforming in underperformings)
+            {
+                templateKey = enNotificationLabel.ReviewRequiredforUnderperfomingDAS;
+                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = underperforming.DasId, DOCTOR = underperforming.CustomerName, TERRITORY_NAME = underperforming.TerritoryName};
+                redirectionDetails = new { notificationLabel = (int)templateKey, Id = underperforming.DasId };
+                
+                var responsiblePerson = cfc.Deserialize<RoleData>(underperformingPolicy.Settings);
+                if (responsiblePerson != null && !String.IsNullOrEmpty(responsiblePerson.Role))
+                {
+                    var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson.Role);
+                    var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+                    try
+                    {
+                        foreach (var token in fcmTokens)
+                        {
+                            _logger.LogInformation("CronJob_NotifyUnderperformingDAS sending Notification to {token} started", token);
+                            _logger.LogInformation("CronJob_NotifyUnderperformingDAS Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("CronJob_NotifyUnderperformingDAS Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                            Task.Run(() => new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("UpdateDoctorRefusalConsent sending Notification to {token} ended", token);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogInformation("CronJob_NotifyUnderperformingDAS error sending Notification : {error} ", ex.Message);
+
+                    }
+                }
+            }
+            return Ok();
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.NoContent, ConstantMessages.NOT_FOUND);
         }
     }
 

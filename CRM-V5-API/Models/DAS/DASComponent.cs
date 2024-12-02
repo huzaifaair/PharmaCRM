@@ -75,6 +75,7 @@ namespace CRM_V5_API.Models.DAS
                 var QuotationXml = ConvertObjectToXml(request.Quotations);
 
                 var teamName = ProjectComponent.getTeamName(TeamId);
+                request.TeamId = TeamId;
                 request.TeamName = teamName;
                 request.DasStatusId = GetProjectStatusId(role);
                 var DasCode = GenerateDASID(teamName, DateTime.Now.Year);
@@ -263,15 +264,47 @@ namespace CRM_V5_API.Models.DAS
                     cmd.ExecuteNonQuery();
                     return true;
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
-                    Console.WriteLine($"SQL Error: {ex.Message}");
+                    _logger.LogInformation($"Exception occurred: {ex.Message}");
                     return false;
+                }
+            }
+        }
+        public async Task<List<UnderperformingResponse>> CronJob_NotifyUnderperformingDAS()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "DD_SP_NotifyForUnderPerformingDAS";
+
+            List<UnderperformingResponse> das = new List<UnderperformingResponse>();
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandTimeout = 0;
+                try
+                {
+                    connection.Open();
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (reader.Read())
+                        {
+                            var model = new UnderperformingResponse
+                            {
+                                DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId")),
+                                TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                            };
+                            das.Add(model); 
+                        }
+                    }
+
+                    return das;
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error: {ex.Message}");
-                    return false;
+                    _logger.LogInformation($"Exception occurred: {ex.Message}");
+                    return null;
                 }
             }
         }
@@ -488,6 +521,98 @@ namespace CRM_V5_API.Models.DAS
          
         }
 
+        public List<GET_DAS_DD_DAS_Get_Pending> GetpendingDASByTeam(int teamId)
+        {
+            try
+            {
+                List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
+                VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+
+                    string _query = "DD_SP_GetPendingDASTeam";
+
+                    using (SqlCommand cmd = new SqlCommand(_query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+
+
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        con.Open();
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
+
+                                das.DasId = reader.TryGetValue<int>("DASId");
+                                das.DasCode = reader.TryGetValue<string>("DASCode");
+                                das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
+                                das.TeamId = reader.TryGetValue<string>("Name");
+                                das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
+                                das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
+                                das.CustomerDetail = new CustomerDetail
+                                {
+
+                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
+                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
+                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
+                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                };
+                                das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
+                                das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
+                                das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
+
+                                das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
+                                das.PlannedExecutionDate = reader.TryGetValue<DateTime>("PlannedExecutionDate").ToString("yyyy-MMM");
+
+                                das.PendingCount = reader.TryGetValue<int>("PendingCount");
+                                das.ApprovedCount = reader.TryGetValue<int>("ApprovedCount");
+                                das.NoOfMonths = reader.TryGetValue<int>("NoofMonths");
+                                das.BankName = reader.TryGetValue<string>("Bankname");
+                                das.IBAN = reader.TryGetValue<string>("IBAN");
+                                das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
+                                das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
+                                das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
+                                das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
+                                das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
+                                das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
+                                das.HonorariumString = das.Honorarium.ToString("N0");
+                                das.Duration = reader.TryGetValue<int>("ProjectDuration");
+                                dasList.Add(das);
+
+                            }
+                            foreach (var item in dasList)
+                            {
+                                var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
+                                if (quotation.Count > 0)
+                                {
+                                    item.Quotations = quotation.Select(x => new Quotation
+                                    {
+                                        Id = x.Id,
+                                        Vendorname = x.VenderName,
+                                        Amount = x.QuotationRPs,
+                                        AmountString = x.QuotationRPs > 0 ? x.QuotationRPs.ToString("N0") : string.Empty,
+                                        File = x.Attacthments,
+                                        IsRecommended = x.IsRecommended,
+                                        FileUrl = x.fileUrl
+
+                                    }).ToList();
+                                }
+                            }
+                        }
+                    }
+                }
+                return dasList;
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+
         public List<GET_DAS_DD_DAS> GeDASInMyTerritories(int EmpId)
         {
             List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
@@ -697,6 +822,7 @@ namespace CRM_V5_API.Models.DAS
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
 
+                    cmd.Parameters.AddWithValue("@Id", quotations.Id);
                     cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
                     cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
                     cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
@@ -1350,7 +1476,7 @@ namespace CRM_V5_API.Models.DAS
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception occurred: {ex.Message}");
+                _logger.LogInformation($"Exception occurred: {ex.Message}");
                 return null;
             }
         }
@@ -1543,7 +1669,10 @@ namespace CRM_V5_API.Models.DAS
                     }
 
                     if (editRequest.Quotations!=null)
-                        UpdateQuotations(editRequest.Quotations, DasId);
+                        foreach (var quotation in editRequest.Quotations)
+                        {
+                            UpdateQuotations(quotation, DasId);
+                        }
 
                     cmd.ExecuteNonQuery();
 
@@ -1642,6 +1771,41 @@ namespace CRM_V5_API.Models.DAS
             }
             return getDuration;
         }
+
+        public List<int> GetEmployeeIdsByTeamAndPolicy(int teamId,string role)
+        {
+            List<int> empIds = new List<int>();
+
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+                    using (SqlCommand command = new SqlCommand("GetEmployees_UploadConsent", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("@TeamId", teamId);
+                        command.Parameters.AddWithValue("@Role", role);
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                if (int.TryParse(reader["EmpId"].ToString(), out int empId))
+                                {
+                                    empIds.Add(empId);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+            return empIds;
+        }
     }
 
     public class DAS_DD_DAS
@@ -1660,14 +1824,14 @@ namespace CRM_V5_API.Models.DAS
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
-        public Quotation Quotations { get; set; }
+        public List<Quotation> Quotations { get; set; }
         public int ProjectId { get; set; }
         public DateTime CreatedOn { get; set; }
         public int DasId { get; set; }
-        public int TeamId { get; set; }
+        public int? TeamId { get; set; }
         public int DasStatusId { get; set; }
-        public string TeamName { get; set; }
-        public string TerritoryName { get; set; }
+        public string? TeamName { get; set; }
+        public string? TerritoryName { get; set; }
         public string DASCode { get; set; } = string.Empty;
     }
 
@@ -1891,7 +2055,7 @@ namespace CRM_V5_API.Models.DAS
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
-        public Quotation Quotations { get; set; }
+        public List<Quotation> Quotations { get; set; }
 
     }
     public class Get_ProjectIds
@@ -1906,6 +2070,13 @@ namespace CRM_V5_API.Models.DAS
     {
         public string Role { get; set; }
         public List<string> EmployeeCodes { get; set; }
+    }
+
+    public class UnderperformingResponse
+    {
+        public int DasId { get; set; }
+        public string TerritoryName { get; set; }
+        public string CustomerName { get; set; }
     }
 
 
