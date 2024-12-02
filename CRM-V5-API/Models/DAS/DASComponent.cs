@@ -264,14 +264,9 @@ namespace CRM_V5_API.Models.DAS
                     cmd.ExecuteNonQuery();
                     return true;
                 }
-                catch (SqlException ex)
-                {
-                    Console.WriteLine($"SQL Error: {ex.Message}");
-                    return false;
-                }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error: {ex.Message}");
+                    _logger.LogInformation($"Exception occurred: {ex.Message}");
                     return false;
                 }
             }
@@ -306,9 +301,9 @@ namespace CRM_V5_API.Models.DAS
 
                     return das;
                 }
-                catch (SqlException ex)
+                catch (Exception ex)
                 {
-                    Console.WriteLine($"SQL Error: {ex.Message}");
+                    _logger.LogInformation($"Exception occurred: {ex.Message}");
                     return null;
                 }
             }
@@ -526,7 +521,7 @@ namespace CRM_V5_API.Models.DAS
          
         }
 
-        public List<GET_DAS_DD_DAS_Get_Pending> GetpendingDASTeam(int teamId)
+        public List<GET_DAS_DD_DAS_Get_Pending> GetpendingDASByTeam(int teamId)
         {
             try
             {
@@ -1481,7 +1476,7 @@ namespace CRM_V5_API.Models.DAS
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception occurred: {ex.Message}");
+                _logger.LogInformation($"Exception occurred: {ex.Message}");
                 return null;
             }
         }

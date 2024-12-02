@@ -8,6 +8,7 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using FirebaseAdmin.Messaging;
@@ -20,6 +21,7 @@ using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
+using RoleData = CRM_V5_API.Models.UnderPerformingDAS.RoleData;
 
 namespace CRM_V5_API.Controllers.DAS;
 
@@ -183,13 +185,13 @@ public class DASController : ControllerBase
             #region Sent consent Required Notification
             if (projectStatus == (int)enProjectStatus.Approved)
             {
-                var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
+                var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
 
                 templateKey = enNotificationLabel.ConsentFormRequired;
                 responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), TERRITORY_NAME = dasData.TerritoryName, TEAM = dasData.TeamName };
                 redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
                 
-                var responsiblePerson = cfc.getRole(policies.Settings);
+                var responsiblePerson = cfc.getRole(policy.Settings);
                 var Employees = dasComponent.GetEmployeeIdsByTeamAndPolicy(userData.TeamId,responsiblePerson);
                 var tokenListforConsent = notification.returnEmployeeTokenLists(Employees);
                 var fcmTokensforConsent = tokenListforConsent.Select(t => t.FcmToken).ToList();
@@ -309,10 +311,10 @@ public class DASController : ControllerBase
     [Service.Authorize]
     public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = 5)
     {
-        _logger.LogInformation("In GetPendingDAS");
+        _logger.LogInformation("In GetPendingDAS w.r.t employee team");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
-        var das = new DASComponent(_configuration).GetpendingDASTeam(teamId);
+        var das = new DASComponent(_configuration).GetpendingDASByTeam(teamId);
         if (das != null)
         {
             int totalCount = das.Count;
@@ -588,34 +590,37 @@ public class DASController : ControllerBase
                 responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = underperforming.DasId, DOCTOR = underperforming.CustomerName, TERRITORY_NAME = underperforming.TerritoryName};
                 redirectionDetails = new { notificationLabel = (int)templateKey, Id = underperforming.DasId };
                 
-                var responsiblePerson = cfc.getUnderperformingPolicyData(underperformingPolicy.Settings);
-                var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson);
-                var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
-                var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
-
-                try
+                var responsiblePerson = cfc.Deserialize<RoleData>(underperformingPolicy.Settings);
+                if (responsiblePerson != null && !String.IsNullOrEmpty(responsiblePerson.Role))
                 {
-                    foreach (var token in fcmTokens)
+                    var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson.Role);
+                    var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
+                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+                    try
                     {
-                        _logger.LogInformation("CronJob_NotifyUnderperformingDAS sending Notification to {token} started", token);
-                        _logger.LogInformation("CronJob_NotifyUnderperformingDAS Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
-                        _logger.LogInformation("CronJob_NotifyUnderperformingDAS Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+                        foreach (var token in fcmTokens)
+                        {
+                            _logger.LogInformation("CronJob_NotifyUnderperformingDAS sending Notification to {token} started", token);
+                            _logger.LogInformation("CronJob_NotifyUnderperformingDAS Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                            _logger.LogInformation("CronJob_NotifyUnderperformingDAS Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
 
-                        Task.Run(() => new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
-                        _logger.LogInformation("UpdateDoctorRefusalConsent sending Notification to {token} ended", token);
+                            Task.Run(() => new NotificationsServices(_configuration).SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                            _logger.LogInformation("UpdateDoctorRefusalConsent sending Notification to {token} ended", token);
+                        }
                     }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogInformation("CronJob_NotifyUnderperformingDAS error sending Notification : {error} ", ex.Message);
+                    catch (Exception ex)
+                    {
+                        _logger.LogInformation("CronJob_NotifyUnderperformingDAS error sending Notification : {error} ", ex.Message);
 
+                    }
                 }
             }
             return Ok();
         }
         else
         {
-            return StatusCode((int)enStatusCodes.NoContent, ConstantMessages.NO_RECORD_FOUND);
+            return StatusCode((int)enStatusCodes.NoContent, ConstantMessages.NOT_FOUND);
         }
     }
 

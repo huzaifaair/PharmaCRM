@@ -100,22 +100,22 @@ namespace CRM_V5_API.Controllers.ConsentForm
                         try
                         {
                             var porUploadRequired = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                            var por = cfc.getPORPolicyData(porUploadRequired.Settings);
-                            if (por != null)
+                            var policy = cfc.Deserialize<ProofOfReceiptPolicy>(porUploadRequired.Settings);
+                            if (policy != null)
                             {
-                                var Employees = new List<int>();
+                                var employeesIds = new List<int>();
                                 templateKey = enNotificationLabel.ProofofReceiptRequired;
                                 responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                                 redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
-                                if (dasData.Honorarium > por.Amount)
+                                if (dasData.Honorarium > policy.Amount)
                                 {
-                                    Employees = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, por.ResponsiblePerson1);
+                                    employeesIds = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, policy.ResponsiblePerson1);
                                 }
                                 else
                                 {
-                                    Employees = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, por.ResponsiblePerson2);
+                                    employeesIds = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, policy.ResponsiblePerson2);
                                 }
-                                var tokenListforPOR = notification.returnEmployeeTokenLists(Employees);
+                                var tokenListforPOR = notification.returnEmployeeTokenLists(employeesIds);
                                 var fcmTokensforPOR = tokenListforPOR.Select(t => t.FcmToken).ToList();
                                 foreach (var token in fcmTokensforPOR)
                                 {

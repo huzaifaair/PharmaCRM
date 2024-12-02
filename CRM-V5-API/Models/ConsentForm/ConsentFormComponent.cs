@@ -579,31 +579,17 @@ namespace CRM_V5_API.Models.ConsentForm
                 return "false";
             }
         }
-        public ProofOfReceiptPolicy getPORPolicyData(string roleJson)
+      
+        public T? Deserialize<T>(string data)
         {
-            try
+            if (string.IsNullOrEmpty(data))
             {
-                var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
-                return roleData;
+                return default;
             }
-            catch (JsonException)
-            {
-                return null;
-            }
+
+            return JsonSerializer.Deserialize<T>(data);
         }
 
-        public string getUnderperformingPolicyData(string roleJson)
-        {
-            try
-            {
-                var roleData = JsonSerializer.Deserialize<UnderPerformingDAS.RoleData>(roleJson);
-                return roleData.Role;
-            }
-            catch (JsonException)
-            {
-                return string.Empty;
-            }
-        }
 
         public string ChangeReqTitleOfAccount(int dasId, string RequestedAccountTitle)
         {
@@ -713,5 +699,4 @@ namespace CRM_V5_API.Models.ConsentForm
         public string dasDateFormat { get; set; }
         public string FormattedConsentOn { get; set; }      
     }
-
 }

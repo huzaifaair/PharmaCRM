@@ -67,26 +67,6 @@ namespace CRM_V5_API.Helper
                 _ => throw new NotSupportedException($"Unsupported file type: {extension}")
             };
         }
-        //public static string ImageToBase64vendorQuotation(string imagePath)
-        //{
-        //    if (File.Exists(imagePath))
-        //    {
-        //        byte[] imageBytes = File.ReadAllBytes(imagePath);
-        //        string fileName = imagePath.Split("\\")[5];
-        //        fileName = fileName.Split(".")[1];
-
-        //        string extention = $"data:image/{fileName};base64,";
-        //        string base64String = Convert.ToBase64String(imageBytes);
-
-        //        return extention + base64String;
-        //    }
-        //    else
-        //    {
-        //        return "";
-        //    }
-
-        //}
-
         public static string ImageToBase64vendorQuotation(string filePath)
         {
             if (!File.Exists(filePath))
@@ -148,21 +128,6 @@ namespace CRM_V5_API.Helper
             File.WriteAllBytes(filePath, imageData);
             return filePath;
         }
-
-        //public static string SaveImageWeb(string base64ImageData)
-        //{
-        //    if (base64ImageData == null)
-        //        return string.Empty;
-
-        //    string mimeType = GetImageFormat(base64ImageData);
-        //    byte[] imageData = Convert.FromBase64String(base64ImageData.Split(",")[1]);
-
-        //    string fileName = $"{Guid.NewGuid()}.{mimeType}";
-        //    string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileName);
-
-        //    File.WriteAllBytes(filePath, imageData);
-        //    return filePath;
-        //}
 
         public static string SaveImageWeb(string base64ImageData)
         {
