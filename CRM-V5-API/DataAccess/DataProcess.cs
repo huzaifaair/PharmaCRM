@@ -307,6 +307,7 @@ namespace SoftronicServices
             try
             {
                 connection = new SqlConnection(_connectionString);
+
                 connection.Open();
                 return true;
             }

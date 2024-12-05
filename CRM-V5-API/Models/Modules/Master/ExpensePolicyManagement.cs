@@ -262,6 +262,33 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
             }
         }
+
+        public static DataSet GetExpensePolicyLookUpData(int ID, string CompCode, string ConnectionString)
+        {
+            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            {
+                if (GeneralStoredProc.Connection == null)
+                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+
+                DataSet GeneralDataSet = new DataSet();
+                GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyLookUpData";
+                GeneralStoredProc.AddParameterRange(
+                    new SqlParameter[] {
+                        new SqlParameter("@CompCode", CompCode),
+                        new SqlParameter("@ID", ID)
+                    });
+                GeneralStoredProc.Execute(GeneralDataSet, "ExpensePolicy");
+                if (GeneralDataSet.Tables.Count > 0)
+                {
+                    return GeneralDataSet;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
     }
 
 
@@ -319,11 +346,15 @@ public class SaveExpensePolicyDetailModel
 
     public int DID { get; set; }
 
+    public int allowanceId { get; set; } 
+
     public string? allowanceName { get; set; }
 
     public bool Capped { get; set; }
 
     public int CappedAmountRs { get; set; }
+
+    public int AWBCFid { get; set; }
 
     public string? AWBCFname { get; set; }
 

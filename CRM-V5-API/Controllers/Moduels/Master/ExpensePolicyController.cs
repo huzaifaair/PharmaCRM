@@ -620,6 +620,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         }
 
 
+
         [HttpPost("ExpensePolicyLookup")]
         public async Task<ActionResult<List<object>>> ExpensePolicyLookup([FromBody] object value, string Compcode)
         {
@@ -651,50 +652,77 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             }
         }
 
+        [HttpGet("GetExpensePolicyLookUpData/{ID}")]
+        public IActionResult GetExpensePolicyLookUpData(int ID)
+        {
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                Utilities Utilities = new Utilities(_configuration);
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
 
-        //[HttpGet("GetExpensePolicyDataCopy/{compCode}")]
-        //public IActionResult GetExpensePolicyDataCopy(string compCode)
-        //{
-        //    if (string.IsNullOrEmpty(compCode))
-        //    {
-        //        return BadRequest("Company code is required.");
-        //    }
 
-        //    Console.WriteLine($"Received compCode: {compCode}");
+                // Get data from the database
+                DataSet ExpensePolicyData = ExpensePolicyManagement.GetExpensePolicyLookUpData(ID, LoginCompanyId, connectionString);
 
-        //    // Simulate utilities functionality
-        //    var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-        //    string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-        //    Utilities Utilities = new Utilities(_configuration);
-        //    string Compcode = Utilities.GetCompanyId(clientIP);
-        //    string Prefix = Utilities.GetPrefix(clientIP);
-        //    string EntUser = Utilities.GetUserid(Prefix);
-        //    string EntUserCode = Utilities.UserIdCode(Prefix);
-        //    string EntTerm = Utilities.GetTerminalId(HttpContext);
-        //    string EntTermIP = Utilities.GetTerminalIP(HttpContext);
-        //    string EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
-        //    string EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-        //    string EntDateTime = DateTime.Now.ToString("yyyy-MM-dd");
+                SaveExpensePolicyModel objExpensePolicyMaster = new SaveExpensePolicyModel();
+                List<SaveExpensePolicyDetailModel> ObjExpensePolicyDataList = new List<SaveExpensePolicyDetailModel>();
 
-        //    // Example dataset to simulate rows (replace with actual data source)
-        //    var exampleRows = new List<string> { "Allowance 1", "Allowance 2", "Allowance 3" }; // Mock data
+                if (ExpensePolicyData != null && ExpensePolicyData.Tables.Count > 0)
+                {
+                    DataTable ExpensePolicyMaster = ExpensePolicyData.Tables[0];
+                    DataTable ExpensePolicyDetail = ExpensePolicyData.Tables[1];
 
-        //    var ObjEmailPolicyList = new List<SaveExpensePolicyDetailModel>();
 
-        //    // Apply loop to generate multiple rows
-        //    for (int i = 0; i < exampleRows.Count; i++)
-        //    {
-        //        ObjEmailPolicyList.Add(new SaveExpensePolicyDetailModel
-        //        {
-        //            LSB = $"{EntUserEmpName} - Row {i + 1}", // Example value with row-specific text
-        //            LSO = DateTime.Parse(EntDateTime).AddDays(i) // Example with incremented dates
-        //        });
-        //    }
+                    if (ExpensePolicyMaster.Rows.Count > 0)
+                    {
+                        DataRow masterRow = ExpensePolicyMaster.Rows[0];
+                        objExpensePolicyMaster = new SaveExpensePolicyModel
+                        {
+                            ID = Convert.ToInt32(masterRow["ID"]),
+                            designationId = Convert.ToInt32(masterRow["designationId"]),
+                            provinceId = Convert.ToInt32(masterRow["provinceId"]),
+                            Cities = Convert.ToString(masterRow["Cities"]),
+                            Allocatedwef = Convert.ToDateTime(masterRow["Allocatedwef"])
+                        };
+                    }
+                    else
+                    {
+                        return Ok(null);
+                    }
 
-        //    // Return the result
-        //    return Ok(ObjEmailPolicyList);
-        //}
+                    if (ExpensePolicyDetail.Rows.Count > 0)
+                    {
+                        for (int i = 0; i < ExpensePolicyDetail.Rows.Count; i++)
+                        {
+                            SaveExpensePolicyDetailModel ObjExpensePolicyData = new SaveExpensePolicyDetailModel
+                            {
+                                ID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["ID"]),
+                                DID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["DID"]),
+                                allowanceName = Convert.ToString(ExpensePolicyDetail.Rows[i]["Allowance"]),
+                                Capped = Convert.ToBoolean(ExpensePolicyDetail.Rows[i]["Capped"]),
+                                CappedAmountRs = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["Amount"]),
+                                AWBCFname = Convert.ToString(ExpensePolicyDetail.Rows[i]["Amountcarriedf"]),
+                                LSB = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedby"]),
+                                LSO = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedon"])
+                            };
+                            ObjExpensePolicyDataList.Add(ObjExpensePolicyData);
+                        }
+                    }
+
+                }
+                return Ok(new { objExpensePolicyMaster, ObjExpensePolicyDataList });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
+            }
+        }
+
+
 
 
 
