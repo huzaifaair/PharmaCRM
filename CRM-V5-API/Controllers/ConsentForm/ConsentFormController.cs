@@ -18,6 +18,7 @@ using CRM_V5_API.Models.POR;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Claims;
+using CRM_V5_API.Models.DashboardAPIs;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -326,13 +327,13 @@ namespace CRM_V5_API.Controllers.ConsentForm
         {
             try
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    var roles = cfc.GetAllRoles();
+                    var roles = new DashboardComponent(_configuration).GetEmployeeRoles();
                     if (roles != null)
                     {
-                        return Ok(roles);
+                        var response = roles.Select(x => x.RoleName).ToList();
+                        return Ok(response);
                     }
                     else
                     {
@@ -381,14 +382,14 @@ namespace CRM_V5_API.Controllers.ConsentForm
         }
 
         [HttpGet("GetEmployeeData")]
-        public IActionResult GetEmployeeData(enRecordconsent consent, enRoles ntype)
+        public IActionResult GetEmployeeData(enRecordconsent consent, string ntype)
         {
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    var employeeData = cfc.GetData(consent, (int)ntype);
+                    var employeeData = cfc.GetData(consent, ntype);
                     if (employeeData != null)
                     {
                         return Ok(employeeData);

@@ -1,6 +1,8 @@
 ﻿using CRM_V5_API.Claims;
 using CRM_V5_API.Helper;
+using CRM_V5_API.Models.AcademicService;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Security;
@@ -12,9 +14,12 @@ using Microsoft.VisualBasic;
 using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using StackExchange.Redis;
+using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Net;
+using System.Numerics;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using static CRM_V5_API.Models.Project.ProjectComponent;
@@ -292,7 +297,8 @@ namespace CRM_V5_API.Models.ConsentForm
                             {
                                 if (refusedData.ImageUrl.Contains("wwwroot"))
                                 {
-                                    refusedData.ImageUrl = "/" + Path.GetFileName(refusedData.ImageUrl);
+                                    int index = refusedData.ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                                    refusedData.ImageUrl = refusedData.ImageUrl.Substring(index);
                                 }
                                 else
                                 {
@@ -329,13 +335,18 @@ namespace CRM_V5_API.Models.ConsentForm
 
             foreach (enRoles role in Enum.GetValues(typeof(enRoles)))
             {
-                string roleName = Enum.GetName(typeof(enRoles), role);
+                string roleName = GetEnumDescription(role);
                 roleNameList.Add(roleName);
             }
 
             return roleNameList;
         }
-
+        private string GetEnumDescription(Enum value)
+        {
+            FieldInfo field = value.GetType().GetField(value.ToString());
+            DescriptionAttribute attribute = field?.GetCustomAttribute<DescriptionAttribute>();
+            return attribute == null ? value.ToString() : attribute.Description;
+        }
         public List<string> GetConsentType()
         {
             List<string> consentTypeList = new List<string>();
@@ -349,66 +360,32 @@ namespace CRM_V5_API.Models.ConsentForm
             return consentTypeList;
         }
 
-        public object GetData(enRecordconsent consent, int type)
+        public object GetData(enRecordconsent consent, string type)
         {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            var roles = new DashboardComponent(_configuration).GetEmployeeRoles();
+
             if (consent == enRecordconsent.Supervisor)
             {
-                switch (type)
+                if (roles != null)
                 {
-                    case (int)enRoles.SPO:
-                        return type == (int)enRoles.SPO ? enRoles.DSM.ToString() : "";
-                    case (int)enRoles.DSM:
-                        return type == (int)enRoles.DSM ? enRoles.SM.ToString() : "";
-                    case (int)enRoles.SM:
-                        return type == (int)enRoles.SM ? enRoles.PM.ToString() : "";
-                    case (int)enRoles.PM:
-                        return type == (int)enRoles.PM ? enRoles.BUH.ToString() : "";
-                    case (int)enRoles.BUH:
-                        return type == (int)enRoles.BUH ? enRoles.TH.ToString() : "";
-                    case (int)enRoles.TH:
-                        return type == (int)enRoles.TH ? enRoles.TD.ToString() : "";
-                    case (int)enRoles.TD:
-                        return "";
+                    var currentRole = roles.FirstOrDefault(role => role.RoleName == type.ToUpper());
+                    var supervisorRole = roles.Where(role => role.RoleId > currentRole.RoleId).OrderBy(role => role.RoleId).FirstOrDefault();
+                    return supervisorRole != null ? supervisorRole.RoleName : string.Empty;
                 }
             }
             else if (consent == enRecordconsent.Role)
             {
-                List<string> roles = new List<string>();
-
-                switch (type)
+                if (roles != null)
                 {
-                    case (int)enRoles.SPO:
-                        roles.AddRange(new string[] { enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
-                        break;
-                    case (int)enRoles.DSM:
-                        roles.AddRange(new string[] { enRoles.DSM.ToString(), enRoles.SM.ToString(), enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
-                        break;
-                    case (int)enRoles.SM:
-                        roles.AddRange(new string[] { enRoles.PM.ToString(), enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
-                        break;
-                    case (int)enRoles.PM:
-                        roles.AddRange(new string[] { enRoles.BUH.ToString(), enRoles.TH.ToString(), enRoles.TD.ToString() });
-                        break;
-                    case (int)enRoles.BUH:
-                        roles.AddRange(new string[] { enRoles.TH.ToString(), enRoles.TD.ToString() });
-                        break;
-                    case (int)enRoles.TH:
-                        roles.AddRange(new string[] { enRoles.TD.ToString() });
-                        break;
-                    case (int)enRoles.TD:
-                        roles.Add("");
-                        break;
-                    default:
-                        roles.Add("");
-                        break;
+                    var currentRole = roles.FirstOrDefault(role => role.RoleName == type.ToUpper());
+                    var allowedRoles = roles.Where(role => role.RoleId > currentRole.RoleId).OrderBy(role => role.RoleId).Select(x => x.RoleName);
+                    return allowedRoles != null ? allowedRoles : string.Empty;
                 }
-                return roles;
             }
             else if (consent == enRecordconsent.Name)
             {
-                List<employeeData> empData = new List<employeeData>();
-                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-
+                List<employeeData> empData = new List<employeeData>(); 
                 string getEmpDataSP = "DD_SP_GetEmployeeData_Against_Role";
 
                 SqlConnection con = new SqlConnection(connectionString);

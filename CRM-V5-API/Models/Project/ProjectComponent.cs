@@ -1948,22 +1948,21 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public static List<int> RoleList(string roleJson)
+        public static List<string> RoleList(string roleJson)
         {
             try
             {
                 var roleData = System.Text.Json.JsonSerializer.Deserialize<ProjectCreationPolicy>(roleJson);
                 if (roleData != null && !string.IsNullOrWhiteSpace(roleData.Role))
                 {
-                    var roles = new List<int>(Array.ConvertAll(roleData.Role.Split(','), int.Parse));
+                    var roles = new List<string>(roleData.Role.Split(','));
                     return roles;
                 }
-                return new List<int>();
+                return new List<string>();
             }
             catch (JsonException ex)
             {
-                Console.WriteLine($"JsonException: {ex.Message}");
-                return new List<int>();
+                return new List<string>();
             }
         }
 

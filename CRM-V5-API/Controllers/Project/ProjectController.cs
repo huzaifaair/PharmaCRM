@@ -76,7 +76,7 @@ namespace CRM_V5_API.Controllers.Project
 
             if (IsMatch.Count > 0)
             {
-                if (IsMatch.Contains((int)enCreationPolicy.ALL) || IsMatch.Contains((int)enCreationPolicy.SPO) || IsMatch.Contains((int)enCreationPolicy.DSM))
+                if (IsMatch.Contains(enCreationPolicy.ALL.ToString()) || IsMatch.Contains(enCreationPolicy.SPO.ToString()) || IsMatch.Contains(enCreationPolicy.DSM.ToString()))
                 {
                     if (data != null && UserRole != null)
                     {
