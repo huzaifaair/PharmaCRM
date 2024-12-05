@@ -13,6 +13,7 @@ using System.Net.Mail;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
+using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Models.UnderPerformingDAS
 {
@@ -66,7 +67,6 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                 return false;
             }
         }
-
 
 
         public List<UNDERPERFORMING_DAS_SINGLE> GetSingleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
@@ -152,7 +152,8 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     {
                                         if (comment.ImageUrl.Contains("wwwroot"))
                                         {
-                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                            int index = comment.ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                                            comment.ImageUrl = comment.ImageUrl.Substring(index);
                                         }
                                         else
                                         {
@@ -292,7 +293,8 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     {
                                         if (comment.ImageUrl.Contains("wwwroot"))   
                                         {
-                                            comment.ImageUrl = "/" + Path.GetFileName(comment.ImageUrl);
+                                            int index = comment.ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                                            comment.ImageUrl = comment.ImageUrl.Substring(index);
                                         }
                                         else if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
                                         {

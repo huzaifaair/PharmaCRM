@@ -74,3 +74,12 @@ GO
 	insert into tbllabeldetailformwise (Code,formid) values ('RecordsPerPage','closingapproveddas')
 
 GO
+
+
+ ---------------------------------------------Vendor Quotation---------------------------------------------------------------------------
+
+ USE [PharmaCRM]
+GO 
+ if not exists(select * from tbllabeldetailformwise where code='Employee' and formid='quotationpolicy')
+	insert into tbllabeldetailformwise (Code,formid) values ('Employee','quotationpolicy')
+GO

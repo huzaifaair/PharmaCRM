@@ -1,4 +1,6 @@
-﻿namespace CRM_V5_API.Models
+﻿using System.ComponentModel;
+
+namespace CRM_V5_API.Models
 {
     public enum enProjectStatus
     {
@@ -110,12 +112,19 @@
 
     public enum enRoles
     {
+        [Description("TSM")]
         SPO = 1,
+        [Description("DSM")]
         DSM = 2,
+        [Description("RSM")]
         SM = 3,
+        [Description("PM")]
         PM = 4,
+        [Description("BUH")]
         BUH = 5,
+        [Description("Team Head")]
         TH = 6,
+        [Description("Team Director")]
         TD = 7
     }
 
@@ -234,7 +243,10 @@
     {
         ALL = 0,
         SPO = 1,
-        DSM = 2
+        DSM = 2,
+        TSM = 3,
+        RSM = 4,
+        SM = 5,
     }
 
     public enum enDashboard

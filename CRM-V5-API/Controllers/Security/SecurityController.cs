@@ -25,6 +25,8 @@ using CRM_V5_API.Models;
 using System.Security.Claims;
 using CRM_V5_API.Claims;
 using CRM_V5_API.ExceptionHandler;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.Policies;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -1120,8 +1122,20 @@ namespace CRM_V5_API.Controllers.Security
         {
             LogHelper.Info("In DASMobileLogin");
             bool IsAccountLocked = false;
+            int AllowedQuotationUpload = 0;
             LoginComponent connectivity = new LoginComponent(_configuration);
             var policiesData = connectivity.FetchPasswordRetries();
+            try
+            {
+                var quotationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy);
+                if (quotationPolicy != null)
+                {
+                    var quotationPolicyDeserialized = new ConsentFormComponent(_configuration).Deserialize<VendorQuotationPolicy>(quotationPolicy.Settings);
+                    AllowedQuotationUpload = quotationPolicyDeserialized != null ? quotationPolicyDeserialized.MinimumNumberOfQuotation : 0;
+                }
+            }
+            catch (Exception) {//do nothing
+             }
             if (connectivity.CheckIPConfigExists(user.IP, user.Username, user.CCode, user.IsValidationCheck))
             {
                 string message = string.Empty;
@@ -1140,7 +1154,7 @@ namespace CRM_V5_API.Controllers.Security
                
                 var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
                 LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
-
+               
                 try
                 {
                     LogHelper.Info("In try block of DASMobileLogin");
@@ -1149,14 +1163,14 @@ namespace CRM_V5_API.Controllers.Security
                     if (!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.INVALID_PASSWORD) {
 
                         var msg = $"Your login attempt was not successful. Please try again. You have {user.RemainingTries} tries left.";
-                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                         return response;
                     }
                     if(!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.LOCK_ACCOUNT)
                     {
                         IsAccountLocked = true;
                         var msgLock = $"Your account is locked please try again after { policiesData.PolicyLoginTimer} Minute(s).";
-                        response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                        response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                         return response;
                     }
 
@@ -1180,14 +1194,14 @@ namespace CRM_V5_API.Controllers.Security
                         LogHelper.Info("Designation : " + userData_.Designation);
                         var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId, AuditTrailId);
                         LogHelper.Info("JWT Token :  " + token);
-                        response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                        response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                         LogHelper.Info("Login Successfully");
                         return response;
                     }
                     else
                     {
                         if (policiesData != null) { 
-                            response = BadRequest(new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                            response = BadRequest(new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                             return response;
                         }
                         response = BadRequest(new { message = userData_.ErrorMessage });
@@ -1199,15 +1213,15 @@ namespace CRM_V5_API.Controllers.Security
                     LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
                     if (policiesData != null)
                     {
-                        response = StatusCode(404, new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                        response = StatusCode(404, new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                         return response;
                     }
-                    response = StatusCode(404, new { message = ConstantMessages.LOGIN_FAILED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                    response = StatusCode(404, new { message = ConstantMessages.LOGIN_FAILED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                     return response;
                 }
             }
             else {
-                return BadRequest(new { message = ConstantMessages.INVALID_REGION_LOGIN , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                return BadRequest(new { message = ConstantMessages.INVALID_REGION_LOGIN , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
             }
           
         }

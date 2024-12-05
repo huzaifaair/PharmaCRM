@@ -845,7 +845,8 @@ namespace CRM_V5_API.Models.DAS
             {
                 if (ImageUrl.Contains("wwwroot"))
                 {
-                    ImageUrl = "/" + Path.GetFileName(ImageUrl);
+                    int index = ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                    ImageUrl = ImageUrl.Substring(index);
                 }
                 else
                 {

@@ -45,8 +45,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             var user = _tokenService.GetUserData();
-            var role = user.UserRole;
-            var isCheck = under.IsDasAccessible(role.ToUpper());
+            var isCheck = under.IsDasAccessible(user.UserRole.ToUpper());
             if (isCheck)
             {
                 var underPerformingSingleTeam = under.GetSingleUnderperformingDAS(enRequestForType.ByTeam, user.TeamId, 0);

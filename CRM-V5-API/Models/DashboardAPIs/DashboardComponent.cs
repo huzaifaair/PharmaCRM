@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Reflection;
 using CRM_V5_API.Models.UnderPerformingDAS;
+using CRM_V5_API.Models.DAS;
 
 namespace CRM_V5_API.Models.DashboardAPIs
 {
@@ -321,6 +322,73 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return result;
         }
 
+        public List<EmployeeLookup> GetEmployeeDataForLookup()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<EmployeeLookup> result = new List<EmployeeLookup>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _SP = "DD_SP_GETEMPLOYEE_LOOKUP";
+                using (SqlCommand cmd = new SqlCommand(_SP, con))
+                {
+                    cmd.CommandTimeout = 0;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            EmployeeLookup model = new EmployeeLookup();
+                            model.EmpId = reader.TryGetValue<int>("EmpId");
+                            model.EmpCode = reader.TryGetValue<string>("EmpCode");
+                            model.EmployeeName = reader.TryGetValue<string>("EmployeeName");
+                            model.MainDepartment = reader.TryGetValue<string>("MainDepartment");
+                            model.Department = reader.TryGetValue<string>("Department");
+                            model.Designation = reader.TryGetValue<string>("Designation");
+                            model.Active = reader.TryGetValue<string>("Active");
+
+                            result.Add(model);
+
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
+        public List<EmployeeRoles> GetEmployeeRoles()
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            List<EmployeeRoles> result = new List<EmployeeRoles>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string _SP = "select * from DAS_RoleHierarchyManagement Where Active <> 0";
+                using (SqlCommand cmd = new SqlCommand(_SP, con))
+                {
+                    cmd.CommandTimeout = 0;
+                    con.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            EmployeeRoles model = new EmployeeRoles();
+                            model.RoleId = reader.TryGetValue<int>("Id");
+                            model.RoleName = reader.TryGetValue<string>("RoleName");
+                            model.IsFieldForce = reader.TryGetValue<bool>("IsFieldForce");
+                            model.IsHeadOffice = reader.TryGetValue<bool>("IsHeadOffice");
+                            model.Active = reader.TryGetValue<bool>("Active");
+
+                            result.Add(model);
+
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
 
 
     }
@@ -358,4 +426,23 @@ namespace CRM_V5_API.Models.DashboardAPIs
         public int PendingUnderperforming { get; set; }
     }
 
+    public class EmployeeLookup
+    {
+        public int EmpId { get; set; }
+        public string EmpCode { get; set; }
+        public string EmployeeName { get; set; }
+        public string MainDepartment { get; set; }
+        public string Department { get; set; }
+        public string Designation { get; set; }
+        public string Active { get; set; }
+    }
+
+    public class EmployeeRoles
+    {
+        public int RoleId { get; set; }
+        public string RoleName { get; set; }
+        public bool IsFieldForce { get; set; }
+        public bool IsHeadOffice { get; set; }
+        public bool Active { get; set; }
+    }
 }

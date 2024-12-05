@@ -1654,6 +1654,9 @@ public class Constants
     public const string Param_Module = "DAS";
     #endregion
 
+    public const string PM_APPROVAL_AUTHORITY = "If a PM rejects or approves a DAS Request, it should be forwarded to the next authority for approval before the DAS Approval Process is closed and intimation sent to stakeholders.";
+
+
 }
 
 
