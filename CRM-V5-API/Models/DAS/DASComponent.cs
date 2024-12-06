@@ -65,8 +65,8 @@ namespace CRM_V5_API.Models.DAS
         {
             try
             {
-                request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
-                request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
+                //request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
+                //request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
                 _logger.LogInformation("CreateDAS for APP started");
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
@@ -426,6 +426,7 @@ namespace CRM_V5_API.Models.DAS
                                 das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
                                 das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                                 das.HonorariumString = das.Honorarium.ToString("N0");
+                                das.Duration = reader.TryGetValue<int>("ProjectDuration");
                                 dasList.Add(das);
 
                             }
@@ -1628,7 +1629,7 @@ namespace CRM_V5_API.Models.DAS
         public int NoofMonths { get; set; }
         public decimal MonthlyInstallments { get; set; }
         public enBeneficiary Beneficiary { get; set; }
-        public enPaymentMode? PaymentMode { get; set; }
+        public int? PaymentMode { get; set; } = null;
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;
@@ -1725,6 +1726,7 @@ namespace CRM_V5_API.Models.DAS
         public int PendingCount { get; set; }
         public string PlannedExecutionDate { get; set; }
         public int NoOfMonths { get; set; }
+        public int Duration { get; set; }
     }
 
     public class GET_DAS_DD_FilterDAS
@@ -1858,7 +1860,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal Honorarium { get; set; }
         public decimal MonthlyInstallments { get; set; }
         public enBeneficiary Beneficiary { get; set; }
-        public enPaymentMode? PaymentMode { get; set; }
+        public int? PaymentMode { get; set; } = null;
         public string Bankname { get; set; } = string.Empty;
         public string IBAN { get; set; } = string.Empty;
         public string TitleofAccount { get; set; } = string.Empty;

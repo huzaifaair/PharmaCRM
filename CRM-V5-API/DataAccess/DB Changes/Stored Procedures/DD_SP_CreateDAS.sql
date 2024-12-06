@@ -21,7 +21,7 @@ CREATE PROCEDURE DD_SP_CreateDAS
     @NoofMonths INT,
     @MonthlyInstallments DECIMAL(18, 2),
     @Beneficiary INT, 
-    @PaymentMode INT, 
+    @PaymentMode INT = NULL, 
 	@Bankname NVARCHAR(100),
     @IBAN NVARCHAR(50),
     @TitleofAccount NVARCHAR(100),

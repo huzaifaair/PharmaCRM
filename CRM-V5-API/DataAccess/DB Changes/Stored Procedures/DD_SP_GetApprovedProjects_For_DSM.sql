@@ -20,7 +20,7 @@ BEGIN
 	LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 	LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
 	--LEFT JOIN DAS_DD_ProjTeams t ON Proj.ProjectId = t.FK_DAS_DD_ProjectId
-	WHERE  Proj.ProjectStatusId = @ProjectStatusIds --IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
+	WHERE  Proj.ProjectStatusId = 3 --IN (SELECT tuple FROM DD_Fn_split_string(@ProjectStatusIds, ',')) 
 	AND tr.TerritoryId <> '' AND CreatedBy = @LoginUserID 
 	AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
 	--AND (Proj.UserRole = 'dsm' OR Proj.UserRole = 'spo')

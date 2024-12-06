@@ -188,7 +188,7 @@ namespace CRM_V5_API.Models.Product
 
             return new Product()
             {
-                ProductId = prod?.ProductId ?? string.Empty,
+                ProductId = ProductId ?? string.Empty,
                 ProductName = prod?.ProductName ?? string.Empty,
                 LastMnthRate = prod?.LastMnthRate ?? 0,
                 LastMnthUnit = prod?.LastMnthUnit ?? 0,

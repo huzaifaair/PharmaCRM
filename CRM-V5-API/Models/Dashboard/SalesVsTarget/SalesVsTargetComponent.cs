@@ -23,7 +23,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         }
 
         SalesResponse response = new SalesResponse();
-        public SalesResponse  GetSalesInfo(SVTRequestBody requestBody)
+        public SalesResponse GetSalesInfo(SVTRequestBody requestBody)
         {
             DataSet DsSalesVsTarget = new DataSet();
             response = new SalesResponse();
@@ -47,45 +47,45 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                     cmd.Parameters.AddWithValue("@Param_IsActualPrice", requestBody.IsActualPrice);
                     cmd.Parameters.AddWithValue("@Param_InvoiceDate_From", DateTime.ParseExact(requestBody.DateFrom, "dd MMM yyyy", CultureInfo.InvariantCulture));
                     cmd.Parameters.AddWithValue("@Param_InvoiceDate_To", DateTime.ParseExact(requestBody.DateTo, "dd MMM yyyy", CultureInfo.InvariantCulture));
-                    
+
                     cmd.CommandTimeout = 0;
-                   
+
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
 
-                          if (reader.HasRows)
-                          {
-                              response.CurrentYearMonthlySales = new List<MonthWiseInfo>();
-                              response.CurrentYearMonthlySales = MapToList<MonthWiseInfo>(reader);
-                          }
+                        if (reader.HasRows)
+                        {
+                            response.CurrentYearMonthlySales = new List<MonthWiseInfo>();
+                            response.CurrentYearMonthlySales = MapToList<MonthWiseInfo>(reader);
+                        }
 
 
-                      if (reader.NextResult())
-                      {
-                          if (reader.HasRows)
-                          {
-                              response.LastYearMonthlySales = new List<MonthWiseInfo>();
-                              response.LastYearMonthlySales = MapToList<MonthWiseInfo>(reader);
-                          }
-                      }
+                        if (reader.NextResult())
+                        {
+                            if (reader.HasRows)
+                            {
+                                response.LastYearMonthlySales = new List<MonthWiseInfo>();
+                                response.LastYearMonthlySales = MapToList<MonthWiseInfo>(reader);
+                            }
+                        }
 
-                      if (reader.NextResult())
-                      {
-                          if (reader.HasRows)
-                          {
-                              response.CurrentYearMonthlyTarget = new List<MonthWiseInfo>();
-                              response.CurrentYearMonthlyTarget = MapToList<MonthWiseInfo>(reader);
-                          }
-                      }
-                       
+                        if (reader.NextResult())
+                        {
+                            if (reader.HasRows)
+                            {
+                                response.CurrentYearMonthlyTarget = new List<MonthWiseInfo>();
+                                response.CurrentYearMonthlyTarget = MapToList<MonthWiseInfo>(reader);
+                            }
+                        }
+
                     }
                 }
-                
+
             }
 
             return response;
         }
-       
+
         public FilterResponse GetFilters(string empId, string dateFrom, string dateTo, string cCode)
         {
             try
@@ -96,7 +96,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                   
+
 
                     using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
                     {
@@ -105,83 +105,83 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                         cmd.Parameters.AddWithValue("@CompanyId", cCode);
                         cmd.Parameters.AddWithValue("@FromDate", dateFrom);
                         cmd.Parameters.AddWithValue("@ToDate", dateTo);
-                       
-                        cmd.CommandTimeout = 200;
+
+                        cmd.CommandTimeout = 0;
                         using (SqlDataReader GetUserReader = cmd.ExecuteReader())
                         {
 
-                             if (GetUserReader.HasRows)
+                            if (GetUserReader.HasRows)
 
-                             {
-                                 resp.FiscalYears = new List<string?>();
-                                 while (GetUserReader.Read())
-                                 {
-                                     var s = GetUserReader.GetString(0);
-                                     resp.FiscalYears.Add(s);
-                                 }
-                             }
+                            {
+                                resp.FiscalYears = new List<string?>();
+                                while (GetUserReader.Read())
+                                {
+                                    var s = GetUserReader.GetString(0);
+                                    resp.FiscalYears.Add(s);
+                                }
+                            }
 
-                             if (GetUserReader.NextResult())
+                            if (GetUserReader.NextResult())
 
-                             {
+                            {
 
-                                 if (GetUserReader.HasRows)
-                                 {
-                                     resp.Teams = new List<Team>();
-                                     resp.Teams = MapToList<Team>(GetUserReader);
-                                 }
-                             }
+                                if (GetUserReader.HasRows)
+                                {
+                                    resp.Teams = new List<Team>();
+                                    resp.Teams = MapToList<Team>(GetUserReader);
+                                }
+                            }
 
-                             if (GetUserReader.NextResult())
+                            if (GetUserReader.NextResult())
 
-                             {
-                                 resp.Brands = new List<Brand>();
-                                 if (GetUserReader.HasRows)
-                                 {
-                                     resp.Brands = MapToList<Brand>(GetUserReader);
-                                 }
-                             }
+                            {
+                                resp.Brands = new List<Brand>();
+                                if (GetUserReader.HasRows)
+                                {
+                                    resp.Brands = MapToList<Brand>(GetUserReader);
+                                }
+                            }
 
-                             if (GetUserReader.NextResult())
+                            if (GetUserReader.NextResult())
 
-                             {
-                                 resp.Products = new List<Product>();
-                                 if (GetUserReader.HasRows)
-                                 {
-                                     resp.Products = MapToList<Product>(GetUserReader);
-                                 }
-                             }
+                            {
+                                resp.Products = new List<Product>();
+                                if (GetUserReader.HasRows)
+                                {
+                                    resp.Products = MapToList<Product>(GetUserReader);
+                                }
+                            }
 
-                             if (GetUserReader.NextResult())
+                            if (GetUserReader.NextResult())
 
-                             {
-                                 resp.Regions = new List<Region>();
-                                 if (GetUserReader.HasRows)
-                                 {
-                                     resp.Regions = MapToList<Region>(GetUserReader);
-                                 }
-                             }
+                            {
+                                resp.Regions = new List<Region>();
+                                if (GetUserReader.HasRows)
+                                {
+                                    resp.Regions = MapToList<Region>(GetUserReader);
+                                }
+                            }
 
-                             if (GetUserReader.NextResult())
+                            if (GetUserReader.NextResult())
 
-                             {
-                                 resp.Districts = new List<District>();
-                                 if (GetUserReader.HasRows)
-                                 {
-                                     resp.Districts = MapToList<District>(GetUserReader);
-                                 }
-                             }
-                             if (GetUserReader.NextResult())
+                            {
+                                resp.Districts = new List<District>();
+                                if (GetUserReader.HasRows)
+                                {
+                                    resp.Districts = MapToList<District>(GetUserReader);
+                                }
+                            }
+                            if (GetUserReader.NextResult())
 
-                             {
-                                 resp.Territories = new List<Territory>();
-                                 if (GetUserReader.HasRows)
-                                 {
-                                     resp.Territories = MapToList<Territory>(GetUserReader);
-                                 }
-                             }
+                            {
+                                resp.Territories = new List<Territory>();
+                                if (GetUserReader.HasRows)
+                                {
+                                    resp.Territories = MapToList<Territory>(GetUserReader);
+                                }
+                            }
 
- 
+
 
                             GetUserReader.Close();
                         }
@@ -195,7 +195,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                 return null;
             }
         }
-       
+
         public static List<T> MapToList<T>(SqlDataReader reader) where T : new()
         {
             var results = new List<T>();
@@ -234,16 +234,20 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         public string? Name { get; set; }
 
         public string? TeamId { get; set; }
+
+        public string? TeamName { get; set; }
     }
     public class District
 
-    { 
+    {
         public string? Id { get; set; }
         public string? Name { get; set; }
 
         public string? RegionId { get; set; }
 
         public string? TeamId { get; set; }
+
+        public string? RegionName { get; set; }
     }
 
     public class Territory
@@ -254,16 +258,20 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
 
         public string? DistrictId { get; set; }
 
+        public string? DistrictName { get; set; }
         public string? RegionId { get; set; }
 
         public string? TeamId { get; set; }
     }
 
-    public class Brand { 
-    
+    public class Brand
+    {
+
         public string? Id { get; set; }
         public string? Name { get; set; }
         public int? TeamId { get; set; }
+
+        public string? TeamName { get; set; }
 
     }
 
@@ -273,11 +281,14 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         public string? Name { get; set; }
         public string? BrandId { get; set; }
 
+        public string? GroupName { get; set; }
         public string? TeamId { get; set; }
 
     }
 
-    public class FilterRequestBody { 
+
+    public class FilterRequestBody
+    {
 
         public int EmpId { get; set; }
         public string? DateFrom { get; set; }
@@ -365,5 +376,5 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
 
 }
 
-   
+
 
