@@ -1358,24 +1358,33 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public class ExcelReportServicesDistributorSale
         {
-            public static byte[] GenerateDistributorSale(DataTable distrubtortab2, string companyName, string EntUser, string EntTerm)
+            public static byte[] GenerateDistributorSale(DataTable distrubtortab4, string companyName, string EntUser, string EntTerm)
             {
-               // System.Data.DataTable table = DistributorDt;
-               // System.Data.DataTable tabletba1 = distrubtortab1;
-                System.Data.DataTable tabletab2 = distrubtortab2;
+                //System.Data.DataTable table = DistributorDt;
+                //System.Data.DataTable tabletba1 = distrubtortab1;
+                //System.Data.DataTable tabletab2 = distrubtortab2;
+                //System.Data.DataTable tabletab3 = distrubtortab3;
+                System.Data.DataTable tabletab4 = distrubtortab4;
+
 
 
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 using (var pck = new ExcelPackage())
                 {
                     //ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Detail");
-                   // ExcelWorksheet w1 = pck.Workbook.Worksheets.Add("Summary ");
-                    ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Unallocated Brick");
+                    //ExcelWorksheet w1 = pck.Workbook.Worksheets.Add("Summary ");
+                    //ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Distributor With Products");
+                    //ExcelWorksheet ws3 = pck.Workbook.Worksheets.Add("Distributo with Teams");
+                    ExcelWorksheet ws4 = pck.Workbook.Worksheets.Add("Unallocated Brick");
+
 
 
                     //GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSale(ws, table, 5, companyName, EntUser, EntTerm);
                     //GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl1(w1, tabletba1, 5, companyName, EntUser, EntTerm);
-                    GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl12(ws2, tabletab2, 5, companyName, EntUser, EntTerm);
+                    //GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl12(ws2, tabletab2, 5, companyName, EntUser, EntTerm);
+                    //GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl13(ws3, tabletab3, 5, companyName, EntUser, EntTerm);
+                    GeneralizeExcelReportComponent.AddDetailDataWithHeaderDistributorSaleTabl14(ws4, tabletab4, 5, companyName, EntUser, EntTerm);
+
 
 
 
