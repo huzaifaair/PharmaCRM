@@ -2542,14 +2542,6 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 Utilities Utilities = new Utilities(_configuration);
                 Compcode = Utilities.GetCompanyId(clientIP);
                 string Prefix = Utilities.GetPrefix(clientIP);
-                EntUser = Utilities.GetUserid(Prefix);
-                EntUserCode = Utilities.UserIdCode(Prefix);
-                EntTerm = Utilities.GetTerminalId(HttpContext);
-                EntTermIP = Utilities.GetTerminalIP(HttpContext);
-                EntUserEmpID = Utilities.GetEmployeeId(HttpContext, EntUser);
-                UserRole = Utilities.GetUserRole(Prefix);
-                EntUserEmpName = Utilities.GetUserEmpName(Prefix);
-                companyName = Utilities.GetCompanyName(clientIP);
 
               
 
@@ -2561,9 +2553,12 @@ namespace CRM_V5_API.Controllers.Modules.Master
                 {
                     //DataTable DistributorDt = ds.Tables[0];
                     //DataTable distrubtortab1 = ds.Tables[1];
-                    DataTable distrubtortab2 = ds.Tables[0];
+                    //DataTable distrubtortab2 = ds.Tables[2];
+                    //DataTable distrubtortab3 = ds.Tables[3];
+                    DataTable distrubtortab4 = ds.Tables[0];
 
-                    fileBytes = ExcelReportServicesDistributorSale.GenerateDistributorSale(distrubtortab2, companyName, EntUser, EntTerm);
+
+                    fileBytes = ExcelReportServicesDistributorSale.GenerateDistributorSale(distrubtortab4, companyName, EntUser, EntTerm);
                 }
 
                 if (fileBytes == null)
