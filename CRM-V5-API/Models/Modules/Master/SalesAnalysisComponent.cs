@@ -729,8 +729,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                DataRow totalRow = resultTable.NewRow();
-                totalRow[GName] = " Total:";
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName] = " Total:";
 
 
                 string[] suffixes = {
@@ -749,33 +749,33 @@ namespace CRM_V5_API.Models.Modules.Master
                 };
 
 
-                foreach (DataColumn col in dtReportDataTeam.Columns)
-                {
-                    string colName = col.ColumnName;
+                //foreach (DataColumn col in dtReportDataTeam.Columns)
+                //{
+                //    string colName = col.ColumnName;
 
 
-                    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
-                    {
-                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
-                    }
-                    else if (colName.Contains(" Achievement %"))
-                    {
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
-
-
-                        if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))
-                        {
-                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
-                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
-                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
-                        }
-                    }
-                }
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
 
 
-                resultTable.Rows.Add(totalRow);
+                //        if (dtReportDataTeam.Columns.Contains(targetColumnName) && dtReportDataTeam.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
             }
 
 
@@ -806,8 +806,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                DataRow totalRow = resultTable.NewRow();
-                totalRow[GName ] = " Total:";
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName ] = " Total:";
 
 
                 string[] suffixes = {
@@ -826,33 +826,33 @@ namespace CRM_V5_API.Models.Modules.Master
                 };
 
 
-                foreach (DataColumn col in dtReportDataTeamRole.Columns)
-                {
-                    string colName = col.ColumnName;
+                //foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                //{
+                //    string colName = col.ColumnName;
 
 
-                    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
-                    {
-                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
-                    }
-                    else if (colName.Contains(" Achievement %"))
-                    {
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
-
-
-                        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
-                        {
-                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
-                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
-                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
-                        }
-                    }
-                }
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
 
 
-                resultTable.Rows.Add(totalRow);
+                //        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
             }
 
             return resultTable;
@@ -881,8 +881,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                DataRow totalRow = resultTable.NewRow();
-                totalRow[GName] = " Total:";
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName] = " Total:";
 
 
                 string[] suffixes = {
@@ -901,33 +901,33 @@ namespace CRM_V5_API.Models.Modules.Master
                 };
 
 
-                foreach (DataColumn col in dtReportDataTeamRole.Columns)
-                {
-                    string colName = col.ColumnName;
+                //foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                //{
+                //    string colName = col.ColumnName;
 
 
-                    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
-                    {
-                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
-                    }
-                    else if (colName.Contains(" Achievement %"))
-                    {
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
-
-
-                        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
-                        {
-                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
-                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
-                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
-                        }
-                    }
-                }
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
 
 
-                resultTable.Rows.Add(totalRow);
+                //        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
             }
 
             return resultTable;
@@ -956,8 +956,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 }
 
 
-                DataRow totalRow = resultTable.NewRow();
-                totalRow[GName] = " Total:";
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName] = " Total:";
 
 
                 string[] suffixes = {
@@ -976,33 +976,33 @@ namespace CRM_V5_API.Models.Modules.Master
                 };
 
 
-                foreach (DataColumn col in dtReportDataTeamRole.Columns)
-                {
-                    string colName = col.ColumnName;
+                //foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                //{
+                //    string colName = col.ColumnName;
 
 
-                    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
-                    {
-                        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
-                    }
-                    else if (colName.Contains(" Achievement %"))
-                    {
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
 
-                        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
-                        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
-
-
-                        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
-                        {
-                            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
-                            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
-                            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
-                        }
-                    }
-                }
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
 
 
-                resultTable.Rows.Add(totalRow);
+                //        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
             }
 
             return resultTable;
@@ -1245,12 +1245,6 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
 
-                //var conditionalFormattingRule = rng.ConditionalFormatting.AddLessThan();
-                //conditionalFormattingRule.Formula = "1";
-                //conditionalFormattingRule.Style.Font.Color.SetColor(Color.White);
-                //conditionalFormattingRule.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                //conditionalFormattingRule.Style.Fill.BackgroundColor.SetColor(Color.White);
-
 
             }
 
@@ -1266,7 +1260,7 @@ namespace CRM_V5_API.Models.Modules.Master
             int cntHeaderRows = dtheaderRowCount;
             int cntReportDataRows = dtReportData.Rows.Count;
 
-            using (ExcelRange rng = worksheet2.Cells[cntHeaderRows + 5, 5, cntHeaderRows + 5 + cntReportDataRows, dtReportData.Columns.Count])
+            using (ExcelRange rng = worksheet2.Cells[cntHeaderRows + 5, 3, cntHeaderRows + 5 + cntReportDataRows, dtReportData.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
             }
@@ -1347,7 +1341,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeam.Rows[i][GName].ToString() == " Total:")
+                if (dtReportDataTeam.Rows[i][GName].ToString().Contains("Total"))
                 {
                     using (ExcelRange rng = worksheet2.Cells[rowPos, 1, rowPos, dtReportDataTeam.Columns.Count])
                     {
@@ -1547,7 +1541,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeamRole.Rows[i][GName].ToString() == " Total:")
+                //if (dtReportDataTeamRole.Rows[i][GName].ToString() == " Total:")
+                if (dtReportDataTeamRole.Rows[i][GName].ToString().Contains("Total")  )
                 {
                     using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
                     {
@@ -1747,7 +1742,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeamRole.Rows[i][GName].ToString() == " Total:")
+                if (dtReportDataTeamRole.Rows[i][GName].ToString().Contains("Total"))
                 {
                     using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
                     {
@@ -1946,7 +1941,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeamRole.Rows[i][GName].ToString() == " Total:")
+                if (dtReportDataTeamRole.Rows[i][GName].ToString().Contains("Total"))
                 {
                     using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
                     {
