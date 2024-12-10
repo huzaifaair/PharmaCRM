@@ -37,6 +37,8 @@ using CRM_V5_API.Controllers.Project;
 using System.Diagnostics;
 using System.Xml.Serialization;
 using System.Xml;
+using CRM_V5_API.Models.DashboardAPIs;
+using System.IdentityModel.Tokens.Jwt;
 
 
 
@@ -198,11 +200,11 @@ namespace CRM_V5_API.Models.Project
                 var MedicalStoreXml = ConvertListToXml(project.MedicalStores);
                 var ProjectProductsXml = ConvertListToXml(project.Products);
                 var TeamsXml = ConvertListToXml(project.Teams);
-                
+
                 string monthYear = project.LastClosingMonth;
                 string dateString = "1 " + monthYear;  // Adding "1" as the default day
                 DateTime LastClosingMonth = DateTime.Parse(dateString);
-                
+
                 _logger.LogInformation("CreateProject for APP started");
                 Stopwatch stopwatch = new Stopwatch();
 
@@ -275,7 +277,7 @@ namespace CRM_V5_API.Models.Project
 
                     var territoryName = getTerritoryName(project.TerritoryId);
                     project.TerritoryName = territoryName;
-                    
+
                     project.TeamName = teamName;
                     project.ProjectName = projectCode;
 
@@ -315,15 +317,10 @@ namespace CRM_V5_API.Models.Project
         public static int GetProjectStatusId(string userRole) {
             int ProjectStatusId = 0;
           
-            // Get the enum values in their hierarchy order
-            var roleHierarchy = Enum.GetValues(typeof(enApproverAuthority_wrt_roles))
-                                    .Cast<enApproverAuthority_wrt_roles>()
-                                    .ToList();
+            var roleHierarchy = new DashboardComponent(_configuration).GetEmployeeRoles();
 
             // Get the hierarchy index of the user's role
-            var userRoleEnum = roleHierarchy.FirstOrDefault(r => r.ToString().ToLower() == userRole.ToLower());
-            int userRoleIndex = roleHierarchy.IndexOf(userRoleEnum);
-
+            var userRoleEnum = roleHierarchy.FirstOrDefault(r => r.RoleName.ToLower() == userRole.ToLower());
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
             var matchedRoles = IsRoleMatch(policies.Settings);
 
@@ -331,25 +328,15 @@ namespace CRM_V5_API.Models.Project
             {
                 foreach (var matchedRole in matchedRoles.Where(r => r.RoleVal == true))
                 {
-                    // Convert the matched role to its enum equivalent
-                    var matchedRoleEnum = roleHierarchy
-                        .FirstOrDefault(r => r.ToString().ToLower() == matchedRole.Role.ToLower());
-
-                    int matchedRoleIndex = roleHierarchy.IndexOf(matchedRoleEnum);
-
-                    if (matchedRoleIndex <= userRoleIndex)
+                    var matchedRoleEnum = roleHierarchy.FirstOrDefault(r => r.RoleName.ToLower() == matchedRole.Role.ToLower());
+                    
+                    if (matchedRoleEnum.RoleId <= userRoleEnum.RoleId)
                         continue;
 
                     // Use this role if it satisfies the hierarchy condition
-                    ProjectStatusId = GetProjectStatusIdByPolicy(matchedRole.Role.ToLower());
+                    ProjectStatusId = GetProjectStatusIdByProjectPolicy(matchedRole.Role.ToLower());
                     break;
                 }
-            }
-
-            // If no valid role is found in the hierarchy, fall back to user's role
-            if (ProjectStatusId == 0)
-            {
-                ProjectStatusId = GetProjectStatusIdByRole(userRole);
             }
 
             return ProjectStatusId;
@@ -568,7 +555,7 @@ namespace CRM_V5_API.Models.Project
             }
         }
 
-        public async Task<List<DAS_DD_ProjectPendingAtMyEnd>> GetPendingProjectAtMyEnd(int projectStatusId)
+        public async Task<List<DAS_DD_ProjectPendingAtMyEnd>> GetPendingProjectAtMyEnd(string projectStatusId,int teamId = 0)
         {
             try
             {
@@ -584,6 +571,7 @@ namespace CRM_V5_API.Models.Project
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
 
                         using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                         {
@@ -999,6 +987,7 @@ namespace CRM_V5_API.Models.Project
                                     RequestCreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
                                     TeamName = reader.TryGetValue<string>("Name"),
                                     CreatedBy = reader.TryGetValue<int>("createdby"),
+                                    CreatorRole = reader.TryGetValue<string>("CreatorRole"),
                                     ProductLists = new List<ProjectList>(),
                                     SumOfProducts = new SumOfProducts()
                                 };
@@ -1230,14 +1219,13 @@ namespace CRM_V5_API.Models.Project
             return empId;
         }
 
-        public async Task<List<ProjectDetails>> GetProjectList(int teamId, string roleUser, int status, List<int> ids, int EmpId = 0)
+        public async Task<(List<ProjectDetails> ProjectList, bool isAllowedToViewRejected)> GetProjectList(int teamId, string roleUser, int status, int EmpId = 0)
         {
+            bool isAllowedToViewRejected = true;
             ProductComponent pc = new ProductComponent(_configuration);
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = string.Empty;
             roleUser = roleUser.ToLower();
-
-            //string idsString = string.Join(",", ids);
             DataTable pendingProjectsTable = new DataTable();
             DataSet pendingTerritoryProjectsTable = new DataSet();
 
@@ -1247,35 +1235,20 @@ namespace CRM_V5_API.Models.Project
 
                 if (status == (int)enStatusList.PendingAtMyTerritories)
                 {
-                    if (roleUser == "spo")
-                    {
-                        query = "DD_SP_GetPendingProjectsInMyTerritories";
-                    }
-                    else
-                    {
-                        query = "DD_SP_GetPendingProjectsInMyTerritories_For_DSM";
-
-                    }
+                    query = "DD_SP_GetPendingProjectsInMyTerritories";
                 }
                 else if (status == (int)enStatusList.Approved)
                 {
-                    if (roleUser == "spo")
-                    {
-                        query = "DD_SP_GetApprovedProjects_For_SPO";
-                    }
-                    else
-                    {
-                       query = "DD_SP_GetApprovedProjects_For_DSM";
-                    }
+                    query = "DD_SP_GetApprovedProjects";
                 }
                 else if (status == (int)enStatusList.Rejected)
                 {
-                    if (roleUser == "spo")
+                    isAllowedToViewRejected = IsAllowedToViewRejectedProjects(roleUser);
+                    if (!isAllowedToViewRejected)
                     {
-                        query = "DD_SP_GetRejectProjects_For_SPO";
+                        return (null, isAllowedToViewRejected);
                     }
-                    else
-                    {
+                    else { 
                         query = "DD_SP_GetRejectProjects_For_DSM";
                     }
                 }
@@ -1285,12 +1258,12 @@ namespace CRM_V5_API.Models.Project
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
                     if (status == (int)enStatusList.Approved)
                     { 
-                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enDASStatus.Approved);
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enProjectStatus.Approved);
                         cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
                     }
                     if (status == (int)enStatusList.Rejected)
                     { 
-                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enDASStatus.Rejected);
+                        cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enProjectStatus.Rejected);
                         cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
                     }
 
@@ -1363,49 +1336,7 @@ namespace CRM_V5_API.Models.Project
                         projectDetailsList.Add(projectDetails);
                     }
                 }
-            //Commented COde By Areeb Shahid 07-08-2024 shoaib bhai logic comment
-            //else { 
-            //        foreach (DataRow row in pendingProjectsTable.Rows)
-            //        {
-            //            ProjectDetails projectDetails = new ProjectDetails
-            //            {
-            //                ProjectId = Convert.ToInt32(row["ProjectId"]),
-            //                TerritoryName = row["TerritoryName"] as string,
-            //                SPO_Name = row["SPO_Name"] as string,
-            //                CustomerName = row["CustomerName"] as string,
-            //                Speciality = row["CustomerSpeciality"] as string,
-            //                City = row["CustomerCity"] as string,
-            //                RequestCreatedOn = Convert.ToDateTime(row["RequestCreatedOn"]),
-            //                TeamName = row["Name"] as string,
-            //                ProductLists = new List<ProjectList>(),
-            //                SumOfProducts = new SumOfProducts()
-            //            };
-            //            projectDetails.FormattedCreatedOn = DateHelper.FormatDate(projectDetails.RequestCreatedOn);
-            //            string productId = row["ProductId"] as string;
-            //            ProjectList product = projectDetails.ProductLists.FirstOrDefault(p => p.ProductId == productId);
-
-            //            if (product == null)
-            //            {
-            //                product = new ProjectList
-            //                {
-            //                    ProductId = row.Field<string>("ProductId"),
-            //                    ProductName = row.Field<string>("Product"),
-            //                    NextSixMnthRate = Convert.ToInt32(row.Field<decimal>("Value")),
-            //                    NextMnthUnit = Convert.ToInt32(row.Field<decimal?>("Units") ?? 0),
-            //                    CompetitorProducts = new List<CompititorList>(),
-            //                };
-            //                projectDetails.ProductLists.Add(product);
-            //            }
-
-            //            product.CompetitorProducts.Add(new CompititorList
-            //            {
-            //                Name = row.Field<string>("CMP_NAME"),
-            //                Units = Convert.ToInt32(row.Field<decimal?>("CMP_UNITS") ?? 0)
-            //            });
-
-            //            projectDetailsList.Add(projectDetails);
-            //        }
-            //}
+            
             // Update SumOfProducts for each project
 
             string ProductIds = string.Empty;
@@ -1435,7 +1366,7 @@ namespace CRM_V5_API.Models.Project
                     }
                 }
             }
-            return projectDetailsList.OrderByDescending(x => x.ProjectId).ToList();
+            return (projectDetailsList.OrderByDescending(x => x.ProjectId).ToList(),isAllowedToViewRejected);
         }
         int SafeDecimalToInt32(decimal value)
         {
@@ -1452,6 +1383,27 @@ namespace CRM_V5_API.Models.Project
                 return Convert.ToInt32(value);
             }
         }
+        public bool IsAllowedToViewRejectedProjects(string userRole) {
+
+            var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.RejectedDAS);
+            var policyDetails = new ConsentFormComponent(_configuration).DeserializeList<RejectedDas>(policy.Settings);
+            var userPolicy = policyDetails.FirstOrDefault(p => p.Role.Equals(userRole, StringComparison.OrdinalIgnoreCase));
+
+            if (userPolicy == null)
+                return true;  // If no policy found, default to not allowed
+
+            if (userPolicy.IsShow)
+            {
+                return false; // Don't show anywhere
+            }
+            else if (userPolicy.IsShowTBD)
+            {
+                return true; // Show as TBD or Rejected
+            }
+
+            return true;
+        }
+
         public List<ProjectDetails> GetProjectListByStatusList(int teamId, string roleUser, int status, List<int> ids)
         {
             List<ProjectDetails> projectDetails = new List<ProjectDetails>();
@@ -1471,7 +1423,7 @@ namespace CRM_V5_API.Models.Project
                 {
                     if (roleUser == "spo")
                     {
-                        query = "DD_SP_GetPendingProjectsInMyTerritories";
+                        query = "DD_SP_GetPendingProjectsInMyTerritories_SPO";
                     }
                     else if (roleUser == "dsm")
                     {
@@ -1505,7 +1457,7 @@ namespace CRM_V5_API.Models.Project
                     }
                     else if (roleUser == "dsm")
                     {
-                        query = "DD_SP_GetRejectProjects_For_DSM";
+                        query = "DD_SP_GetRejectProjects";
                     }
                     else if (roleUser == "sm")
                     {
@@ -1606,12 +1558,60 @@ namespace CRM_V5_API.Models.Project
                 return (int)enProjectStatus.PendingAtPM;
             else if (role == enApproverAuthority.buh.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
-            else if (role == enApproverAuthority.th.ToString())
+            else if (role == enApproverAuthority.th.ToString() || role == "Team Head")
                 return (int)enProjectStatus.PendingAtTH;
-            else if (role == enApproverAuthority.td.ToString())
+            else if (role == enApproverAuthority.td.ToString() || role == "Team Director")
                 return (int)enProjectStatus.PendingAtTD;
             else
                 return 0;
+        }
+
+        public static int GetDAS_RejectStatusIdByPolicy(string role)
+        {
+            
+            string NextRole = GetApprovalAuthorityNextRole(role).ToLower();
+
+            if (NextRole == enApproverAuthority.dsm.ToString())
+                return (int)enProjectStatus.PendingAtDSM;
+            else if (NextRole == enApproverAuthority.sm.ToString() || NextRole == enApproverAuthority.rsm.ToString())
+                return (int)enProjectStatus.PendingAtSM;
+            else if (NextRole == enApproverAuthority.pm.ToString())
+                return (int)enProjectStatus.PendingAtPM;
+            else if (NextRole == enApproverAuthority.buh.ToString())
+                return (int)enProjectStatus.PendingAtBUH;
+            else if (NextRole == enApproverAuthority.th.ToString())
+                return (int)enProjectStatus.PendingAtTH;
+            else if (NextRole == enApproverAuthority.td.ToString())
+                return (int)enProjectStatus.PendingAtTD;
+            else
+                return 0;
+        }
+        public static int GetProjectStatusIdByProjectPolicy(string role)
+        {
+            role = role.ToLower();
+            if (role == enApproverAuthority.dsm.ToString())
+                return (int)enProjectStatus.PendingAtDSM;
+            else if (role == enApproverAuthority.sm.ToString() || role == enApproverAuthority.rsm.ToString())
+                return (int)enProjectStatus.PendingAtSM;
+            else
+                return (int)enProjectStatus.Unassigned;
+        }
+        public static string GetStatusIdForProject(string role)
+        {
+            role = role.ToLower();
+
+            if (role == enApproverAuthority.sm.ToString() || role == enApproverAuthority.rsm.ToString())
+            {
+                return $"{(int)enProjectStatus.PendingAtSM}, {(int)enProjectStatus.RejectByDSM}";
+            }
+            else if (role == enApproverAuthority.dsm.ToString())
+            {
+                return $"{(int)enProjectStatus.PendingAtDSM}";
+            }
+            else
+            {
+                return string.Empty;
+            }
         }
         public List<ProjectDetails> GetApprovedRejectProjectList(int teamId, int status)
         {
@@ -1765,19 +1765,12 @@ namespace CRM_V5_API.Models.Project
             if (role == enApproverAuthority.dsm.ToString().ToLower())
             {
                 statusIds.Add((int)enProjectStatus.RejectByDSM);
-                statusIds.Add((int)enProjectStatus.RejectBySM);
-                statusIds.Add((int)enProjectStatus.RejectByPM);
-                statusIds.Add((int)enProjectStatus.RejectByBUH);
-                statusIds.Add((int)enProjectStatus.RejectByTH);
-                statusIds.Add((int)enProjectStatus.RejectByTD);
             }
             else if (role == enApproverAuthority.sm.ToString().ToLower())
             {
+                statusIds.Add((int)enProjectStatus.RejectByDSM);
                 statusIds.Add((int)enProjectStatus.RejectBySM);
-                statusIds.Add((int)enProjectStatus.RejectByPM);
-                statusIds.Add((int)enProjectStatus.RejectByBUH);
-                statusIds.Add((int)enProjectStatus.RejectByTH);
-                statusIds.Add((int)enProjectStatus.RejectByTD);
+                statusIds.Add((int)enProjectStatus.Rejected);
             }
             else if (role == enApproverAuthority.pm.ToString().ToLower())
             {
@@ -1830,10 +1823,17 @@ namespace CRM_V5_API.Models.Project
                 return 0;
 
         }
-        public static int ApprovedStatusByRole(string role)
+        public static int ApprovedStatusByRole(string role, string workflowType = "")
         {
             role = role.ToLower();
-
+            if (workflowType == "Project")
+            {
+                // Special case: For Projects, if SM is the last approver, mark as fully approved
+                if (role == enApproverAuthority.sm.ToString().ToLower())
+                {
+                    return (int)enProjectStatus.Approved;
+                }
+            }
             string NextRole = GetApprovalAuthorityNextRole(role).ToLower();
 
             if (NextRole == enApproverAuthority.dsm.ToString())
@@ -1879,9 +1879,18 @@ namespace CRM_V5_API.Models.Project
             }
             return string.Empty;
         }
-        public static int RejectStatusByRole(string role)
+        public static int RejectStatusByRole(string role, string workflowType = "")
         {
             role = role.ToLower();
+            if (workflowType == "Project")
+            {
+                // Special case: For Projects, if SM is the last approver, mark as fully rejected
+                if (role == enApproverAuthority.sm.ToString().ToLower())
+                {
+                    return (int)enProjectStatus.Rejected;
+                }
+            }
+
             if (role == enApproverAuthority.sm.ToString())
                 return (int)enProjectStatus.RejectBySM;
             else if (role == enApproverAuthority.dsm.ToString())
@@ -2209,12 +2218,12 @@ namespace CRM_V5_API.Models.Project
         public bool AcceptRejectProject(int projectId, int status)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string updateQuery = "UPDATE DAS_DD_Project SET ProjectStatusId = @ProjectStatusId WHERE ProjectId = @ProjectId ";
+            string updateQuery = "ApprovedOrReject_Project_SP_ForMobile";
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 SqlCommand cmd = new SqlCommand(updateQuery, con);
-
+                cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.Clear();
                 cmd.Parameters.AddWithValue("@ProjectStatusId", status);
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
@@ -2448,6 +2457,7 @@ namespace CRM_V5_API.Models.Project
         public string City { get; set; }
         public string TeamName { get; set; }
         public int CreatedBy { get; set; }
+        public string CreatorRole { get; set; } = string.Empty;
         public string ProjectDuration { get; set; }
         public List<ProjectList> ProductLists { get; set; } = new List<ProjectList>();
         public SumOfProducts SumOfProducts { get; set; }

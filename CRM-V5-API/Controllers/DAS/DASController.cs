@@ -49,6 +49,21 @@ public class DASController : ControllerBase
     public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
 
+        var data = _tokenService.GetUserData();
+        var userRole = data.UserRole;
+        var teamId = data.TeamId;
+        var empId = data.EmployeeId;
+        var projectCreationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
+        var allowedRolestoCreateProject = ProjectComponent.RoleList(projectCreationPolicy.Settings);
+        if (allowedRolestoCreateProject.Any(role => string.Equals(role, userRole, StringComparison.OrdinalIgnoreCase)))
+        {
+            var response = new
+            {
+                canCreateDAS = true,
+                message = ConstantMessages.RESTRICTED_MSG_DAS
+            };
+            return StatusCode((int)enStatusCodes.BadRequest, response);
+        }
 
         string requestPlannedExecutionDateString = request.PlannedExecutionDate.ToString();
         string requestCreatedOnDateString = request.PlannedExecutionDate.ToString();
@@ -64,10 +79,7 @@ public class DASController : ControllerBase
         NotificationsServices notification = new NotificationsServices(_configuration);
         EmailComponent email = new EmailComponent(_configuration);
 
-        var data = _tokenService.GetUserData();
-        var userRole = data.UserRole;
-        var teamId = data.TeamId;
-        var empId = data.EmployeeId;
+        
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
@@ -223,11 +235,11 @@ public class DASController : ControllerBase
             responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId) , TEAM = dasData.TeamName  };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
-            projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
+            projectStatus = ProjectComponent.RejectStatusByRole(UserRole, "Project");
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
 
-        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus , userData.EmployeeId , userData.UserRole);
+        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus , userData.EmployeeId , userData.UserRole, dasData.ProjectId);
         NotificationServiceRequest? notificationModel = null;
         string notificationStatus = "Notification sent successfully";
         
@@ -293,10 +305,10 @@ public class DASController : ControllerBase
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
-        if (das != null)
+        if (das.dasList != null)
         {
-            int totalCount = das.Count;
-            var paginatedData = das
+            int totalCount = das.dasList.Count;
+            var paginatedData = das.dasList
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
@@ -364,10 +376,10 @@ public class DASController : ControllerBase
         //var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
         var ids = ProjectComponent.GetAcceptStatusIdByRole(data.UserRole);
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, string.Join(",", ids), data.UserRole);
-        if (das != null)
+        if (das.dasList != null)
         {
-            int totalCount = das.Count;
-            var paginatedData = das
+            int totalCount = das.dasList.Count;
+            var paginatedData = das.dasList
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
@@ -386,10 +398,14 @@ public class DASController : ControllerBase
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId , data.UserRole);
-        if (das != null)
+        if (!das.isAllowedToViewRejected)
         {
-            int totalCount = das.Count;
-            var paginatedData = das
+            return StatusCode((int)enStatusCodes.Success, ConstantMessages.RESTRICTED_MSG_REJECT_POLICY);
+        }
+        if (das.dasList != null)
+        {
+            int totalCount = das.dasList.Count;
+            var paginatedData = das.dasList
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
@@ -540,10 +556,17 @@ public class DASController : ControllerBase
     [HttpPost("DasUserWiseApprovedOrRejectForWeb")]
     public IActionResult DasUserWiseApprovedOrRejectForWeb([FromBody] DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
     {
+        string prefix = string.Empty;
+        LoginComponent ERPLoginComp = new LoginComponent(_configuration);
         DASComponent dasComp = new DASComponent(_configuration);
-        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+        if (!string.IsNullOrEmpty(clientIP))
         {
-            var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject);
+            Utilities utilities = new Utilities(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+            string UserRole = utilities.GetUserRole(prefix);
+            var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject, UserRole);
             return Ok(FilterDas);
         }
         else

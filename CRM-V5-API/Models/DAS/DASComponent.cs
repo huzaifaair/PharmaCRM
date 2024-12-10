@@ -38,6 +38,7 @@ using StackExchange.Redis;
 using CRM_V5_API.Controllers.Project;
 using CRM_V5_API.Controllers.DAS;
 using System.Diagnostics;
+using CRM_V5_API.Models.DashboardAPIs;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -190,13 +191,11 @@ namespace CRM_V5_API.Models.DAS
             int ProjectStatusId = 0;
 
             // Get the enum values in their hierarchy order
-            var roleHierarchy = Enum.GetValues(typeof(enApproverAuthority_wrt_roles))
-                                    .Cast<enApproverAuthority_wrt_roles>()
-                                    .ToList();
+            var roleHierarchy = new DashboardComponent(_configuration).GetEmployeeRoles();
+
 
             // Get the hierarchy index of the user's role
-            var userRoleEnum = roleHierarchy.FirstOrDefault(r => r.ToString().ToLower() == userRole.ToLower());
-            int userRoleIndex = roleHierarchy.IndexOf(userRoleEnum);
+            var userRoleEnum = roleHierarchy.FirstOrDefault(r => r.RoleName.ToLower() == userRole.ToLower());
 
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
             var matchedRoles = ProjectComponent.IsRoleMatch(policies.Settings);
@@ -206,12 +205,9 @@ namespace CRM_V5_API.Models.DAS
                 foreach (var matchedRole in matchedRoles.Where(r => r.RoleVal == true))
                 {
                     // Convert the matched role to its enum equivalent
-                    var matchedRoleEnum = roleHierarchy
-                        .FirstOrDefault(r => r.ToString().ToLower() == matchedRole.Role.ToLower());
+                    var matchedRoleEnum = roleHierarchy.FirstOrDefault(r => r.RoleName.ToLower() == matchedRole.Role.ToLower());
 
-                    int matchedRoleIndex = roleHierarchy.IndexOf(matchedRoleEnum);
-
-                    if (matchedRoleIndex <= userRoleIndex)
+                    if (matchedRoleEnum.RoleId <= userRoleEnum.RoleId)
                         continue;
 
                     // Use this role if it satisfies the hierarchy condition
@@ -390,6 +386,7 @@ namespace CRM_V5_API.Models.DAS
                     das.PaymentMode = reader.TryGetValue<int>("PaymentMode");
                     das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
                     das.CreatedBy = reader.TryGetValue<int>("CreatedBy");
+                    das.ProjectId = reader.TryGetValue<int>("ProjectId");
                 }
 
                 var territoryName = ProjectComponent.getTerritoryName(das.TerritoryId.ToString());
@@ -402,10 +399,11 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public List<GET_DAS_DD_DAS_Get_Pending> GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole)
+        public (List<GET_DAS_DD_DAS_Get_Pending> dasList, bool isAllowedToViewRejected) GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole)
         {
             try
             {
+                bool isAllowedToViewRejected = true;
                 List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
                 VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
                 using (SqlConnection con = new SqlConnection(connectionString))
@@ -418,7 +416,15 @@ namespace CRM_V5_API.Models.DAS
                     }
                     else if (status == enDASStatus.Rejected)
                     {
-                        _query = "DD_SP_GetRejectedDAS";
+                        isAllowedToViewRejected = new ProjectComponent(_configuration).IsAllowedToViewRejectedProjects(UserRole);
+                        if (!isAllowedToViewRejected)
+                        {
+                            return (new List<GET_DAS_DD_DAS_Get_Pending>(), isAllowedToViewRejected);
+                        }
+                        else
+                        {
+                            _query = "DD_SP_GetRejectedDAS";
+                        }
                     }
                     else if (status == enDASStatus.Approved)
                     {
@@ -511,7 +517,7 @@ namespace CRM_V5_API.Models.DAS
                         }
                     }
                 }
-                return dasList;
+                return (dasList,isAllowedToViewRejected);
             }
             catch (Exception ex)
             {
@@ -1193,6 +1199,12 @@ namespace CRM_V5_API.Models.DAS
                     else
                     {
                         ProjectStatusId = RejectDASStatusByRole(item.CreaterRole);
+                        if (ProjectStatusId == (int)enProjectStatus.RejectByPM)
+                        {
+                            ProjectComponent.EntryLogs(item.DasId, item.EmpId, ProjectStatusId, item.CreaterRole);
+                            var nextTrueRole = GetNextTrueRoleAfterLoggedInRole(IsMatch, item.CreaterRole);
+                            ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(nextTrueRole.ToLower());
+                        }
                         if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH ) {
                             int projectId = GetProjectId(item.DasId);
                             
@@ -1275,8 +1287,11 @@ namespace CRM_V5_API.Models.DAS
             }
             return EmpId;
         }
-        public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
+        public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject,string UserRole)
         {
+            bool isAllowedToViewRejected = true;
+            isAllowedToViewRejected = new ProjectComponent(_configuration).IsAllowedToViewRejectedProjects(UserRole);
+
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -1402,7 +1417,14 @@ namespace CRM_V5_API.Models.DAS
 
             if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "All")
             {
-                dasList = dasList;
+                if (!isAllowedToViewRejected)
+                {
+                    dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.Approved)).ToList();
+                }
+                else
+                {
+                    dasList = dasList;
+                }
             }
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Approved")
             {
@@ -1410,9 +1432,15 @@ namespace CRM_V5_API.Models.DAS
             }
             else if (dD_DAS_Filters_ApprovedOrReject.ApprovalStatus == "Rejected")
             {
-                dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.RejectBySM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByBUH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByDSM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByPM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTD)).ToList();
+                if (!isAllowedToViewRejected)
+                {
+                    dasList = new List<GET_DAS_DD_UserWise>();
+                }
+                else
+                {
+                    dasList = dasList.Where(x => x.ApprovalStatus == nameof(enProjectStatus.RejectBySM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByBUH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByDSM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTH) || x.ApprovalStatus == nameof(enProjectStatus.RejectByPM) || x.ApprovalStatus == nameof(enProjectStatus.RejectByTD)).ToList();
+                }
             }
-
             if (dD_DAS_Filters_ApprovedOrReject.ToDate.HasValue && dD_DAS_Filters_ApprovedOrReject.FromDate.HasValue)
             {
                 DateTime startOfDay = dD_DAS_Filters_ApprovedOrReject.FromDate.Value.Date;
@@ -1697,7 +1725,7 @@ namespace CRM_V5_API.Models.DAS
             }
             return val;
         }
-        public bool AcceptRejectDAS(int DasId, int status , int EmpId , string userRole)
+        public bool AcceptRejectDAS(int DasId, int status , int EmpId , string userRole, int projectId)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             string updateQuery = "ApprovedOrReject_DAS_SP_ForMobile";
@@ -1709,6 +1737,7 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.Clear();
                 cmd.Parameters.AddWithValue("@ProjectStatusId", status);
                 cmd.Parameters.AddWithValue("@DASId", DasId);
+                cmd.Parameters.AddWithValue("@ProjectId", projectId);
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
                 cmd.Parameters.AddWithValue("@EmpRole", userRole);
                 cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
@@ -1886,6 +1915,7 @@ namespace CRM_V5_API.Models.DAS
         public string DasCode { get; set; }
         public int CreatedBy { get; set; }
         public string TerritoryName { get; set; }
+        public int ProjectId { get; set; } = 0;
     }
 
 

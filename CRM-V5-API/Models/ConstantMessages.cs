@@ -28,6 +28,9 @@
         public static readonly string LOGIN_FAILED = "Login failed: Please try again..";
         public static readonly string PASSWORD_EXPIRY = "Your Password has been Expired. Please change your Password to access Softronic Applications.";
 
+        public static readonly string RESTRICTED_MSG_PROJECT = "Unauthorized Access. You are not allowed to create Project. Please contact Admin Department";
+        public static readonly string RESTRICTED_MSG_DAS = "Unauthorized Access. You are not allowed to create DAS. Please contact Admin Department";
+        public static readonly string RESTRICTED_MSG_REJECT_POLICY = "You are not allowed to view rejected Project or DAS details. Please contact Admin Department";
 
         public static readonly string DAS_PROJECT_SUCCESS = "Successfully ";
 
