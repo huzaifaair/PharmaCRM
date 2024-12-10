@@ -235,21 +235,36 @@ namespace CRM_V5_API.Models.MedicalStore
             return angle * (Math.PI / 180);
         }
 
-        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "")
+        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "", int territoryId = 0)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
-                                           "FROM DAS_Doctor doc " +
-                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
-                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
-                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
+                string GetDoctorDetails = string.Empty;
+                if (territoryId == 0)
+                {
+                    GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
+                                               "FROM DAS_Doctor doc " +
+                                               "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
+                                               "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
+                                               "INNER JOIN SS_City city On Loc.CityId = city.CityID";
+                }
+                else {
+                    GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
+                                               "FROM DAS_Doctor doc " +
+                                               "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
+                                               "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
+                                               "INNER JOIN SS_City city On Loc.CityId = city.CityID " +
+                                               "JOIN tblTerritoryBricksDetailNew brick ON brick.BrickId = Loc.BrickId Where brick.TerritoryID = @territoryId";
+                }
+                
 
                 SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
-
+                if (territoryId != 0) {
+                    cmd.Parameters.AddWithValue("@territoryId", territoryId);
+                }
                 con.Open();
                 SqlDataReader SPODetailsReader = cmd.ExecuteReader();
 

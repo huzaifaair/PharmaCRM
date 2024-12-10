@@ -1145,16 +1145,32 @@ namespace CRM_V5_API.Controllers.Security
                 string usernameLower = user.Username.ToLower();
                 var empDetails = connectivity.GetRole();
 
-                LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
+               
                 var data = connectivity.PasswordExpiryPolicy(user.Username, user.Password);
                 if (!data)
                 {
                     return Ok(new { response = data, message = ConstantMessages.PASSWORD_EXPIRED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
                 }
                
+                LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
                 var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
                 LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
-               
+                if (!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.LOCK_ACCOUNT)
+                {
+                    IsAccountLocked = true;
+                    var msgLock = $"Your account is locked please try again after {user.RemainingTime} Minute(s).";
+                    response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    return response;
+                }
+                if (user.RemainingTries <= 0)
+                {
+                    var doLockAccount = connectivity.LockUserAccount(user.Username);
+                    if (!doLockAccount)
+                    {
+                        return BadRequest(new { message = ConstantMessages.GENERIC_ERROR, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    }
+                    return Ok(new { response = doLockAccount, message = ConstantMessages.LOCK_ACCOUNT , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                }
                 try
                 {
                     LogHelper.Info("In try block of DASMobileLogin");
@@ -1166,13 +1182,7 @@ namespace CRM_V5_API.Controllers.Security
                         response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                         return response;
                     }
-                    if(!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.LOCK_ACCOUNT)
-                    {
-                        IsAccountLocked = true;
-                        var msgLock = $"Your account is locked please try again after { policiesData.PolicyLoginTimer} Minute(s).";
-                        response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
-                        return response;
-                    }
+                   
 
                     if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
                     {
@@ -1386,6 +1396,7 @@ namespace CRM_V5_API.Controllers.Security
             public string CCode { get; set; }
             public bool IsValidationCheck { get; set; }
             public int RemainingTries { get; set; } = 0;
+            public string RemainingTime { get; set; } = string.Empty;
         }
 
         public class clsHeader
