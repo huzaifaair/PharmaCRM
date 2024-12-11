@@ -1169,6 +1169,7 @@ namespace CRM_V5_API.Controllers.Security
                     {
                         return BadRequest(new { message = ConstantMessages.GENERIC_ERROR, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                     }
+                    IsAccountLocked = true;
                     return Ok(new { response = doLockAccount, message = ConstantMessages.LOCK_ACCOUNT , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                 }
                 try
