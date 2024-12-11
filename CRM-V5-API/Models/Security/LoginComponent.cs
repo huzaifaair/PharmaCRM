@@ -1803,10 +1803,10 @@ namespace CRM_V5_API.Models.Security
                         SqlCommand cmd = new SqlCommand(query, con);
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@UserID", securityUserData.EmployeeId);
+                        cmd.Parameters.AddWithValue("@UserID", securityUserData.UserId.ToString());
                         cmd.Parameters.AddWithValue("@Delflag", "Y");
                         cmd.Parameters.AddWithValue("@DisabledFrom", "Invalid Tries");
-                        cmd.Parameters.AddWithValue("@ENTUser", userId);
+                        cmd.Parameters.AddWithValue("@ENTUser", userId.ToString());
                         cmd.Parameters.AddWithValue("@ENTDateTime", DateTime.Now.ToLocalTime());
                         cmd.Parameters.AddWithValue("@ENTTerminal", System.Net.Dns.GetHostName());
                         cmd.Parameters.AddWithValue("@EntTerminalIP", "");

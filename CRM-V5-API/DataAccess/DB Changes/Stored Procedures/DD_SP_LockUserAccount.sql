@@ -6,10 +6,10 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_LockUserAccount	
-	@UserID INT,
+	@UserID VARCHAR(100),
     @Delflag CHAR(1),
     @DisabledFrom VARCHAR(50),
-    @ENTUser INT,
+    @ENTUser VARCHAR(100),
     @ENTDateTime DATETIME,
     @ENTTerminal VARCHAR(50),
     @EntTerminalIP VARCHAR(50)
