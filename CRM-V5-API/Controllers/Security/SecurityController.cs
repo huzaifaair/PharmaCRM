@@ -1162,7 +1162,7 @@ namespace CRM_V5_API.Controllers.Security
                     response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                     return response;
                 }
-                if (user.RemainingTries <= 0)
+                if (user.RemainingTries <= 0 && userData_.DelFlag != "Y" && !string.IsNullOrEmpty(userData_.ErrorMessage))
                 {
                     var doLockAccount = connectivity.LockUserAccount(user.Username);
                     if (!doLockAccount)
