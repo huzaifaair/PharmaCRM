@@ -1180,7 +1180,7 @@ namespace CRM_V5_API.Controllers.Security
                     if (!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.INVALID_PASSWORD) {
 
                         var msg = $"Your login attempt was not successful. Please try again. You have {user.RemainingTries} tries left.";
-                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, RemainingTries = user.RemainingTries, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
                         return response;
                     }
                    

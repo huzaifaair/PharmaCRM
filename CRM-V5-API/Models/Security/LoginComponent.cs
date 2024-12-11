@@ -1803,7 +1803,7 @@ namespace CRM_V5_API.Models.Security
                         SqlCommand cmd = new SqlCommand(query, con);
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@UserID", securityUserData.EmployeeId.ToString());
+                        cmd.Parameters.AddWithValue("@UserID", securityUserData.UserId.ToString());
                         cmd.Parameters.AddWithValue("@Delflag", "Y");
                         cmd.Parameters.AddWithValue("@DisabledFrom", "Invalid Tries");
                         cmd.Parameters.AddWithValue("@ENTUser", userId.ToString());
