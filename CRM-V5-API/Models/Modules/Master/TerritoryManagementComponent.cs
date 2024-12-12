@@ -1296,6 +1296,31 @@ namespace CRM_V5_API.Models.Modules.Master
                     }
                 }
             }
+            // will be removed after testing
+            if (spoData.Count == 0)
+            {
+                spoData.Add(new GetSPOByTerritoryId
+                {
+                    TerritoryId = "301",
+                    SPOEmpCode = "DummyEmpCode1",
+                    SPOId = "DummySPOID1",
+                    SPOName = "DummySPOName1",
+                });
+                spoData.Add(new GetSPOByTerritoryId
+                {
+                    TerritoryId = "302",
+                    SPOEmpCode = "DummyEmpCode2",
+                    SPOId = "DummySPOID2",
+                    SPOName = "DummySPOName2",
+                });
+                spoData.Add(new GetSPOByTerritoryId
+                {
+                    TerritoryId = "303",
+                    SPOEmpCode = "DummyEmpCode3",
+                    SPOId = "DummySPOID3",
+                    SPOName = "DummySPOName3",
+                });
+            }
 
             return spoData;
         }

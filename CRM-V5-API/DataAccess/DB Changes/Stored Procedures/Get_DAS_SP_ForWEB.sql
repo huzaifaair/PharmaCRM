@@ -41,7 +41,7 @@ AS
 			INNER JOIN CTE_ProjMedical med ON prj.ProjectId = med.ProjectId
 			INNER JOIN SS_Team as team ON ddp.TeamId = team.TeamId
 			WHERE trans.DataEntryDateTime = (SELECT MAX(DataEntryDateTime) FROM DAS_DD_TransactionLogTAB WHERE Code = trans.Code)
-			AND ddp.ProjectStatusId = @statusId AND (@TeamId IS NOT NULL OR ddp.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
+			AND ddp.ProjectStatusId = @statusId AND (@TeamId IS NULL OR ddp.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 			Group by ddp.DasId, ddp.ProjectId, prj.RequestCreatedOn, ddp.ProjectStatusId ,pp.ProductId,pp.SalesLastSixMonthsValue,prj.UserRole, vEmployeeAll.Name ,tmn.TerritoryName,
 			prj.TeamId,vEmployeeAll.Active,prj.CustomerName ,prj.CustomerCode ,prj.CustomerCity, ddp.AcademicSpeciality, ddp.Honorarium, ddp.NoofMonths,
 			ddp.MonthlyInstallments, ddp.DsDuration,  prod.Product ,med.SalesShare,  lastEmp.Name,trans.DataEntryDateTime,ddp.CreatedOn
@@ -83,7 +83,7 @@ AS
 			LEFT JOIN AggregatedMedical med ON prj.ProjectId = med.ProjectId
 			LEFT JOIN AggregatedProducts prod ON prj.ProjectId = prod.ProjectId
 			WHERE (SELECT COUNT(*) FROM DAS_DD_ProjTeams WHERE FK_DAS_DD_ProjectId = prj.ProjectId) = 0
-			 AND (@TeamId IS NOT NULL OR das.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
+			 AND (@TeamId IS NULL OR das.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 			ORDER BY das.DASId DESC;
 		END
 		ELSE
@@ -128,7 +128,7 @@ AS
 				LEFT JOIN AggregatedMedical med ON prj.ProjectId = med.ProjectId
 				LEFT JOIN AggregatedProducts prod ON prj.ProjectId = prod.ProjectId
 				LEFT JOIN FilteredProjects fp ON prj.ProjectId = fp.ProjectId
-				Where  (@TeamId IS NOT NULL OR das.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
+				Where  (@TeamId IS NULL OR das.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 				ORDER BY das.DASId DESC;
 		END	
 	END

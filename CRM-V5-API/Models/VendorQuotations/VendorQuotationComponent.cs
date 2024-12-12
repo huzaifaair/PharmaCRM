@@ -34,7 +34,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             dataService.BeginProcess(connectionString);
         }
 
-        public List<vendorQuotationUnderApproval> ShowAllDAS(int enType , string EmpRole , int EmpId)
+        public List<vendorQuotationUnderApproval> ShowAllDAS(int enType , string EmpRole , int EmpId, string teamId = "")
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<vendorQuotationUnderApproval> vendorQuotation = new List<vendorQuotationUnderApproval>();
@@ -85,6 +85,10 @@ namespace CRM_V5_API.Models.VendorQuotations
                     if (enType == (int)enUnderApprovalProcess.showAllApproved)
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
+                    }
+                    if (!string.IsNullOrEmpty(teamId))
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
                     }
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {

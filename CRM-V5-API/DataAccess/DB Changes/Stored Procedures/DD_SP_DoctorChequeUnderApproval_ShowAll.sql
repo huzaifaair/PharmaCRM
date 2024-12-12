@@ -7,6 +7,7 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_DoctorChequeUnderApproval_ShowAll
+@TeamId nvarchar(max) = null
 AS
 BEGIN
 
@@ -37,7 +38,9 @@ CASE
  LEFT JOIN DAS_DD_DASVendorQuotation V ON V.DASId = P.DASId AND IsRecommended = 1
  LEFT JOIN vEmployeeAll emp ON DP.CreatedBy = emp.EmpId
  LEFT JOIN DAS_DD_TransactionLogTAB trans ON P.DASId = trans.Code AND trans.DataEntryDateTime = lt.RecentDataEntryDateTime
- WHERE P.ProjectStatusId != 3 AND trans.DataEntryDateTime IS NOT NULL 
+ INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = P.TerritoryId
+ INNER JOIN SS_Team as team ON P.TeamId = team.TeamId
+ WHERE P.ProjectStatusId != 3 AND trans.DataEntryDateTime IS NOT NULL AND (@TeamId IS NULL OR P.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
  GROUP BY P.DASId, P.DASCode, emp.Name,DP.RequestCreatedOn, P.CreatedOn,lt.RecentDataEntryDateTime, lt.RecentEmpId,  trans.EmpRole, P.Honorarium, 
      P.TitleofAccount,  V.Amount, V.Vendorname, V.LastSavedBy, V.LastSavedOn,P.UpdatedBy, P.UpdatedOn;
 END

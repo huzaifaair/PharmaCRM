@@ -169,9 +169,17 @@ namespace CRM_V5_API.Controllers.MedicalStore
         public async Task<IActionResult> GetChemistShareListingDAS([FromBody] DASChemistListRequest request)
         {
             _logger.LogInformation("In GetChemistShareListingDAS For WEB ");
+            TeamComponent tc = new TeamComponent(_configuration);
+            Utilities utilities = new Utilities(_configuration);
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).GetDASChemistList(request);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string EntUser = utilities.GetUserid(Prefix);
+                string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+                var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+                string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+                var MedicalStoreData = await new MedicalStoreComponent(_configuration, _logger).GetDASChemistList(request, concatenatedTeamIDs);
                 if (MedicalStoreData != null) { 
                     _logger.LogInformation("Ended GetChemistShareListingDAS For WEB :" + ConstantMessages.FOUND_RECORD);
                      return Ok(MedicalStoreData);

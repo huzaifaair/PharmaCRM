@@ -396,7 +396,7 @@ namespace CRM_V5_API.Models.MedicalStore
         }
 
 
-        public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request)
+        public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request, string TeamId = "")
         {
             _logger.LogInformation("GetDASChemistList Method Start");
 
@@ -411,6 +411,10 @@ namespace CRM_V5_API.Models.MedicalStore
                     con.Open();
                     cmd.CommandTimeout = 0;
                     cmd.CommandType = CommandType.StoredProcedure;
+                    if (!string.IsNullOrEmpty(TeamId))
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", TeamId);
+                    }
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         while (reader.Read())

@@ -5,7 +5,8 @@ BEGIN
 END
 GO
 CREATE PROCEDURE DD_SP_DASVerificationListing
-	@LastRole NVARCHAR(50)
+	@LastRole NVARCHAR(50),
+	@TeamId nvarchar(max) = null
 AS
 BEGIN
 
@@ -68,7 +69,10 @@ SELECT
     LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
     LEFT JOIN SS_Retailer AS R ON R.RetailerID = PM.MedicalStoreId
     LEFT JOIN SS_Brick AS B ON B.BrickID = R.BrickID
+	 INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = P.TerritoryId
+	INNER JOIN SS_Team as team ON P.TeamId = team.TeamId
     WHERE P.DASId IN (SELECT Code FROM DAS_DD_TransactionLogTAB WHERE EmpRole = @LastRole AND Status = 3 AND FormId = 2)
+	AND  (@TeamId IS NULL OR P.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
     GROUP BY P.DASId,P.DASCode,DP.ProjectId, P.IsDASClosed,DP.CreatedBy,LatestPOR.EmpId , DP.RequestCreatedOn, DP.CustomerName, DP.CustomerCity, P.AcademicSpeciality,P.Honorarium, DP.TeamId,
     LatestPOR.UploadedOn,DV.VerificationDoneby,DV.VerificationDoneon, DV.VerficationOutcome, DV.VerfierRemark,DV.NotToBeVerified,P.NoofMonths;
 END

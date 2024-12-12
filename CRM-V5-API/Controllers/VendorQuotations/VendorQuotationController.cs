@@ -11,6 +11,7 @@ using CRM_V5_API.Claims;
 using Pipelines.Sockets.Unofficial.Arenas;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Modules.Setup;
 
 namespace CRM_V5_API.Controllers.VendorQuotations
 {
@@ -173,10 +174,18 @@ namespace CRM_V5_API.Controllers.VendorQuotations
         [HttpGet("ShowAllDas")]
         public IActionResult ShowAllDas(int en , string EmpRole = "" , int EmpId = 0)
         {
+            TeamComponent tc = new TeamComponent(_configuration);
+            Utilities utilities = new Utilities(_configuration);
             VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var getQuotationData = vendorQuotation.ShowAllDAS(en , EmpRole , EmpId);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string EntUser = utilities.GetUserid(Prefix);
+                string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+                var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+                string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+                var getQuotationData = vendorQuotation.ShowAllDAS(en , EmpRole , EmpId, concatenatedTeamIDs);
                 if (getQuotationData != null)
                     return Ok(new
                     {
