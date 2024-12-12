@@ -19,6 +19,8 @@ using Microsoft.Extensions.Configuration.UserSecrets;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Claims;
 using CRM_V5_API.Models.DashboardAPIs;
+using CRM_V5_API.DataAccess.CommonObjects;
+using System.Drawing.Printing;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -41,7 +43,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
         #region MobileAPIs
         [HttpGet("PendingConsentForm")]
         [Service.Authorize]
-        public IActionResult PendingConsentForm()
+        public IActionResult PendingConsentForm(int pageNumber = 1, int pageSize = 5)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -53,7 +55,13 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 var consentData = cfc.GetConsentForm(empId,user.TeamId);
                 if (consentData != null)
                 {
-                    return Ok(consentData);
+                    int totalCount = consentData.Count;
+                    var paginatedData = consentData
+                        .Skip((pageNumber - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                    var result = new PaginatedResult<GetConsentFormPolicyData>(paginatedData, pageNumber, pageSize, totalCount);
+                    return Ok(result);
                 }
                 else
                 {
@@ -230,7 +238,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
         [HttpGet("GetConsentFormPolicy")]
         [Service.Authorize]
-        public IActionResult GetConsentFormPolicy(int type)
+        public IActionResult GetConsentFormPolicy(int type, int pageNumber = 1, int pageSize = 5)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -240,12 +248,34 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 if (type == (int)enConsent.refused)
                 {
                     var RecConsentData = cfc.GetRefusedConsentPolicy(type);
-                    return Ok(RecConsentData);
+                    if (RecConsentData != null)
+                    {
+                        int totalCount = RecConsentData.Count;
+                        var paginatedData = RecConsentData
+                            .Skip((pageNumber - 1) * pageSize)
+                            .Take(pageSize)
+                            .ToList();
+                        var result = new PaginatedResult<ConsentFormPolicyData>(paginatedData, pageNumber, pageSize, totalCount);
+                        return Ok(result);
+                    }
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
                 else if (type == (int)enConsent.recieved)
                 {
-                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);                    
-                    return Ok(RecConsentData);
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
+                    if (RecConsentData != null)
+                    {
+                        int totalCount = RecConsentData.Count;
+                        var paginatedData = RecConsentData
+                            .Skip((pageNumber - 1) * pageSize)
+                            .Take(pageSize)
+                            .ToList();
+                        var result = new PaginatedResult<ConsentFormPolicyData>(paginatedData, pageNumber, pageSize, totalCount);
+                        return Ok(result);
+                    }
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }

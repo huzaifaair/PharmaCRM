@@ -2586,7 +2586,7 @@ namespace CRM_V5_API.Models.Project
         public string TeamId { get; set; } = string.Empty;
         public string TeamName { get; set; } = string.Empty;
         public string TerritoryId { get; set; } = string.Empty;
-        public string SPO_Name { get; set; } = string.Empty;
+        public string? SPO_Name { get; set; } = string.Empty;
         public decimal? Budget { get; set; }
         public decimal? BudgetApprovedDAS { get; set; }
         public decimal? BudgetPendingDAS { get; set; }

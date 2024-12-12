@@ -295,9 +295,9 @@ namespace CRM_V5_API.Models.Modules.Setup
         }
 
 
-        public GetSPOByTerritoryId GetSPOByTerritoryId(string TerritoryId)
+        public List<GetSPOByTerritoryId> GetSPOByTerritoryId(string TerritoryId)
         {
-            GetSPOByTerritoryId spoData = new GetSPOByTerritoryId();
+            List<GetSPOByTerritoryId> spoData = new List<GetSPOByTerritoryId>();
             string connectionString = _configuration.GetConnectionString("ConnectionString");
 
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -308,16 +308,20 @@ namespace CRM_V5_API.Models.Modules.Setup
                 cmd.Parameters.AddWithValue("@TerritoryId", TerritoryId);
 
                 con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
-
-                if (SPODetailsReader.Read())
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    spoData.TerritoryId = SPODetailsReader.TryGetValue<string>("TerritoryID");
-                    spoData.SPOEmpCode = SPODetailsReader.TryGetValue<string>("SPOEmpCode");
-                    spoData.SPOId = SPODetailsReader.TryGetValue<string>("AllSPOID");
-                    spoData.SPOName = SPODetailsReader.TryGetValue<string>("AllSPO");
+                    while (reader.Read())
+                    {
+                        GetSPOByTerritoryId spo = new GetSPOByTerritoryId
+                        {
+                            TerritoryId = reader.TryGetValue<string>("TerritoryID"),
+                            SPOEmpCode = reader.TryGetValue<string>("SPOEmpCode"),
+                            SPOId = reader.TryGetValue<string>("AllSPOID"),
+                            SPOName = reader.TryGetValue<string>("AllSPO"),
+                        };
+                        spoData.Add(spo);
+                    }
                 }
-                SPODetailsReader.Close();
             }
 
             return spoData;
