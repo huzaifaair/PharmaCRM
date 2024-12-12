@@ -493,6 +493,8 @@ namespace CRM_V5_API.Models.DAS
                                 das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                                 das.HonorariumString = das.Honorarium.ToString("N0");
                                 das.Duration = reader.TryGetValue<int>("ProjectDuration");
+                                das.ProjectStatus = reader.TryGetValue<int>("projectstatus");
+                                das.CanApproveCurrentDAS = getApprovalStatus(UserRole, das.ProjectStatus);
                                 dasList.Add(das);
 
                             }
@@ -526,7 +528,15 @@ namespace CRM_V5_API.Models.DAS
             }
          
         }
+        public bool getApprovalStatus(string userRole, int projectStatus) {
 
+            //if user is SM and Poject is sm then it wont approve das
+            var status = ProjectComponent.GetProjectStatusIdByPolicy(userRole);
+            if (status == projectStatus) {
+                return false;
+            }
+            return true;
+        }
         public List<GET_DAS_DD_DAS_Get_Pending> GetpendingDASByTeam(int teamId)
         {
             try
@@ -970,7 +980,7 @@ namespace CRM_V5_API.Models.DAS
                 return 0;
         }
 
-        public List<GET_DAS_DD_FilterDAS> GetFilterationDAS(int filterstatus, string CreaterRole)
+        public List<GET_DAS_DD_FilterDAS> GetFilterationDAS(int filterstatus, string CreaterRole, string teamId = "")
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
 
@@ -986,6 +996,9 @@ namespace CRM_V5_API.Models.DAS
                 cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
                 cmd.Parameters.AddWithValue("@statusId", statusId);
                 cmd.Parameters.AddWithValue("@UserRole", UserFullRole);
+                if(!string.IsNullOrEmpty(teamId)){ 
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                }
 
                 con.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
@@ -1044,6 +1057,8 @@ namespace CRM_V5_API.Models.DAS
                                 das.products.Add(product);
                                 //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
+
+                            das.PreviousStatus = getPreviousStatusDAS(das.DASID);
                             //das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
                             //das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
                             if (approvalStatusValue == PendingDASStatusByRole(CreaterRole))
@@ -1630,6 +1645,67 @@ namespace CRM_V5_API.Models.DAS
          
         }
 
+        public string getPreviousStatusDAS(int DASId) {
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string _sp = "DAS_SP_GetDASProviousStatus";
+            int previousStatus = 0;
+            string empName = string.Empty;
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(_sp, con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Clear();
+                cmd.Parameters.AddWithValue("@DASId", DASId);
+
+                con.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        previousStatus = (int)reader["Status"];
+                        empName = reader["Name"].ToString();
+                    }
+                }
+            }
+            var status = GetProjectStatusName(previousStatus);
+            if (String.IsNullOrEmpty(status)) {
+                return string.Empty;
+            }
+            var result = $"{status} ({empName})";
+            return result;
+        }
+        public string GetProjectStatusName(int statusId)
+        {
+            if (Enum.IsDefined(typeof(enProjectStatus), statusId))
+            {
+                enProjectStatus status = (enProjectStatus)statusId;
+
+                return status switch
+                {
+                    enProjectStatus.PendingAtDSM => "Approved BY DSM",
+                    enProjectStatus.PendingAtSM => "Approved BY SM",
+                    enProjectStatus.PendingAtPM => "Approved BY PM",
+                    enProjectStatus.PendingAtBUH => "Approved BY BUH",
+                    enProjectStatus.PendingAtTH => "Approved BY TH",
+                    enProjectStatus.PendingAtTD => "Approved BY TD",
+                    enProjectStatus.RejectByDSM => "Rejected by DSM",
+                    enProjectStatus.RejectBySM => "Rejected by SM",
+                    enProjectStatus.RejectByPM => "Rejected by PM",
+                    enProjectStatus.RejectByBUH => "Rejected by BUH",
+                    enProjectStatus.RejectByTH => "Rejected by TH",
+                    enProjectStatus.RejectByTD => "Rejected by TD",
+                    enProjectStatus.Approved => "Approved",
+                    enProjectStatus.Skip => "Skip",
+                    enProjectStatus.Unassigned => "Unassigned",
+                    enProjectStatus.Rejected => "Rejected",
+                    _ => "Unknown Status"
+                };
+            }
+
+            return string.Empty;
+        }
+
+
         public List<string> GetBankNames()
         {
             List<string> bankNames = new List<string>();
@@ -1949,6 +2025,8 @@ namespace CRM_V5_API.Models.DAS
         public string PlannedExecutionDate { get; set; }
         public int NoOfMonths { get; set; }
         public int Duration { get; set; }
+        public int ProjectStatus { get; set; }
+        public bool CanApproveCurrentDAS { get; set; } = false;
     }
 
     public class GET_DAS_DD_FilterDAS
@@ -1979,6 +2057,7 @@ namespace CRM_V5_API.Models.DAS
         public decimal? SalesExpected { get; set; } = 0;
         public string LastApprovedBy { get; set; }
         public DateTime LastApprovedOn { get; set; }
+        public string PreviousStatus { get; set; } = string.Empty;
         public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
     }
 
@@ -2010,6 +2089,7 @@ namespace CRM_V5_API.Models.DAS
         public string TerritoryId { get; set; }
         public decimal? SalesTargetPerMonth { get; set; } = 0;
         public string LastApprovedBy { get; set; }
+        public string PreviousStatus { get; set; } = string.Empty;
         public DateTime LastApprovedOn { get; set; }
         public List<TeamwiseHonorarium>? TeamwiseHonorarium { get; set; } = null;
     }

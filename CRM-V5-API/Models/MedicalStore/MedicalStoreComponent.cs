@@ -11,6 +11,8 @@ using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDocto
 using Org.BouncyCastle.Ocsp;
 using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 using System.Security.Cryptography;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.Policies;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -789,6 +791,19 @@ namespace CRM_V5_API.Models.MedicalStore
                 return null;
             }
         }
+
+        public bool IsAllowedModifyChemist(string userRole)
+        {
+
+            var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ChemistChangePolicy);
+            var policyDetails = new ConsentFormComponent(_configuration).Deserialize<DASChemistChangeAuthority>(policy.Settings);
+            var userPolicy = policyDetails.Role.Equals(userRole, StringComparison.OrdinalIgnoreCase);
+
+            if (userPolicy == null || !userPolicy)
+                return false;
+            return true;
+        }
+
     }
 
 

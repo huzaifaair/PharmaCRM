@@ -50,7 +50,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
             var isCheck = cfc.IsConsentAccessible(role.ToUpper());
             if (isCheck)
             {
-                var consentData = cfc.GetConsentForm(empId);
+                var consentData = cfc.GetConsentForm(empId,user.TeamId);
                 if (consentData != null)
                 {
                     return Ok(consentData);

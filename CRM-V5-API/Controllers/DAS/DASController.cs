@@ -4,6 +4,7 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
+using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
@@ -19,6 +20,7 @@ using Org.BouncyCastle.Asn1.Pkcs;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
+using System.Diagnostics;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 using RoleData = CRM_V5_API.Models.UnderPerformingDAS.RoleData;
@@ -506,9 +508,18 @@ public class DASController : ControllerBase
     public IActionResult GetDasForWeb(int enDASFilter, string CreaterRole = "sm")
     {
         DASComponent dasComp = new DASComponent(_configuration);
+        TeamComponent tc = new TeamComponent(_configuration);
+        Utilities utilities = new Utilities(_configuration);
         if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Prefix = Utilities.GetPrefix(clientIP);
+            string EntUser = utilities.GetUserid(Prefix);
+            string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+            var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+            string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
+            var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole, concatenatedTeamIDs);
             return Ok(FilterDas);
         }
         else

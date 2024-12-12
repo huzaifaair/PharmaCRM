@@ -317,6 +317,35 @@ namespace CRM_V5_API.Controllers.MedicalStore
             }
         }
 
+        [HttpGet("CanUpdateChemistDetails")]
+        public async Task<IActionResult> CanUpdateChemistDetails()
+        {
+            string prefix = string.Empty;
+            LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+            _logger.LogInformation("In CanUpdateChemistDetails For WEB ");
+            if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+            {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+                Utilities utilities = new Utilities(_configuration);
+                prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+                string UserRole = utilities.GetUserRole(prefix);
+                var Lookup = new MedicalStoreComponent(_configuration, _logger).IsAllowedModifyChemist(UserRole);
+                if (Lookup != null)
+                {
+                    _logger.LogInformation("Ended CanUpdateChemistDetails For WEB :" + ConstantMessages.FOUND_RECORD);
+                    return Ok(Lookup);
+                }
+                else
+                    _logger.LogInformation("Ended CanUpdateChemistDetails For WEB :" + ConstantMessages.NO_RECORD);
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NO_RECORD);
+            }
+            else
+            {
+                return StatusCode((int)enStatusCodes.Unauthorized, ConstantMessages.INVALID_TOKEN);
+            }
+        }
+
         [HttpGet("GetMedicalByTerritoryListing")]
         public async Task<IActionResult> GetMedicalByTerritoryListing(int TerritoryId)
         {

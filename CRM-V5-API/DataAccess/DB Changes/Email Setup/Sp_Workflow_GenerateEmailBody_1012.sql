@@ -15,7 +15,6 @@ CREATE PROCEDURE [dbo].[Sp_Workflow_GenerateEmailBody_1012]
 
 	@ReturnVal nvarchar(max) OUTPUT
 As
-As
 Begin
 	
 	Declare @EmailFormat varchar(max)='', @EmailBody varchar(max) = ''
