@@ -21,6 +21,7 @@ using MailKit.Security;
 using MimeKit;
 using System.Net.Mail;
 using CRM_V5_API.Service;
+using System.Globalization;
 //using OfficeOpenXml;
 //using OfficeOpenXml.Style;
 
@@ -1775,7 +1776,23 @@ public class Utilities
     }
 
 
+    public static object SaveDate(object oDate)
+    {
+        try
+        {
+            IFormatProvider culture = new CultureInfo("en-GB", true);
+            DateTime objDT = Convert.ToDateTime(oDate, culture);
+            return objDT.ToString("yyyy/MM/dd", culture);
 
+        }
+        catch (Exception ex)
+        {
+            IFormatProvider culture = new CultureInfo("en-GB", true);
+
+            DateTime objDT = Convert.ToDateTime(DateTime.Now.ToString(), culture);
+            return objDT.ToString("yyyy/MM/dd", culture);
+        }
+    }
 
 
     private BlobContainerClient GetBlobReference()

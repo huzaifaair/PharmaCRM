@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Reflection;
 using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.Project;
 
 namespace CRM_V5_API.Models.DashboardAPIs
 {
@@ -199,7 +200,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return $"{days} days";
         }
 
-        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids , int EmpId)
+        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids , int EmpId, string role = "")
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string query = "DD_SP_GetCountByModule";
@@ -218,7 +219,10 @@ namespace CRM_V5_API.Models.DashboardAPIs
                     {
                         if (type == (int)enCountStatusListing.RequestAtMyEnd)
                         {
-                            cmd.Parameters.AddWithValue("@Status", status);
+                            var projectStatusId = ProjectComponent.GetStatusIdForProject(role);
+                            cmd.Parameters.AddWithValue("@Status", projectStatusId);
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+
                         }
                         else if (type == (int)enCountStatusListing.RequestInTerritory)
                         {
@@ -259,7 +263,11 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
                         }
                     }
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    else if (modules == (int)enModules.ConsentForm)
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
+                        cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())

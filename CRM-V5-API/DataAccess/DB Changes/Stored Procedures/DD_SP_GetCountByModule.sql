@@ -26,7 +26,7 @@ BEGIN
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
 				INNER JOIN DAS_Doctor Doc ON Proj.CustomerCode = Doc.Code
 				INNER JOIN Speciality Speciality ON Doc.SId = Speciality.SId
-				Where Proj.ProjectStatusId = @Status    
+				Where Proj.ProjectStatusId = @Status AND (@TeamId = 0 OR Proj.TeamId = @TeamId)     
             END
             ELSE IF (@Type = 2)
             BEGIN
@@ -34,12 +34,8 @@ BEGIN
                 SELECT COUNT(DISTINCT P.ProjectId) AS TotalCount
                 FROM DAS_DD_Project P
                 JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId AND tr.TeamId = P.TeamId
-                --JOIN DAS_DD_ProjProduct prod ON P.ProjectId = prod.ProjectId
-                --JOIN SS_Product_Setup prs ON prod.ProductId = prs.ProductID
-                --JOIN DAS_DD_ProjTeams t ON P.ProjectId = t.FK_DAS_DD_ProjectId
                 JOIN SS_Team tm ON P.TeamId = tm.TeamId
-                --LEFT JOIN DAS_DD_CompetitorProduct cmp ON prod.ProductId = cmp.ProductId
-                WHERE P.ProjectStatusId IN (1, 2, 4, 5, 6, 7)
+                WHERE P.ProjectStatusId IN (1, 2)
                 AND P.TeamId = @TeamId
                 --AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
             END
@@ -60,7 +56,7 @@ BEGIN
 				From DAS_DD_Project AS Proj
 				LEFT JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
-				WHERE Proj.ProjectStatusId IN (8,9,10,11,12,13) AND CreatedBy = @EmpID 
+				WHERE Proj.ProjectStatusId IN (8,9,16) AND CreatedBy = @EmpID 
 				AND Proj.RequestCreatedOn >= DATEFROMPARTS(YEAR(GETDATE()), 7, 1) AND Proj.RequestCreatedOn <= GETDATE()
             END
         END
@@ -119,7 +115,7 @@ BEGIN
                 -- Pending Consent Form
 				SELECT COUNT(*) AS TotalCount
 				FROM DAS_DD_DASProject das
-				WHERE das.ProjectStatusId = 3
+				WHERE das.ProjectStatusId = 3 AND das.TeamId = @TeamId
 				AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId);
             END
 			ELSE IF (@Type = 2)
@@ -128,11 +124,14 @@ BEGIN
 				SELECT COUNT(DISTINCT das.DASId) AS TotalCount	
 				FROM DAS_DD_DASProject das
 				INNER JOIN DAS_DD_InsertConsentPolicy  cf ON das.DASId = cf.DAS_ID AND (cf.IsRefused = 0)
-				LEFT JOIN SS_Team t ON das.TeamId = t.TeamId
+				LEFT JOIN DAS_DD_Project proj ON das.ProjectId = proj.ProjectId
+				LEFT JOIN SS_Team t ON ISNULL(das.TeamId , proj.TeamId) = t.TeamId
 				LEFT JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-				LEFT JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
-				LEFT JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
-				
+				LEFT JOIN DAS_DD_TransactionLogTAB Apptrans ON das.DASId = Apptrans.Code AND(Apptrans.FormId = 6 OR Apptrans.FormId = 1) AND Apptrans.Status = 3
+				LEFT JOIN DAS_DD_TransactionLogTAB reftrans ON cf.Id = reftrans.Code AND reftrans.FormId = 3 
+				LEFT JOIN vEmployeeAll em ON Apptrans.EmpId = em.EmpId
+				WHERE Apptrans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = Apptrans.Code AND (FormId = 6 OR FormId = 1))
+				 AND das.TeamId = @TeamId
             END
 			ELSE IF (@Type = 3)
             BEGIN
@@ -144,7 +143,7 @@ BEGIN
 				LEFT JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
 				LEFT JOIN DAS_DD_TransactionLogTAB trans ON cf.Id = trans.Code AND trans.FormId = 3
 				LEFT JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
-
+				 WHERE das.TeamId = @TeamId
 			END
         END    
 		ELSE IF (@Module = 4)

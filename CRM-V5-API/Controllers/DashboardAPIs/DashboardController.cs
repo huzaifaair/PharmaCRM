@@ -1,5 +1,6 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
 using CRM_V5_API.Controllers.POR;
+using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.POR;
@@ -95,6 +96,7 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             int status = ProjectComponent.GetProjectStatusIdByPolicy(userData.UserRole);
             int teamId = userData.TeamId;
             int EmpId = userData.EmployeeId;
+            var role = userData.UserRole;
             List<int> ids = new List<int>();
 
             if (type == (int)enCountStatusListing.RequestApproved)
@@ -113,9 +115,9 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
                 if (result is OkObjectResult okObjectResult)
                 {
                     var value = okObjectResult.Value;
-                    if (value is List<pendingPORData> pendingPORList)
+                    if (value is PaginatedResult<pendingPORData> pendingPORList)
                     {
-                        count = pendingPORList.Count;
+                        count = pendingPORList.TotalCount;
                     }
                 }
             }
@@ -124,8 +126,9 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
                 var result = new PORController(_configuration, _tokenService, _logger).pendingPORInstallments(2);
                 if (result is OkObjectResult okObjectResult) {
                     var value = okObjectResult.Value;
-                    if (value is List<pendingPORData> pendingPORList){
-                        count = pendingPORList.Count;
+                    if (value is PaginatedResult<pendingPORData> pendingPORList)
+                    {
+                        count = pendingPORList.TotalCount;
                     }
                 }
             }
@@ -161,7 +164,7 @@ namespace CRM_V5_API.Controllers.DashboardAPIs
             }
             else
             {
-                count = component.GetCountsByModule(modules, type, status, teamId, ids , EmpId);
+                count = component.GetCountsByModule(modules, type, status, teamId, ids , EmpId, role);
             }
             return Ok(new
             {

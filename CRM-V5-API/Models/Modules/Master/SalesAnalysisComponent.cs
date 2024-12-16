@@ -539,7 +539,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public class ExcelReportServicesForWeeklySales
         {
-            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeam, string CompName, string UserID, string TermId)
+            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeam, string CompName, string UserID, string TermId,string GName)
             {
                 string query = string.Empty;
 
@@ -559,17 +559,17 @@ namespace CRM_V5_API.Models.Modules.Master
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 using (var pck = new ExcelPackage())
                 {
-                    ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Group by Team");
+                    ExcelWorksheet ws2 = pck.Workbook.Worksheets.Add("Group by " + GName  + "");
 
 
 
                     DataTable dtReportDataTeam = incentiveProcessDataTableGrpupByTeam;
-                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam);
+                    dtReportDataTeam = ManipulateReportColsAndAddNetTotalTeam(dtReportDataTeam, GName);
 
 
 
 
-                    AddDetailDataGrpupByTeamWithHeader(ws2, dtReportDataTeam, 5, CompName, "", "", "", UserID, TermId);
+                    AddDetailDataGrpupByTeamWithHeader(ws2, dtReportDataTeam, 5, CompName, "", "", "", UserID, TermId,GName);
 
 
 
@@ -578,21 +578,149 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-        private static DataTable ManipulateReportColsAndAddNetTotalTeam(DataTable dtReportDataTeam)
+
+        public class ExcelReportServicesWith2Groups
+        {
+            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeamRole, string CompName, string UserID, string TermId, string GName, string GName2)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+
+
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRowTeamRole = tableGrpupByTeamRole.Rows.Count;
+
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumnTeamRole = tableGrpupByTeamRole.Columns.Count;
+
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws1 = pck.Workbook.Worksheets.Add("Group by " + GName + " " + GName2  + " ");
+
+
+
+                    DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalTeamRole(dtReportDataTeamRole,GName,GName2 );
+
+
+
+                    AddDetailDataGrpupByTeamRoleWithHeader(ws1, dtReportDataTeamRole, 5, CompName, "", "", "", UserID, TermId,GName,GName2 );
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+
+        }
+
+        public class ExcelReportServicesWith3Groups
+        {
+            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeamRole, string CompName, string UserID, string TermId, string GName, string GName2,string GName3)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+
+
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRowTeamRole = tableGrpupByTeamRole.Rows.Count;
+
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumnTeamRole = tableGrpupByTeamRole.Columns.Count;
+
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws1 = pck.Workbook.Worksheets.Add("Group by " + GName + " " + GName2 + " " + GName3 + " ");
+
+
+
+                    DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalThreeGroup(dtReportDataTeamRole, GName, GName2,GName3);
+
+
+
+                    AddDetailDataGrpupByThree(ws1, dtReportDataTeamRole, 5, CompName, "", "", "", UserID, TermId, GName, GName2,GName3 );
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+
+        }
+
+        public class ExcelReportServicesWith4Groups
+        {
+            public static byte[] GenerateExcelReports(DataTable incentiveProcessDataTableGrpupByTeamRole, string CompName, string UserID, string TermId, string GName, string GName2, string GName3,string GName4)
+            {
+                string query = string.Empty;
+
+                System.Data.DataTable tableGrpupByTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+
+
+                DataTable Groups = new DataTable();
+                int StartRow = 1;
+                int EndRowTeamRole = tableGrpupByTeamRole.Rows.Count;
+
+                int StartColumn = 1;
+                int startRew = 0;
+                int EndColumnTeamRole = tableGrpupByTeamRole.Columns.Count;
+
+
+                int currentRow = 0;
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                using (var pck = new ExcelPackage())
+                {
+                    ExcelWorksheet ws1 = pck.Workbook.Worksheets.Add("Group by " + GName + " " + GName2 + " " + GName3 + " " + GName4 + " ");
+
+
+
+                    DataTable dtReportDataTeamRole = incentiveProcessDataTableGrpupByTeamRole;
+                    dtReportDataTeamRole = ManipulateReportColsAndAddNetTotalFourGroup(dtReportDataTeamRole, GName, GName2, GName3,GName4);
+
+
+
+                    AddDetailDataGrpupByFour(ws1, dtReportDataTeamRole, 5, CompName, "", "", "", UserID, TermId, GName, GName2, GName3,GName4);
+
+
+
+                    return pck.GetAsByteArray();
+                }
+            }
+
+
+        }
+        private static DataTable ManipulateReportColsAndAddNetTotalTeam(DataTable dtReportDataTeam,string GName)
         {
 
+             
             DataTable resultTable = dtReportDataTeam.Clone();
 
+            //return resultTable;
 
             var teamNames = dtReportDataTeam.AsEnumerable()
-                                       .Select(row => row.Field<string>("Team"))
+                                       .Select(row => row.Field<string>(GName))
                                        .Distinct();
 
             foreach (var teamName in teamNames)
             {
 
                 var teamRows = dtReportDataTeam.AsEnumerable()
-                                           .Where(row => row.Field<string>("Team") == teamName);
+                                           .Where(row => row.Field<string>(GName) == teamName);
 
 
                 foreach (var row in teamRows)
@@ -602,16 +730,23 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
                 //DataRow totalRow = resultTable.NewRow();
-                //totalRow["Team"] = " Total:";
+                //totalRow[GName] = " Total:";
 
 
-                //string[] suffixes = {
-                //    " Sales Target (Rs.)",
-                //    " Sales Achievement (Rs.)",
-                //    " Total Earned Incentive (Rs.)",
-                //    " Total Deduction (Rs.)",
-                //    " Net Incentive (Rs.)"
-                //};
+                string[] suffixes = {
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec"
+                };
 
 
                 //foreach (DataColumn col in dtReportDataTeam.Columns)
@@ -619,7 +754,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 //    string colName = col.ColumnName;
 
 
-                //    if (suffixes.Any(suffix => colName.EndsWith(suffix)))
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
                 //    {
                 //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
                 //    }
@@ -644,20 +779,234 @@ namespace CRM_V5_API.Models.Modules.Master
             }
 
 
-            //foreach (DataRow row in resultTable.Rows)
-            //{
-            //    foreach (DataColumn column in resultTable.Columns.Cast<DataColumn>().Skip(6))
-            //    {
-            //        if (row[column] != DBNull.Value && Convert.ToDouble(row[column]) == 0)
-            //        {
-            //            row[column] = DBNull.Value;
-            //        }
-            //    }
-            //}
+            return resultTable;
+        }
+
+
+        private static DataTable ManipulateReportColsAndAddNetTotalTeamRole(DataTable dtReportDataTeamRole,string GName,string GName2)
+        {
+
+            DataTable resultTable = dtReportDataTeamRole.Clone();
+
+
+            var teamNames = dtReportDataTeamRole.AsEnumerable()
+                                        .Select(row => row.Field<string>(GName ))
+                                        .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+
+                var teamRows = dtReportDataTeamRole.AsEnumerable()
+                                           .Where(row => row.Field<string>(GName ) == teamName);
+
+
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName ] = " Total:";
+
+
+                string[] suffixes = {
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec"
+                };
+
+
+                //foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                //{
+                //    string colName = col.ColumnName;
+
+
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
+
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+
+
+                //        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
+            }
 
             return resultTable;
         }
 
+        private static DataTable ManipulateReportColsAndAddNetTotalThreeGroup(DataTable dtReportDataTeamRole, string GName, string GName2,string GName3)
+        {
+
+            DataTable resultTable = dtReportDataTeamRole.Clone();
+
+
+            var teamNames = dtReportDataTeamRole.AsEnumerable()
+                                        .Select(row => row.Field<string>(GName))
+                                        .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+
+                var teamRows = dtReportDataTeamRole.AsEnumerable()
+                                           .Where(row => row.Field<string>(GName) == teamName);
+
+
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName] = " Total:";
+
+
+                string[] suffixes = {
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec"
+                };
+
+
+                //foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                //{
+                //    string colName = col.ColumnName;
+
+
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
+
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+
+
+                //        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
+            }
+
+            return resultTable;
+        }
+
+        private static DataTable ManipulateReportColsAndAddNetTotalFourGroup(DataTable dtReportDataTeamRole, string GName, string GName2, string GName3,string GName4)
+        {
+
+            DataTable resultTable = dtReportDataTeamRole.Clone();
+
+
+            var teamNames = dtReportDataTeamRole.AsEnumerable()
+                                        .Select(row => row.Field<string>(GName))
+                                        .Distinct();
+
+            foreach (var teamName in teamNames)
+            {
+
+                var teamRows = dtReportDataTeamRole.AsEnumerable()
+                                           .Where(row => row.Field<string>(GName) == teamName);
+
+
+                foreach (var row in teamRows)
+                {
+                    resultTable.ImportRow(row);
+                }
+
+
+                //DataRow totalRow = resultTable.NewRow();
+                //totalRow[GName] = " Total:";
+
+
+                string[] suffixes = {
+                    "Jan",
+                    "Feb",
+                    "Mar",
+                    "Apr",
+                    "May",
+                    "Jun",
+                    "Jul",
+                    "Aug",
+                    "Sep",
+                    "Oct",
+                    "Nov",
+                    "Dec"
+                };
+
+
+                //foreach (DataColumn col in dtReportDataTeamRole.Columns)
+                //{
+                //    string colName = col.ColumnName;
+
+
+                //    if (suffixes.Any(suffix => colName.StartsWith(suffix)))
+                //    {
+                //        totalRow[colName] = teamRows.Sum(row => row.Field<decimal>(colName));
+                //    }
+                //    else if (colName.Contains(" Achievement %"))
+                //    {
+
+                //        string targetColumnName = colName.Replace(" Achievement %", " Sales Target (Rs.)");
+                //        string achievementColumnName = colName.Replace(" Achievement %", " Sales Achievement (Rs.)");
+
+
+                //        if (dtReportDataTeamRole.Columns.Contains(targetColumnName) && dtReportDataTeamRole.Columns.Contains(achievementColumnName))
+                //        {
+                //            decimal totalSalesAchievement = teamRows.Sum(row => row.Field<decimal>(achievementColumnName));
+                //            decimal totalSalesTarget = teamRows.Sum(row => row.Field<decimal>(targetColumnName));
+                //            totalRow[colName] = totalSalesTarget != 0 ? (totalSalesAchievement / totalSalesTarget) * 100 : 0;
+                //        }
+                //    }
+                //}
+
+
+                //resultTable.Rows.Add(totalRow);
+            }
+
+            return resultTable;
+        }
 
         public static void AddDetailDataProductPairing(ExcelWorksheet worksheet, DataTable TerritoryDT, int dtheaderRowCount, string companyName, string EntUser, string EntTerm)
         {
@@ -819,10 +1168,10 @@ namespace CRM_V5_API.Models.Modules.Master
         }
 
 
-        public static void AddDetailDataGrpupByTeamWithHeader(ExcelWorksheet worksheet2, DataTable dtReportDataTeam, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm)
+        public static void AddDetailDataGrpupByTeamWithHeader(ExcelWorksheet worksheet2, DataTable dtReportDataTeam, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm,string GName)
         {
 
-            var excludedColumns = new List<string> { "Team" };
+            var excludedColumns = new List<string> { GName  };
 
             var uniqueMonths = dtReportDataTeam.Columns.Cast<DataColumn>()
                 .Where(c => !excludedColumns.Contains(c.ColumnName))
@@ -840,18 +1189,12 @@ namespace CRM_V5_API.Models.Modules.Master
 
             worksheet2.Cells["A1"].Value = "Company Name";
             worksheet2.Cells["B1"].Value = companyName;
-            //worksheet2.Cells["A2"].Value = "From Date";
-            //worksheet2.Cells["B2"].Value = SelectedMonth;
-            //worksheet2.Cells["A3"].Value = "To Date";
-            //worksheet2.Cells["B3"].Value = SelectedFiscalYear;
-            //worksheet2.Cells["A4"].Value = "Role";
-            //worksheet2.Cells["B4"].Value = SelectedRoleName;
-            worksheet2.Cells["F1"].Value = "UserID";
-            worksheet2.Cells["G1"].Value = EntUser;
-            worksheet2.Cells["F2"].Value = "Terminal";
-            worksheet2.Cells["G2"].Value = EntTerm;
-            worksheet2.Cells["F3"].Value = "Print Date:";
-            worksheet2.Cells["G3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            worksheet2.Cells["D1"].Value = "UserID";
+            worksheet2.Cells["E1"].Value = EntUser;
+            worksheet2.Cells["D2"].Value = "Terminal";
+            worksheet2.Cells["E2"].Value = EntTerm;
+            worksheet2.Cells["D3"].Value = "Print Date:";
+            worksheet2.Cells["E3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
 
 
             ExcelReportStylev4.ReportLabel(worksheet2, 1, 1, 1, 1);
@@ -902,18 +1245,12 @@ namespace CRM_V5_API.Models.Modules.Master
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
 
-                //var conditionalFormattingRule = rng.ConditionalFormatting.AddLessThan();
-                //conditionalFormattingRule.Formula = "1";
-                //conditionalFormattingRule.Style.Font.Color.SetColor(Color.White);
-                //conditionalFormattingRule.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                //conditionalFormattingRule.Style.Fill.BackgroundColor.SetColor(Color.White);
-
 
             }
 
             //DataTable dtHeader = GetReportHeader(worksheet2);
             DataTable dtReportData = dtReportDataTeam;
-            int headerRowPosition = dtheaderRowCount + 3;
+            int headerRowPosition = dtheaderRowCount + 2;
             int freezeColumnPosition = 7;
             ExcelReportStylev4.ReportHeaderPanelBackground(worksheet2, 1, 1, dtheaderRowCount, dtReportDataTeam.Columns.Count);
             ExcelReportStylev4.ReportDataHeader(worksheet2, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count); // Editing
@@ -923,7 +1260,7 @@ namespace CRM_V5_API.Models.Modules.Master
             int cntHeaderRows = dtheaderRowCount;
             int cntReportDataRows = dtReportData.Rows.Count;
 
-            using (ExcelRange rng = worksheet2.Cells[cntHeaderRows + 5, 5, cntHeaderRows + 5 + cntReportDataRows, dtReportData.Columns.Count])
+            using (ExcelRange rng = worksheet2.Cells[cntHeaderRows + 5, 3, cntHeaderRows + 5 + cntReportDataRows, dtReportData.Columns.Count])
             {
                 rng.Style.Numberformat.Format = "#,##0.00";
             }
@@ -1004,7 +1341,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     col++;
                 }
 
-                if (dtReportDataTeam.Rows[i]["Team"].ToString() == " Total:")
+                if (dtReportDataTeam.Rows[i][GName].ToString().Contains("Total"))
                 {
                     using (ExcelRange rng = worksheet2.Cells[rowPos, 1, rowPos, dtReportDataTeam.Columns.Count])
                     {
@@ -1032,6 +1369,605 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
+
+        public static void AddDetailDataGrpupByTeamRoleWithHeader(ExcelWorksheet worksheet1, DataTable dtReportDataTeamRole, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm,string GName,string GName2)
+        {
+
+            var excludedColumns = new List<string> { GName, GName2  };
+
+
+            var uniqueMonths = dtReportDataTeamRole.Columns.Cast<DataColumn>()
+                .Where(c => !excludedColumns.Contains(c.ColumnName))
+                .Select(c => new
+                {
+                    Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
+                    FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
+                    Index = c.Ordinal
+                })
+                .GroupBy(x => x.Month)
+                .Select(g => new { Month = g.Key, FullMonth = g.First().FullDate, StartIndex = g.First().Index, EndIndex = g.Last().Index })
+                .ToList();
+
+            int headerRowCount = 1;
+
+
+            worksheet1.Cells["A1"].Value = "Company Name";
+            worksheet1.Cells["B1"].Value = companyName;
+            worksheet1.Cells["D1"].Value = "UserID";
+            worksheet1.Cells["E1"].Value = EntUser;
+            worksheet1.Cells["D2"].Value = "Terminal";
+            worksheet1.Cells["E2"].Value = EntTerm;
+            worksheet1.Cells["D3"].Value = "Print Date:";
+            worksheet1.Cells["E3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+
+
+            ExcelReportStylev3.ReportLabel(worksheet1, 1, 1, 1, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 2, 1, 2, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 3, 1, 3, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 4, 1, 4, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 1, 6, 1, 6);
+            ExcelReportStylev3.ReportLabel(worksheet1, 2, 6, 2, 6);
+            ExcelReportStylev3.ReportLabel(worksheet1, 3, 6, 3, 6);
+
+
+            ExcelReportStylev3.ReportValue(worksheet1, 1, 2, 1, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 2, 2, 2, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 3, 2, 3, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 4, 2, 4, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 1, 7, 1, 7);
+            ExcelReportStylev3.ReportValue(worksheet1, 2, 7, 2, 7);
+            ExcelReportStylev3.ReportValue(worksheet1, 3, 7, 3, 7);
+
+            int dataStartRow = headerRowCount + 1;
+
+
+            foreach (var month in uniqueMonths)
+            {
+                if (!string.IsNullOrEmpty(month.FullMonth))
+                {
+
+                    worksheet1.Cells[6, month.StartIndex + 1, 6, month.EndIndex + 1].Merge = true;
+                    worksheet1.Cells[6, month.StartIndex + 1].Value = month.FullMonth;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Font.Bold = true;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.None;
+                    //worksheet.Cells6t, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Font.Color.SetColor(Color.Black);
+
+
+                    using (ExcelRange rng = worksheet1.Cells[6, month.StartIndex + 1, 6, month.EndIndex + 1])
+                    {
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+            }
+
+            using (ExcelRange rng = worksheet1.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeamRole.Rows.Count - 1, dtReportDataTeamRole.Columns.Count])
+            {
+                rng.Style.Numberformat.Format = "#,##0.00";
+            }
+
+            DataTable dtReportData = dtReportDataTeamRole;
+            int headerRowPosition = dtheaderRowCount + 2;
+            int freezeColumnPosition = 8;
+            ExcelReportStylev3.ReportHeaderPanelBackground(worksheet1, 1, 1, dtheaderRowCount, dtReportDataTeamRole.Columns.Count);
+            ExcelReportStylev3.ReportDataHeader(worksheet1, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeamRole.Columns.Count); // Editing
+            worksheet1.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
+            ExcelReportStylev3.ReportData(worksheet1, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, dtReportDataTeamRole.Columns.Count);
+
+            int cntHeaderRows = dtheaderRowCount;
+            int cntReportDataRows = dtReportData.Rows.Count;
+
+
+            // Render header
+            int colPos = 1;
+            worksheet1.Cells[dtheaderRowCount + 2, 3, dtheaderRowCount + 2, dtReportDataTeamRole.Columns.Count].AutoFilter = true;
+            for (int i = 0; i < dtReportDataTeamRole.Columns.Count; i++)
+            {
+                string columnName = dtReportDataTeamRole.Columns[i].ColumnName;
+
+
+                if (columnName.Length >= 8 && DateTime.TryParseExact(columnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out _))
+                {
+                    columnName = columnName.Substring(8);
+                }
+
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+
+                if (columnName.Contains("System Calculated"))
+                {
+                    worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Font.Color.SetColor(Color.Gray);
+                }
+
+                colPos++;
+            }
+
+            // Render data rows
+            int rowPos = dtheaderRowCount + 3;
+            for (int i = 0; i < dtReportDataTeamRole.Rows.Count; i++)
+            {
+                int col = 1;
+                for (int j = 0; j < dtReportDataTeamRole.Columns.Count; j++)
+                {
+                    var cell = worksheet1.Cells[rowPos, col];
+                    var value = dtReportDataTeamRole.Rows[i][dtReportDataTeamRole.Columns[j].ColumnName];
+
+                    if (value is decimal decimalValue)
+                    {
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
+                        {
+
+                            cell.Value = Math.Round(decimalValue, 2);
+                            cell.Style.Numberformat.Format = "#,##0.00";
+                        }
+                        else
+                        {
+                            cell.Value = Math.Round(decimalValue, 0);
+                            cell.Style.Numberformat.Format = "#,##0";
+                        }
+                    }
+                    else if (value is double doubleValue)
+                    {
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
+                        {
+
+                            cell.Value = Math.Round(doubleValue, 2);
+                            cell.Style.Numberformat.Format = "#,##0.00";
+                        }
+                        else
+                        {
+                            cell.Value = Math.Round(doubleValue, 0);
+                            cell.Style.Numberformat.Format = "#,##0";
+                        }
+                    }
+                    else
+                    {
+                        cell.Value = value;
+                    }
+
+                    cell.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+                    col++;
+                }
+
+                //if (dtReportDataTeamRole.Rows[i][GName].ToString() == " Total:")
+                if (dtReportDataTeamRole.Rows[i][GName].ToString().Contains("Total")  )
+                {
+                    using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
+                    {
+                        rng.Style.Font.Bold = true;
+                        rng.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                        rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                        rng.Style.Font.Color.SetColor(Color.White);
+                        rng.Style.Font.Size = 8;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+
+                rowPos++;
+            }
+            using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos + 1000, dtReportDataTeamRole.Columns.Count])
+            {
+
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
+            }
+        }
+
+
+        public static void AddDetailDataGrpupByThree(ExcelWorksheet worksheet1, DataTable dtReportDataTeamRole, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm, string GName, string GName2,string GName3)
+        {
+
+            var excludedColumns = new List<string> { GName, GName2 };
+
+
+            var uniqueMonths = dtReportDataTeamRole.Columns.Cast<DataColumn>()
+                .Where(c => !excludedColumns.Contains(c.ColumnName))
+                .Select(c => new
+                {
+                    Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
+                    FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
+                    Index = c.Ordinal
+                })
+                .GroupBy(x => x.Month)
+                .Select(g => new { Month = g.Key, FullMonth = g.First().FullDate, StartIndex = g.First().Index, EndIndex = g.Last().Index })
+                .ToList();
+
+            int headerRowCount = 1;
+
+
+            worksheet1.Cells["A1"].Value = "Company Name";
+            worksheet1.Cells["B1"].Value = companyName;
+            worksheet1.Cells["D1"].Value = "UserID";
+            worksheet1.Cells["E1"].Value = EntUser;
+            worksheet1.Cells["D2"].Value = "Terminal";
+            worksheet1.Cells["E2"].Value = EntTerm;
+            worksheet1.Cells["D3"].Value = "Print Date:";
+            worksheet1.Cells["E3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+
+
+            ExcelReportStylev3.ReportLabel(worksheet1, 1, 1, 1, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 2, 1, 2, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 3, 1, 3, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 4, 1, 4, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 1, 6, 1, 6);
+            ExcelReportStylev3.ReportLabel(worksheet1, 2, 6, 2, 6);
+            ExcelReportStylev3.ReportLabel(worksheet1, 3, 6, 3, 6);
+
+
+            ExcelReportStylev3.ReportValue(worksheet1, 1, 2, 1, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 2, 2, 2, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 3, 2, 3, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 4, 2, 4, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 1, 7, 1, 7);
+            ExcelReportStylev3.ReportValue(worksheet1, 2, 7, 2, 7);
+            ExcelReportStylev3.ReportValue(worksheet1, 3, 7, 3, 7);
+
+            int dataStartRow = headerRowCount + 1;
+
+
+            foreach (var month in uniqueMonths)
+            {
+                if (!string.IsNullOrEmpty(month.FullMonth))
+                {
+
+                    worksheet1.Cells[6, month.StartIndex + 1, 6, month.EndIndex + 1].Merge = true;
+                    worksheet1.Cells[6, month.StartIndex + 1].Value = month.FullMonth;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Font.Bold = true;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.None;
+                    //worksheet.Cells6t, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Font.Color.SetColor(Color.Black);
+
+
+                    using (ExcelRange rng = worksheet1.Cells[6, month.StartIndex + 1, 6, month.EndIndex + 1])
+                    {
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+            }
+
+            using (ExcelRange rng = worksheet1.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeamRole.Rows.Count - 1, dtReportDataTeamRole.Columns.Count])
+            {
+                rng.Style.Numberformat.Format = "#,##0.00";
+            }
+
+            DataTable dtReportData = dtReportDataTeamRole;
+            int headerRowPosition = dtheaderRowCount + 2;
+            int freezeColumnPosition = 9;
+            ExcelReportStylev3.ReportHeaderPanelBackground(worksheet1, 1, 1, dtheaderRowCount, dtReportDataTeamRole.Columns.Count);
+            ExcelReportStylev3.ReportDataHeader(worksheet1, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeamRole.Columns.Count); // Editing
+            worksheet1.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
+            ExcelReportStylev3.ReportData(worksheet1, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, dtReportDataTeamRole.Columns.Count);
+
+            int cntHeaderRows = dtheaderRowCount;
+            int cntReportDataRows = dtReportData.Rows.Count;
+
+
+            // Render header
+            int colPos = 1;
+            worksheet1.Cells[dtheaderRowCount + 2, 3, dtheaderRowCount + 2, dtReportDataTeamRole.Columns.Count].AutoFilter = true;
+            for (int i = 0; i < dtReportDataTeamRole.Columns.Count; i++)
+            {
+                string columnName = dtReportDataTeamRole.Columns[i].ColumnName;
+
+
+                if (columnName.Length >= 8 && DateTime.TryParseExact(columnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out _))
+                {
+                    columnName = columnName.Substring(8);
+                }
+
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+
+                if (columnName.Contains("System Calculated"))
+                {
+                    worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Font.Color.SetColor(Color.Gray);
+                }
+
+                colPos++;
+            }
+
+            // Render data rows
+            int rowPos = dtheaderRowCount + 3;
+            for (int i = 0; i < dtReportDataTeamRole.Rows.Count; i++)
+            {
+                int col = 1;
+                for (int j = 0; j < dtReportDataTeamRole.Columns.Count; j++)
+                {
+                    var cell = worksheet1.Cells[rowPos, col];
+                    var value = dtReportDataTeamRole.Rows[i][dtReportDataTeamRole.Columns[j].ColumnName];
+
+                    if (value is decimal decimalValue)
+                    {
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
+                        {
+
+                            cell.Value = Math.Round(decimalValue, 2);
+                            cell.Style.Numberformat.Format = "#,##0.00";
+                        }
+                        else
+                        {
+                            cell.Value = Math.Round(decimalValue, 0);
+                            cell.Style.Numberformat.Format = "#,##0";
+                        }
+                    }
+                    else if (value is double doubleValue)
+                    {
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
+                        {
+
+                            cell.Value = Math.Round(doubleValue, 2);
+                            cell.Style.Numberformat.Format = "#,##0.00";
+                        }
+                        else
+                        {
+                            cell.Value = Math.Round(doubleValue, 0);
+                            cell.Style.Numberformat.Format = "#,##0";
+                        }
+                    }
+                    else
+                    {
+                        cell.Value = value;
+                    }
+
+                    cell.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+                    col++;
+                }
+
+                if (dtReportDataTeamRole.Rows[i][GName].ToString().Contains("Total"))
+                {
+                    using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
+                    {
+                        rng.Style.Font.Bold = true;
+                        rng.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                        rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                        rng.Style.Font.Color.SetColor(Color.White);
+                        rng.Style.Font.Size = 8;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+
+                rowPos++;
+            }
+            using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos + 1000, dtReportDataTeamRole.Columns.Count])
+            {
+
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
+            }
+        }
+
+        public static void AddDetailDataGrpupByFour(ExcelWorksheet worksheet1, DataTable dtReportDataTeamRole, int dtheaderRowCount, string companyName, string SelectedMonth, string SelectedFiscalYear, string SelectedRoleName, string EntUser, string EntTerm, string GName, string GName2, string GName3,string GName4)
+        {
+
+            var excludedColumns = new List<string> { GName, GName2 };
+
+
+            var uniqueMonths = dtReportDataTeamRole.Columns.Cast<DataColumn>()
+                .Where(c => !excludedColumns.Contains(c.ColumnName))
+                .Select(c => new
+                {
+                    Month = c.ColumnName.Length >= 7 ? c.ColumnName.Substring(0, 7) : "",
+                    FullDate = c.ColumnName.Length >= 7 && DateTime.TryParseExact(c.ColumnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out var dt) ? dt.ToString("MMM-yyyy") : "",
+                    Index = c.Ordinal
+                })
+                .GroupBy(x => x.Month)
+                .Select(g => new { Month = g.Key, FullMonth = g.First().FullDate, StartIndex = g.First().Index, EndIndex = g.Last().Index })
+                .ToList();
+
+            int headerRowCount = 1;
+
+
+            worksheet1.Cells["A1"].Value = "Company Name";
+            worksheet1.Cells["B1"].Value = companyName;
+            worksheet1.Cells["D1"].Value = "UserID";
+            worksheet1.Cells["E1"].Value = EntUser;
+            worksheet1.Cells["D2"].Value = "Terminal";
+            worksheet1.Cells["E2"].Value = EntTerm;
+            worksheet1.Cells["D3"].Value = "Print Date:";
+            worksheet1.Cells["E3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+
+
+            ExcelReportStylev3.ReportLabel(worksheet1, 1, 1, 1, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 2, 1, 2, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 3, 1, 3, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 4, 1, 4, 1);
+            ExcelReportStylev3.ReportLabel(worksheet1, 1, 6, 1, 6);
+            ExcelReportStylev3.ReportLabel(worksheet1, 2, 6, 2, 6);
+            ExcelReportStylev3.ReportLabel(worksheet1, 3, 6, 3, 6);
+
+
+            ExcelReportStylev3.ReportValue(worksheet1, 1, 2, 1, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 2, 2, 2, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 3, 2, 3, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 4, 2, 4, 2);
+            ExcelReportStylev3.ReportValue(worksheet1, 1, 7, 1, 7);
+            ExcelReportStylev3.ReportValue(worksheet1, 2, 7, 2, 7);
+            ExcelReportStylev3.ReportValue(worksheet1, 3, 7, 3, 7);
+
+            int dataStartRow = headerRowCount + 1;
+
+
+            foreach (var month in uniqueMonths)
+            {
+                if (!string.IsNullOrEmpty(month.FullMonth))
+                {
+
+                    worksheet1.Cells[6, month.StartIndex + 1, 6, month.EndIndex + 1].Merge = true;
+                    worksheet1.Cells[6, month.StartIndex + 1].Value = month.FullMonth;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Font.Bold = true;
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.None;
+                    //worksheet.Cells6t, month.StartIndex + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                    worksheet1.Cells[6, month.StartIndex + 1].Style.Font.Color.SetColor(Color.Black);
+
+
+                    using (ExcelRange rng = worksheet1.Cells[6, month.StartIndex + 1, 6, month.EndIndex + 1])
+                    {
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+            }
+
+            using (ExcelRange rng = worksheet1.Cells[headerRowCount + 1, 1, dataStartRow + dtReportDataTeamRole.Rows.Count - 1, dtReportDataTeamRole.Columns.Count])
+            {
+                rng.Style.Numberformat.Format = "#,##0.00";
+            }
+
+            DataTable dtReportData = dtReportDataTeamRole;
+            int headerRowPosition = dtheaderRowCount + 2;
+            int freezeColumnPosition = 10;
+            ExcelReportStylev3.ReportHeaderPanelBackground(worksheet1, 1, 1, dtheaderRowCount, dtReportDataTeamRole.Columns.Count);
+            ExcelReportStylev3.ReportDataHeader(worksheet1, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeamRole.Columns.Count); // Editing
+            worksheet1.View.FreezePanes(headerRowPosition + 1, freezeColumnPosition);
+            ExcelReportStylev3.ReportData(worksheet1, dtheaderRowCount + 3, 1, dtheaderRowCount + 3 + dtReportData.Rows.Count, dtReportDataTeamRole.Columns.Count);
+
+            int cntHeaderRows = dtheaderRowCount;
+            int cntReportDataRows = dtReportData.Rows.Count;
+
+
+            // Render header
+            int colPos = 1;
+            worksheet1.Cells[dtheaderRowCount + 2, 3, dtheaderRowCount + 2, dtReportDataTeamRole.Columns.Count].AutoFilter = true;
+            for (int i = 0; i < dtReportDataTeamRole.Columns.Count; i++)
+            {
+                string columnName = dtReportDataTeamRole.Columns[i].ColumnName;
+
+
+                if (columnName.Length >= 8 && DateTime.TryParseExact(columnName.Substring(0, 7), "MM-yyyy", null, System.Globalization.DateTimeStyles.None, out _))
+                {
+                    columnName = columnName.Substring(8);
+                }
+
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Value = columnName;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+
+                if (columnName.Contains("System Calculated"))
+                {
+                    worksheet1.Cells[dtheaderRowCount + 2, colPos].Style.Font.Color.SetColor(Color.Gray);
+                }
+
+                colPos++;
+            }
+
+            // Render data rows
+            int rowPos = dtheaderRowCount + 3;
+            for (int i = 0; i < dtReportDataTeamRole.Rows.Count; i++)
+            {
+                int col = 1;
+                for (int j = 0; j < dtReportDataTeamRole.Columns.Count; j++)
+                {
+                    var cell = worksheet1.Cells[rowPos, col];
+                    var value = dtReportDataTeamRole.Rows[i][dtReportDataTeamRole.Columns[j].ColumnName];
+
+                    if (value is decimal decimalValue)
+                    {
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
+                        {
+
+                            cell.Value = Math.Round(decimalValue, 2);
+                            cell.Style.Numberformat.Format = "#,##0.00";
+                        }
+                        else
+                        {
+                            cell.Value = Math.Round(decimalValue, 0);
+                            cell.Style.Numberformat.Format = "#,##0";
+                        }
+                    }
+                    else if (value is double doubleValue)
+                    {
+                        if (dtReportDataTeamRole.Columns[j].ColumnName.Contains(" System Calculated Achievement %"))
+                        {
+
+                            cell.Value = Math.Round(doubleValue, 2);
+                            cell.Style.Numberformat.Format = "#,##0.00";
+                        }
+                        else
+                        {
+                            cell.Value = Math.Round(doubleValue, 0);
+                            cell.Style.Numberformat.Format = "#,##0";
+                        }
+                    }
+                    else
+                    {
+                        cell.Value = value;
+                    }
+
+                    cell.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    cell.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+                    col++;
+                }
+
+                if (dtReportDataTeamRole.Rows[i][GName].ToString().Contains("Total"))
+                {
+                    using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos, dtReportDataTeamRole.Columns.Count])
+                    {
+                        rng.Style.Font.Bold = true;
+                        rng.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                        rng.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(31, 78, 120));
+                        rng.Style.Font.Color.SetColor(Color.White);
+                        rng.Style.Font.Size = 8;
+                        rng.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                        rng.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+                    }
+                }
+
+                rowPos++;
+            }
+            using (ExcelRange rng = worksheet1.Cells[rowPos, 1, rowPos + 1000, dtReportDataTeamRole.Columns.Count])
+            {
+
+                rng.Style.Border.Bottom.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Top.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Left.Style = ExcelBorderStyle.None;
+                rng.Style.Border.Right.Style = ExcelBorderStyle.None;
+            }
+        }
 
         public static class ExcelReportStylev2
         {

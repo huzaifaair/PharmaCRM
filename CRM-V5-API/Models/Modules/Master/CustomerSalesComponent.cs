@@ -216,7 +216,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
 
 
-        public static DataTable GetCustomerSalesYtd(string companyid, string FY, string FM, string TY, string TM, string DType,string DId, string CustId,string BrickId,   string teamId, string ProductId, string ConnectionString)
+        public static DataTable GetCustomerSalesYtd(string companyid, string FY, string FM, string TY, string TM, string DType,string DId, string CustId,string BrickId,   string teamId, string ProductId, string UserRole, string EntUserEmpID, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -239,7 +239,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     new SqlParameter("@CustomerId", CustId),
                     new SqlParameter("@BrickId", BrickId),
                     new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@ProductId", ProductId)
+                    new SqlParameter("@ProductId", ProductId),
+                    new SqlParameter("@UserRole", UserRole),
+                    new SqlParameter("@EntUserEmpID", EntUserEmpID)
                     });
                 GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
                 if (GeneralDS.Tables.Count > 0)
@@ -402,12 +404,12 @@ namespace CRM_V5_API.Models.Modules.Master
             //worksheet2.Cells["B3"].Value = SelectedFiscalYear;
             //worksheet2.Cells["A4"].Value = "Role";
             //worksheet2.Cells["B4"].Value = SelectedRoleName;
-            worksheet2.Cells["F1"].Value = "UserID";
-            worksheet2.Cells["G1"].Value = EntUser;
-            worksheet2.Cells["F2"].Value = "Terminal";
-            worksheet2.Cells["G2"].Value = EntTerm;
-            worksheet2.Cells["F3"].Value = "Print Date:";
-            worksheet2.Cells["G3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            worksheet2.Cells["D1"].Value = "UserID";
+            worksheet2.Cells["E1"].Value = EntUser;
+            worksheet2.Cells["D2"].Value = "Terminal";
+            worksheet2.Cells["E2"].Value = EntTerm;
+            worksheet2.Cells["D3"].Value = "Print Date:";
+            worksheet2.Cells["E3"].Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
 
 
             ExcelReportStylev4.ReportLabel(worksheet2, 1, 1, 1, 1);
@@ -469,7 +471,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             //DataTable dtHeader = GetReportHeader(worksheet2);
             DataTable dtReportData = dtReportDataTeam;
-            int headerRowPosition = dtheaderRowCount + 3;
+            int headerRowPosition = dtheaderRowCount + 2;
             int freezeColumnPosition =7;
             ExcelReportStylev4.ReportHeaderPanelBackground(worksheet2, 1, 1, dtheaderRowCount, dtReportDataTeam.Columns.Count);
             ExcelReportStylev4.ReportDataHeader(worksheet2, dtheaderRowCount + 2, 1, dtheaderRowCount + 2, dtReportDataTeam.Columns.Count); // Editing

@@ -1608,6 +1608,10 @@ namespace CRM_V5_API.Models.Project
             {
                 return $"{(int)enProjectStatus.PendingAtDSM}";
             }
+            else if (role == enApproverAuthority.pm.ToString())
+            {
+                return $"{(int)enProjectStatus.PendingAtPM}";
+            }
             else
             {
                 return string.Empty;
