@@ -6,7 +6,8 @@ END
 GO
 
 CREATE PROCEDURE Get_DD_PendingDASCount
-@statusId int
+@statusId int,
+@TeamId nvarchar(max) = null
 AS
 BEGIN
 	WITH CTE_ProjProduct AS (
@@ -23,6 +24,7 @@ BEGIN
 				INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = prj.TerritoryId
 				INNER JOIN CTE_ProjProduct pp ON pp.ProjectId = ddp.ProjectId
 				INNER JOIN vEmployeeAll ON vEmployeeAll.EmpId = prj.CreatedBy
+				INNER JOIN SS_Team as team ON ddp.TeamId = team.TeamId
 				INNER JOIN SS_Product_Setup prod ON pp.ProductId = prod.ProductID
 				INNER JOIN DAS_DD_TransactionLogTAB trans ON trans.Code = ddp.DASId
 				INNER JOIN vEmployeeAll lastEmp ON lastEmp.EmpId = trans.EmpId
@@ -31,4 +33,5 @@ BEGIN
 				prod.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup) 
 				AND trans.DataEntryDateTime = (SELECT MAX(DataEntryDateTime) FROM DAS_DD_TransactionLogTAB WHERE Code = trans.Code)
 				AND ddp.ProjectStatusId = @statusId
+				AND (@TeamId IS NULL OR ddp.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 END

@@ -9,7 +9,8 @@ create procedure DD_SP_GETEMPLOYEE_LOOKUP
 AS
 begin
 	set nocount on;
-	Select EmpId, EmpCode,Name as EmployeeName,MainDepartment, Department,Designation,Active from vEmployeeAll 
+	Select _emp.EmpId, _emp.EmpCode,Name as EmployeeName,MainDepartment, Department,Designation,Active, roleMap.Role from vEmployeeAll _emp
+	INNER JOIN SS_RoleDesignationMapping AS roleMap ON _emp.EmpId = roleMap.EmpId OR _emp.DsgId = roleMap.DsgIds
 	Where ActiveId <> 0
 	Order By Name ASC
 end;

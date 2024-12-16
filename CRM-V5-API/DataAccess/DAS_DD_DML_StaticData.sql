@@ -364,6 +364,8 @@ INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (11,'RejectByBUH')
 INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (12,'RejectByTH')
 INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (13,'RejectByTD')
 INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (14, 'IsSkip')
+INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (15, 'Unassigned')
+INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (16, 'Rejected')
 SET IDENTITY_INSERT DAS_DD_ProjectStatus OFF;
 Go
 

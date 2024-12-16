@@ -5,6 +5,7 @@ using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
+using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.NotificationService;
@@ -45,11 +46,21 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         public async Task<IActionResult> GetDoctorRefusalListing([FromBody] DoctorRefusalRequest request)
         {
 
+            TeamComponent tc = new TeamComponent(_configuration);
+            Utilities utilities = new Utilities(_configuration);
+
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
             {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string EntUser = utilities.GetUserid(Prefix);
+                string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+                var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+                string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
                 var consentPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
                 var PORPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-                var result = await new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request, consentPolicy.Settings, PORPolicy.Settings);
+                var result = await new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDoctorRefusal(request, consentPolicy.Settings, PORPolicy.Settings, concatenatedTeamIDs);
                 var response = new
                 {
                     Result = result,
@@ -181,10 +192,19 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         [HttpPost("GetClosingDASListing")]
         public IActionResult GetClosingDASListing([FromBody] ClosingApprovedDASFilterModel request)
         {
+            TeamComponent tc = new TeamComponent(_configuration);
+            Utilities utilities = new Utilities(_configuration);
 
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
             {
-                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetClosingDAS(request);
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string EntUser = utilities.GetUserid(Prefix);
+                string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+                var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+                string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetClosingDAS(request, concatenatedTeamIDs);
                 var response = new
                 {
                     Result = result,
@@ -241,12 +261,21 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         [HttpPost("GetDASVerificationListing")]
         public IActionResult GetDASVerificationListing([FromBody] DASVerificationFilterModel request)
         {
+            TeamComponent tc = new TeamComponent(_configuration);
+            Utilities utilities = new Utilities(_configuration);
 
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)) || request != null)
             {
+                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                string Prefix = Utilities.GetPrefix(clientIP);
+                string EntUser = utilities.GetUserid(Prefix);
+                string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+                var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+                string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
                 var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
                 var verificationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.Metrics);
-                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies.Settings);
+                var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationListing(request, policies.Settings, concatenatedTeamIDs);
                 var response = new
                 {
                     Result = result,

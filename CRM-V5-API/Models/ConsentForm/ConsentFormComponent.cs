@@ -40,7 +40,7 @@ namespace CRM_V5_API.Models.ConsentForm
             dataService.BeginProcess(connectionString);
         }
 
-        public List<GetConsentFormPolicyData> GetConsentForm(int empId)
+        public List<GetConsentFormPolicyData> GetConsentForm(int empId, int teamId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<GetConsentFormPolicyData> ConsentData = new List<GetConsentFormPolicyData>();
@@ -55,6 +55,7 @@ namespace CRM_V5_API.Models.ConsentForm
                     cmd.CommandTimeout = 0;
 
                     cmd.Parameters.AddWithValue("@EmpId" , empId);
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -565,6 +566,16 @@ namespace CRM_V5_API.Models.ConsentForm
             }
 
             return JsonSerializer.Deserialize<T>(data);
+        }
+
+        public List<T>? DeserializeList<T>(string data)
+        {
+            if (string.IsNullOrEmpty(data))
+            {
+                return default;
+            }
+
+            return JsonSerializer.Deserialize<List<T>>(data);
         }
 
 

@@ -22,9 +22,9 @@ BEGIN
 			Set ProjectStatusId = @ProjectStatus
 			Where DASId = @DasId
 
-			Update DAS_DD_Project
-			Set ProjectStatusId = @ProjectStatus
-			Where ProjectId = @ProjectId
+			--Update DAS_DD_Project
+			--Set ProjectStatusId = @ProjectStatus
+			--Where ProjectId = @ProjectId
 
 			Insert DAS_DD_TransactionLogTAB (Code , EmpId , DataEntryDateTime , EmpRole , Status , FormId) Values(@DasId , @EmpId ,ISNULL( @EntryDate, GETDATE() ), @EmpRole , @ProjectStatus , 1)
 			COMMIT TRANSACTION

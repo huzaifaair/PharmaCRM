@@ -6,6 +6,7 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_GetDoctorsProofOfReceiptRefusal
+@TeamId nvarchar(max) = null
 AS
 BEGIN
 
@@ -45,6 +46,9 @@ ProjectDetails AS (
     FROM DAS_DD_DASProject AS P 
     LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
     LEFT JOIN DAS_DD_InsertProofOfReceipt C ON P.DASId = C.DAS_ID
+	 INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = P.TerritoryId
+	INNER JOIN SS_Team as team ON P.TeamId = team.TeamId
+	WHERE  (@TeamId IS NULL OR P.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 )
 SELECT 
     DASId,DASCode, CreatedBy, ApprovedOn, Honorarium, CustomerName, CustomerSpeciality,

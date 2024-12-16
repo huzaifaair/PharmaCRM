@@ -17,7 +17,9 @@ namespace CRM_V5_API.Models
         RejectByTH = 12,
         RejectByTD = 13,
         Approved = 3,
-        Skip = 14
+        Skip = 14,
+        Unassigned = 15,
+        Rejected = 16
     }
 
     public enum enDASStatus

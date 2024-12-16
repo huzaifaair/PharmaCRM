@@ -13,7 +13,7 @@ BEGIN
 	SELECT P.ProjectId, P.ProjectName, Prt.DAS_DD_ProjTeams, Pr.ProductID,  cp.ProductId as CP_ID ,
 	cp.ProductName as CP_NAME, cp.Units as Units, tr.TerritoryName,
 	p.SPO_Name, p.RequestCreatedOn, p.CustomerName,	p.CustomerSpeciality, p.CustomerCity, 
-	SS_Product_Setup.Product, pr.Units, pr.Value, st.Name, P.CreatedBy as createdby
+	SS_Product_Setup.Product, pr.Units, pr.Value, st.Name, P.CreatedBy as createdby, UserRole as CreatorRole
 
 	FROM DAS_DD_Project AS P
 

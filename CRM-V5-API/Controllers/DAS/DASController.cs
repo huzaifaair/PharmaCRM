@@ -4,6 +4,7 @@ using CRM_V5_API.Models;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
+using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
@@ -19,6 +20,7 @@ using Org.BouncyCastle.Asn1.Pkcs;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
+using System.Diagnostics;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDoctorRefusalComponent;
 using RoleData = CRM_V5_API.Models.UnderPerformingDAS.RoleData;
@@ -49,6 +51,21 @@ public class DASController : ControllerBase
     public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
 
+        var data = _tokenService.GetUserData();
+        var userRole = data.UserRole;
+        var teamId = data.TeamId;
+        var empId = data.EmployeeId;
+        var projectCreationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
+        var allowedRolestoCreateProject = ProjectComponent.RoleList(projectCreationPolicy.Settings);
+        if (allowedRolestoCreateProject.Any(role => string.Equals(role, userRole, StringComparison.OrdinalIgnoreCase)))
+        {
+            var response = new
+            {
+                canCreateDAS = true,
+                message = ConstantMessages.RESTRICTED_MSG_DAS
+            };
+            return StatusCode((int)enStatusCodes.BadRequest, response);
+        }
 
         string requestPlannedExecutionDateString = request.PlannedExecutionDate.ToString();
         string requestCreatedOnDateString = request.PlannedExecutionDate.ToString();
@@ -64,10 +81,7 @@ public class DASController : ControllerBase
         NotificationsServices notification = new NotificationsServices(_configuration);
         EmailComponent email = new EmailComponent(_configuration);
 
-        var data = _tokenService.GetUserData();
-        var userRole = data.UserRole;
-        var teamId = data.TeamId;
-        var empId = data.EmployeeId;
+        
         enNotificationLabel templateKey = 0;
         object responseValue = null;
         object redirectionDetails = null;
@@ -139,7 +153,10 @@ public class DASController : ControllerBase
     {
         _logger.LogInformation("In Edit DAS");
         var component = new DASComponent(_configuration);
-        var editDasdata = component.EditDas(DasId, editRequest);
+        var data = _tokenService.GetUserData();
+        var empId = data.EmployeeId;
+
+        var editDasdata = component.EditDas(DasId, editRequest, empId);
         if (editDasdata != null)
         {
             return Ok(new
@@ -223,11 +240,11 @@ public class DASController : ControllerBase
             responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DASID = DasId, DOCTOR = dasData.CustomerDetail.CustomerName, ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(userData.EmployeeId) , TEAM = dasData.TeamName  };
             redirectionDetails = new { notificationLabel = (int)templateKey, Id = DasId };
 
-            projectStatus = ProjectComponent.RejectStatusByRole(UserRole);
+            projectStatus = ProjectComponent.RejectStatusByRole(UserRole, "Project");
             message = ConstantMessages.UPDATE_REJECT_DAS_SUCCESS;
         }
 
-        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus , userData.EmployeeId , userData.UserRole);
+        var result = dasComponent.AcceptRejectDAS(DasId, projectStatus , userData.EmployeeId , userData.UserRole, dasData.ProjectId);
         NotificationServiceRequest? notificationModel = null;
         string notificationStatus = "Notification sent successfully";
         
@@ -286,17 +303,17 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDAS")]
     [Service.Authorize]
-    public IActionResult GetPendingDAS(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetPendingDAS(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
-        if (das != null)
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole,pageNumber,pageSize);
+        if (das.dasList != null)
         {
-            int totalCount = das.Count;
-            var paginatedData = das
+            int totalCount = das.dasList.Count;
+            var paginatedData = das.dasList
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
@@ -309,7 +326,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDASTeams")]
     [Service.Authorize]
-    public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         _logger.LogInformation("In GetPendingDAS w.r.t employee team");
         var data = _tokenService.GetUserData();
@@ -332,7 +349,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDASInTerritories")]
     [Service.Authorize]
-    public IActionResult GetPendingDASInTerritories(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetPendingDASInTerritories(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
@@ -357,17 +374,17 @@ public class DASController : ControllerBase
 
     [HttpGet("GetApprovedDAS")]
     [Service.Authorize]
-    public IActionResult GetApprovedDAS(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetApprovedDAS(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
         //var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole);
         var ids = ProjectComponent.GetAcceptStatusIdByRole(data.UserRole);
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Approved, string.Join(",", ids), data.UserRole);
-        if (das != null)
+        if (das.dasList != null)
         {
-            int totalCount = das.Count;
-            var paginatedData = das
+            int totalCount = das.dasList.Count;
+            var paginatedData = das.dasList
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
@@ -380,16 +397,20 @@ public class DASController : ControllerBase
 
     [HttpGet("GetRejectedDAS")]
     [Service.Authorize]
-    public IActionResult GetRejectedDAS(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetRejectedDAS(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
         var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Rejected, projectStatusId , data.UserRole);
-        if (das != null)
+        if (!das.isAllowedToViewRejected)
         {
-            int totalCount = das.Count;
-            var paginatedData = das
+            return StatusCode((int)enStatusCodes.Success, ConstantMessages.RESTRICTED_MSG_REJECT_POLICY);
+        }
+        if (das.dasList != null)
+        {
+            int totalCount = das.dasList.Count;
+            var paginatedData = das.dasList
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
@@ -490,9 +511,18 @@ public class DASController : ControllerBase
     public IActionResult GetDasForWeb(int enDASFilter, string CreaterRole = "sm")
     {
         DASComponent dasComp = new DASComponent(_configuration);
+        TeamComponent tc = new TeamComponent(_configuration);
+        Utilities utilities = new Utilities(_configuration);
         if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Prefix = Utilities.GetPrefix(clientIP);
+            string EntUser = utilities.GetUserid(Prefix);
+            string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+            var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+            string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
+            var FilterDas = new DASComponent(_configuration).GetFilterationDAS(enDASFilter, CreaterRole, concatenatedTeamIDs);
             return Ok(FilterDas);
         }
         else
@@ -503,10 +533,19 @@ public class DASController : ControllerBase
     [HttpGet("GetPendingDasCountForWeb")]
     public IActionResult GetPendingDasCountForWeb(string CreaterRole = "sm")
     {
+        TeamComponent tc = new TeamComponent(_configuration);
+        Utilities utilities = new Utilities(_configuration);
         DASComponent dasComp = new DASComponent(_configuration);
         if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            var countPendingDas = new DASComponent(_configuration).GetPendingDasCount(CreaterRole);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Prefix = Utilities.GetPrefix(clientIP);
+            string EntUser = utilities.GetUserid(Prefix);
+            string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+            var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+            string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
+            var countPendingDas = new DASComponent(_configuration).GetPendingDasCount(CreaterRole,concatenatedTeamIDs);
             return Ok(new { CountPendingDas  = countPendingDas });
         }
         else
@@ -540,10 +579,17 @@ public class DASController : ControllerBase
     [HttpPost("DasUserWiseApprovedOrRejectForWeb")]
     public IActionResult DasUserWiseApprovedOrRejectForWeb([FromBody] DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject)
     {
+        string prefix = string.Empty;
+        LoginComponent ERPLoginComp = new LoginComponent(_configuration);
         DASComponent dasComp = new DASComponent(_configuration);
-        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+
+        if (!string.IsNullOrEmpty(clientIP))
         {
-            var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject);
+            Utilities utilities = new Utilities(_configuration);
+            prefix = ERPLoginComp.GetPrefix(clientIP?.ToString());
+            string UserRole = utilities.GetUserRole(prefix);
+            var FilterDas = new DASComponent(_configuration).DasUserWiseApprovedOrReject(dD_DAS_Filters_ApprovedOrReject, UserRole);
             return Ok(FilterDas);
         }
         else

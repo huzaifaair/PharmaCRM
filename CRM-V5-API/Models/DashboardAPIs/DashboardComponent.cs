@@ -347,6 +347,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                             model.Department = reader.TryGetValue<string>("Department");
                             model.Designation = reader.TryGetValue<string>("Designation");
                             model.Active = reader.TryGetValue<string>("Active");
+                            model.Role = reader.TryGetValue<string>("Role");
 
                             result.Add(model);
 
@@ -435,6 +436,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
         public string Department { get; set; }
         public string Designation { get; set; }
         public string Active { get; set; }
+        public string Role { get; set; }
     }
 
     public class EmployeeRoles

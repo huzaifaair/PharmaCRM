@@ -41,7 +41,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpGet("getDataforSingleTeam")]
         [Service.Authorize]
-        public IActionResult getDataforSingleTeam(int pageNumber = 1, int pageSize = 5)
+        public IActionResult getDataforSingleTeam(int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -78,7 +78,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
 
         [HttpGet("getDataforMultipleTeam")]
         [Service.Authorize]
-        public IActionResult getDataforMultipleTeam(int pageNumber = 1, int pageSize = 5)
+        public IActionResult getDataforMultipleTeam(int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             var user = _tokenService.GetUserData();

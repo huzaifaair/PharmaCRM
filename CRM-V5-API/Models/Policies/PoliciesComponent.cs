@@ -574,6 +574,7 @@ namespace CRM_V5_API.Models.Policies
 
     public class VendorQuotationPolicy
     {
+        public string BeneficiaryTypes { get; set; }
         public string Role { get; set; }
         public int MinimumNumberOfQuotation { get; set; }
         public int MinimumNumberOfQuotationInUploads { get; set; }
