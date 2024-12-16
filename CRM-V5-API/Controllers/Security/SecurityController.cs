@@ -25,6 +25,8 @@ using CRM_V5_API.Models;
 using System.Security.Claims;
 using CRM_V5_API.Claims;
 using CRM_V5_API.ExceptionHandler;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.Policies;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -1119,47 +1121,124 @@ namespace CRM_V5_API.Controllers.Security
         public IActionResult DASMobileLogin([FromBody] Users user)
         {
             LogHelper.Info("In DASMobileLogin");
+            bool IsAccountLocked = false;
+            int AllowedQuotationUpload = 0;
             LoginComponent connectivity = new LoginComponent(_configuration);
-            string message = string.Empty;
-            IActionResult response = Unauthorized();
-
-            // Convert username to lowercase to handle case-insensitivity
-            string usernameLower = user.Username.ToLower();
-            var empDetails = connectivity.GetRole();
-
-            LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
-            var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
-            LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
+            var policiesData = connectivity.FetchPasswordRetries();
             try
             {
-                LogHelper.Info("In try block of DASMobileLogin");
-                LogHelper.Info("UserName : " + userData_.UserName);
-                LogHelper.Info("Password : " + userData_.Password);
-
-                if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
+                var quotationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy);
+                if (quotationPolicy != null)
                 {
-                    LogHelper.Info("In If condition when userData_ is not null");
-                    var employee = empDetails.FirstOrDefault(x => x.EmployeeId == userData_.EmployeeId.ToString());
-                    userData_.Designation = employee != null ? employee.EmployeeRole : null; 
-                    LogHelper.Info("Designation : " + userData_.Designation);
-                    var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId);
-                    LogHelper.Info("JWT Token :  " + token);
-                    response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS });
-                    LogHelper.Info("Login Successfully");
-                    return response;
-                }
-                else
-                {
-                    response = BadRequest(new { message = userData_.ErrorMessage });
-                    return response;
+                    var quotationPolicyDeserialized = new ConsentFormComponent(_configuration).Deserialize<VendorQuotationPolicy>(quotationPolicy.Settings);
+                    AllowedQuotationUpload = quotationPolicyDeserialized != null ? quotationPolicyDeserialized.MinimumNumberOfQuotation : 0;
                 }
             }
-            catch (Exception ex)
+            catch (Exception) {//do nothing
+             }
+            if (connectivity.CheckIPConfigExists(user.IP, user.Username, user.CCode, user.IsValidationCheck))
             {
-                LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
-                response = StatusCode(404, new { message = "Login failed: Please try again.." });
-                return response;
+                string message = string.Empty;
+                IActionResult response = Unauthorized();
+                var AuditTrailId = 0;
+                // Convert username to lowercase to handle case-insensitivity
+                string usernameLower = user.Username.ToLower();
+                var empDetails = connectivity.GetRole();
+
+               
+                var data = connectivity.PasswordExpiryPolicy(user.Username, user.Password);
+                if (!data)
+                {
+                    return Ok(new { response = data, message = ConstantMessages.PASSWORD_EXPIRED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                }
+               
+                LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
+                var userData_ = connectivity.AuthenticateUserForMobileLogin(usernameLower, user.Password);
+                LogHelper.Info("successfully run AuthenticateUserForMobileLogin method");
+                if (!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.LOCK_ACCOUNT)
+                {
+                    IsAccountLocked = true;
+                    var msgLock = $"Your account is locked please try again after {user.RemainingTime} Minute(s).";
+                    response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    return response;
+                }
+                if (user.RemainingTries <= 0 && userData_.DelFlag != "Y" && !string.IsNullOrEmpty(userData_.ErrorMessage))
+                {
+                    var doLockAccount = connectivity.LockUserAccount(user.Username);
+                    if (!doLockAccount)
+                    {
+                        return BadRequest(new { message = ConstantMessages.GENERIC_ERROR, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    }
+                    IsAccountLocked = true;
+                    return Ok(new { response = doLockAccount, message = ConstantMessages.LOCK_ACCOUNT , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                }
+                try
+                {
+                    LogHelper.Info("In try block of DASMobileLogin");
+                    LogHelper.Info("UserName : " + userData_.UserName);
+                    LogHelper.Info("Password : " + userData_.Password);
+                    if (!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.INVALID_PASSWORD) {
+
+                        var msg = $"Your login attempt was not successful. Please try again. You have {user.RemainingTries} tries left.";
+                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, RemainingTries = user.RemainingTries, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        return response;
+                    }
+                   
+
+                    if (userData_ != null && !string.IsNullOrEmpty(userData_.UserName) && !string.IsNullOrEmpty(userData_.Password) && string.IsNullOrEmpty(userData_.ErrorMessage))
+                    {
+                        LogHelper.Info("In If condition when userData_ is not null");
+                        var employee = empDetails.FirstOrDefault(x => x.EmployeeId == userData_.EmployeeId.ToString());
+                        userData_.Designation = employee != null ? employee.EmployeeRole : null;
+                        try
+                        {
+                            LogHelper.Info("AuditTrail: Username : " + user.Username);
+                            LogHelper.Info("AuditTrail: Param_LoginApplication : " + Constants.Param_LoginApplication);
+                            LogHelper.Info("AuditTrail: IP" + user.IP);
+                            AuditTrailId = connectivity.UpdateUserLoginForAuditTrail(user.Username, Constants.Param_LoginApplication, user.IP);
+                            userData_.AuditTrailId = AuditTrailId;
+                            LogHelper.Info("AuditTrailId : " + AuditTrailId);
+                        }
+                        catch (Exception ex)
+                        {
+                            LogHelper.Info("Something went wrong while adding Audit Trails.");
+                            LogHelper.Info("Audit Trails: "+ ex.Message);
+
+                        }
+
+                        LogHelper.Info("Designation : " + userData_.Designation);
+                        var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId, AuditTrailId);
+                        LogHelper.Info("JWT Token :  " + token);
+                        response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        LogHelper.Info("Login Successfully");
+                        return response;
+                    }
+                    else
+                    {
+                        if (policiesData != null) { 
+                            response = BadRequest(new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                            return response;
+                        }
+                        response = BadRequest(new { message = userData_.ErrorMessage });
+                        return response;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
+                    if (policiesData != null)
+                    {
+                        response = StatusCode(404, new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        return response;
+                    }
+                    response = StatusCode(404, new { message = ConstantMessages.LOGIN_FAILED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    return response;
+                }
             }
+            else {
+                return BadRequest(new { message = ConstantMessages.INVALID_REGION_LOGIN , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+            }
+          
         }
 
 
@@ -1171,7 +1250,7 @@ namespace CRM_V5_API.Controllers.Security
             var userData = _tokenService.GetUserData();
             if (userData != null)
             {
-                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole, userData.EmployeeId, userData.TeamId);
+                var newJwtToken = _tokenService.CreateToken(userData.UserId, request.UpdatedFcmToken, userData.UserRole, userData.EmployeeId, userData.TeamId,userData.AuditTrailId);
                 var data = connectivity.SaveLoginSession(request, userData.UserId, userData.EmployeeId, newJwtToken.AccessToken, (int)request.DeviceType);
                 return Ok(new { Token = newJwtToken, data = data, message = ConstantMessages.SUCCESS });
             }
@@ -1186,13 +1265,22 @@ namespace CRM_V5_API.Controllers.Security
         public IActionResult LogOut(string udid)
         {
             LoginComponent connectivity = new LoginComponent(_configuration);
-
+            var userData = _tokenService.GetUserData();
             if (string.IsNullOrEmpty(udid))
             {
                 return BadRequest(new { message = "Invalid UDID" });
             }
             connectivity.DeleteLogoutSession(udid);
-            
+            try
+            {
+                LogHelper.Info("AuditTrailId : " + userData.AuditTrailId);
+                connectivity.UpdateUserLogoutForAuditTrail(userData.AuditTrailId, Constants.Param_LoginApplication, userData.UserId);
+                LogHelper.Info("Successfully updated Audit Trail against AuditTrailId : " + userData.AuditTrailId);
+            }
+            catch (Exception)
+            {
+                LogHelper.Info("Something went wrong while updating Audit Trails.");
+            }
             return Ok(new { message = "Logout Successfully" });
         }
 
@@ -1227,10 +1315,10 @@ namespace CRM_V5_API.Controllers.Security
                 logactivity.LogPageAccessActivity(user);
             }
             else { 
-                return BadRequest(new { message = "Invalid request" });
+                return BadRequest(new { message = ConstantMessages.INVALID_REQUEST });
             }
 
-            return Ok(new { message = "Activity Logged Successfully" });
+            return Ok(new { message = ConstantMessages.ACTIVITY_LOGGED_SUCCESS });
         }
 
         [HttpPost("TrackUserPageAccess")]
@@ -1239,17 +1327,62 @@ namespace CRM_V5_API.Controllers.Security
         {
             if (request == null)
             {
-                return BadRequest(new { message = "Invalid request" });
+                return BadRequest(new { message = ConstantMessages.INVALID_REQUEST });
             }
             if (string.IsNullOrEmpty(request.UserId) || request.UserEmpId == 0 || string.IsNullOrEmpty(request.AppRelativeVirtualPath) ||
                 request.LoginCompanyId == 0 || string.IsNullOrEmpty(request.AppCode))
             {
-                return BadRequest(new { message = "One or more required fields are missing or null" });
+                return BadRequest(new { message = ConstantMessages.MISSING_NULL_FIELDS });
             }
             LoginComponent logactivity = new LoginComponent(_configuration);
             logactivity.LogPageAccessActivity(request);
 
-            return Ok(new { message = "Activity Logged Successfully" });
+            return Ok(new { message = ConstantMessages.ACTIVITY_LOGGED_SUCCESS });
+        }
+
+        [HttpGet("GetPasswordRetriesPolicy")]
+        public IActionResult GetPasswordRetriesPolicy()
+        {
+
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            var data = logactivity.FetchPasswordRetries();
+            if (data == null)
+            {
+                return BadRequest(new { message = ConstantMessages.GENERIC_ERROR });
+            }
+            return Ok(new { response = data, message = ConstantMessages.FETCHED_SUCCESS });
+
+        }
+        [HttpPost("LockAccount")]
+        public IActionResult LockAccount(string UserId)
+        {
+
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            var data = logactivity.LockUserAccount(UserId);
+            if (!data)
+            {
+                return BadRequest(new { message = ConstantMessages.GENERIC_ERROR });
+            }
+            return Ok(new { response = data, message = ConstantMessages.LOCK_ACCOUNT });
+
+        }
+
+        [HttpGet("CheckPasswordExpiryPolicy")]
+        public IActionResult CheckPasswordExpiryPolicy(string UserId, string Password)
+        {
+
+            LoginComponent logactivity = new LoginComponent(_configuration);
+            var data = logactivity.PasswordExpiryPolicy(UserId, Password);
+            if (!data)
+            {
+                return Ok(new { response = data, message = ConstantMessages.PASSWORD_EXPIRY });
+            }
+            else
+            {
+                return Ok(new { response = data, message = ConstantMessages.FETCHED_SUCCESS });
+            }
+
+
         }
 
 
@@ -1264,6 +1397,11 @@ namespace CRM_V5_API.Controllers.Security
         {
             public string Username { get; set; }
             public string Password { get; set; }
+            public string IP { get; set; }
+            public string CCode { get; set; }
+            public bool IsValidationCheck { get; set; }
+            public int RemainingTries { get; set; } = 0;
+            public string RemainingTime { get; set; } = string.Empty;
         }
 
         public class clsHeader

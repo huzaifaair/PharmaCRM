@@ -436,5 +436,17 @@ ALTER TABLE DAS_DD_Project
 ADD ProjectName nvarchar(max) default NULL
 GO
 
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'DAS_RoleHierarchyManagement')
+BEGIN
 
+	CREATE TABLE DAS_RoleHierarchyManagement (
+		Id INT PRIMARY KEY IDENTITY(1,1), 
+		RoleName NVARCHAR(MAX) NULL,
+		Description NVARCHAR(MAX) NULL,
+		IsFieldForce BIT NULL,
+		IsHeadOffice BIT NULL,
+		Active BIT NULL
+	);
+END
+GO
 

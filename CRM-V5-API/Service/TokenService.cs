@@ -28,7 +28,7 @@ namespace CRM_V5_API.Service
             _httpContextAccessor = httpContextAccessor;
             _configuration = configuration;
         }
-        public TokenApiModel CreateToken(string UserId, string FCMToken, string UserRole, int EmpId, int TeamId)
+        public TokenApiModel CreateToken(string UserId, string FCMToken, string UserRole, int EmpId, int TeamId, int AuditTrailId)
         {
             UserSessionHelper user = new UserSessionHelper();
             user.UserId = UserId;
@@ -36,6 +36,7 @@ namespace CRM_V5_API.Service
             user.FCMToken = FCMToken;
             user.EmployeeId = EmpId;
             user.TeamId = TeamId;
+            user.AuditTrailId = AuditTrailId;
 
 
             var claims = ClaimType.GetClaims(user);
@@ -57,14 +58,15 @@ namespace CRM_V5_API.Service
             };
         }
 
-        public TokenApiModel CreateToken(string UserId, string UserRole, int TeamId, int EmpId)
+        public TokenApiModel CreateToken(string UserId, string UserRole, int TeamId, int EmpId, int AuditTrailId)
         {
             UserSessionHelper user = new UserSessionHelper
             {
                 UserId = UserId,
                 UserRole = UserRole,
                 TeamId = TeamId,
-                EmployeeId = EmpId
+                EmployeeId = EmpId,
+                AuditTrailId = AuditTrailId
             };
 
             var claims = ClaimType.GetClaims(user);

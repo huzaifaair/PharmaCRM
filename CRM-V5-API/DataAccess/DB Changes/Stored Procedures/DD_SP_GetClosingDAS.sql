@@ -6,6 +6,7 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_GetClosingDAS 
+@TeamId nvarchar(max) = null
 AS
 BEGIN
 SELECT 
@@ -42,6 +43,9 @@ LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId
 LEFT JOIN DAS_DD_ProjProduct AS PP ON PP.ProjectId = P.ProjectId
 LEFT JOIN vEmployeeAll AS E ON DP.CreatedBy = E.EmpId
 LEFT JOIN DAS_DD_ProjMedical AS PM ON PM.ProjectId = P.ProjectId
+INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = P.TerritoryId
+INNER JOIN SS_Team as team ON P.TeamId = team.TeamId
+WHERE (@TeamId IS NULL OR P.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 GROUP BY P.DASId, P.DASCode, P.ProjectId, DP.CreatedBy, DP.CreatedOn, DP.RequestCreatedOn, E.Active, DP.UserRole, DP.TeamName, P.TerritoryId, DP.CustomerName, DP.CustomerCity, 
     P.AcademicSpeciality, P.Honorarium, P.DsDuration, DP.TrackingRequest, P.ClosedBy, P.ClosedOn, P.ClosingReason, P.IsDASClosed, DP.CustomerCode,P.NoofMonths;
 

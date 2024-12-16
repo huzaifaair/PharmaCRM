@@ -9,7 +9,8 @@ GO
 
 
 CREATE PROCEDURE DD_SP_GetDASProjectDetails 
-@EmpId int = 0
+@EmpId int = 0, 
+@TeamId int = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -42,20 +43,13 @@ BEGIN
 			das.CustomerCity,    das.TerritoryId,    t.TeamId,
 			t.Name AS TeamName,    tr.TerritoryName,     das.Honorarium, 
 			MAX(trans.DataEntryDateTime) AS DataEntryDateTime,     das.TitleofAccount,    das.Beneficiary,    das.PaymentMode
-		FROM 
-			DAS_DD_DASProject das
-		LEFT JOIN 
-			DAS_DD_Project Proj ON das.ProjectId = Proj.ProjectId
-		LEFT JOIN 
-			SS_Team t ON ISNULL(das.TeamId , Proj.TeamId) = t.TeamId
-		LEFT JOIN 
-			tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
-		LEFT JOIN 
-			DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code And trans.Status = 3 aNd (trans.FormId = 6 Or trans.FormId = 1)
-		LEFT JOIN 
-			vEmployeeAll em ON trans.EmpId = em.EmpId
-		WHERE 
-			das.ProjectStatusId = 3 
+		FROM DAS_DD_DASProject das
+		LEFT JOIN DAS_DD_Project Proj ON das.ProjectId = Proj.ProjectId
+		LEFT JOIN SS_Team t ON ISNULL(das.TeamId , Proj.TeamId) = t.TeamId
+		LEFT JOIN tblTerritoryMasterNew tr ON das.TerritoryId = tr.TerritoryId
+		LEFT JOIN DAS_DD_TransactionLogTAB trans ON das.DASId = trans.Code And trans.Status = 3 aNd (trans.FormId = 6 Or trans.FormId = 1)
+		LEFT JOIN vEmployeeAll em ON trans.EmpId = em.EmpId
+		WHERE das.ProjectStatusId = 3  AND das.TeamId = @TeamId
 			AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId AND EmpId Is Null)
 		GROUP BY 
 			das.DASId, das.DASCode, das.SPO_Name, das.CustomerName, das.CustomerCity, das.TerritoryId, t.TeamId, t.Name, tr.TerritoryName, das.Honorarium, das.TitleofAccount, das.Beneficiary,das.PaymentMode

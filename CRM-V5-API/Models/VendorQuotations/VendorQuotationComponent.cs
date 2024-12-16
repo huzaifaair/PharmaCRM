@@ -34,7 +34,7 @@ namespace CRM_V5_API.Models.VendorQuotations
             dataService.BeginProcess(connectionString);
         }
 
-        public List<vendorQuotationUnderApproval> ShowAllDAS(int enType , string EmpRole , int EmpId)
+        public List<vendorQuotationUnderApproval> ShowAllDAS(int enType , string EmpRole , int EmpId, string teamId = "")
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<vendorQuotationUnderApproval> vendorQuotation = new List<vendorQuotationUnderApproval>();
@@ -85,6 +85,10 @@ namespace CRM_V5_API.Models.VendorQuotations
                     if (enType == (int)enUnderApprovalProcess.showAllApproved)
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
+                    }
+                    if (!string.IsNullOrEmpty(teamId))
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", teamId);
                     }
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -236,7 +240,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                                      "WHERE Id = @Id";
 
-                var file = FileHelper.SaveImage(vendorData.Attacthments);
+                var file = FileHelper.SaveImageWeb(vendorData.Attacthments);
 
                 SqlCommand updateCmd = new SqlCommand(updateQuery, con);
                 updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VenderName);
@@ -314,7 +318,9 @@ namespace CRM_V5_API.Models.VendorQuotations
                     {
                         if (vendor.fileUrl.Contains("wwwroot"))
                         {
-                            vendor.fileUrl = Path.Combine("/" , Path.GetFileName(vendor.fileUrl));
+                            int index = vendor.fileUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                            vendor.fileUrl = vendor.fileUrl.Substring(index);
+
                         }
                         else
                         {

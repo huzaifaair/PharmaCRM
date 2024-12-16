@@ -7,27 +7,29 @@ GO
 
 --added by : Muhammad Shoaib on 30 April 2024
 CREATE PROCEDURE DD_SP_GetEmployeeData_Against_Role
-	@ntype int
+	@ntype nvarchar(max) = null
 AS
 	BEGIN
-		if(@ntype =1)
+		if(@ntype = 'SPO')
 			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
 			WHERE Designation IN ('District Sales Manager', 'Sales Manager', 'Business Unit Head', 'Product Manager', 'Team Head', 'Team Director');
-		else if(@ntype=2)
+		else if(@ntype = 'DSM')
 			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
 			WHERE Designation IN ('Sales Manager', 'Business Unit Head', 'Product Manager', 'Team Head', 'Team Director');
-		else if(@ntype=3)
+		else if(@ntype = 'SM')
 			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
 			WHERE Designation IN ('Product Manager', 'Business Unit Head', 'Team Head', 'Team Director');
-		else if(@ntype=4)
+		else if(@ntype = 'PM')
 			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
 			WHERE Designation IN ('Business Unit Head', 'Team Head', 'Team Director');
-		else if(@ntype=5)
+		else if(@ntype = 'BUH')
 			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
 			WHERE Designation IN ('Team Head', 'Team Director');		
-		else if(@ntype=6)
+		else if(@ntype = 'Team Head')
 			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
-			WHERE Designation IN ('Team Director');		
+			WHERE Designation IN ('Team Director');
+		else
+			SELECT EmpId,Name,Email,Designation FROM vEmployeeAll
 	END
 GO
 
