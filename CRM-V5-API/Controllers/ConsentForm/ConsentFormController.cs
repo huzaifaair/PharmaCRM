@@ -242,12 +242,13 @@ namespace CRM_V5_API.Controllers.ConsentForm
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
+            var teamId = user.TeamId;
             var isCheck = cfc.IsConsentAccessible(user.UserRole.ToUpper());
             if (isCheck)
             {
                 if (type == (int)enConsent.refused)
                 {
-                    var RecConsentData = cfc.GetRefusedConsentPolicy(type);
+                    var RecConsentData = cfc.GetRefusedConsentPolicy(type, teamId);
                     if (RecConsentData != null)
                     {
                         int totalCount = RecConsentData.Count;
@@ -263,7 +264,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 }
                 else if (type == (int)enConsent.recieved)
                 {
-                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type, teamId);
                     if (RecConsentData != null)
                     {
                         int totalCount = RecConsentData.Count;

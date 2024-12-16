@@ -210,7 +210,7 @@ namespace CRM_V5_API.Models.ConsentForm
             }
         }
 
-        public List<ConsentFormPolicyData> GetRefusedConsentPolicy(int type)
+        public List<ConsentFormPolicyData> GetRefusedConsentPolicy(int type, int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<ConsentFormPolicyData> ConsentData = new List<ConsentFormPolicyData>();
@@ -223,6 +223,8 @@ namespace CRM_V5_API.Models.ConsentForm
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@nsType", type);
+                    cmd.Parameters.AddWithValue("@teamId", teamId);
+
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -257,7 +259,7 @@ namespace CRM_V5_API.Models.ConsentForm
         }
 
 
-        public List<ConsentFormPolicyData> GetReceivedConsentPolicy(int type)
+        public List<ConsentFormPolicyData> GetReceivedConsentPolicy(int type, int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<ConsentFormPolicyData> consentData = new List<ConsentFormPolicyData>();
@@ -270,6 +272,7 @@ namespace CRM_V5_API.Models.ConsentForm
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@nsType", type);
+                    cmd.Parameters.AddWithValue("@teamId", teamId);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {

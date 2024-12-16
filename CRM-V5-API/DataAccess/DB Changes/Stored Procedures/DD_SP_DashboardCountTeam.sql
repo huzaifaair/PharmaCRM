@@ -42,7 +42,7 @@ BEGIN
 			SELECT 'PendingConsent' AS DashboardType,
 			COUNT(DISTINCT das.DASId) AS Count
 			FROM DAS_DD_DASProject das
-			WHERE das.ProjectStatusId = 3
+			WHERE das.ProjectStatusId = 3  AND das.TeamId = @TeamId
 			AND NOT EXISTS (SELECT 1 FROM DAS_DD_InsertConsentPolicy WHERE DAS_ID = das.DASId)
 
 			UNION ALL
