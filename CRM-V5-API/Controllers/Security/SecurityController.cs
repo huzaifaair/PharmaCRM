@@ -1192,13 +1192,17 @@ namespace CRM_V5_API.Controllers.Security
                         userData_.Designation = employee != null ? employee.EmployeeRole : null;
                         try
                         {
+                            LogHelper.Info("AuditTrail: Username : " + user.Username);
+                            LogHelper.Info("AuditTrail: Param_LoginApplication : " + Constants.Param_LoginApplication);
+                            LogHelper.Info("AuditTrail: IP" + user.IP);
                             AuditTrailId = connectivity.UpdateUserLoginForAuditTrail(user.Username, Constants.Param_LoginApplication, user.IP);
                             userData_.AuditTrailId = AuditTrailId;
                             LogHelper.Info("AuditTrailId : " + AuditTrailId);
                         }
-                        catch (Exception)
+                        catch (Exception ex)
                         {
                             LogHelper.Info("Something went wrong while adding Audit Trails.");
+                            LogHelper.Info("Audit Trails: "+ ex.Message);
 
                         }
 

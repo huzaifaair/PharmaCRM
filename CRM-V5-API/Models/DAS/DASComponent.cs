@@ -399,7 +399,7 @@ namespace CRM_V5_API.Models.DAS
             return das;
         }
 
-        public (List<GET_DAS_DD_DAS_Get_Pending> dasList, bool isAllowedToViewRejected) GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole)
+        public (List<GET_DAS_DD_DAS_Get_Pending> dasList, bool isAllowedToViewRejected) GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole,int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             try
             {
@@ -437,6 +437,9 @@ namespace CRM_V5_API.Models.DAS
                         {
                             cmd.Parameters.AddWithValue("@TeamId", teamId);
                             cmd.Parameters.AddWithValue("@status", projectStatus);
+
+                            //cmd.Parameters.AddWithValue("@pageNumber", pageNumber);
+                            //cmd.Parameters.AddWithValue("@pageSize", pageSize);
                         }
                         else if (status == enDASStatus.Rejected)
                         {
@@ -494,6 +497,7 @@ namespace CRM_V5_API.Models.DAS
                                 das.HonorariumString = das.Honorarium.ToString("N0");
                                 das.Duration = reader.TryGetValue<int>("ProjectDuration");
                                 das.ProjectStatus = reader.TryGetValue<int>("projectstatus");
+                                //das.TotalRecords = reader.TryGetValue<int>("TotalRecords");
                                 das.CanApproveCurrentDAS = getApprovalStatus(UserRole, das.ProjectStatus);
                                 dasList.Add(das);
 
@@ -828,26 +832,26 @@ namespace CRM_V5_API.Models.DAS
             }
             return das;
         }
-        public void UpdateQuotations(Quotation quotations, int id)
+        public void UpdateQuotations(List<Quotation> quotations, int id, int EditBy)
         {
-            //var file = FileHelper.SaveImageWeb(quotation.File);
+            var xmlQuotation = new ProjectComponent(_configuration).ConvertListToXml(quotations);
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
-                using (SqlCommand cmd = new SqlCommand("DD_SP_UpdateQuotation", con))
+                using (SqlCommand cmd = new SqlCommand("DD_SP_EditVendorQuotation", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@Id", quotations.Id);
-                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
-                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
-                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
-                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("@QuotationXML", xmlQuotation);
                     cmd.Parameters.AddWithValue("@DASId", id);
+                    cmd.Parameters.AddWithValue("@EditByUser", EditBy);
 
                     cmd.ExecuteNonQuery();
                 }
-                quotations.FileUrl = GetUrlByAttachmentPath(quotations.File);
+                foreach (var quotation in quotations)
+                {
+                    quotation.FileUrl = GetUrlByAttachmentPath(quotation.File);
+                }
                 con.Close();
             }
         }
@@ -1101,7 +1105,7 @@ namespace CRM_V5_API.Models.DAS
             return dasList;
         }
 
-        public int GetPendingDasCount(string CreaterRole)
+        public int GetPendingDasCount(string CreaterRole, string teamId = "")
         {
             int Count = 0;
             DataTable dt = new DataTable();
@@ -1114,7 +1118,10 @@ namespace CRM_V5_API.Models.DAS
                 int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
 
                 cmd.Parameters.AddWithValue("@statusId", statusId);
-
+                if (!string.IsNullOrEmpty(teamId))
+                {
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                }
                 con.Open();
                 using (SqlDataAdapter sda = new SqlDataAdapter(cmd))
                 {
@@ -1728,7 +1735,7 @@ namespace CRM_V5_API.Models.DAS
             return bankNames;
         }
 
-        public EDIT_DAS_DD_DAS EditDas(int DasId, [FromBody] EDIT_DAS_DD_DAS editRequest)
+        public EDIT_DAS_DD_DAS EditDas(int DasId, [FromBody] EDIT_DAS_DD_DAS editRequest, int EditBy)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             EDIT_DAS_DD_DAS editDas = new EDIT_DAS_DD_DAS();
@@ -1753,31 +1760,28 @@ namespace CRM_V5_API.Models.DAS
 
                     if (editRequest.Beneficiary == enBeneficiary.VendorHeadOffice)
                     {
-                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname , ""));
-                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN , ""));
-                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount , ""));
+                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname, ""));
+                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN, ""));
+                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
                     }
                     else
                     {
                         if (editRequest.PaymentMode == (int)enPaymentMode.Online)
                         {
-                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname , ""));
-                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN , ""));
-                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount , ""));
+                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname, ""));
+                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN, ""));
+                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
                         }
                         else
                         {
-                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount , ""));
-                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname , ""));
-                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN , ""));
+                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
+                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname, ""));
+                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN, ""));
                         }
                     }
 
-                    if (editRequest.Quotations!=null)
-                        foreach (var quotation in editRequest.Quotations)
-                        {
-                            UpdateQuotations(quotation, DasId);
-                        }
+                    if (editRequest.Quotations != null)
+                        UpdateQuotations(editRequest.Quotations, DasId, EditBy);
 
                     cmd.ExecuteNonQuery();
 
@@ -2026,6 +2030,7 @@ namespace CRM_V5_API.Models.DAS
         public int NoOfMonths { get; set; }
         public int Duration { get; set; }
         public int ProjectStatus { get; set; }
+        public int TotalRecords { get; set; }
         public bool CanApproveCurrentDAS { get; set; } = false;
     }
 

@@ -8,7 +8,6 @@ GO
 CREATE PROCEDURE DD_SP_GetPendingDAS
 	@TeamId INT,
 	@status INT
-
 AS
 BEGIN
 	SELECT d.DASId,d.DASCode,pro.RequestCreatedOn, d.TitleofAccount,team.Name, t.TerritoryName, d.SPO_Name, d.CustomerCode , d.CustomerName,d.CustomerSpeciality,d.CustomerCity, 

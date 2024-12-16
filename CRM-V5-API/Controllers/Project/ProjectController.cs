@@ -222,7 +222,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("PendingRequestAtMyEnd")]
         [Service.AuthorizeAttribute]
-        public async Task<IActionResult> PendingRequestAtMyEnd(int pageNumber = 1, int pageSize = 5)
+        public async Task<IActionResult> PendingRequestAtMyEnd(int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             try
             {
@@ -291,7 +291,7 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpGet("GetPendingProjectsTeams")]
         [Service.Authorize]
-        public async Task<IActionResult> GetPendingProjectsTeams(int pageNumber = 1, int pageSize = 5)
+        public async Task<IActionResult> GetPendingProjectsTeams(int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             _logger.LogInformation("In GetPendingProjectsTeams");
             var data = _tokenService.GetUserData();
@@ -313,7 +313,7 @@ namespace CRM_V5_API.Controllers.Project
         }
         [HttpGet("GetProjects")]
         [Service.Authorize]
-        public async Task<IActionResult> GetProjects(int status, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> GetProjects(int status, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             ProjectComponent PC = new ProjectComponent(_configuration);
             var userData = _tokenService.GetUserData();

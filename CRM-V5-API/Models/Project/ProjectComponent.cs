@@ -300,7 +300,7 @@ namespace CRM_V5_API.Models.Project
          
         }
 
-        private string ConvertListToXml<T>(List<T> items)
+        public string ConvertListToXml<T>(List<T> items)
         {
             XmlSerializer serializer = new XmlSerializer(typeof(List<T>));
 
@@ -1602,7 +1602,7 @@ namespace CRM_V5_API.Models.Project
 
             if (role == enApproverAuthority.sm.ToString() || role == enApproverAuthority.rsm.ToString())
             {
-                return $"{(int)enProjectStatus.PendingAtSM}, {(int)enProjectStatus.RejectByDSM}";
+                return $"{(int)enProjectStatus.PendingAtSM}";
             }
             else if (role == enApproverAuthority.dsm.ToString())
             {

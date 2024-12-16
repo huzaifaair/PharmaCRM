@@ -153,7 +153,10 @@ public class DASController : ControllerBase
     {
         _logger.LogInformation("In Edit DAS");
         var component = new DASComponent(_configuration);
-        var editDasdata = component.EditDas(DasId, editRequest);
+        var data = _tokenService.GetUserData();
+        var empId = data.EmployeeId;
+
+        var editDasdata = component.EditDas(DasId, editRequest, empId);
         if (editDasdata != null)
         {
             return Ok(new
@@ -300,13 +303,13 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDAS")]
     [Service.Authorize]
-    public IActionResult GetPendingDAS(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetPendingDAS(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         _logger.LogInformation("In GetPendingDAS");
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
         var projectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(data.UserRole).ToString();
-        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole);
+        var das = new DASComponent(_configuration).GeDASbyStatus(teamId, enDASStatus.Pending, projectStatusId , data.UserRole,pageNumber,pageSize);
         if (das.dasList != null)
         {
             int totalCount = das.dasList.Count;
@@ -323,7 +326,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDASTeams")]
     [Service.Authorize]
-    public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetpendingDASTeams(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         _logger.LogInformation("In GetPendingDAS w.r.t employee team");
         var data = _tokenService.GetUserData();
@@ -346,7 +349,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetPendingDASInTerritories")]
     [Service.Authorize]
-    public IActionResult GetPendingDASInTerritories(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetPendingDASInTerritories(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
@@ -371,7 +374,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetApprovedDAS")]
     [Service.Authorize]
-    public IActionResult GetApprovedDAS(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetApprovedDAS(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
@@ -394,7 +397,7 @@ public class DASController : ControllerBase
 
     [HttpGet("GetRejectedDAS")]
     [Service.Authorize]
-    public IActionResult GetRejectedDAS(int pageNumber = 1, int pageSize = 5)
+    public IActionResult GetRejectedDAS(int pageNumber = 1, int pageSize = Constants.PageSize)
     {
         var data = _tokenService.GetUserData();
         var teamId = data.TeamId;
@@ -530,10 +533,19 @@ public class DASController : ControllerBase
     [HttpGet("GetPendingDasCountForWeb")]
     public IActionResult GetPendingDasCountForWeb(string CreaterRole = "sm")
     {
+        TeamComponent tc = new TeamComponent(_configuration);
+        Utilities utilities = new Utilities(_configuration);
         DASComponent dasComp = new DASComponent(_configuration);
         if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
         {
-            var countPendingDas = new DASComponent(_configuration).GetPendingDasCount(CreaterRole);
+            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+            string Prefix = Utilities.GetPrefix(clientIP);
+            string EntUser = utilities.GetUserid(Prefix);
+            string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
+            var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
+            string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
+
+            var countPendingDas = new DASComponent(_configuration).GetPendingDasCount(CreaterRole,concatenatedTeamIDs);
             return Ok(new { CountPendingDas  = countPendingDas });
         }
         else

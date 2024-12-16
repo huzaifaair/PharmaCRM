@@ -43,7 +43,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
         #region MobileAPIs
         [HttpGet("PendingConsentForm")]
         [Service.Authorize]
-        public IActionResult PendingConsentForm(int pageNumber = 1, int pageSize = 5)
+        public IActionResult PendingConsentForm(int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -238,7 +238,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
         [HttpGet("GetConsentFormPolicy")]
         [Service.Authorize]
-        public IActionResult GetConsentFormPolicy(int type, int pageNumber = 1, int pageSize = 5)
+        public IActionResult GetConsentFormPolicy(int type, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
