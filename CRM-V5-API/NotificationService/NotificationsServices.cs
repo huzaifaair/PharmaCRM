@@ -289,6 +289,17 @@ namespace CRM_V5_API.NotificationService
             }
             return getTeam;
         }
+
+        public List<GetFcmTokenByDesignation> returnEmployeeTokenLists(List<int> Employees)
+        {
+            List<GetFcmTokenByDesignation> tokenList = new List<GetFcmTokenByDesignation>();
+            foreach (var employee in Employees)
+            {
+                var list = getFcmTokenByEmpId(employee);
+                tokenList.AddRange(list);
+            }
+            return tokenList;
+        }
     }
 
     public class GetTeamNames

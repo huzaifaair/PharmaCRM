@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Models;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
+using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
@@ -95,13 +96,32 @@ public class PoliciesController : ControllerBase
                 Result = result,
                 Message = result ? ConstantMessages.CREATE_APPROVAL_AUTH_SUCCESS : ConstantMessages.CREATE_APPROVAL_AUTH_FAILURE
             };
-            return Ok(response); ;
+            return Ok(response); 
         }
         else
         {
             return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
         }
     }
+    [HttpGet("GetAllowedApprovalAuthority")]
+    public IActionResult GetAllowedApprovalAuthority()
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var result = new PoliciesComponent(_configuration).GetApprovalAuthorities();
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.FETCHED_SUCCESS : ConstantMessages.FETCH_DETAIL_FAILED
+            };
+            return Ok(response); 
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+
     [HttpPost("Metrics")]
     public IActionResult Metrics([FromBody] Metrics metrics, string UserId)
     {
@@ -269,6 +289,25 @@ public class PoliciesController : ControllerBase
             {
                 Result = result,
                 Message = result ? ConstantMessages.CREATE_CHEMIST_CHANGE_POLICY_SUCCESS : ConstantMessages.CREATE_CHEMIST_CHANGE_POLICY_FAILURE
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+    [HttpGet("DASChemistChangeAuthorityRoles")]
+    public IActionResult DASChemistChangeAuthorityRoles()
+    {
+        if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
+        {
+            var data = new DashboardComponent(_configuration).GetEmployeeRoles();
+            var result = data.TakeLast(3).ToList();
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.SUCCESS : ConstantMessages.FETCH_DETAIL_FAILED
             };
             return Ok(response);
         }

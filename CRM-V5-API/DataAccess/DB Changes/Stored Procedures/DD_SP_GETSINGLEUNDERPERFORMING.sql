@@ -34,6 +34,7 @@ BEGIN
 			WITH ProjectCTE AS ( SELECT 
 				pr.ProjectId, 
 				pr.ProjectName, 
+				das.DASId,
 				pr.TeamId,
 					ISNULL(pr.TeamName, (Select Name as TeamName FROM SS_Team Where TeamID = pr.TeamID)) AS TeamName,
 					pr.TerritoryId, 
@@ -88,7 +89,7 @@ BEGIN
 					AND pro.ProductId <> '' AND pro.Value <> 0 AND das.Honorarium != 0
 					AND ( (@TeamId IS NULL OR pr.TeamId = @TeamId) AND (@CreatedBy IS NULL OR pr.CreatedBy = @CreatedBy) )
 				GROUP BY 
-					pr.ProjectId,pr.ProjectName, pr.TeamId, pr.TeamName,   pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
+					pr.ProjectId,pr.ProjectName,das.DASId, pr.TeamId, pr.TeamName,   pr.TerritoryId, ter.TerritoryName, pr.SPO_Name, pr.CustomerCode, pr.CustomerName, pr.CustomerSpeciality, 
 					pr.CustomerCity, pro.ProductId, pro.Units, pro.Value, das.Honorarium, das.AcademicSpeciality, pr.RequestCreatedOn, 
 					cm.Id, cm.Comment, cm.AddedBy, emp1.Name, cm.AddedOn, cm.Attachment, rcm.Id, rcm.Comment, rcm.AddedBy, rcm.AddedOn, emp2.Name , das.NoofMonths , 
 					pr.TrackingRequest  

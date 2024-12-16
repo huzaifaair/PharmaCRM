@@ -1,10 +1,14 @@
 ﻿using Azure.Core;
+using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 using System.Data;
+using CRM_V5_API.Models.DashboardAPIs;
+using System.ComponentModel;
 
 [Produces("application/json")]
 [Route("api/Utilities")]
@@ -165,6 +169,90 @@ public class UtilitiesController : Controller
 
         return Ok(_res);
     }
+
+    [HttpGet("GetEmployeesDataLookup")]
+    public IActionResult GetEmployeesDataLookup()
+    {
+        var _headertoken = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+        if (!string.IsNullOrEmpty(_headertoken))
+        {
+            var result = new DashboardComponent(_configuration).GetEmployeeDataForLookup();
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.FETCHED_SUCCESS : ConstantMessages.FETCH_DETAIL_FAILED
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+
+    }
+
+    [HttpGet("GetEmployeesRoles")]
+    public IActionResult GetEmployeesRoles()
+    {
+        var _headertoken = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+        if (!string.IsNullOrEmpty(_headertoken))
+        {
+            var result = new DashboardComponent(_configuration).GetEmployeeRoles();
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.FETCHED_SUCCESS : ConstantMessages.FETCH_DETAIL_FAILED
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+    }
+    [HttpGet("GetFieldForceRoles")]
+    public IActionResult GetFieldForceRoles()
+    {
+        var _headertoken = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+        if (!string.IsNullOrEmpty(_headertoken))
+        {
+            var data = new DashboardComponent(_configuration).GetEmployeeRoles();
+            var result = data.Where(x => x.IsFieldForce).ToList();
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.FETCHED_SUCCESS : ConstantMessages.FETCH_DETAIL_FAILED
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+
+    }
+    [HttpGet("GetHeadOfficeRoles")]
+    public IActionResult GetHeadOfficeRoles()
+    {
+        var _headertoken = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+        if (!string.IsNullOrEmpty(_headertoken))
+        {
+            var data = new DashboardComponent(_configuration).GetEmployeeRoles();
+            var result = data.Where(x => x.IsHeadOffice).ToList();
+            var response = new
+            {
+                Result = result,
+                Message = result != null ? ConstantMessages.FETCHED_SUCCESS : ConstantMessages.FETCH_DETAIL_FAILED
+            };
+            return Ok(response);
+        }
+        else
+        {
+            return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.NOT_FOUND);
+        }
+
+    }
+
     private class loginDetailsModel
     {
         public string? UICulture { get; set; }

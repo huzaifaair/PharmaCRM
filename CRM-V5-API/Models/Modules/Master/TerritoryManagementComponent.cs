@@ -1269,9 +1269,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 territories.Insert(0, territory);
             }
         }
-        public GetSPOByTerritoryId GetSPODetailsByTerritoryId(string territoryId, string connectionString)
+        public List<GetSPOByTerritoryId> GetSPODetailsByTerritoryId(string territoryId, string connectionString)
         {
-            GetSPOByTerritoryId spoData = new GetSPOByTerritoryId();
+            List<GetSPOByTerritoryId> spoData = new List<GetSPOByTerritoryId>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
@@ -1281,17 +1281,45 @@ namespace CRM_V5_API.Models.Modules.Master
                 cmd.Parameters.AddWithValue("@TerritoryId", territoryId);
 
                 con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
-
-                if (SPODetailsReader.Read())
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    spoData.TerritoryId = SPODetailsReader.TryGetValue<string>("TerritoryID");
-                    spoData.SPOEmpCode = SPODetailsReader.TryGetValue<string>("SPOEmpCode");
-                    spoData.SPOId = SPODetailsReader.TryGetValue<string>("AllSPOID");
-                    spoData.SPOName = SPODetailsReader.TryGetValue<string>("AllSPO");
+                    while (reader.Read())
+                    {
+                        GetSPOByTerritoryId spo = new GetSPOByTerritoryId
+                        {
+                            TerritoryId = reader.TryGetValue<string>("TerritoryID"),
+                            SPOEmpCode = reader.TryGetValue<string>("SPOEmpCode"),
+                            SPOId = reader.TryGetValue<string>("AllSPOID"),
+                            SPOName = reader.TryGetValue<string>("AllSPO"),
+                        };
+                        spoData.Add(spo);
+                    }
                 }
-
-                SPODetailsReader.Close();
+            }
+            // will be removed after testing
+            if (spoData.Count == 0)
+            {
+                spoData.Add(new GetSPOByTerritoryId
+                {
+                    TerritoryId = "301",
+                    SPOEmpCode = "DummyEmpCode1",
+                    SPOId = "DummySPOID1",
+                    SPOName = "DummySPOName1",
+                });
+                spoData.Add(new GetSPOByTerritoryId
+                {
+                    TerritoryId = "302",
+                    SPOEmpCode = "DummyEmpCode2",
+                    SPOId = "DummySPOID2",
+                    SPOName = "DummySPOName2",
+                });
+                spoData.Add(new GetSPOByTerritoryId
+                {
+                    TerritoryId = "303",
+                    SPOEmpCode = "DummyEmpCode3",
+                    SPOId = "DummySPOID3",
+                    SPOName = "DummySPOName3",
+                });
             }
 
             return spoData;

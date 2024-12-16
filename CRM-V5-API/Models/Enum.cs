@@ -1,4 +1,6 @@
-﻿namespace CRM_V5_API.Models
+﻿using System.ComponentModel;
+
+namespace CRM_V5_API.Models
 {
     public enum enProjectStatus
     {
@@ -15,7 +17,9 @@
         RejectByTH = 12,
         RejectByTD = 13,
         Approved = 3,
-        Skip = 14
+        Skip = 14,
+        Unassigned = 15,
+        Rejected = 16
     }
 
     public enum enDASStatus
@@ -55,7 +59,8 @@
         BadRequest =400,
         Unauthorized = 401,
         NotFound = 404,
-        InternalServerError = 500
+        InternalServerError = 500,
+        NoContent = 204
 
     }
 
@@ -70,7 +75,10 @@
         td,
         sdsm,
         rsm,
-        sgm
+        sgm,
+        tsm,
+        teamhead,
+        teamdirector
     }
 
     public enum enConsent
@@ -106,12 +114,19 @@
 
     public enum enRoles
     {
+        [Description("TSM")]
         SPO = 1,
+        [Description("DSM")]
         DSM = 2,
+        [Description("RSM")]
         SM = 3,
+        [Description("PM")]
         PM = 4,
+        [Description("BUH")]
         BUH = 5,
+        [Description("Team Head")]
         TH = 6,
+        [Description("Team Director")]
         TD = 7
     }
 
@@ -230,7 +245,10 @@
     {
         ALL = 0,
         SPO = 1,
-        DSM = 2
+        DSM = 2,
+        TSM = 3,
+        RSM = 4,
+        SM = 5,
     }
 
     public enum enDashboard
@@ -321,5 +339,16 @@
     {
         AtMyEnd = 1,
         ByTeam = 2,
+    }
+
+    public enum enApproverAuthority_wrt_roles
+    {
+        spo_tsm = 1,
+        dsm = 2,
+        sm,
+        pm,
+        buh,
+        teamhead,
+        teamdirector
     }
 }

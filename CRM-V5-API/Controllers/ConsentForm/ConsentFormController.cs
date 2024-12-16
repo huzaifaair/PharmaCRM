@@ -17,6 +17,10 @@ using CRM_V5_API.NotificationService;
 using CRM_V5_API.Models.POR;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using CRM_V5_API.Models.Email;
+using CRM_V5_API.Claims;
+using CRM_V5_API.Models.DashboardAPIs;
+using CRM_V5_API.DataAccess.CommonObjects;
+using System.Drawing.Printing;
 
 namespace CRM_V5_API.Controllers.ConsentForm
 {
@@ -39,7 +43,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
         #region MobileAPIs
         [HttpGet("PendingConsentForm")]
         [Service.Authorize]
-        public IActionResult PendingConsentForm()
+        public IActionResult PendingConsentForm(int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -48,10 +52,16 @@ namespace CRM_V5_API.Controllers.ConsentForm
             var isCheck = cfc.IsConsentAccessible(role.ToUpper());
             if (isCheck)
             {
-                var consentData = cfc.GetConsentForm(empId);
+                var consentData = cfc.GetConsentForm(empId,user.TeamId);
                 if (consentData != null)
                 {
-                    return Ok(consentData);
+                    int totalCount = consentData.Count;
+                    var paginatedData = consentData
+                        .Skip((pageNumber - 1) * pageSize)
+                        .Take(pageSize)
+                        .ToList();
+                    var result = new PaginatedResult<GetConsentFormPolicyData>(paginatedData, pageNumber, pageSize, totalCount);
+                    return Ok(result);
                 }
                 else
                 {
@@ -95,11 +105,56 @@ namespace CRM_V5_API.Controllers.ConsentForm
                     if (consentFormType == (int)enConsentForm.uploadConsent)
                     {
 
+                        #region POR upload Required
+                        try
+                        {
+                            var porUploadRequired = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
+                            var policy = cfc.Deserialize<ProofOfReceiptPolicy>(porUploadRequired.Settings);
+                            if (policy != null)
+                            {
+                                var employeesIds = new List<int>();
+                                templateKey = enNotificationLabel.ProofofReceiptRequired;
+                                responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
+                                redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
+                                if (dasData.Honorarium > policy.Amount)
+                                {
+                                    employeesIds = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, policy.ResponsiblePerson1);
+                                }
+                                else
+                                {
+                                    employeesIds = dasComponent.GetEmployeeIdsByTeamAndPolicy(user.TeamId, policy.ResponsiblePerson2);
+                                }
+                                var tokenListforPOR = notification.returnEmployeeTokenLists(employeesIds);
+                                var fcmTokensforPOR = tokenListforPOR.Select(t => t.FcmToken).ToList();
+                                foreach (var token in fcmTokensforPOR)
+                                {
+                                    _logger.LogInformation("InsertConsentForm- POR Required sending Notification to {token} started", token);
+                                    _logger.LogInformation("InsertConsentForm- POR Required Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                                    _logger.LogInformation("InsertConsentForm- POR Required Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                                    Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                                    _logger.LogInformation("InsertConsentForm- POR Required sending Notification to {token} ended", token);
+
+                                    //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogInformation("InsertConsentForm- POR Required Notification failed : {reason}", ex.Message);
+
+                        }
+
+
+                        #endregion
                         templateKey = enNotificationLabel.ConsentFormhasbeenUploaded;
                         responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), UPLOADER_NAME = Name, TEAM = teamName, DAS_ID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
                         //SendEmail on upload consent
                         bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, dasData.DasId, "Dascreationandapproval", (int)enEmail_Notifications.ConsentUploaded, user.EmployeeId);
+                    
+
+
                     }
                     else if (consentFormType == (int)enConsentForm.RefusualComments)
                     {
@@ -183,7 +238,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
         [HttpGet("GetConsentFormPolicy")]
         [Service.Authorize]
-        public IActionResult GetConsentFormPolicy(int type)
+        public IActionResult GetConsentFormPolicy(int type, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
             var user = _tokenService.GetUserData();
@@ -193,12 +248,34 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 if (type == (int)enConsent.refused)
                 {
                     var RecConsentData = cfc.GetRefusedConsentPolicy(type);
-                    return Ok(RecConsentData);
+                    if (RecConsentData != null)
+                    {
+                        int totalCount = RecConsentData.Count;
+                        var paginatedData = RecConsentData
+                            .Skip((pageNumber - 1) * pageSize)
+                            .Take(pageSize)
+                            .ToList();
+                        var result = new PaginatedResult<ConsentFormPolicyData>(paginatedData, pageNumber, pageSize, totalCount);
+                        return Ok(result);
+                    }
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
                 else if (type == (int)enConsent.recieved)
                 {
-                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);                    
-                    return Ok(RecConsentData);
+                    var RecConsentData = cfc.GetReceivedConsentPolicy(type);
+                    if (RecConsentData != null)
+                    {
+                        int totalCount = RecConsentData.Count;
+                        var paginatedData = RecConsentData
+                            .Skip((pageNumber - 1) * pageSize)
+                            .Take(pageSize)
+                            .ToList();
+                        var result = new PaginatedResult<ConsentFormPolicyData>(paginatedData, pageNumber, pageSize, totalCount);
+                        return Ok(result);
+                    }
+                    else
+                        return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
                 }
                 return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
             }
@@ -280,13 +357,13 @@ namespace CRM_V5_API.Controllers.ConsentForm
         {
             try
             {
-                ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    var roles = cfc.GetAllRoles();
+                    var roles = new DashboardComponent(_configuration).GetEmployeeRoles();
                     if (roles != null)
                     {
-                        return Ok(roles);
+                        var response = roles.Select(x => x.RoleName).ToList();
+                        return Ok(response);
                     }
                     else
                     {
@@ -335,14 +412,14 @@ namespace CRM_V5_API.Controllers.ConsentForm
         }
 
         [HttpGet("GetEmployeeData")]
-        public IActionResult GetEmployeeData(enRecordconsent consent, enRoles ntype)
+        public IActionResult GetEmployeeData(enRecordconsent consent, string ntype)
         {
             try
             {
                 ConsentFormComponent cfc = new ConsentFormComponent(_configuration);
                 if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
                 {
-                    var employeeData = cfc.GetData(consent, (int)ntype);
+                    var employeeData = cfc.GetData(consent, ntype);
                     if (employeeData != null)
                     {
                         return Ok(employeeData);

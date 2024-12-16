@@ -17,6 +17,8 @@
         public DateTime LastCLosingMonth { get; set; }
         public string ErrorMessage { get; set; }
         public string FCMToken { get; set; }
+        public string DelFlag { get; set; }
+        public int AuditTrailId { get; set; }
         public List<FormAttributes> formAttributes { get; set; }
     }
     public class FormAttributes

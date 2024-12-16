@@ -6,6 +6,7 @@ END
 GO
 
 CREATE PROCEDURE DAS_DD_GetDASChemistList
+	@TeamId nvarchar(max) = null
 AS
 BEGIN
 
@@ -55,6 +56,9 @@ DECLARE @MaxDasEndDate DATETIME;
 		FROM DAS_DD_DASProject AS P 
         LEFT JOIN DAS_DD_Project AS DP ON DP.ProjectId = P.ProjectId 
         LEFT JOIN vEmployeeAll AS E ON DP.CreatedBy = E.EmpId
+		INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = P.TerritoryId
+		INNER JOIN SS_Team as team ON P.TeamId = team.TeamId
+		Where (@TeamId IS NULL OR P.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 SELECT 
     @MinDasStartDate = MIN(DasDurationStartDate), 
     @MaxDasEndDate = MAX(DasDurationEndDate)
