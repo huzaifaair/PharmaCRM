@@ -28,16 +28,24 @@ AS
 
 		Where Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@projectStatusId, ',')) AND (@TeamId IS NULL OR Proj.TeamId = @TeamId)
 		AND (
-        NOT EXISTS (
-            SELECT 1 
-            FROM DAS_DD_DASProject DAS
-            WHERE DAS.ProjectId = Proj.ProjectId
+        (
+            -- Include projects where DAS is created
+            EXISTS (
+                SELECT 1
+                FROM DAS_DD_DASProject DAS
+                WHERE DAS.ProjectId = Proj.ProjectId
+                  AND DAS.ProjectStatusId = Proj.ProjectStatusId
+            )
         )
-        OR EXISTS (
-            SELECT 1
-            FROM DAS_DD_DASProject DAS
-            WHERE DAS.ProjectId = Proj.ProjectId
-            AND DAS.ProjectStatusId <= (SELECT tuple FROM DD_Fn_split_string(@projectStatusId, ','))
+        OR 
+        (
+            -- Include projects where DAS is NOT created, but status is not 2(pending at sm)
+            NOT EXISTS (
+                SELECT 1
+                FROM DAS_DD_DASProject DAS
+                WHERE DAS.ProjectId = Proj.ProjectId
+            )
+            AND Proj.ProjectStatusId <> 2 -- Exclude if status is 2 and no DAS created
         ))
 		Order By Proj.ProjectId desc
 

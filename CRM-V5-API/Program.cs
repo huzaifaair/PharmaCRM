@@ -201,7 +201,7 @@ app.Services.UseScheduler(scheduler =>
 {
     scheduler
         .Schedule<CronJobDasVerficationSummaryTask>()
-        .Cron("0 */4 * * *"); // Every 4 hours at the start of the hour
+        .Cron("0 */6 * * *"); // Every 4 hours at the start of the hour
 });
 
 app.Services.UseScheduler(scheduler =>
