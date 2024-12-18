@@ -226,6 +226,8 @@ namespace CRM_V5_API.Models.DashboardAPIs
                         }
                         else if (type == (int)enCountStatusListing.RequestInTerritory)
                         {
+                            var projectStatusId = ProjectComponent.GetStatusIdForProject(role);
+                            cmd.Parameters.AddWithValue("@Status", projectStatusId);
                             cmd.Parameters.AddWithValue("@TeamId", teamId);
                         }
                         else if (type == (int)enCountStatusListing.RequestApproved)

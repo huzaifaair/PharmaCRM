@@ -26,7 +26,19 @@ AS
 		INNER JOIN DAS_DoctorLocation Loc ON Doc.DoctorId = Loc.DoctorId
 		INNER JOIN SS_City city ON Loc.CityId = city.CityID
 
-		Where Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@projectStatusId, ',')) AND (@TeamId IS NULL OR Proj.TeamId = @TeamId)  
+		Where Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@projectStatusId, ',')) AND (@TeamId IS NULL OR Proj.TeamId = @TeamId)
+		AND (
+        NOT EXISTS (
+            SELECT 1 
+            FROM DAS_DD_DASProject DAS
+            WHERE DAS.ProjectId = Proj.ProjectId
+        )
+        OR EXISTS (
+            SELECT 1
+            FROM DAS_DD_DASProject DAS
+            WHERE DAS.ProjectId = Proj.ProjectId
+            AND DAS.ProjectStatusId <= (SELECT tuple FROM DD_Fn_split_string(@projectStatusId, ','))
+        ))
 		Order By Proj.ProjectId desc
 
 		Select * from #DASPendingProjectAtMyEnd

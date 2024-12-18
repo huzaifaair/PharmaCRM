@@ -572,7 +572,7 @@ namespace CRM_V5_API.Models.Project
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@projectStatusId", projectStatusId);
                         cmd.Parameters.AddWithValue("@TeamId", teamId);
-
+                        cmd.CommandTimeout = 0;
                         using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
                         {
                             // Load the data into the DataTable
@@ -1235,7 +1235,14 @@ namespace CRM_V5_API.Models.Project
 
                 if (status == (int)enStatusList.PendingAtMyTerritories)
                 {
-                    query = "DD_SP_GetPendingProjectsInMyTerritories";
+                    var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                    var roles = IsRoleMatch(policy.Settings);
+                    if (roles != null && roles.Any(role => role.RoleVal == true && string.Equals(role.Role, roleUser, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        query = "DD_SP_GetPendingProjectsInMyTerritories";
+                    }
+                    else
+                        return (new List<ProjectDetails>(), isAllowedToViewRejected);
                 }
                 else if (status == (int)enStatusList.Approved)
                 {
@@ -1265,6 +1272,11 @@ namespace CRM_V5_API.Models.Project
                     { 
                         cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enProjectStatus.Rejected);
                         cmd.Parameters.AddWithValue("@LoginUserID", EmpId);
+                    }
+                    if (status == (int)enStatusList.PendingAtMyTerritories)
+                    {
+                        var projectStatusId = ProjectComponent.GetStatusIdForProject(roleUser);
+                        cmd.Parameters.AddWithValue("@Status", projectStatusId);
                     }
 
                     cmd.CommandType = CommandType.StoredProcedure;
@@ -1809,11 +1821,11 @@ namespace CRM_V5_API.Models.Project
         {
             role = role.ToLower();
 
-            if (role == enApproverAuthority.spo.ToString())
+            if (role == enApproverAuthority.spo.ToString() || role == enApproverAuthority.tsm.ToString())
                 return (int)enProjectStatus.PendingAtDSM;
             else if (role == enApproverAuthority.dsm.ToString())
                 return (int)enProjectStatus.PendingAtSM;
-            else if (role == enApproverAuthority.sm.ToString())
+            else if (role == enApproverAuthority.sm.ToString() || role == enApproverAuthority.rsm.ToString())
                 return (int)enProjectStatus.PendingAtPM;
             else if (role == enApproverAuthority.pm.ToString())
                 return (int)enProjectStatus.PendingAtBUH;
@@ -1928,24 +1940,24 @@ namespace CRM_V5_API.Models.Project
             return string.Empty;
         }
 
-        public string GetNextRole(string role)
+        public static int GetNextRole(string role)
         {
-            role = role.ToLower();
+            string NextRole = GetApprovalAuthorityNextRole(role).ToLower();
 
-            if (role == enApproverAuthority.spo.ToString())
-                return enApproverAuthority.dsm.ToString();
-            else if (role == enApproverAuthority.dsm.ToString())
-                return enApproverAuthority.sm.ToString();
-            else if (role == enApproverAuthority.sm.ToString())
-                return enApproverAuthority.pm.ToString();
-            else if (role == enApproverAuthority.pm.ToString())
-                return enApproverAuthority.buh.ToString();
-            else if (role == enApproverAuthority.buh.ToString())
-                return enApproverAuthority.th.ToString();
-            else if (role == enApproverAuthority.th.ToString())
-                return enApproverAuthority.td.ToString();
+            if (NextRole == enApproverAuthority.spo.ToString())
+                return (int)enApproverAuthority.dsm;
+            else if (NextRole == enApproverAuthority.dsm.ToString())
+                return (int)enApproverAuthority.sm;
+            else if (NextRole == enApproverAuthority.sm.ToString())
+                return (int)enApproverAuthority.pm;
+            else if (NextRole == enApproverAuthority.pm.ToString())
+                return (int)enApproverAuthority.buh;
+            else if (NextRole == enApproverAuthority.buh.ToString())
+                return (int)enApproverAuthority.th;
+            else if (NextRole == enApproverAuthority.th.ToString())
+                return (int)enApproverAuthority.td;
             else
-                return string.Empty;
+                return 0;
         }
 
         public static List<ApprovalAuthorityList> IsRoleMatch(string roleJson)

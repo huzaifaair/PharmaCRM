@@ -6,7 +6,8 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories
-	@TeamId int
+	@TeamId int,
+	@Status INT = 0
 	As
 	BEGIN
 
@@ -18,6 +19,17 @@ CREATE PROCEDURE DD_SP_GetPendingProjectsInMyTerritories
 		JOIN tblTerritoryMasterNew tr ON Proj.TerritoryId = tr.TerritoryId  AND tr.TeamId = Proj.TeamId
 		LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
 		Where Proj.ProjectStatusId  IN(1,2) and Proj.TeamId = @TeamId
+		AND (NOT EXISTS (
+				SELECT 1 
+				FROM DAS_DD_DASProject DAS
+				WHERE DAS.ProjectId = Proj.ProjectId
+				)
+				OR EXISTS (
+					SELECT 1
+					FROM DAS_DD_DASProject DAS
+					WHERE DAS.ProjectId = Proj.ProjectId
+					AND DAS.ProjectStatusId <= @Status
+				))
 		Order By Proj.ProjectId desc
 
 		Select ProjectId ,  ddProd.ProductId , prod.Product , SalesLastSixMonthsValue , Units  , Value  From DAS_DD_ProjProduct as ddProd

@@ -61,7 +61,7 @@ public class DASController : ControllerBase
         {
             var response = new
             {
-                canCreateDAS = true,
+                canCreateDAS = false,
                 message = ConstantMessages.RESTRICTED_MSG_DAS
             };
             return StatusCode((int)enStatusCodes.BadRequest, response);
@@ -477,7 +477,9 @@ public class DASController : ControllerBase
     public IActionResult GetProjectId()
     {
         var empId = _tokenService.GetUserData().EmployeeId;
-        var projectIds = new DASComponent(_configuration).GetProjectIds(empId);
+        var role = _tokenService.GetUserData().UserRole;
+        var teamId = _tokenService.GetUserData().TeamId;
+        var projectIds = new DASComponent(_configuration).GetProjectIds(empId,role,teamId);
         return Ok(projectIds);
     }
 
