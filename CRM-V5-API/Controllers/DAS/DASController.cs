@@ -50,7 +50,7 @@ public class DASController : ControllerBase
     [Service.Authorize]
     public async Task<IActionResult> CreateDAS([FromBody] DAS_DD_DAS request)
     {
-
+        ProjectComponent pc = new ProjectComponent(_configuration);
         var data = _tokenService.GetUserData();
         var userRole = data.UserRole;
         var teamId = data.TeamId;
@@ -59,12 +59,16 @@ public class DASController : ControllerBase
         var allowedRolestoCreateProject = ProjectComponent.RoleList(projectCreationPolicy.Settings);
         if (allowedRolestoCreateProject.Any(role => string.Equals(role, userRole, StringComparison.OrdinalIgnoreCase)))
         {
-            var response = new
-            {
-                canCreateDAS = false,
-                message = ConstantMessages.RESTRICTED_MSG_DAS
-            };
-            return StatusCode((int)enStatusCodes.BadRequest, response);
+            var project = await pc.GetProjectById(request.ProjectId);
+            if (project.CreatedBy == empId) {
+                var response = new
+                {
+                    canCreateDAS = false,
+                    message = ConstantMessages.RESTRICTED_MSG_DAS
+                };
+                return StatusCode((int)enStatusCodes.BadRequest, response);
+            }
+            
         }
 
         string requestPlannedExecutionDateString = request.PlannedExecutionDate.ToString();
