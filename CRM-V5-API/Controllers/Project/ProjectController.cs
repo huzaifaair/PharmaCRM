@@ -45,27 +45,26 @@ namespace CRM_V5_API.Controllers.Project
 
         [HttpPost("CreateProject")]
         [Service.Authorize]
-        public async Task< IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
+        public async Task<IActionResult> CreateProject([FromBody] DAS_DD_Project projectList)
         {
             _logger.LogInformation("CreateProject For App API called");
 
             string requestCreatedOnString = projectList.RequestCreatedOn.ToString();
             if (!DateTime.TryParse(requestCreatedOnString, out DateTime validDate))
-            { 
-               return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_RequestCreatedOn_DATE_FORMAT);
+            {
+                return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.INVALID_RequestCreatedOn_DATE_FORMAT);
             }
             Stopwatch stopwatch = new Stopwatch();
             Stopwatch stopwatch2 = new Stopwatch();
             stopwatch.Start();
 
             #region component Initialization
-            ProjectComponent PC = new ProjectComponent(_configuration,_logger);
+            ProjectComponent PC = new ProjectComponent(_configuration, _logger);
             NotificationsServices notification = new NotificationsServices(_configuration);
             EmailComponent email = new EmailComponent(_configuration);
             bool canCreateDAS = false;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
-            var allowedRolestoCreateProject = ProjectComponent.RoleList(policies.Settings);
-
+            
             var data = _tokenService.GetUserData();
             var UserRole = data.UserRole;
             var createdBy = data.EmployeeId;
@@ -73,114 +72,104 @@ namespace CRM_V5_API.Controllers.Project
             #endregion
             if (data != null && UserRole != null)
             {
-                if (allowedRolestoCreateProject.Any(role => string.Equals(role, UserRole, StringComparison.OrdinalIgnoreCase)))
+                var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
+                if (createProject == null)
                 {
-                    var createProject = PC.AddProjectDetails(projectList, UserRole, createdBy, TeamId);
-                    if (createProject == null)
-                    {
-                        return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.CREATE_PROJECT_FAILED);
-                    }
-                    #region Mobile Notifications
-                    enNotificationLabel templateKey = 0;
-                    object responseValue = null;
-                    object redirectionDetails = null;
-                    var roleForStatus = string.Empty;
+                    return StatusCode((int)enStatusCodes.BadRequest, ConstantMessages.CREATE_PROJECT_FAILED);
+                }
+                #region Mobile Notifications
+                enNotificationLabel templateKey = 0;
+                object responseValue = null;
+                object redirectionDetails = null;
+                var roleForStatus = string.Empty;
 
-                    if (createProject.Teams.Count > 0)
-                    {
-                        templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
-                        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
-                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
-                    }
-                    else
-                    {
-                        templateKey = enNotificationLabel.NewProjectRequest;
-                        responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
-                        redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
-                    }
-
-                    var ApprovalAuthoritypolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-                    var roles = ProjectComponent.IsRoleMatch(ApprovalAuthoritypolicy.Settings);
-                    if (roles != null && roles.Any(role => role.RoleVal == true))
-                    {
-                        roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
-                    }
-
-                    var role = PC.getRolesByCharacters(roleForStatus);
-                    var tokenList = notification.getFcmTokenByDesignation(role);
-                    var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
-
-                    NotificationServiceRequest? notificationModel = null;
-                    string notificationStatus = "Notification sent successfully";
-
-                    try
-                    {
-                        _logger.LogInformation("CreateProject send notification started");
-                        _logger.LogInformation("CreateProject send Notification to {number} token(s)", fcmTokens.Count);
-                        stopwatch2.Reset();
-                        stopwatch2.Start();
-                        foreach (var token in fcmTokens)
-                        {
-                            _logger.LogInformation("CreateProject sending Notification to {token} started", token);
-                            _logger.LogInformation("CreateProject Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
-                            _logger.LogInformation("CreateProject Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
-
-                            Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
-                            _logger.LogInformation("CreateProject sending Notification to {token} ended", token);
-
-                            //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
-                        }
-                        stopwatch2.Stop();
-                        _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
-
-                    }
-                    catch (Exception ex)
-                    {
-                        notificationStatus = $"Error sending notification: {ex.Message}";
-                        stopwatch2.Stop();
-                        _logger.LogInformation("CreateProject: send notification ended with error: {error}.", notificationStatus);
-                        _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
-                        Console.WriteLine(notificationStatus);
-                    }
-                    #endregion
-
-                    #region Email Notifications
-                    _logger.LogInformation("CreateProject send email started");
-                    stopwatch2.Reset();
-                    stopwatch2.Start();
-                    bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
-                    bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
-                    stopwatch2.Stop();
-                    _logger.LogInformation("CreateProject: send email ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
-                    #endregion
-
-
-                    stopwatch.Stop();
-                    _logger.LogInformation("CreateProject For App API ended With statues OK");
-
-                    string successMessage = ConstantMessages.PROJECT_SUCCESS;
-                    return Ok(new
-                    {
-                        CreateProject = createProject,
-                        SuccessMessage = successMessage,
-                        NotificationStatus = notificationStatus,
-                        NotificationModel = notificationModel,
-                        SendProjectEmail = emailSent,
-                        SendFellowApproverEmail = emailSentFellowApprover,
-                        canCreateDAS = false
-                    });
+                if (createProject.Teams.Count > 0)
+                {
+                    templateKey = enNotificationLabel.NewMulti_TeamProjectRequest;
+                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                 }
                 else
                 {
-                    stopwatch.Stop();
-                    _logger.LogInformation("CreateProject For App API ended With statues {error}", ConstantMessages.RESTRICTED_MSG_PROJECT);
-                    var response = new
-                    {
-                        canCreateDAS = true,
-                        message = ConstantMessages.RESTRICTED_MSG_PROJECT
-                    };
-                    return StatusCode((int)enStatusCodes.BadRequest, response);
+                    templateKey = enNotificationLabel.NewProjectRequest;
+                    responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE_NAME = UserRole.ToUpper(), PERFORMEDBY = ProjectComponent.GetEmployeeName(data.EmployeeId), TEAM = createProject.TeamName, TERRITORY = createProject.TerritoryName, DOCTOR = createProject.CustomerDetail.CustomerName };
+                    redirectionDetails = new { notificationLabel = (int)templateKey, Id = createProject.ProjectId };
                 }
+
+                var ApprovalAuthoritypolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                var roles = ProjectComponent.IsRoleMatch(ApprovalAuthoritypolicy.Settings);
+                if (roles != null && roles.Any(role => role.RoleVal == true))
+                {
+                    roleForStatus = roles.FirstOrDefault(x => x.RoleVal == true)?.Role;
+                }
+
+                var role = PC.getRolesByCharacters(roleForStatus);
+                var tokenList = notification.getFcmTokenByDesignation(role);
+                var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
+
+                NotificationServiceRequest? notificationModel = null;
+                string notificationStatus = "Notification sent successfully";
+
+                try
+                {
+                    _logger.LogInformation("CreateProject send notification started");
+                    _logger.LogInformation("CreateProject send Notification to {number} token(s)", fcmTokens.Count);
+                    stopwatch2.Reset();
+                    stopwatch2.Start();
+                    foreach (var token in fcmTokens)
+                    {
+                        _logger.LogInformation("CreateProject sending Notification to {token} started", token);
+                        _logger.LogInformation("CreateProject Notification details(responseValue): {responseValue}", responseValue ?? "No response value available");
+                        _logger.LogInformation("CreateProject Notification details(redirectionDetails): {redirectionDetails}", redirectionDetails ?? "No redirection details available");
+
+                        Task.Run(() => notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails));
+                        _logger.LogInformation("CreateProject sending Notification to {token} ended", token);
+
+                        //notificationModel = await notification.SendNotificationToMultiple(token, templateKey, responseValue, redirectionDetails);
+                    }
+                    stopwatch2.Stop();
+                    _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
+
+                }
+                catch (Exception ex)
+                {
+                    notificationStatus = $"Error sending notification: {ex.Message}";
+                    stopwatch2.Stop();
+                    _logger.LogInformation("CreateProject: send notification ended with error: {error}.", notificationStatus);
+                    _logger.LogInformation("CreateProject: send notification ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
+                    Console.WriteLine(notificationStatus);
+                }
+                #endregion
+
+                #region Email Notifications
+                _logger.LogInformation("CreateProject send email started");
+                stopwatch2.Reset();
+                stopwatch2.Start();
+                bool emailSent = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreation, data.EmployeeId);
+                bool emailSentFellowApprover = await email.SendEmailAsync(data.EmployeeId, data.UserId, 1, createProject.ProjectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectCreationFellowApprover, data.EmployeeId);
+                stopwatch2.Stop();
+                _logger.LogInformation("CreateProject: send email ended executed in {ExecutionTime} minutes.", stopwatch2.ElapsedMilliseconds / 60000.0);
+                #endregion
+
+
+                stopwatch.Stop();
+                _logger.LogInformation("CreateProject For App API ended With statues OK");
+
+                string successMessage = ConstantMessages.PROJECT_SUCCESS;
+                var allowedRolestoCreateProject = ProjectComponent.RoleList(policies.Settings);
+                if (!allowedRolestoCreateProject.Any(role => string.Equals(role, UserRole, StringComparison.OrdinalIgnoreCase))) {
+                    canCreateDAS = true;
+                }
+                return Ok(new
+                {
+                    CreateProject = createProject,
+                    SuccessMessage = successMessage,
+                    NotificationStatus = notificationStatus,
+                    NotificationModel = notificationModel,
+                    SendProjectEmail = emailSent,
+                    SendFellowApproverEmail = emailSentFellowApprover,
+                    canCreateDAS = canCreateDAS
+                });
             }
             else
             {

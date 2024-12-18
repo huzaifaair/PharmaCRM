@@ -8,6 +8,7 @@ using System.Reflection;
 using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Project;
+using CRM_V5_API.Models.Policies;
 
 namespace CRM_V5_API.Models.DashboardAPIs
 {
@@ -226,7 +227,18 @@ namespace CRM_V5_API.Models.DashboardAPIs
                         }
                         else if (type == (int)enCountStatusListing.RequestInTerritory)
                         {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
+                            var roles = ProjectComponent.IsRoleMatch(policy.Settings);
+                            if (roles != null && roles.Any(urole => urole.RoleVal == true && string.Equals(urole.Role, role, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                var projectStatusId = ProjectComponent.GetStatusIdForProject(role);
+                                cmd.Parameters.AddWithValue("@Status", projectStatusId);
+                                cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            }
+                            else {
+                                return count = 0;
+                            }
+                            
                         }
                         else if (type == (int)enCountStatusListing.RequestApproved)
                         {

@@ -27,6 +27,7 @@ using CRM_V5_API.Claims;
 using CRM_V5_API.ExceptionHandler;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.Policies;
+using CRM_V5_API.Models.Project;
 
 
 namespace CRM_V5_API.Controllers.Security
@@ -1123,6 +1124,7 @@ namespace CRM_V5_API.Controllers.Security
             LogHelper.Info("In DASMobileLogin");
             bool IsAccountLocked = false;
             int AllowedQuotationUpload = 0;
+            List<string> allowedRolestoCreateProject = null;
             LoginComponent connectivity = new LoginComponent(_configuration);
             var policiesData = connectivity.FetchPasswordRetries();
             try
@@ -1133,6 +1135,9 @@ namespace CRM_V5_API.Controllers.Security
                     var quotationPolicyDeserialized = new ConsentFormComponent(_configuration).Deserialize<VendorQuotationPolicy>(quotationPolicy.Settings);
                     AllowedQuotationUpload = quotationPolicyDeserialized != null ? quotationPolicyDeserialized.MinimumNumberOfQuotation : 0;
                 }
+
+                var projectCreationPolicy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy);
+                allowedRolestoCreateProject = ProjectComponent.RoleList(projectCreationPolicy.Settings);
             }
             catch (Exception) {//do nothing
              }
@@ -1149,7 +1154,7 @@ namespace CRM_V5_API.Controllers.Security
                 var data = connectivity.PasswordExpiryPolicy(user.Username, user.Password);
                 if (!data)
                 {
-                    return Ok(new { response = data, message = ConstantMessages.PASSWORD_EXPIRED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer });
+                    return Ok(new { response = data, message = ConstantMessages.PASSWORD_EXPIRED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                 }
                
                 LogHelper.Info("before going to AuthenticateUserForMobileLogin method");
@@ -1159,7 +1164,7 @@ namespace CRM_V5_API.Controllers.Security
                 {
                     IsAccountLocked = true;
                     var msgLock = $"Your account is locked please try again after {user.RemainingTime} Minute(s).";
-                    response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    response = BadRequest(new { message = msgLock, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                     return response;
                 }
                 if (user.RemainingTries <= 0 && userData_.DelFlag != "Y" && !string.IsNullOrEmpty(userData_.ErrorMessage))
@@ -1167,10 +1172,10 @@ namespace CRM_V5_API.Controllers.Security
                     var doLockAccount = connectivity.LockUserAccount(user.Username);
                     if (!doLockAccount)
                     {
-                        return BadRequest(new { message = ConstantMessages.GENERIC_ERROR, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        return BadRequest(new { message = ConstantMessages.GENERIC_ERROR, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                     }
                     IsAccountLocked = true;
-                    return Ok(new { response = doLockAccount, message = ConstantMessages.LOCK_ACCOUNT , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    return Ok(new { response = doLockAccount, message = ConstantMessages.LOCK_ACCOUNT , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                 }
                 try
                 {
@@ -1180,7 +1185,7 @@ namespace CRM_V5_API.Controllers.Security
                     if (!string.IsNullOrEmpty(userData_.ErrorMessage) && userData_.ErrorMessage == ConstantMessages.INVALID_PASSWORD) {
 
                         var msg = $"Your login attempt was not successful. Please try again. You have {user.RemainingTries} tries left.";
-                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, RemainingTries = user.RemainingTries, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        response = BadRequest(new { message = msg, IsAccountLocked = IsAccountLocked, RemainingTries = user.RemainingTries, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                         return response;
                     }
                    
@@ -1209,14 +1214,14 @@ namespace CRM_V5_API.Controllers.Security
                         LogHelper.Info("Designation : " + userData_.Designation);
                         var token = _tokenService.CreateToken(userData_.UserId, userData_.Designation, userData_.DepartmentId, userData_.EmployeeId, AuditTrailId);
                         LogHelper.Info("JWT Token :  " + token);
-                        response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        response = Ok(new { token = token, user_ = userData_, message = ConstantMessages.SUCCESS , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                         LogHelper.Info("Login Successfully");
                         return response;
                     }
                     else
                     {
                         if (policiesData != null) { 
-                            response = BadRequest(new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                            response = BadRequest(new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                             return response;
                         }
                         response = BadRequest(new { message = userData_.ErrorMessage });
@@ -1228,15 +1233,15 @@ namespace CRM_V5_API.Controllers.Security
                     LogHelper.Error(String.Format("{0} {1}", "DASMobileLogin Error:", ex.Message), ex);
                     if (policiesData != null)
                     {
-                        response = StatusCode(404, new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                        response = StatusCode(404, new { message = userData_.ErrorMessage, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                         return response;
                     }
-                    response = StatusCode(404, new { message = ConstantMessages.LOGIN_FAILED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                    response = StatusCode(404, new { message = ConstantMessages.LOGIN_FAILED, IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
                     return response;
                 }
             }
             else {
-                return BadRequest(new { message = ConstantMessages.INVALID_REGION_LOGIN , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload });
+                return BadRequest(new { message = ConstantMessages.INVALID_REGION_LOGIN , IsAccountLocked = IsAccountLocked, PolicyInvalidLoginTries = policiesData.InvalidLoginTries, PolicyLoginTimer = policiesData.PolicyLoginTimer, AllowedQuotationUpload = AllowedQuotationUpload, AllowedRolestoCreateProject = allowedRolestoCreateProject });
             }
           
         }

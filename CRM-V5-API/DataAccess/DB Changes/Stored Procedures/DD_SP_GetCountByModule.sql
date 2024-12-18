@@ -26,7 +26,26 @@ BEGIN
 				LEFT JOIN SS_Team team ON Proj.TeamId = team.TeamId
 				INNER JOIN DAS_Doctor Doc ON Proj.CustomerCode = Doc.Code
 				INNER JOIN Speciality Speciality ON Doc.SId = Speciality.SId
-				Where Proj.ProjectStatusId = @Status AND (@TeamId = 0 OR Proj.TeamId = @TeamId)     
+				Where Proj.ProjectStatusId = @Status AND (@TeamId = 0 OR Proj.TeamId = @TeamId)   
+				AND ((
+						-- Include projects where DAS is created
+						EXISTS (
+							SELECT 1
+							FROM DAS_DD_DASProject DAS
+							WHERE DAS.ProjectId = Proj.ProjectId
+							  AND DAS.ProjectStatusId = Proj.ProjectStatusId
+						)
+					)
+					OR 
+					(
+						-- Include projects where DAS is NOT created, but status is not 2(pending at sm)
+						NOT EXISTS (
+							SELECT 1
+							FROM DAS_DD_DASProject DAS
+							WHERE DAS.ProjectId = Proj.ProjectId
+						)
+						AND Proj.ProjectStatusId <> 2 -- Exclude if status is 2 and no DAS created
+					))
             END
             ELSE IF (@Type = 2)
             BEGIN
@@ -37,6 +56,17 @@ BEGIN
                 JOIN SS_Team tm ON P.TeamId = tm.TeamId
                 WHERE P.ProjectStatusId IN (1, 2)
                 AND P.TeamId = @TeamId
+				AND (NOT EXISTS (
+				SELECT 1 
+				FROM DAS_DD_DASProject DAS
+				WHERE DAS.ProjectId = P.ProjectId
+				)
+				OR EXISTS (
+					SELECT 1
+					FROM DAS_DD_DASProject DAS
+					WHERE DAS.ProjectId = P.ProjectId
+					AND DAS.ProjectStatusId <= @Status
+				))
                 --AND prs.FiscalYearToDate = (SELECT MAX(FiscalYearToDate) FROM SS_Product_Setup WHERE ProductID = prod.ProductId);
             END
             ELSE IF (@Type = 3)

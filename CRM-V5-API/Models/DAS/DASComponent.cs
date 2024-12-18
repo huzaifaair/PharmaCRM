@@ -1831,14 +1831,21 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
-        public List<Get_ProjectIds> GetProjectIds(int empId)
+        public List<Get_ProjectIds> GetProjectIds(int empId, string role, int teamId)
         {
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
+            var userRole = ProjectComponent.GetProjectStatusIdByPolicy(role);
+            var nextRole = ProjectComponent.GetNextRole(role);
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string _sp = "SELECT p.projectId,p.ProjectName, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy = @CreatedBy AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
+                string _sp = "SELECT p.projectId,p.ProjectName, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy != @CreatedBy " +
+                    "AND ProjectStatusId > @ProjectStatusId AND ProjectStatusId <= @NextRole AND TeamId = @TeamId " +
+                    "AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
                 SqlCommand cmd = new SqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
+                cmd.Parameters.AddWithValue("@ProjectStatusId", userRole);
+                cmd.Parameters.AddWithValue("@NextRole", nextRole);
+                cmd.Parameters.AddWithValue("@TeamId", teamId);
 
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
