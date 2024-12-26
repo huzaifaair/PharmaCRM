@@ -3,6 +3,7 @@ using System.ComponentModel.Design;
 using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Helper;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -10,6 +11,7 @@ using Softronic.ERP.DbCommon;
 using SoftronicServices;
 using StackExchange.Redis;
 using static CRM_V5_API.Models.Modules.Master.TerritoryManagementComponent;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 namespace CRM_V5_API.Models.Modules.Setup
 {
     public class TeamComponent
@@ -293,9 +295,9 @@ namespace CRM_V5_API.Models.Modules.Setup
         }
 
 
-        public GetSPOByTerritoryId GetSPOByTerritoryId(string TerritoryId)
+        public List<GetSPOByTerritoryId> GetSPOByTerritoryId(string TerritoryId)
         {
-            GetSPOByTerritoryId spoData = new GetSPOByTerritoryId();
+            List<GetSPOByTerritoryId> spoData = new List<GetSPOByTerritoryId>();
             string connectionString = _configuration.GetConnectionString("ConnectionString");
 
             using (SqlConnection con = new SqlConnection(connectionString))
@@ -306,16 +308,20 @@ namespace CRM_V5_API.Models.Modules.Setup
                 cmd.Parameters.AddWithValue("@TerritoryId", TerritoryId);
 
                 con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
-
-                if (SPODetailsReader.Read())
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    spoData.TerritoryId = SPODetailsReader.TryGetValue<string>("TerritoryID");
-                    spoData.SPOEmpCode = SPODetailsReader.TryGetValue<string>("SPOEmpCode");
-                    spoData.SPOId = SPODetailsReader.TryGetValue<string>("AllSPOID");
-                    spoData.SPOName = SPODetailsReader.TryGetValue<string>("AllSPO");
+                    while (reader.Read())
+                    {
+                        GetSPOByTerritoryId spo = new GetSPOByTerritoryId
+                        {
+                            TerritoryId = reader.TryGetValue<string>("TerritoryID"),
+                            SPOEmpCode = reader.TryGetValue<string>("SPOEmpCode"),
+                            SPOId = reader.TryGetValue<string>("AllSPOID"),
+                            SPOName = reader.TryGetValue<string>("AllSPO"),
+                        };
+                        spoData.Add(spo);
+                    }
                 }
-                SPODetailsReader.Close();
             }
 
             return spoData;
@@ -364,26 +370,36 @@ namespace CRM_V5_API.Models.Modules.Setup
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             TeamBudget teamBudget = new TeamBudget();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            string _sp = "DAS_SP_GetDASTeamBudget";
+            using (SqlConnection connection = new SqlConnection(connectionString))
             {
-                con.Open();
-                string insertProcedure = "DD_SP_GetTeamBudgetSummary";
-                SqlCommand cmd = new SqlCommand(insertProcedure, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@TeamID", teamId);
+                connection.Open();
 
-                SqlDataReader GetTeamBudget = cmd.ExecuteReader();
-                if (GetTeamBudget.Read())
+                using (SqlCommand cmd = new SqlCommand(_sp, connection))
                 {
-                    teamBudget.Budget = GetTeamBudget.TryGetValue<decimal>("Budget");
-                    teamBudget.BudgetApprovedDAS = GetTeamBudget.TryGetValue<decimal>("BudgetApprovedDAS");
-                    teamBudget.BudgetPendingDAS = GetTeamBudget.TryGetValue<decimal>("BudgetPendingDAS");
+                    cmd.CommandType = CommandType.StoredProcedure;
 
-                    teamBudget.AddedOn = GetTeamBudget.TryGetValue<DateTime>("AddedOn");
-                    teamBudget.DataYear = GetTeamBudget.TryGetValue<int>("DataYear");
-                    teamBudget.TeamId = GetTeamBudget.TryGetValue<int>("TeamID");                  
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            teamBudget.Budget = reader.TryGetValue<int>("BudgetRps");
+                        }
+                        if (reader.NextResult() && reader.Read())
+                        {
+                            teamBudget.BudgetApprovedDAS = reader.TryGetValue<decimal>("ApprovedDAS");
+
+                        }
+                        if (reader.NextResult() && reader.Read())
+                        {
+                            teamBudget.BudgetPendingDAS = reader.TryGetValue<decimal>("PendingDAS");
+
+                        }
+                    }
                 }
-                GetTeamBudget.Close();
             }
             return teamBudget;
         }

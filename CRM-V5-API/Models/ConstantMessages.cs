@@ -7,7 +7,9 @@
         public static readonly string NO_RECORD_FOUND = "No record found";
         public static readonly string GENERIC_ERROR = "An error has been occured. Please contact system administrator";
         public static readonly string INVALID_USERNAME = "Invalid Username";
+        public static readonly string LOCK_ACCOUNT = "Your account is locked please try again later.";
         public static readonly string INVALID_PASSWORD = "Invalid Password";
+        public static readonly string PASSWORD_EXPIRED = "Your Password has been Expired. Please change your Password to access Softronic Applications.";
         public static readonly string INVALID_USERNAMEORPASSWORD = "Invalid Username Or Password";
         public static readonly string SUCCESS = "Login Successfully ! ";
         public static readonly string INVALID_TOKEN = "Invalid Login Token ! ";
@@ -17,7 +19,18 @@
         public static readonly string DELEGATERESTRICTED_MSG = "You have no Rights for Delegate this Role";
         public static readonly string NOTIFICATION_MSG = "Unable to send Notifiations.";
         public static readonly string AlreadyExists = "Record Already Exists";
+        
+        public static readonly string MISSING_NULL_FIELDS = "One or more required fields are missing or null";
+        public static readonly string INVALID_REQUEST = "Invalid request";
+        public static readonly string ACTIVITY_LOGGED_SUCCESS = "Activity Logged Successfully";
+        public static readonly string FETCHED_SUCCESS = "Success";
+        public static readonly string INVALID_REGION_LOGIN = "You're not allowed to Login in this region or network";
+        public static readonly string LOGIN_FAILED = "Login failed: Please try again..";
+        public static readonly string PASSWORD_EXPIRY = "Your Password has been Expired. Please change your Password to access Softronic Applications.";
 
+        public static readonly string RESTRICTED_MSG_PROJECT = "Unauthorized Access. You are not allowed to create Project. Please contact Admin Department";
+        public static readonly string RESTRICTED_MSG_DAS = "Unauthorized Access. You are not allowed to create DAS. Please contact Admin Department";
+        public static readonly string RESTRICTED_MSG_REJECT_POLICY = "You are not allowed to view rejected Project or DAS details. Please contact Admin Department";
 
         public static readonly string DAS_PROJECT_SUCCESS = "Successfully ";
 

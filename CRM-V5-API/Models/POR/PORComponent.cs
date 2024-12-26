@@ -10,6 +10,7 @@ using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
+using System.Numerics;
 using System.Text.Json;
 using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
@@ -332,7 +333,8 @@ namespace CRM_V5_API.Models.POR
             {
                 if (ImageUrl.Contains("wwwroot"))
                 {
-                    ImageUrl = "/" + Path.GetFileName(ImageUrl);
+                    int index = ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                    ImageUrl = ImageUrl.Substring(index);
                 }
                 else
                 {

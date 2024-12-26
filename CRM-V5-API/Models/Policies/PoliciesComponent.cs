@@ -1,6 +1,7 @@
 ﻿using CRM_V5_API.Controllers.DAS;
 using CRM_V5_API.Helper;
 using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
@@ -502,6 +503,32 @@ namespace CRM_V5_API.Models.Policies
             }
         }
 
+        public List<ApprovalAuthoritiesModel> GetApprovalAuthorities()
+        {
+            try
+            {
+                List<ApprovalAuthoritiesModel> response = new List<ApprovalAuthoritiesModel>();
+                var data = new DashboardComponent(_configuration).GetEmployeeRoles();
+                var roles = data.Where(x => x.RoleName != enRoles.SPO.ToString()).ToList();
+                foreach (var role in roles)
+                {
+                    var model = new ApprovalAuthoritiesModel
+                    {
+                        Id = role.RoleName.Replace(" ", ""),
+                        Text = role.RoleName,
+                        PM = role.RoleName == "PM" ? Constants.PM_APPROVAL_AUTHORITY : string.Empty,
+                        IsAllowedToApprove = false
+                    };
+
+                    response.Add(model);
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
 
 
     }
@@ -547,6 +574,7 @@ namespace CRM_V5_API.Models.Policies
 
     public class VendorQuotationPolicy
     {
+        public string BeneficiaryTypes { get; set; }
         public string Role { get; set; }
         public int MinimumNumberOfQuotation { get; set; }
         public int MinimumNumberOfQuotationInUploads { get; set; }
@@ -661,6 +689,14 @@ namespace CRM_V5_API.Models.Policies
             public string EmployeeId { get; set; }
             public string EmployeeName { get; set; }
             public string EmployeeRole { get; set; }
+    }
+
+    public class ApprovalAuthoritiesModel
+    {
+        public string Id { get; set; }         
+        public string Text { get; set; }     
+        public string PM { get; set; }  
+        public bool IsAllowedToApprove { get; set; } 
     }
 
 

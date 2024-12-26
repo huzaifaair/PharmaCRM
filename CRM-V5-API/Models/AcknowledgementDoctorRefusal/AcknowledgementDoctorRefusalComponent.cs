@@ -33,7 +33,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             _logger = logger;
         }
 
-        public async Task<List<DoctorRefusalResponse>> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy)
+        public async Task<List<DoctorRefusalResponse>> GetDoctorRefusal(DoctorRefusalRequest request, string consentPolicy, string PORpolicy, string teamId = "")
         {
             try
             {
@@ -42,11 +42,11 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
                 if (request.enRefusalType == enDAS_DD_DoctorRefusal.ProofOfReceipt)
                 {
-                    DoctorRefusalList = await GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy);
+                    DoctorRefusalList = await GetDoctorRefusalsProofOfReceipt(request.enRefusalTypeStatus, request.UserId, request.Role, PORpolicy, teamId);
                 }
                 else if (request.enRefusalType == enDAS_DD_DoctorRefusal.DoctorConsent)
                 {
-                    DoctorRefusalList = await GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy);
+                    DoctorRefusalList = await GetDoctorRefusalsConsent(request.enRefusalTypeStatus, request.UserId, request.Role, consentPolicy, teamId);
                 }
                 _logger.LogInformation("get DoctorRefusal Method End");
                 return DoctorRefusalList;
@@ -57,7 +57,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy, string teamId ="")
         {
             try
             {
@@ -89,6 +89,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                             if (userId != 0)
                             {
                                 cmd.Parameters.AddWithValue("@userId", UserId);
+                            }
+                            if (!string.IsNullOrEmpty(teamId) && userId == 0)
+                            {
+                                cmd.Parameters.AddWithValue("@TeamId", teamId);
                             }
                             cmd.CommandTimeout = 0;
                             await con.OpenAsync();
@@ -127,7 +131,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
            
         }
-        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy)
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy, string teamId = "")
         {
 
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
@@ -159,7 +163,11 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     {
                         cmd.Parameters.AddWithValue("@userId", UserId);
                     }
-                    cmd.ExecuteNonQuery();
+                    if (!string.IsNullOrEmpty(teamId) && userId == 0)
+                    {
+                      cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    }
+                        cmd.ExecuteNonQuery();
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
@@ -308,7 +316,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
 
 
-        public List<ClosingApprovedDASResponse> GetClosingDAS(ClosingApprovedDASFilterModel request)
+        public List<ClosingApprovedDASResponse> GetClosingDAS(ClosingApprovedDASFilterModel request, string teamId = "")
         {
             try
             {
@@ -323,7 +331,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         con.Open();
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.CommandTimeout = 0;
-
+                        if (!string.IsNullOrEmpty(teamId))
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                        }
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
@@ -455,7 +466,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             return query.ToList();
         }
 
-        public List<DASVerificationResponse> GetDASVerificationListing(DASVerificationFilterModel request, string policies)
+        public List<DASVerificationResponse> GetDASVerificationListing(DASVerificationFilterModel request, string policies, string teamId = "")
         {
             try
             {
@@ -471,6 +482,10 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         con.Open();
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@LastRole", lastRoleToApprove);
+                        if (!string.IsNullOrEmpty(teamId))
+                        {
+                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                        }
                         cmd.ExecuteNonQuery();
 
                         using (SqlDataReader reader = cmd.ExecuteReader())

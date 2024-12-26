@@ -1,6 +1,8 @@
 ﻿using CRM_V5_API.Controllers.ConsentForm;
+using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models;
 using CRM_V5_API.Models.AcknowledgementDoctorRefusal;
+using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Email;
 using CRM_V5_API.Models.Policies;
@@ -10,6 +12,7 @@ using CRM_V5_API.NotificationService;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Drawing.Printing;
 
 namespace CRM_V5_API.Controllers.POR
 {
@@ -30,7 +33,7 @@ namespace CRM_V5_API.Controllers.POR
 
         [HttpGet("pendingPORInstallments")]
         [Service.Authorize]
-        public IActionResult pendingPORInstallments(int type)
+        public IActionResult pendingPORInstallments(int type, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration, _tokenService);
@@ -38,7 +41,18 @@ namespace CRM_V5_API.Controllers.POR
             var role = user.UserRole;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
             var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type , user.EmployeeId);
-            return Ok(pendingPORData);
+            if (pendingPORData != null)
+            {
+                int totalCount = pendingPORData.Count;
+                var paginatedData = pendingPORData
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+                var result = new PaginatedResult<pendingPORData>(paginatedData, pageNumber, pageSize, totalCount);
+                return Ok(result);
+            }
+            else
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
         }
 
 
@@ -151,7 +165,7 @@ namespace CRM_V5_API.Controllers.POR
 
         [HttpGet("uploadedRefusedPOR")]
         [Service.Authorize]
-        public IActionResult uploadedRefusedPOR(int type)
+        public IActionResult uploadedRefusedPOR(int type, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration, _tokenService);
@@ -161,13 +175,24 @@ namespace CRM_V5_API.Controllers.POR
 
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
             var uploodRefusedPORData = porComponent.UploodRefusedPOR(policies.Settings, role.ToUpper(), type);
-            return Ok(uploodRefusedPORData);
+            if (uploodRefusedPORData != null)
+            {
+                int totalCount = uploodRefusedPORData.Count;
+                var paginatedData = uploodRefusedPORData
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+                var result = new PaginatedResult<UploadedPORData>(uploodRefusedPORData, pageNumber, pageSize, totalCount);
+                return Ok(result);
+            }
+            else
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
         }
 
 
         [HttpGet("uploadedPOR")]
         [Service.Authorize]
-        public IActionResult uploadedPOR(int type)
+        public IActionResult uploadedPOR(int type, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             _logger.LogInformation("In pendingPORSingleInstallment");
             PORComponent porComponent = new PORComponent(_configuration, _tokenService);
@@ -177,7 +202,18 @@ namespace CRM_V5_API.Controllers.POR
 
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
             var uploodRefusedPORData = porComponent.UploodPOR(policies.Settings, role.ToUpper(), type);
-            return Ok(uploodRefusedPORData);
+            if (uploodRefusedPORData != null)
+            {
+                int totalCount = uploodRefusedPORData.Count;
+                var paginatedData = uploodRefusedPORData
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+                var result = new PaginatedResult<UploadedPORData>(uploodRefusedPORData, pageNumber, pageSize, totalCount);
+                return Ok(result);
+            }
+            else
+                return StatusCode((int)enStatusCodes.NotFound, ConstantMessages.NOT_FOUND);
         }
 
         [HttpGet("CronJob_SendPORInstallment")]

@@ -364,6 +364,8 @@ INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (11,'RejectByBUH')
 INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (12,'RejectByTH')
 INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (13,'RejectByTD')
 INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (14, 'IsSkip')
+INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (15, 'Unassigned')
+INSERT INTO DAS_DD_ProjectStatus (Id,Status) VALUES (16, 'Rejected')
 SET IDENTITY_INSERT DAS_DD_ProjectStatus OFF;
 Go
 
@@ -371,6 +373,17 @@ Update tblLabelMaster
 Set LabelDescription = 'IBAN (PK78HGZC6894976163312974)'
 Where Code = 'IBAN' AND Culture = 'en-GB'
 GO
+
+SET IDENTITY_INSERT DAS_RoleHierarchyManagement ON;
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (1, 'SPO', 'Sales Promotion Officer', 1, 0, 1)
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (2, 'DSM', 'District Sales Manager', 1, 0, 1)
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (3, 'SM', 'Sales Manager', 1, 0, 1)
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (4, 'PM', 'Product Manager', 0, 1, 1)
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (5, 'BUH', 'Business Unit Head', 0, 1, 1)
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (6, 'Team Head', 'Team Head', 0, 1, 1)
+INSERT INTO DAS_RoleHierarchyManagement (Id, RoleName, Description, IsFieldForce, IsHeadOffice, Active) VALUES (7, 'Team Director', 'Team Director', 0, 1, 1)
+SET IDENTITY_INSERT DAS_RoleHierarchyManagement OFF;
+
 
 
 

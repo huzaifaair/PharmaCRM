@@ -1,7 +1,7 @@
-IF OBJECT_ID('dbo.DD_SP_GetUserData', 'P') IS NOT NULL
+IF OBJECT_ID('dbo.DD_Get_TeamEmpAll', 'P') IS NOT NULL
 BEGIN
     -- If it exists, drop it
-    DROP PROCEDURE dbo.DD_SP_GetUserData
+    DROP PROCEDURE dbo.DD_Get_TeamEmpAll
 END
 GO
 CREATE PROCEDURE DD_Get_TeamEmpAll

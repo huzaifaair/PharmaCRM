@@ -8,6 +8,7 @@ GO
 
 
 CREATE PROCEDURE DD_SP_DoctorChequeRequestForCheque
+@TeamId nvarchar(max) = null
 AS
 BEGIN
     WITH LatestTransaction AS (
@@ -35,10 +36,12 @@ BEGIN
 	FROM DAS_DD_DASProject ds
 	LEFT JOIN DAS_DD_Project pr ON pr.ProjectId = ds.ProjectId 
 	LEFT JOIN vEmployeeAll emp ON pr.CreatedBy = emp.EmpId 
+	 INNER JOIN tblTerritoryMasterNew tmn ON tmn.TerritoryId = ds.TerritoryId
+	 INNER JOIN SS_Team as team ON ds.TeamId = team.TeamId
 	LEFT JOIN LatestTransaction lt ON ds.DASId = lt.DASId
 	LEFT JOIN FilteredVendorQuotation FQ ON ds.DASId = FQ.DASId AND FQ.RowNum = 1 
 	LEFT JOIN DAS_DD_TransactionLogTAB trans ON ds.DASId = trans.Code AND trans.DataEntryDateTime = lt.RecentDataEntryDateTime AND trans.EmpId = lt.RecentEmpId
-	WHERE ds.ProjectStatusId = 3
+	WHERE ds.ProjectStatusId = 3 AND  (@TeamId IS NULL OR ds.TeamId IN (SELECT TRIM(tuple) FROM DD_Fn_split_string(@TeamId, ',')))
 	GROUP BY ds.DASId,ds.DASCode, emp.Name, pr.CreatedOn, lt.RecentDataEntryDateTime, lt.RecentEmpId,  trans.EmpRole, ds.Honorarium, 
          ds.TitleofAccount,FQ.Vendorname, FQ.Amount,ds.UpdatedBy, ds.UpdatedOn,FQ.LastSavedBy, FQ.LastSavedOn;
 

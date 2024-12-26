@@ -7,7 +7,8 @@ END
 GO
 
 CREATE PROCEDURE DD_SP_GetConsentFormPolicySummary
-	@nsType int = 0
+	@nsType int = 0,
+	@teamId int = 0
 AS 
 BEGIN
 	IF @nsType = 0
@@ -24,7 +25,7 @@ BEGIN
 			LEFT JOIN DAS_DD_TransactionLogTAB reftrans ON cf.Id = reftrans.Code AND reftrans.FormId = 3 
 			LEFT JOIN vEmployeeAll em ON Apptrans.EmpId = em.EmpId
 			WHERE   Apptrans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = Apptrans.Code AND (FormId = 6 OR FormId = 1))
-		
+			AND das.TeamId = @teamId
 			ORDER BY cf.Id desc
 
 	END
@@ -44,6 +45,7 @@ BEGIN
 		LEFT JOIN DAS_DD_TransactionLogTAB reftrans ON cf.Id = reftrans.Code AND reftrans.FormId = 3 
 		LEFT JOIN vEmployeeAll em ON Apptrans.EmpId = em.EmpId
 		WHERE   Apptrans.DataEntryDateTime = (Select Max(DataEntryDateTime) From DAS_DD_TransactionLogTAB Where Code = Apptrans.Code AND (FormId = 6 OR FormId = 1))
+		AND das.TeamId = @teamId
 		ORDER BY cf.Id desc
 
 	END

@@ -11,6 +11,8 @@ using static CRM_V5_API.Models.AcknowledgementDoctorRefusal.AcknowledgementDocto
 using Org.BouncyCastle.Ocsp;
 using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 using System.Security.Cryptography;
+using CRM_V5_API.Models.ConsentForm;
+using CRM_V5_API.Models.Policies;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -235,21 +237,36 @@ namespace CRM_V5_API.Models.MedicalStore
             return angle * (Math.PI / 180);
         }
 
-        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "")
+        public List<CustomerDetailForWeb> GetDoctorDetailForDasApp(string DoctorCode = "", int territoryId = 0)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
-                                           "FROM DAS_Doctor doc " +
-                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
-                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
-                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
+                string GetDoctorDetails = string.Empty;
+                if (territoryId == 0)
+                {
+                    GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
+                                               "FROM DAS_Doctor doc " +
+                                               "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
+                                               "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
+                                               "INNER JOIN SS_City city On Loc.CityId = city.CityID";
+                }
+                else {
+                    GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
+                                               "FROM DAS_Doctor doc " +
+                                               "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
+                                               "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
+                                               "INNER JOIN SS_City city On Loc.CityId = city.CityID " +
+                                               "JOIN tblTerritoryBricksDetailNew brick ON brick.BrickId = Loc.BrickId Where brick.TerritoryID = @territoryId";
+                }
+                
 
                 SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
-
+                if (territoryId != 0) {
+                    cmd.Parameters.AddWithValue("@territoryId", territoryId);
+                }
                 con.Open();
                 SqlDataReader SPODetailsReader = cmd.ExecuteReader();
 
@@ -379,7 +396,7 @@ namespace CRM_V5_API.Models.MedicalStore
         }
 
 
-        public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request)
+        public async Task<List<DASChemistListResponse>> GetDASChemistList(DASChemistListRequest request, string TeamId = "")
         {
             _logger.LogInformation("GetDASChemistList Method Start");
 
@@ -394,6 +411,10 @@ namespace CRM_V5_API.Models.MedicalStore
                     con.Open();
                     cmd.CommandTimeout = 0;
                     cmd.CommandType = CommandType.StoredProcedure;
+                    if (!string.IsNullOrEmpty(TeamId))
+                    {
+                        cmd.Parameters.AddWithValue("@TeamId", TeamId);
+                    }
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         while (reader.Read())
@@ -789,6 +810,19 @@ namespace CRM_V5_API.Models.MedicalStore
                 return null;
             }
         }
+
+        public bool IsAllowedModifyChemist(string userRole)
+        {
+
+            var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ChemistChangePolicy);
+            var policyDetails = new ConsentFormComponent(_configuration).Deserialize<DASChemistChangeAuthority>(policy.Settings);
+            var userPolicy = policyDetails.Role.Equals(userRole, StringComparison.OrdinalIgnoreCase);
+
+            if (userPolicy == null || !userPolicy)
+                return false;
+            return true;
+        }
+
     }
 
 

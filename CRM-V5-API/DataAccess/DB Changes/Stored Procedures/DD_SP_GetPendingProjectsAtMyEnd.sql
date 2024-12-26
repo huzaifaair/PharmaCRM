@@ -6,7 +6,8 @@ END
 GO
 
 CREATE PROCEDURE dbo.DD_SP_GetPendingProjectsAtMyEnd
-	@projectStatusId INT 
+	@projectStatusId VARCHAR(MAX) = NULL ,
+	@TeamId INT = NULL
 AS
 	BEGIN
 	
@@ -25,7 +26,27 @@ AS
 		INNER JOIN DAS_DoctorLocation Loc ON Doc.DoctorId = Loc.DoctorId
 		INNER JOIN SS_City city ON Loc.CityId = city.CityID
 
-		Where Proj.ProjectStatusId = @projectStatusId
+		Where Proj.ProjectStatusId IN (SELECT tuple FROM DD_Fn_split_string(@projectStatusId, ',')) AND (@TeamId IS NULL OR Proj.TeamId = @TeamId)
+		AND (
+        (
+            -- Include projects where DAS is created
+            EXISTS (
+                SELECT 1
+                FROM DAS_DD_DASProject DAS
+                WHERE DAS.ProjectId = Proj.ProjectId
+                  AND DAS.ProjectStatusId = Proj.ProjectStatusId
+            )
+        )
+        OR 
+        (
+            -- Include projects where DAS is NOT created, but status is not 2(pending at sm)
+            NOT EXISTS (
+                SELECT 1
+                FROM DAS_DD_DASProject DAS
+                WHERE DAS.ProjectId = Proj.ProjectId
+            )
+            AND Proj.ProjectStatusId <> 2 -- Exclude if status is 2 and no DAS created
+        ))
 		Order By Proj.ProjectId desc
 
 		Select * from #DASPendingProjectAtMyEnd
@@ -46,35 +67,5 @@ AS
 		From DAS_DD_ProjTeams ProjTeam
 		INNER JOIN SS_Team team On team.TeamId = ProjTeam.FK_TeamId 
 		Where FK_DAS_DD_ProjectId IN (Select ProjectId from #DASPendingProjectAtMyEnd)
-		
-		--WITH ProjectData AS (
-		--SELECT 
-		--	P.ProjectId, Prt.DAS_DD_ProjTeams, Pr.ProductID, cp.ProductId AS CP_ID, cp.ProductName AS CP_NAME, cp.Units AS CP_Units, 
-		--	tr.TerritoryId, tr.TerritoryName, P.SPO_Name, P.RequestCreatedOn, P.CustomerName, P.CustomerSpeciality, P.CustomerCity, 
-		--	SS_Product_Setup.Product, Pr.Units AS Pr_Units, Pr.Value, st.Name, med.SalesShare AS SaleShare,
-		--	ROW_NUMBER() OVER (PARTITION BY P.ProjectId ORDER BY SS_Product_Setup.FiscalYearToDate DESC) AS row_num
-		--	FROM DAS_DD_Project AS P
-		--	LEFT JOIN DAS_DD_ProjProduct Pr ON P.ProjectId = Pr.ProjectId
-		--	LEFT JOIN DAS_DD_ProjTeams Prt ON P.ProjectId = Prt.FK_DAS_DD_ProjectId
-		--	LEFT JOIN DAS_DD_CompetitorProduct cp ON cp.projectId = p.ProjectId
-		--	LEFT JOIN tblTerritoryMasterNew tr ON P.TerritoryId = tr.TerritoryId
-		--	LEFT JOIN SS_Product_Setup ON SS_Product_Setup.ProductID = Pr.ProductId
-		--	LEFT JOIN DAS_DD_ProjTeams AS t ON P.ProjectId = t.FK_DAS_DD_ProjectId 
-		--	LEFT JOIN SS_Team St ON t.FK_TeamId = St.TeamId
-		--	lEFT JOIN DAS_DD_ProjMedical med ON med.ProjectId = p.ProjectId 
-		--	WHERE P.ProjectStatusId = 2
-		--	AND SS_Product_Setup.FiscalYearToDate = (
-		--		SELECT MAX(FiscalYearToDate) 
-		--		FROM SS_Product_Setup 
-		--		WHERE SS_Product_Setup.ProductID = Pr.ProductId
-		--	)
-		--)
-		--SELECT 
-		--ProjectId, DAS_DD_ProjTeams, ProductID, CP_ID, CP_NAME, CP_Units, TerritoryId, TerritoryName, SPO_Name, RequestCreatedOn, CustomerName, CustomerSpeciality, 
-		--CustomerCity, Product, Pr_Units, Value, Name, SaleShare
-		--FROM ProjectData
-		--WHERE row_num = 1
-		--ORDER BY 
-		--ProjectId DESC;
 	END;
 GO

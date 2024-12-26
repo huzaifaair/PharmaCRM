@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Reflection.Emit;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Helper;
+using CRM_V5_API.Models.Dashboard.SalesVsTarget;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
@@ -36,7 +37,7 @@ namespace CRM_V5_API.Models.Product
             dataService.BeginProcess(connectionString);
         }
 
-        public List<ProductList> GetAllProducts()
+        public List<ProductList> GetAllProducts(string teamId = "")
         {
             try
             {
@@ -46,8 +47,10 @@ namespace CRM_V5_API.Models.Product
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    string GetProductDataSP = "select * from SS_Product_Setup";
+                    string GetProductDataSP = "select PS.ProductId, PS.Product from SS_Product_Setup  as PS JOIN SS_Employee_Product_AssociationNew as TP ON PS.ProductID = TP.ProductID Where TP.TeamId IN (@TeamId) Group by PS.ProductId, PS.Product";
+                    
                     SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
 
                     using (SqlDataReader GetUserReader = cmd.ExecuteReader())
                     {

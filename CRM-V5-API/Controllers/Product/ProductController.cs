@@ -1,8 +1,11 @@
 ﻿using CRM_V5_API.Models;
+using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Security;
+using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Controllers.Product
@@ -15,12 +18,13 @@ namespace CRM_V5_API.Controllers.Product
 
         public readonly IConfiguration _configuration;
         private readonly PrefixHelper _prefixHelper;
+        public readonly ITokenService _tokenService;
 
-
-        public ProductController(IConfiguration configuration)
+        public ProductController(IConfiguration configuration, ITokenService tokenService)
         {
             _configuration = configuration;
             _prefixHelper = new PrefixHelper(configuration);
+            _tokenService = tokenService;
         }
 
         #region MobileAPIs
@@ -31,7 +35,8 @@ namespace CRM_V5_API.Controllers.Product
         public IActionResult GetProduct()
         {
             ProductComponent pc = new ProductComponent(_configuration);
-            var productData = pc.GetAllProducts();
+            var userData = _tokenService.GetUserData();
+            var productData = pc.GetAllProducts(userData.TeamId.ToString());
             if (productData != null)
             {
                 return Ok(productData);
@@ -95,12 +100,14 @@ namespace CRM_V5_API.Controllers.Product
 
         #region WEBAPI
         [HttpGet("GetProductForWeb")]
-        public IActionResult GetProductForWeb()
+        public IActionResult GetProductForWeb(string teamId)
         {
             ProductComponent pc = new ProductComponent(_configuration);
+            TeamComponent tc = new TeamComponent(_configuration);
             if (!string.IsNullOrEmpty(_prefixHelper.GetPrefixFromRequest(HttpContext)))
             {
-                var productData = pc.GetAllProducts();
+                
+                var productData = pc.GetAllProducts(teamId);
                 if (productData != null)
                 {
                     return Ok(productData);

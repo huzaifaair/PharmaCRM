@@ -153,6 +153,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>(); 
 builder.Services.AddScoped<CronJobDasVerficationSummaryTask>(); 
 builder.Services.AddScoped<CronJobSendPORInstallmentTask>(); 
+builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>(); 
 builder.Services.AddScheduler(); 
 
 
@@ -184,15 +185,23 @@ if (app.Environment.IsDevelopment())
 app.Services.UseScheduler(scheduler =>
 {
     scheduler
-        .Schedule<CronJobCheckAndSkipRequestTask>()
-        .Cron("0 */4 * * *"); // Every 4 hours at the start of the hour
+        .Schedule<CronJobNotifyUnderperformingDASTask>()
+        .Daily(); // Schedule to run daily
 });
 
 app.Services.UseScheduler(scheduler =>
 {
     scheduler
-        .Schedule<CronJobDasVerficationSummaryTask>()
+        .Schedule<CronJobCheckAndSkipRequestTask>()
         .Cron("0 */4 * * *"); // Every 4 hours at the start of the hour
+});
+
+
+app.Services.UseScheduler(scheduler =>
+{
+    scheduler
+        .Schedule<CronJobDasVerficationSummaryTask>()
+        .Cron("0 */6 * * *"); // Every 4 hours at the start of the hour
 });
 
 app.Services.UseScheduler(scheduler =>
@@ -201,6 +210,7 @@ app.Services.UseScheduler(scheduler =>
         .Schedule<CronJobSendPORInstallmentTask>()
         .Daily(); // Schedule to run daily
 });
+
 
 // Use CORS middleware (before both UseAuthorization and UseHttpsRedirection)
 app.UseCors("AllowSpecificOrigin");
