@@ -39,6 +39,7 @@ using CRM_V5_API.Controllers.Project;
 using CRM_V5_API.Controllers.DAS;
 using System.Diagnostics;
 using CRM_V5_API.Models.DashboardAPIs;
+using Npgsql;
 
 namespace CRM_V5_API.Models.DAS
 {
@@ -310,16 +311,16 @@ namespace CRM_V5_API.Models.DAS
         {
             var DasCode = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "select top(1) * from das_dd_dasProject order by DASId desc";
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            string query = "SELECT DASCode FROM das_dd_dasProject ORDER BY DASId DESC LIMIT 1";
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        DasCode = reader.TryGetValue<string>("DASCode");
+                        DasCode = reader.GetString(reader.GetOrdinal("DASCode"));
                     }
                 }
             }
@@ -330,22 +331,23 @@ namespace CRM_V5_API.Models.DAS
         {
             var projectId = 0;
             string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "Select ProjectId from DAS_DD_DASProject Where DASId = @DASId";
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            string query = "SELECT ProjectId FROM DAS_DD_DASProject WHERE DASId = @DASId";
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 cmd.Parameters.AddWithValue("@DASId", DASId);
                 connection.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        projectId = reader.TryGetValue<int>("ProjectId");
+                        projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
                     }
                 }
             }
             return projectId;
         }
+
 
 
         public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
@@ -1294,21 +1296,22 @@ namespace CRM_V5_API.Models.DAS
             int EmpId = 0;
             string connectionString = _configuration.GetConnectionString("connectionString");
             string query = "SELECT _emp.EmpId FROM TblEmployee AS _emp WHERE _emp.EmpCode = @EmpCode AND Active = 1";
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 cmd.Parameters.AddWithValue("@EmpCode", Code);
                 connection.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        EmpId = reader.TryGetValue<int>("EmpId");
+                        EmpId = reader.GetInt32(reader.GetOrdinal("EmpId"));
                     }
                 }
             }
             return EmpId;
         }
+
         public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject,string UserRole)
         {
             bool isAllowedToViewRejected = true;
@@ -1716,24 +1719,25 @@ namespace CRM_V5_API.Models.DAS
         public List<string> GetBankNames()
         {
             List<string> bankNames = new List<string>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string _sp = "SELECT BankName FROM DAS_DD_BankData";
 
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
-                    string bankName = reader.TryGetValue<string>("BankName");
+                    string bankName = reader.GetString(reader.GetOrdinal("BankName"));
                     bankNames.Add(bankName);
                 }
                 reader.Close();
             }
             return bankNames;
         }
+
 
         public EDIT_DAS_DD_DAS EditDas(int DasId, [FromBody] EDIT_DAS_DD_DAS editRequest, int EditBy)
         {
@@ -1836,27 +1840,27 @@ namespace CRM_V5_API.Models.DAS
             List<Get_ProjectIds> projectIds = new List<Get_ProjectIds>();
             var userRole = ProjectComponent.GetProjectStatusIdByPolicy(role);
             var nextRole = ProjectComponent.GetNextRole(role);
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "SELECT p.projectId,p.ProjectName, p.ProjectDuration , p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy != @CreatedBy " +
+                string _sp = "SELECT p.projectId, p.ProjectName, p.ProjectDuration, p.TrackingRequest FROM DAS_DD_Project p WHERE p.CreatedBy != @CreatedBy " +
                     "AND ProjectStatusId > @ProjectStatusId AND ProjectStatusId <= @NextRole AND TeamId = @TeamId " +
                     "AND NOT EXISTS (SELECT 1 FROM DAS_DD_DASProject a WHERE a.ProjectId = p.ProjectId)";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@CreatedBy", empId);
                 cmd.Parameters.AddWithValue("@ProjectStatusId", userRole);
                 cmd.Parameters.AddWithValue("@NextRole", nextRole);
                 cmd.Parameters.AddWithValue("@TeamId", teamId);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
                     Get_ProjectIds projectId = new Get_ProjectIds();
-                    projectId.ProjectId = reader.TryGetValue<int>("ProjectId");
-                    projectId.ProjectName = reader.TryGetValue<string>("ProjectName");
-                    projectId.Duration = reader.TryGetValue<int>("ProjectDuration");
-                    projectId.StartTrackingFrom = reader.TryGetValue<string>("TrackingRequest");
+                    projectId.ProjectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
+                    projectId.ProjectName = reader.GetString(reader.GetOrdinal("ProjectName"));
+                    projectId.Duration = reader.GetInt32(reader.GetOrdinal("ProjectDuration"));
+                    projectId.StartTrackingFrom = reader.GetString(reader.GetOrdinal("TrackingRequest"));
                     projectIds.Add(projectId);
                 }
                 reader.Close();
@@ -1867,27 +1871,27 @@ namespace CRM_V5_API.Models.DAS
         public Get_ProjectIds GetDurationByProjectId(int projectId)
         {
             Get_ProjectIds getDuration = new Get_ProjectIds();
-            int duration = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "SELECT ProjectDuration ,ProjectName, TrackingRequest FROM DAS_DD_Project WHERE ProjectId = @ProjectId";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                string _sp = "SELECT ProjectDuration, ProjectName, TrackingRequest FROM DAS_DD_Project WHERE ProjectId = @ProjectId";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 cmd.Parameters.AddWithValue("@ProjectId", projectId);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 if (reader.Read())
                 {
                     getDuration.ProjectId = projectId;
-                    getDuration.ProjectName = reader.TryGetValue<string>("ProjectName");
-                    getDuration.Duration = reader.TryGetValue<int>("ProjectDuration");
-                    getDuration.StartTrackingFrom = reader.TryGetValue<string>("TrackingRequest");
+                    getDuration.ProjectName = reader.GetString(reader.GetOrdinal("ProjectName"));
+                    getDuration.Duration = reader.GetInt32(reader.GetOrdinal("ProjectDuration"));
+                    getDuration.StartTrackingFrom = reader.GetString(reader.GetOrdinal("TrackingRequest"));
                 }
                 reader.Close();
             }
             return getDuration;
         }
+
 
         public List<int> GetEmployeeIdsByTeamAndPolicy(int teamId,string role)
         {

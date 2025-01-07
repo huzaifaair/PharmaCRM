@@ -21,9 +21,6 @@ namespace CRM_V5_API.Models.Email
         {
             try
             {
-
-
-
                 string Param_LoginCulture = Constants.Param_LoginCulture;
                 string Param_LoginApplication = Constants.Param_LoginApplication;
                 string Param_Module = Constants.Param_Module;

@@ -13,6 +13,7 @@ using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 using System.Security.Cryptography;
 using CRM_V5_API.Models.ConsentForm;
 using CRM_V5_API.Models.Policies;
+using Npgsql;
 
 namespace CRM_V5_API.Models.MedicalStore
 {
@@ -43,9 +44,12 @@ namespace CRM_V5_API.Models.MedicalStore
             {
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    string getMedicalStoresQuery = @"SELECT R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick, C.CityId, C.City FROM SS_Retailer R INNER JOIN SS_Brick B ON R.BrickID = B.BrickID INNER JOIN SS_City C ON C.RegionID = B.RegionID";
+                    string getMedicalStoresQuery = @"SELECT R.RetailerID, R.Retailer, R.Address, R.BrickID, B.Brick, C.CityId, C.City 
+                                              FROM SS_Retailer R 
+                                              INNER JOIN SS_Brick B ON R.BrickID = B.BrickID 
+                                              INNER JOIN SS_City C ON C.RegionID = B.RegionID";
                     // Add WHERE conditions if parameters are not empty
                     List<string> conditions = new List<string>();
                     if (!string.IsNullOrEmpty(brickId))
@@ -61,8 +65,9 @@ namespace CRM_V5_API.Models.MedicalStore
                     {
                         getMedicalStoresQuery += " WHERE " + string.Join(" AND ", conditions);
                     }
-                    SqlCommand cmd = new SqlCommand(getMedicalStoresQuery, con);
+                    NpgsqlCommand cmd = new NpgsqlCommand(getMedicalStoresQuery, con);
                     cmd.CommandTimeout = 0;
+
                     // Add parameters to the command
                     if (!string.IsNullOrEmpty(brickId))
                     {
@@ -74,7 +79,7 @@ namespace CRM_V5_API.Models.MedicalStore
                     }
                     con.Open();
 
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    NpgsqlDataReader reader = cmd.ExecuteReader();
 
                     while (reader.Read())
                     {
@@ -95,50 +100,52 @@ namespace CRM_V5_API.Models.MedicalStore
             }
             catch (Exception ex)
             {
-                // Handle exceptions appropriately
                 return null;
             }
         }
-
 
         public List<CustomerDetail> GetCustomerDetailsForApp(string CustomerCode)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
-            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
-                                           "FROM DAS_Doctor doc " +
-                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId "+
-                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId "+
-                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
-            using (SqlConnection con = new SqlConnection(connectionString))
+            string GetDoctorDetails = @"SELECT doc.Code as DoctorCode, doc.DoctorId, doc.Name as FirstName, spec.SId as SpecialityId, 
+                                       spec.Name as SpecialityName, Loc.Latitute as Latitude, Loc.Longitude, city.CityId, 
+                                       city.City, Loc.BrickId, Loc.Address
+                                FROM DAS_Doctor doc
+                                INNER JOIN Speciality spec ON doc.SId = spec.SId
+                                INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId
+                                INNER JOIN SS_City city ON Loc.CityId = city.CityID";
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(GetDoctorDetails, con);
 
                 con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
+                NpgsqlDataReader SPODetailsReader = cmd.ExecuteReader();
                 while (SPODetailsReader.Read())
                 {
-
                     CustomerDetail doctorData = new CustomerDetail
                     {
-                        CustomerCode = SPODetailsReader.TryGetValue<string>("DoctorCode"),                        
-                        CustomerId = SPODetailsReader.TryGetValue<string>("DoctorId"),                        
-                        CustomerName = SPODetailsReader.TryGetValue<string>("FirstName"),
-                        City = SPODetailsReader.TryGetValue<string>("City"),                      
-                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
-                        Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
-                        Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
-                        Address1 = SPODetailsReader.TryGetValue<string>("Address"),
-                        CityId = SPODetailsReader.TryGetValue<string>("CityId"),
-                        BrickId = SPODetailsReader.TryGetValue<string>("BrickId")
+                        CustomerCode = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("DoctorCode")),
+                        CustomerId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("DoctorId")),
+                        CustomerName = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("FirstName")),
+                        City = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("City")),
+                        Speciality = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("SpecialityName")),
+                        Latitude = SPODetailsReader.GetDecimal(SPODetailsReader.GetOrdinal("Latitude")),
+                        Longitude = SPODetailsReader.GetDecimal(SPODetailsReader.GetOrdinal("Longitude")),
+                        Address1 = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("Address")),
+                        CityId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("CityId")),
+                        BrickId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("BrickId"))
                     };
                     doctorDetailsList.Add(doctorData);
                 }
             }
+
             if (!string.IsNullOrEmpty(CustomerCode))
             {
-                MoveCustomerToFirst(doctorDetailsList , CustomerCode);
+                MoveCustomerToFirst(doctorDetailsList, CustomerCode);
             }
+
             return doctorDetailsList.OrderBy(x => x.CustomerName).ToList();
         }
 
@@ -164,44 +171,44 @@ namespace CRM_V5_API.Models.MedicalStore
             decimal radius = Convert.ToDecimal(_configuration.GetSection("CorsSettings:DistanceRadius").Value);
             List<CustomerDetail> doctorDetailsList = new List<CustomerDetail>();
 
-            string GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.City , Loc.Address " +
-                                           "FROM DAS_Doctor doc " +
-                                           "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
-                                           "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
-                                           "INNER JOIN SS_City city On Loc.CityId = city.CityID";
+            string GetDoctorDetails = @"SELECT doc.Code as DoctorCode, doc.DoctorId, doc.Name as FirstName, spec.SId as SpecialityId, 
+                                       spec.Name as SpecialityName, Loc.Latitute as Latitude, Loc.Longitude, city.City, Loc.Address
+                                FROM DAS_Doctor doc
+                                INNER JOIN Speciality spec ON doc.SId = spec.SId
+                                INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId
+                                INNER JOIN SS_City city ON Loc.CityId = city.CityID";
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(GetDoctorDetails, con);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
                 while (reader.Read())
                 {
                     CustomerDetail doctorData = new CustomerDetail
                     {
-                        CustomerId = reader.TryGetValue<string>("DoctorId"),
-                        CustomerCode = reader.TryGetValue<string>("DoctorCode"),
-                        CustomerName = reader.TryGetValue<string>("FirstName"),
-                        City = reader.TryGetValue<string>("City"),
-                        Speciality = reader.TryGetValue<string>("SpecialityName"),
-                        Latitude = reader.TryGetValue<decimal>("Latitude"),
-                        Address1 = reader.TryGetValue<string>("Address"),
-                        Longitude = reader.TryGetValue<decimal>("Longitude")
+                        CustomerId = reader.GetString(reader.GetOrdinal("DoctorId")),
+                        CustomerCode = reader.GetString(reader.GetOrdinal("DoctorCode")),
+                        CustomerName = reader.GetString(reader.GetOrdinal("FirstName")),
+                        City = reader.GetString(reader.GetOrdinal("City")),
+                        Speciality = reader.GetString(reader.GetOrdinal("SpecialityName")),
+                        Latitude = reader.GetDecimal(reader.GetOrdinal("Latitude")),
+                        Address1 = reader.GetString(reader.GetOrdinal("Address")),
+                        Longitude = reader.GetDecimal(reader.GetOrdinal("Longitude"))
                     };
-                    doctorDetailsList.Add(doctorData);
 
-                    foreach (var d in doctorDetailsList)
+                    doctorData.Distance = GetDistance(latitude, longitude, doctorData.Latitude, doctorData.Longitude);
+
+                    if (doctorData.Distance <= radius)
                     {
-                        doctorData.Distance = GetDistance(latitude, longitude, doctorData.Latitude, doctorData.Longitude);
-                        if (doctorData.Distance <= radius)
-                            doctorDetailsList.Add(doctorData);
+                        doctorDetailsList.Add(doctorData);
                     }
                 }
             }
+
             var nearestDoctors = doctorDetailsList.OrderBy(d => d.Distance).Take(5).ToList();
-            var Doctors = nearestDoctors.OrderBy(d => d.CustomerName).ToList();
-            return Doctors;
+            return nearestDoctors.OrderBy(d => d.CustomerName).ToList();
         }
 
         public decimal GetDistance(decimal lat1, decimal lon1, decimal lat2, decimal lon2)
@@ -242,69 +249,78 @@ namespace CRM_V5_API.Models.MedicalStore
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             List<CustomerDetailForWeb> spoDataList = new List<CustomerDetailForWeb>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string GetDoctorDetails = string.Empty;
                 if (territoryId == 0)
                 {
-                    GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
-                                               "FROM DAS_Doctor doc " +
-                                               "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
-                                               "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
-                                               "INNER JOIN SS_City city On Loc.CityId = city.CityID";
+                    GetDoctorDetails = @"SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, 
+                                         Loc.Latitute as Latitude, Loc.Longitude, city.CityId, city.City, Loc.BrickId , Loc.Address
+                                  FROM DAS_Doctor doc
+                                  INNER JOIN Speciality spec ON doc.SId = spec.SId
+                                  INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId
+                                  INNER JOIN SS_City city ON Loc.CityId = city.CityID";
                 }
-                else {
-                    GetDoctorDetails = "SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, Loc.Latitute  as Latitude, Loc.Longitude, city.CityId,  city.City, Loc.BrickId , Loc.Address " +
-                                               "FROM DAS_Doctor doc " +
-                                               "INNER JOIN Speciality spec ON doc.SId = spec.SId " +
-                                               "INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId " +
-                                               "INNER JOIN SS_City city On Loc.CityId = city.CityID " +
-                                               "JOIN tblTerritoryBricksDetailNew brick ON brick.BrickId = Loc.BrickId Where brick.TerritoryID = @territoryId";
+                else
+                {
+                    GetDoctorDetails = @"SELECT doc.Code as DoctorCode , doc.DoctorId, doc.Name as FirstName , spec.SId as SpecialityId , spec.Name as SpecialityName, 
+                                         Loc.Latitute as Latitude, Loc.Longitude, city.CityId, city.City, Loc.BrickId , Loc.Address
+                                  FROM DAS_Doctor doc
+                                  INNER JOIN Speciality spec ON doc.SId = spec.SId
+                                  INNER JOIN DAS_DoctorLocation Loc ON doc.DoctorId = Loc.DoctorId
+                                  INNER JOIN SS_City city ON Loc.CityId = city.CityID
+                                  JOIN tblTerritoryBricksDetailNew brick ON brick.BrickId = Loc.BrickId 
+                                  WHERE brick.TerritoryID = @territoryId";
                 }
-                
 
-                SqlCommand cmd = new SqlCommand(GetDoctorDetails, con);
-                if (territoryId != 0) {
+                NpgsqlCommand cmd = new NpgsqlCommand(GetDoctorDetails, con);
+                if (territoryId != 0)
+                {
                     cmd.Parameters.AddWithValue("@territoryId", territoryId);
                 }
+
                 con.Open();
-                SqlDataReader SPODetailsReader = cmd.ExecuteReader();
+                NpgsqlDataReader SPODetailsReader = cmd.ExecuteReader();
 
                 while (SPODetailsReader.Read())
                 {
                     CustomerDetailForWeb spoData = new CustomerDetailForWeb
                     {
-                        DoctorCode = SPODetailsReader.TryGetValue<int>("DoctorCode"),
-                        DoctorId = SPODetailsReader.TryGetValue<string>("DoctorId"),
-                        Name = SPODetailsReader.TryGetValue<string>("FirstName"),
-                        City = SPODetailsReader.TryGetValue<string>("City"),
-                        Latitude = SPODetailsReader.TryGetValue<decimal>("Latitude"),
-                        Longitude = SPODetailsReader.TryGetValue<decimal>("Longitude"),
-                        SpecialityId = SPODetailsReader.TryGetValue<int>("SpecialityId"),
-                        Speciality = SPODetailsReader.TryGetValue<string>("SpecialityName"),
+                        DoctorCode = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("DoctorCode")),
+                        DoctorId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("DoctorId")),
+                        Name = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("FirstName")),
+                        City = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("City")),
+                        Latitude = SPODetailsReader.GetDecimal(SPODetailsReader.GetOrdinal("Latitude")),
+                        Longitude = SPODetailsReader.GetDecimal(SPODetailsReader.GetOrdinal("Longitude")),
+                        SpecialityId = SPODetailsReader.GetInt32(SPODetailsReader.GetOrdinal("SpecialityId")),
+                        Speciality = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("SpecialityName")),
                         Addresses = new List<Address>
-                        {
-                            new Address
-                            {
-                                Address1 = SPODetailsReader.TryGetValue<string>("Address"),
-                                Address2 = SPODetailsReader.TryGetValue<string>("Address2")
-                            }
-                        },
-                        CityId = SPODetailsReader.TryGetValue<string>("CityId"),
-                        BrickId = SPODetailsReader.TryGetValue<string>("BrickId")
+                {
+                    new Address
+                    {
+                        Address1 = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("Address")),
+                        Address2 = SPODetailsReader.IsDBNull(SPODetailsReader.GetOrdinal("Address2")) ? null : SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("Address2"))
+                    }
+                },
+                        CityId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("CityId")),
+                        BrickId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("BrickId"))
                     };
+
                     spoData.PendingRequestCount = GetPendingRequestCount(spoData.DoctorCode);
                     spoData.PendingRequestCountDetails = GetRequestCountDetails(spoData.DoctorCode, (int)enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd);
                     spoData.ApprovedRequestCount = GetApprovedRequestCount(spoData.DoctorCode);
                     spoData.ApprovedRequestCountDetails = GetRequestCountDetails(spoData.DoctorCode, (int)enDAS_DD_DoctorRefusalStatus.Approved);
+
                     spoDataList.Add(spoData);
                 }
                 SPODetailsReader.Close();
             }
+
             if (!string.IsNullOrEmpty(DoctorCode))
             {
-                MoveDoctorToFirst(spoDataList , DoctorCode);
+                MoveDoctorToFirst(spoDataList, DoctorCode);
             }
+
             return spoDataList;
         }
 
@@ -327,20 +343,22 @@ namespace CRM_V5_API.Models.MedicalStore
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             int count = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                //string countQuery = "select COUNT(*) AS TotalCount FROM DAS_DD_DASProject WHERE CustomerCode = @CustomerCode and ProjectStatusId =3";
                 string countQuery = "SELECT COUNT(*) AS TotalCount FROM DAS_DD_DASProject WHERE CustomerCode = @CustomerCode AND ProjectStatusId = 3";
-                SqlCommand cmd = new SqlCommand(countQuery, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(countQuery, con);
+
+                cmd.Parameters.AddWithValue("@CustomerCode", code);
 
                 con.Open();
-                cmd.Parameters.AddWithValue("@CustomerCode", code);
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
                 {
                     count = reader["TotalCount"] == DBNull.Value ? 0 : Convert.ToInt32(reader["TotalCount"]);
                 }
             }
+
             return count;
         }
 
@@ -348,21 +366,25 @@ namespace CRM_V5_API.Models.MedicalStore
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             int count = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string countQuery = "select COUNT(*) AS TotalCount FROM DAS_DD_DASProject WHERE CustomerCode = @CustomerCode and ProjectStatusId IN(1,2,4,5,6,7)";
-                SqlCommand cmd = new SqlCommand(countQuery, con);
+                string countQuery = "SELECT COUNT(*) AS TotalCount FROM DAS_DD_DASProject WHERE CustomerCode = @CustomerCode AND ProjectStatusId IN (1, 2, 4, 5, 6, 7)";
+                NpgsqlCommand cmd = new NpgsqlCommand(countQuery, con);
+
+                cmd.Parameters.AddWithValue("@CustomerCode", code);
 
                 con.Open();
-                cmd.Parameters.AddWithValue("@CustomerCode", code);
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
                 {
                     count = reader["TotalCount"] == DBNull.Value ? 0 : Convert.ToInt32(reader["TotalCount"]);
                 }
             }
+
             return count;
         }
+
         public List<DASDoctorCountResponse> GetRequestCountDetails(int code, int reqType)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");

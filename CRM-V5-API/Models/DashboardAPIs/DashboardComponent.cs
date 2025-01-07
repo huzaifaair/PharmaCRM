@@ -9,6 +9,7 @@ using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Project;
 using CRM_V5_API.Models.Policies;
+using Npgsql;
 
 namespace CRM_V5_API.Models.DashboardAPIs
 {
@@ -383,35 +384,31 @@ namespace CRM_V5_API.Models.DashboardAPIs
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<EmployeeRoles> result = new List<EmployeeRoles>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _SP = "select * from DAS_RoleHierarchyManagement Where Active <> 0";
-                using (SqlCommand cmd = new SqlCommand(_SP, con))
+                string _SP = "SELECT * FROM DAS_RoleHierarchyManagement WHERE Active <> 0";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(_SP, con))
                 {
                     cmd.CommandTimeout = 0;
                     con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             EmployeeRoles model = new EmployeeRoles();
-                            model.RoleId = reader.TryGetValue<int>("Id");
-                            model.RoleName = reader.TryGetValue<string>("RoleName");
-                            model.IsFieldForce = reader.TryGetValue<bool>("IsFieldForce");
-                            model.IsHeadOffice = reader.TryGetValue<bool>("IsHeadOffice");
-                            model.Active = reader.TryGetValue<bool>("Active");
+                            model.RoleId = reader.GetInt32(reader.GetOrdinal("Id"));
+                            model.RoleName = reader.GetString(reader.GetOrdinal("RoleName"));
+                            model.IsFieldForce = reader.GetBoolean(reader.GetOrdinal("IsFieldForce"));
+                            model.IsHeadOffice = reader.GetBoolean(reader.GetOrdinal("IsHeadOffice"));
+                            model.Active = reader.GetBoolean(reader.GetOrdinal("Active"));
 
                             result.Add(model);
-
                         }
                     }
                 }
             }
             return result;
         }
-
-
-
     }
 
     public class GetOpenDAS

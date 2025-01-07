@@ -11,6 +11,7 @@ using CRM_V5_API.NotificationService;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.VisualBasic;
+using Npgsql;
 using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using StackExchange.Redis;
@@ -423,27 +424,33 @@ namespace CRM_V5_API.Models.ConsentForm
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<employeeData> empData = new List<employeeData>();
             role = role.ToLower();
-            SqlConnection con = new SqlConnection(connectionString);
-            con.Open();
-            string getEmpDataSP = "";
-            if (role == enRoles.SPO.ToString().ToLower())
-                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Promotion Officer'";
-            else if (role == enRoles.DSM.ToString().ToLower())
-                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation ='District Sales Manager'";
-            else if (role == enRoles.SM.ToString().ToLower())
-                getEmpDataSP = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Manager'";
-            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
 
-            using (SqlDataReader reader = cmd.ExecuteReader())
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                while (reader.Read())
+                con.Open();
+                string getEmpDataQuery = "";
+
+                if (role == enRoles.SPO.ToString().ToLower())
+                    getEmpDataQuery = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Promotion Officer'";
+                else if (role == enRoles.DSM.ToString().ToLower())
+                    getEmpDataQuery = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation ='District Sales Manager'";
+                else if (role == enRoles.SM.ToString().ToLower())
+                    getEmpDataQuery = "SELECT EmpId, Name, Designation FROM vEmployeeAll WHERE Designation = 'Sales Manager'";
+
+                using (NpgsqlCommand cmd = new NpgsqlCommand(getEmpDataQuery, con))
                 {
-                    employeeData emp = new employeeData();                   
-                    emp.EmpId = reader.TryGetValue<int>("EmpId");
-                    emp.Name = reader.TryGetValue<string>("Name");
-                    emp.Designation = reader.TryGetValue<string>("Designation");
-                    
-                    empData.Add(emp);
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            employeeData emp = new employeeData();
+                            emp.EmpId = reader.IsDBNull(reader.GetOrdinal("EmpId")) ? 0 : reader.GetInt32(reader.GetOrdinal("EmpId"));
+                            emp.Name = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name"));
+                            emp.Designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? string.Empty : reader.GetString(reader.GetOrdinal("Designation"));
+
+                            empData.Add(emp);
+                        }
+                    }
                 }
             }
 
@@ -509,21 +516,20 @@ namespace CRM_V5_API.Models.ConsentForm
 
         public bool IsConsentAccessible(string role)
         {
-
             string connectionString = _configuration.GetConnectionString("connectionString");
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
+                string query = "SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
 
-                using (SqlCommand command = new SqlCommand(query, connection))
+                using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy);
-                    using (SqlDataReader reader = command.ExecuteReader())
+                    using (NpgsqlDataReader reader = command.ExecuteReader())
                     {
                         if (reader.Read())
                         {
-                            string roleJson = reader.TryGetValue<string>("Settings");
+                            string roleJson = reader.IsDBNull(reader.GetOrdinal("Settings")) ? string.Empty : reader.GetString(reader.GetOrdinal("Settings"));
 
                             if (IsRoleMatch(roleJson, role))
                             {
@@ -535,7 +541,7 @@ namespace CRM_V5_API.Models.ConsentForm
             }
             return false;
         }
-        private static bool IsRoleMatch(string roleJson, string role)
+          private static bool IsRoleMatch(string roleJson, string role)
         {
             try
             {
