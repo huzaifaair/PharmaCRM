@@ -6,6 +6,7 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using System.Data;
@@ -87,23 +88,22 @@ namespace CRM_V5_API.Models.POR
         public int uploadedProofCount(int dasId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "select count(*) UploadConset from DAS_DD_InsertProofOfReceipt where DAS_ID = @DAS_ID AND UploadConsent IS NOT NULL";
+            string query = "SELECT COUNT(*) AS UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = @DAS_ID AND UploadConsent IS NOT NULL";
             int count = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
 
                 con.Open();
                 cmd.Parameters.AddWithValue("@DAS_ID", dasId);
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
                 {
-                    count = reader.TryGetValue<int>("UploadConset");
+                    count = reader.IsDBNull(reader.GetOrdinal("UploadConset")) ? 0 : reader.GetInt32(reader.GetOrdinal("UploadConset"));
                 }
             }
             return count;
         }
-
 
         public DAS_SINGLE_POR_INSERT InsertSinglePOR(DAS_SINGLE_POR_INSERT request, int type, int empId, string empRole, int status, int ntype)
         {

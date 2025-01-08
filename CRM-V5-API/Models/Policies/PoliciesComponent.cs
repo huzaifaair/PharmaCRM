@@ -5,6 +5,7 @@ using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
+using Npgsql;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
@@ -112,29 +113,29 @@ namespace CRM_V5_API.Models.Policies
             {
                 List<AnnualBudgetResponse> annualBudgetList = new List<AnnualBudgetResponse>();
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    string _sp = "select * from DAS_DD_AnnualBudget_Teams where FiscalYear=@FiscalYear";
+                    string _sp = "SELECT * FROM DAS_DD_AnnualBudget_Teams WHERE FiscalYear = @FiscalYear";
 
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         con.Open();
                         cmd.Parameters.AddWithValue("@FiscalYear", year);
                         cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (NpgsqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
                                 AnnualBudgetResponse budget = new AnnualBudgetResponse();
-                                budget.Id = (int)reader["Id"]!;
-                                budget.FiscalYear = reader["FiscalYear"].ToString()!;
-                                budget.TeamId = reader["TeamId"].ToString()!;
-                                budget.TeamName = reader["TeamName"].ToString()!;
-                                budget.BudgetRps = (int)reader["BudgetRps"]!;
-                                budget.CanBudgetExceed = (bool)reader["CanBudgetExceed"]!;
-                                budget.LastSavedOn = (DateTime)reader["LastSavedOn"]!;
-                                budget.LastSavedBy = reader["LastSavedBy"].ToString()!;
+                                budget.Id = (int)reader["Id"];
+                                budget.FiscalYear = reader["FiscalYear"].ToString();
+                                budget.TeamId = reader["TeamId"].ToString();
+                                budget.TeamName = reader["TeamName"].ToString();
+                                budget.BudgetRps = (int)reader["BudgetRps"];
+                                budget.CanBudgetExceed = (bool)reader["CanBudgetExceed"];
+                                budget.LastSavedOn = (DateTime)reader["LastSavedOn"];
+                                budget.LastSavedBy = reader["LastSavedBy"].ToString();
                                 annualBudgetList.Add(budget);
                             }
                         }
@@ -145,19 +146,20 @@ namespace CRM_V5_API.Models.Policies
             catch (Exception ex)
             {
                 return null;
-            }           
+            }
         }
+
         public bool CreateAnnualBudget(AnnualBudgetRequest request)
         {
             try
             {
                 DateTime localDate = DateTime.Now.ToLocalTime();
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     string _sp = @"INSERT INTO DAS_DD_AnnualBudget_Teams (FiscalYear, TeamId, TeamName, BudgetRps, CanBudgetExceed, LastSavedBy, LastSavedOn) 
-                        VALUES (@FiscalYear, @TeamId, @TeamName, @BudgetRps, @CanBudgetExceed, @LastSavedBy, @LastSavedOn);";
+                            VALUES (@FiscalYear, @TeamId, @TeamName, @BudgetRps, @CanBudgetExceed, @LastSavedBy, @LastSavedOn);";
 
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         con.Open();
                         cmd.Parameters.AddWithValue("@FiscalYear", request.FiscalYear);
@@ -182,17 +184,17 @@ namespace CRM_V5_API.Models.Policies
         {
             try
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     string _sp = @"UPDATE DAS_DD_AnnualBudget_Teams 
-                 SET TeamId = @TeamId,
-                 TeamName = @TeamName,
-                 BudgetRps = @BudgetRps,
-                 CanBudgetExceed = @CanBudgetExceed,
-                 LastSavedBy = @LastSavedBy,
-                 LastSavedOn = @LastSavedOn 
-                 WHERE Id = @Id";
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                           SET TeamId = @TeamId,
+                               TeamName = @TeamName,
+                               BudgetRps = @BudgetRps,
+                               CanBudgetExceed = @CanBudgetExceed,
+                               LastSavedBy = @LastSavedBy,
+                               LastSavedOn = @LastSavedOn 
+                           WHERE Id = @Id";
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         cmd.Parameters.Clear();
                         con.Open();
@@ -216,15 +218,16 @@ namespace CRM_V5_API.Models.Policies
                 return false;
             }
         }
+
         public bool DeleteAnnualBudget(int Id)
         {
             bool IsDeleted = false;
             try
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    string _sp = "delete from DAS_DD_AnnualBudget_Teams where Id = @Id";
-                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    string _sp = "DELETE FROM DAS_DD_AnnualBudget_Teams WHERE Id = @Id";
+                    NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
 
                     con.Open();
                     cmd.Parameters.AddWithValue("@Id", Id);

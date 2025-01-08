@@ -13,6 +13,7 @@ using System.Text.Json;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using Serilog;
+using Npgsql;
 
 namespace CRM_V5_API.NotificationService
 {
@@ -132,34 +133,37 @@ namespace CRM_V5_API.NotificationService
 
         public NotificationTemplate GetTemplateByTemplateKey(enNotificationLabel templateKey)
         {
-            NotificationTemplate template = getTemplateByKey(templateKey);
+            NotificationTemplate template = GetTemplateByKey(templateKey);
             return template;
         }
-        public NotificationTemplate getTemplateByKey(enNotificationLabel templateKey)
+        public NotificationTemplate GetTemplateByKey(enNotificationLabel templateKey)
         {
-
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string storedProcedureName = "SELECT * FROM DAS_DD_PushNotificationContent WHERE NotificationLabel = @NotificationLabel";
+            string query = "SELECT * FROM DAS_DD_PushNotificationContent WHERE NotificationLabel = @NotificationLabel";
             NotificationTemplate policy = new NotificationTemplate();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@NotificationLabel", (int)templateKey);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 if (reader.Read())
                 {
-                    var NotificationLabel = reader.TryGetValue<int>("NotificationLabel");
+                    // Read and map the values from the database to the NotificationTemplate object
+                    var NotificationLabel = reader.IsDBNull(reader.GetOrdinal("NotificationLabel")) ? 0 : reader.GetInt32(reader.GetOrdinal("NotificationLabel"));
                     policy.TemplateKey = (enNotificationLabel)NotificationLabel;
-                    policy.Subject = reader.TryGetValue<string>("NotificationSubject");
-                    policy.Message = reader.TryGetValue<string>("NotificationContent");
+                    policy.Subject = reader.IsDBNull(reader.GetOrdinal("NotificationSubject")) ? string.Empty : reader.GetString(reader.GetOrdinal("NotificationSubject"));
+                    policy.Message = reader.IsDBNull(reader.GetOrdinal("NotificationContent")) ? string.Empty : reader.GetString(reader.GetOrdinal("NotificationContent"));
                 }
                 reader.Close();
             }
+
             return policy;
         }
+
         public List<GetFcmTokenByDesignation> getFcmTokenByDesignation(string designation)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
@@ -219,50 +223,52 @@ namespace CRM_V5_API.NotificationService
             return policy;
         }
 
-        public string getNameByEmpId(int EmpId)
+        public string GetNameByEmpId(int EmpId)
         {
             string Name = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
-            
-            string query = "select Name from vEmployeeAll where EmpId = @EmpId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            string query = "SELECT Name FROM vEmployeeAll WHERE EmpId = @EmpId";
+
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        Name = reader.TryGetValue<string>("Name");
+                        Name = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name"));
                     }
                 }
             }
             return Name;
         }
-        public string getUserRole(int EmpId)
+
+        public string GetUserRole(int EmpId)
         {
-            string desingation = string.Empty;
+            string designation = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
 
-            string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
+            string query = "SELECT Designation FROM vEmployeeAll WHERE EmpId = @EmpId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        desingation = reader.TryGetValue<string>("Designation");
+                        designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? string.Empty : reader.GetString(reader.GetOrdinal("Designation"));
                     }
                 }
             }
-            return desingation;
+            return designation;
         }
+
 
 
 

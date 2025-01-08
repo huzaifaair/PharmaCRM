@@ -3,6 +3,7 @@ using CRM_V5_API.Models.MedicalStore;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Microsoft.Extensions.Azure;
+using Npgsql;
 using Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
@@ -31,15 +32,15 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         public bool IsDasAccessible(string role)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                string query = " SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
+                string query = "SELECT Settings FROM DAS_DD_PoliciesDetailTAB WHERE PolicyId = @PolicyId";
 
-                using (SqlCommand command = new SqlCommand(query, connection))
+                using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@PolicyId", enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility);
-                    using (SqlDataReader reader = command.ExecuteReader())
+                    using (NpgsqlDataReader reader = command.ExecuteReader())
                     {
                         if (reader.Read())
                         {
@@ -55,6 +56,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
             }
             return false;
         }
+
         public bool IsRoleMatch(string roleJson, string role)
         {
             try
@@ -553,10 +555,10 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             int IsDeleted = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string _sp = "DELETE FROM DAS_DD_InsertUnderperformingComment WHERE Id = @Id";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 con.Open();
                 cmd.Parameters.AddWithValue("@Id", Id);
 

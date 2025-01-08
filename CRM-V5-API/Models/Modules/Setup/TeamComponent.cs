@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Helper;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Npgsql;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
 using StackExchange.Redis;
@@ -201,22 +202,22 @@ namespace CRM_V5_API.Models.Modules.Setup
             string connectionString = _configuration.GetConnectionString("ConnectionString");
             string query = "SELECT st.* FROM TblEmpTeamsNew AS et INNER JOIN SS_Team AS st ON et.TeamId = st.TeamId WHERE et.EmpId = @EmpId;";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
 
-                using (SqlCommand cmd = new SqlCommand(query, connection))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, connection))
                 {
                     cmd.Parameters.AddWithValue("@EmpId", empId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             Team team = new Team
                             {
-                                TeamId = reader.TryGetValue<string>("TeamId"),
-                                TeamName = reader.TryGetValue<string>("Name"),
+                                TeamId = reader.IsDBNull(reader.GetOrdinal("TeamId")) ? null : reader.GetString(reader.GetOrdinal("TeamId")),
+                                TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"))
                             };
                             teamList.Add(team);
                         }
@@ -226,39 +227,41 @@ namespace CRM_V5_API.Models.Modules.Setup
 
             return teamList;
         }
+
 
         public List<Territory> GetTerritoryByTeamId(string TeamId)
         {
-            List<Territory> teamList = new List<Territory>();
+            List<Territory> territoryList = new List<Territory>();
 
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string query = "SELECT * FROM tblTerritoryMasterNew where TeamId=@TeamId";
+            string query = "SELECT * FROM tblTerritoryMasterNew WHERE TeamId = @TeamId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
 
-                using (SqlCommand cmd = new SqlCommand(query, connection))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, connection))
                 {
                     cmd.Parameters.AddWithValue("@TeamId", TeamId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            Territory team = new Territory
+                            Territory territory = new Territory
                             {
-                                TerritoryId = reader.TryGetValue<string>("TerritoryId"),
-                                TerritoryName = reader.TryGetValue<string>("TerritoryName"),
+                                TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetString(reader.GetOrdinal("TerritoryId")),
+                                TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName")),
                             };
-                            teamList.Add(team);
+                            territoryList.Add(territory);
                         }
                     }
                 }
             }
 
-            return teamList;
+            return territoryList;
         }
+
 
         public List<Territory> GetTerritoryByTeam(string TeamIds) {
             List<Territory> teamList = new List<Territory>();
@@ -300,24 +303,23 @@ namespace CRM_V5_API.Models.Modules.Setup
             List<GetSPOByTerritoryId> spoData = new List<GetSPOByTerritoryId>();
             string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string SP_GetSPODetails = "select * from tblTerritorySPODetailNew where TerritoryId = @TerritoryId";
-                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
-                //cmd.CommandType = CommandType.StoredProcedure;
+                string SP_GetSPODetails = "SELECT * FROM tblTerritorySPODetailNew WHERE TerritoryId = @TerritoryId";
+                NpgsqlCommand cmd = new NpgsqlCommand(SP_GetSPODetails, con);
                 cmd.Parameters.AddWithValue("@TerritoryId", TerritoryId);
 
                 con.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
                         GetSPOByTerritoryId spo = new GetSPOByTerritoryId
                         {
-                            TerritoryId = reader.TryGetValue<string>("TerritoryID"),
-                            SPOEmpCode = reader.TryGetValue<string>("SPOEmpCode"),
-                            SPOId = reader.TryGetValue<string>("AllSPOID"),
-                            SPOName = reader.TryGetValue<string>("AllSPO"),
+                            TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetString(reader.GetOrdinal("TerritoryId")),
+                            SPOEmpCode = reader.IsDBNull(reader.GetOrdinal("SPOEmpCode")) ? null : reader.GetString(reader.GetOrdinal("SPOEmpCode")),
+                            SPOId = reader.IsDBNull(reader.GetOrdinal("AllSPOID")) ? null : reader.GetString(reader.GetOrdinal("AllSPOID")),
+                            SPOName = reader.IsDBNull(reader.GetOrdinal("AllSPO")) ? null : reader.GetString(reader.GetOrdinal("AllSPO")),
                         };
                         spoData.Add(spo);
                     }
@@ -326,6 +328,7 @@ namespace CRM_V5_API.Models.Modules.Setup
 
             return spoData;
         }
+
 
         public TeamBudget CreateTeamBudget(TeamBudget tb)
         {
@@ -404,26 +407,27 @@ namespace CRM_V5_API.Models.Modules.Setup
             return teamBudget;
         }
 
-        public List<District> GetDistrict() {
+        public List<District> GetDistrict()
+        {
             List<District> List = new List<District>();
 
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string query = "select DistrictId,DistrictName from tblDistrictMasterNew";
+            string query = "SELECT DistrictId, DistrictName FROM tblDistrictMasterNew";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
 
-                using (SqlCommand cmd = new SqlCommand(query, connection))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, connection))
                 {
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             District district = new District
                             {
-                                DistrictId = reader.TryGetValue<string>("DistrictId"),
-                                DistrictName = reader.TryGetValue<string>("DistrictName"),
+                                DistrictId = reader.IsDBNull(reader.GetOrdinal("DistrictId")) ? null : reader.GetString(reader.GetOrdinal("DistrictId")),
+                                DistrictName = reader.IsDBNull(reader.GetOrdinal("DistrictName")) ? null : reader.GetString(reader.GetOrdinal("DistrictName")),
                             };
                             List.Add(district);
                         }
@@ -433,27 +437,28 @@ namespace CRM_V5_API.Models.Modules.Setup
 
             return List;
         }
-        public List<Region> GetRegion() {
 
+        public List<Region> GetRegion()
+        {
             List<Region> List = new List<Region>();
 
             string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string query = "select RegionID,RegionName from tblregionmasternew";
+            string query = "SELECT RegionID, RegionName FROM tblregionmasternew";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
 
-                using (SqlCommand cmd = new SqlCommand(query, connection))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, connection))
                 {
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             Region region = new Region
                             {
-                                RegionId = reader.TryGetValue<string>("RegionId"),
-                                RegionName = reader.TryGetValue<string>("RegionName"),
+                                RegionId = reader.IsDBNull(reader.GetOrdinal("RegionID")) ? null : reader.GetString(reader.GetOrdinal("RegionID")),
+                                RegionName = reader.IsDBNull(reader.GetOrdinal("RegionName")) ? null : reader.GetString(reader.GetOrdinal("RegionName")),
                             };
                             List.Add(region);
                         }
@@ -462,6 +467,7 @@ namespace CRM_V5_API.Models.Modules.Setup
             }
             return List;
         }
+
 
         public class Team
         {

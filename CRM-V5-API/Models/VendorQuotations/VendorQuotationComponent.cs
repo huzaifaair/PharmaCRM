@@ -7,6 +7,7 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.Product;
 using CRM_V5_API.Models.Project;
 using Newtonsoft.Json.Linq;
+using Npgsql;
 using Org.BouncyCastle.Bcpg.Sig;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
@@ -152,22 +153,20 @@ namespace CRM_V5_API.Models.VendorQuotations
         }
         public string GetEmpNameFromID(int EmpId)
         {
-
-			string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string EmpName = string.Empty;
-			using (SqlConnection con = new SqlConnection(connectionString))
-			{
-				con.Open();
-				string selectQuery = "SELECT Name FROM VEmployeeALL WHERE EmpId = @Id";
-				SqlCommand selectCmd = new SqlCommand(selectQuery, con);
-				selectCmd.Parameters.AddWithValue("@Id", EmpId);
-				EmpName = (string)selectCmd.ExecuteScalar();
-			}
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
+            {
+                con.Open();
+                string selectQuery = "SELECT Name FROM VEmployeeALL WHERE EmpId = @Id";
+                NpgsqlCommand selectCmd = new NpgsqlCommand(selectQuery, con);
+                selectCmd.Parameters.AddWithValue("@Id", EmpId);
+                EmpName = (string)selectCmd.ExecuteScalar();
+            }
             return EmpName;
+        }
 
-
-		}
-		public bool CheckEmployeeCondition(string employeeType, string employeeValue, string EmpName , string Emprole)
+        public bool CheckEmployeeCondition(string employeeType, string employeeValue, string EmpName , string Emprole)
 		{
 			if (employeeType == "Name" && employeeValue.Equals(EmpName))
 			{
@@ -179,7 +178,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 			}
 			return false; // No match
 		}
-		public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
+        public List<VendorQuotation> CreateVendorQuotation(List<VendorQuotation> vendorData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = "INSERT INTO DAS_DD_DASVendorQuotation (Vendorname, Amount, FilePath, IsRecommended, LastSavedBy, LastSavedOn, DASId) " +
@@ -194,10 +193,10 @@ namespace CRM_V5_API.Models.VendorQuotations
                 {
                     var file = FileHelper.SaveImageWeb(item.Attacthments);
 
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
                         con.Open();
-                        SqlCommand cmd = new SqlCommand(insertQuery, con);
+                        NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con);
                         cmd.Parameters.AddWithValue("@Vendorname", item.VenderName);
                         cmd.Parameters.AddWithValue("@Amount", item.QuotationRPs);
                         cmd.Parameters.AddWithValue("@FilePath", file);
@@ -217,32 +216,29 @@ namespace CRM_V5_API.Models.VendorQuotations
             return insertedVendorQuotations;
         }
 
-
-
         public VendorQuotation UpdateVendorQuotation(int Id, VendorQuotation vendorData)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string currentFilePath;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
                 string selectQuery = "SELECT FilePath FROM DAS_DD_DASVendorQuotation WHERE Id = @Id";
-                SqlCommand selectCmd = new SqlCommand(selectQuery, con);
+                NpgsqlCommand selectCmd = new NpgsqlCommand(selectQuery, con);
                 selectCmd.Parameters.AddWithValue("@Id", Id);
                 currentFilePath = (string)selectCmd.ExecuteScalar();
             }
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
                 string updateQuery = "UPDATE DAS_DD_DASVendorQuotation " +
                                      "SET Vendorname = @Vendorname, Amount = @Amount, IsRecommended = @IsRecommended, FilePath = @NewFilePath, LastSavedBy = @LastSavedBy, LastSavedOn = @LastSavedOn " +
-
                                      "WHERE Id = @Id";
 
                 var file = FileHelper.SaveImageWeb(vendorData.Attacthments);
 
-                SqlCommand updateCmd = new SqlCommand(updateQuery, con);
+                NpgsqlCommand updateCmd = new NpgsqlCommand(updateQuery, con);
                 updateCmd.Parameters.AddWithValue("@Vendorname", vendorData.VenderName);
                 updateCmd.Parameters.AddWithValue("@Amount", vendorData.QuotationRPs);
                 updateCmd.Parameters.AddWithValue("@IsRecommended", vendorData.IsRecommended);
@@ -259,10 +255,10 @@ namespace CRM_V5_API.Models.VendorQuotations
         public int DeleteVendorQuotation(int? Id)
         {
             int rowsAffected = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation where DASId  = @DASId";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                string _sp = "DELETE FROM DAS_DD_DASVendorQuotation WHERE DASId = @DASId";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
 
                 con.Open();
                 cmd.Parameters.AddWithValue("@DASId", Id);
@@ -275,10 +271,10 @@ namespace CRM_V5_API.Models.VendorQuotations
         public int DeleteVendorQuotationByDasId(int? DasId)
         {
             int rowsAffected = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string _sp = "DELETE FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 con.Open();
                 cmd.Parameters.AddWithValue("@DasId", DasId);
 
@@ -287,31 +283,29 @@ namespace CRM_V5_API.Models.VendorQuotations
             return rowsAffected;
         }
 
-
-
         public List<VendorQuotation> GetVendorQuotationsByDasIdForApp(int? dasId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<VendorQuotation> vendorQuotations = new List<VendorQuotation>();
             string baseUrl = _configuration["CorsSettings:BaseUrl"];
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string query = "SELECT * FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
-                SqlCommand cmd = new SqlCommand(query, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@DasId", dasId);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
                     VendorQuotation vendor = new VendorQuotation();
-                    vendor.Id = reader.TryGetValue<int>("Id");
-                    vendor.VenderName = reader.TryGetValue<string>("Vendorname");
-                    vendor.QuotationRPs = reader.TryGetValue<decimal>("Amount");
-                    vendor.Attacthments = reader.TryGetValue<string>("FilePath");
-                    vendor.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
-                    vendor.DasId = reader.TryGetValue<int>("DASId");
+                    vendor.Id = reader.IsDBNull(reader.GetOrdinal("Id")) ? 0 : reader.GetInt32(reader.GetOrdinal("Id"));
+                    vendor.VenderName = reader.IsDBNull(reader.GetOrdinal("Vendorname")) ? string.Empty : reader.GetString(reader.GetOrdinal("Vendorname"));
+                    vendor.QuotationRPs = reader.IsDBNull(reader.GetOrdinal("Amount")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Amount"));
+                    vendor.Attacthments = reader.IsDBNull(reader.GetOrdinal("FilePath")) ? string.Empty : reader.GetString(reader.GetOrdinal("FilePath"));
+                    vendor.IsRecommended = reader.IsDBNull(reader.GetOrdinal("IsRecommended")) ? false : reader.GetBoolean(reader.GetOrdinal("IsRecommended"));
+                    vendor.DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"));
 
                     vendor.fileUrl = vendor.Attacthments;
                     if (!string.IsNullOrEmpty(vendor.fileUrl))
@@ -320,7 +314,6 @@ namespace CRM_V5_API.Models.VendorQuotations
                         {
                             int index = vendor.fileUrl.IndexOf("wwwroot") + "wwwroot".Length;
                             vendor.fileUrl = vendor.fileUrl.Substring(index);
-
                         }
                         else
                         {
@@ -328,7 +321,6 @@ namespace CRM_V5_API.Models.VendorQuotations
                             {
                                 vendor.fileUrl = vendor.fileUrl.Substring(2);
                             }
-
                         }
 
                         vendor.fileUrl = vendor.fileUrl.Replace("\\", "/");
@@ -337,42 +329,33 @@ namespace CRM_V5_API.Models.VendorQuotations
 
                     vendorQuotations.Add(vendor);
                 }
-
-                //foreach (var vendor in vendorQuotations)
-                //{
-                //    if (!string.IsNullOrEmpty(vendor.Attacthments))
-                //    {
-                //        vendor.Attacthments = FileHelper.ImageToBase64ForApp(vendor.Attacthments);
-                //    }
-                //}
             }
             return vendorQuotations;
         }
 
         public List<VendorQuotation> GetVendorQuotationsByDasId(int? dasId)
         {
-
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<VendorQuotation> vendorQuotations = new List<VendorQuotation>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string query = "SELECT * FROM DAS_DD_DASVendorQuotation WHERE DASId = @DasId";
-                SqlCommand cmd = new SqlCommand(query, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@DasId", dasId);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
                     VendorQuotation vendor = new VendorQuotation();
-                    vendor.Id = reader.TryGetValue<int>("Id");
-                    vendor.VenderName = reader.TryGetValue<string>("Vendorname");
-                    vendor.QuotationRPs = reader.TryGetValue<decimal>("Amount");
-                    vendor.Attacthments = reader.TryGetValue<string>("FilePath");
-                    vendor.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
-                    vendor.DasId = reader.TryGetValue<int>("DASId");
+                    vendor.Id = reader.IsDBNull(reader.GetOrdinal("Id")) ? 0 : reader.GetInt32(reader.GetOrdinal("Id"));
+                    vendor.VenderName = reader.IsDBNull(reader.GetOrdinal("Vendorname")) ? string.Empty : reader.GetString(reader.GetOrdinal("Vendorname"));
+                    vendor.QuotationRPs = reader.IsDBNull(reader.GetOrdinal("Amount")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Amount"));
+                    vendor.Attacthments = reader.IsDBNull(reader.GetOrdinal("FilePath")) ? string.Empty : reader.GetString(reader.GetOrdinal("FilePath"));
+                    vendor.IsRecommended = reader.IsDBNull(reader.GetOrdinal("IsRecommended")) ? false : reader.GetBoolean(reader.GetOrdinal("IsRecommended"));
+                    vendor.DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"));
 
                     vendorQuotations.Add(vendor);
                 }
@@ -392,12 +375,12 @@ namespace CRM_V5_API.Models.VendorQuotations
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             VendorQuotation vendor = new VendorQuotation();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 string query = "UPDATE DAS_DD_DASProject SET TitleofAccount = @TitleofAccount, UpdatedBy = @UpdatedBy, UpdatedOn= @UpdatedOn , IsRequestChangeTitleAcc = 0 WHERE DASId = @DASId";
 
                 con.Open();
-                SqlCommand cmd = new SqlCommand(query, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@TitleofAccount", AccountTitle);
                 cmd.Parameters.AddWithValue("@UpdatedBy", updatedBy);
                 cmd.Parameters.AddWithValue("@UpdatedOn", DateTime.Now);
@@ -415,6 +398,7 @@ namespace CRM_V5_API.Models.VendorQuotations
 
             }
         }
+
     }
 
     public class VendorQuotation

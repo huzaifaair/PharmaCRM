@@ -11,6 +11,7 @@ using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Http;
+using Npgsql;
 using Org.BouncyCastle.Ocsp;
 using Softronic.ERP.DbCommon;
 using SoftronicServices;
@@ -44,24 +45,26 @@ namespace CRM_V5_API.Models.Product
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 List<ProductList> productList = new List<ProductList>();
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    string GetProductDataSP = "select PS.ProductId, PS.Product from SS_Product_Setup  as PS JOIN SS_Employee_Product_AssociationNew as TP ON PS.ProductID = TP.ProductID Where TP.TeamId IN (@TeamId) Group by PS.ProductId, PS.Product";
-                    
-                    SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
+                    string GetProductDataSP = "SELECT PS.ProductId, PS.Product FROM SS_Product_Setup AS PS " +
+                                              "JOIN SS_Employee_Product_AssociationNew AS TP ON PS.ProductID = TP.ProductID " +
+                                              "WHERE TP.TeamId = @TeamId " +
+                                              "GROUP BY PS.ProductId, PS.Product";
+
+                    NpgsqlCommand cmd = new NpgsqlCommand(GetProductDataSP, con);
                     cmd.Parameters.AddWithValue("@TeamId", teamId);
 
-                    using (SqlDataReader GetUserReader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader GetUserReader = cmd.ExecuteReader())
                     {
                         while (GetUserReader.Read())
                         {
                             ProductList productData = new ProductList();
-                            productData.ProductId = GetUserReader.TryGetValue<string>("ProductID");
-                            productData.ProductName = GetUserReader.TryGetValue<string>("Product");
+                            productData.ProductId = GetUserReader.IsDBNull(GetUserReader.GetOrdinal("ProductId")) ? null : GetUserReader.GetString(GetUserReader.GetOrdinal("ProductId"));
+                            productData.ProductName = GetUserReader.IsDBNull(GetUserReader.GetOrdinal("Product")) ? null : GetUserReader.GetString(GetUserReader.GetOrdinal("Product"));
                             productList.Add(productData);
                         }
-                        GetUserReader.Close();
                     }
                 }
                 return productList;

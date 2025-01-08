@@ -39,6 +39,7 @@ using System.Xml.Serialization;
 using System.Xml;
 using CRM_V5_API.Models.DashboardAPIs;
 using System.IdentityModel.Tokens.Jwt;
+using Npgsql;
 
 
 
@@ -340,31 +341,32 @@ namespace CRM_V5_API.Models.Project
             }
 
             return ProjectStatusId;
-        } 
+        }
         public static string GetEmployeeName(int empId)
         {
             string name = string.Empty;
 
             string connectionString = _configuration.GetConnectionString("connectionString");
 
-            string query = "select Name from vEmployeeAll where EmpId = @EmpId";
+            string query = "SELECT Name FROM vEmployeeAll WHERE EmpId = @EmpId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@EmpId", empId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        name = reader.TryGetValue<string>("Name");
+                        name = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name"));
                     }
                 }
             }
 
             return name;
         }
+
         public void SaveProjectProducts(SqlConnection con, int projectId, List<ProjProd> products)
         {
             foreach (var product in products)
@@ -389,16 +391,16 @@ namespace CRM_V5_API.Models.Project
 
             string query = "SELECT TerritoryName FROM tblTerritoryMasterNew WHERE TerritoryId = @TerritoryId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@TerritoryId", territoryId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        territoryName = reader.TryGetValue<string>("TerritoryName");
+                        territoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TerritoryName"));
                     }
                 }
             }
@@ -411,18 +413,18 @@ namespace CRM_V5_API.Models.Project
             string teamName = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
 
-            string query = "select Name from SS_Team where TeamId = @TeamId";
+            string query = "SELECT Name FROM SS_Team WHERE TeamId = @TeamId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@TeamId", teamId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        teamName = reader.TryGetValue<string>("Name");
+                        teamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name"));
                     }
                 }
             }
@@ -435,30 +437,30 @@ namespace CRM_V5_API.Models.Project
             string designation = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
 
-            string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
+            string query = "SELECT Designation FROM vEmployeeAll WHERE EmpId = @EmpId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@EmpId", empId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        designation = reader.TryGetValue<string>("Designation");
+                        designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? string.Empty : reader.GetString(reader.GetOrdinal("Designation"));
                     }
                 }
             }
 
             return designation;
         }
-        private void SaveMedicalStores(SqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
-        {
 
+        private void SaveMedicalStores(NpgsqlConnection con, int projectId, List<ProjectMedicalStore> medicalStores)
+        {
             string insertQuery = @"INSERT INTO DAS_DD_ProjMedical (ProjectId, MedicalStoreId, SalesShare, CityId, Brick)
                            VALUES (@ProjectId, @MedicalStoreId, @SalesShare, @CityId, @Brick)";
-            SqlCommand cmd = new SqlCommand(insertQuery, con);
+            NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con);
 
             foreach (var store in medicalStores)
             {
@@ -475,6 +477,7 @@ namespace CRM_V5_API.Models.Project
                 con.Close();
             }
         }
+
 
         private int SaveProduct(int projectId, ProjProd product)
         {
@@ -512,13 +515,12 @@ namespace CRM_V5_API.Models.Project
 
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
 
-
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
                 foreach (var team in teams)
                 {
-                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con))
                     {
                         cmd.Parameters.AddWithValue("@FK_TeamId", team.TeamId);
                         cmd.Parameters.AddWithValue("@FK_DAS_DD_ProjectId", projectId);
@@ -529,8 +531,8 @@ namespace CRM_V5_API.Models.Project
                 }
                 con.Close();
             }
-
         }
+
 
         private void SaveCompetitorProduct(string productId, CompetitorListForEdit competitorProduct, int projectId)
         {
@@ -2200,24 +2202,23 @@ namespace CRM_V5_API.Models.Project
             string Role = string.Empty;
             string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
-                SqlCommand cmd = new SqlCommand(query, con);
+                string query = "SELECT Designation FROM vEmployeeAll WHERE EmpId = @EmpId";
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@EmpId", empId);
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
                     Role = reader.TryGetValue<string>("Designation");
                 }
                 reader.Close();
-
-
             }
             return Role;
         }
+
         public string GetInitials(string longString)
         {
             if (string.IsNullOrEmpty(longString))
