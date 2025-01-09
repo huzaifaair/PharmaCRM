@@ -132,48 +132,50 @@ namespace CRM_V5_API.Models.AcademicService
         public GET_DAS_DD_ACADEMICSERVICE UpdateAcademicService(DAS_DD_ACADEMICSERVICE request)
         {
             GET_DAS_DD_ACADEMICSERVICE academicService = new GET_DAS_DD_ACADEMICSERVICE();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "DD_SP_Update_AcademicService";
-                SqlCommand cmd = new SqlCommand(_sp, con);
-                cmd.CommandType = CommandType.StoredProcedure;
+                string _sp = "CALL DD_SP_Update_AcademicService(:Description, :Id, :ApprovedBy, :ApprovedOn)";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
+                cmd.CommandType = CommandType.Text;
+                cmd.Parameters.AddWithValue("Description", request.Description);
+                cmd.Parameters.AddWithValue("Id", request.Id);
+                cmd.Parameters.AddWithValue("ApprovedBy", request.UserId);
+                cmd.Parameters.AddWithValue("ApprovedOn", DateTime.Now.ToLocalTime());
+
                 con.Open();
-                cmd.Parameters.AddWithValue("@Description", request.Description);
-                cmd.Parameters.AddWithValue("@Id", request.Id);
-                cmd.Parameters.AddWithValue("@ApprovedBy", request.UserId);
-                cmd.Parameters.AddWithValue("@ApprovedOn", DateTime.Now.ToLocalTime());
-
                 cmd.ExecuteNonQuery();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
-
                     while (reader.Read())
                     {
-                        academicService.Code = reader.TryGetValue<string>("Code");
-                        academicService.Description  = reader.TryGetValue<string>("Description");
-                        academicService.ApprovedBy = reader.TryGetValue<string>("ApprovedBy");
-                        academicService.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
+                        academicService.Code = reader["Code"].ToString();
+                        academicService.Description = reader["Description"].ToString();
+                        academicService.ApprovedBy = reader["ApprovedBy"].ToString();
+                        academicService.ApprovedOn = Convert.ToDateTime(reader["ApprovedOn"]);
                         academicService.FormattedApprovedOn = DateHelper.FormatDate(academicService.ApprovedOn);
                     }
                 }
             }
             return academicService;
         }
+
         public int DeleteAcademicService(int? Id)
         {
             int IsDeleted = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "DD_SP_Delete_AcademicService";
-                SqlCommand cmd = new SqlCommand(_sp, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                con.Open();
-                cmd.Parameters.AddWithValue("@Id", Id);
+                string _sp = "CALL DD_SP_Delete_AcademicService(:Id)";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
+                cmd.CommandType = CommandType.Text;
+                cmd.Parameters.AddWithValue("Id", Id);
 
+                con.Open();
                 IsDeleted = Convert.ToInt32(cmd.ExecuteScalar());
             }
             return IsDeleted;
         }
+
+
     }
 
     public class DAS_DD_ACADEMICSERVICE

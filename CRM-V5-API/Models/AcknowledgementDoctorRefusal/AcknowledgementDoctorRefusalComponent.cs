@@ -6,6 +6,7 @@ using CRM_V5_API.Models.DAS;
 using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.VendorQuotations;
 using Newtonsoft.Json.Linq;
+using Npgsql;
 using SoftronicServices;
 using System.Collections.Generic;
 using System.Data;
@@ -57,7 +58,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy, string teamId ="")
+        private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsConsent(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy, string teamId = "")
         {
             try
             {
@@ -66,41 +67,41 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 var userId = UserId;
                 var employeeData = LoadEmployeeData(role, userId.ToString());
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
                     {
                         if (DisplayDataToCurrentUser(policy, employeeData))
                         {
-                            _sp = "DD_SP_GetDoctorsConsentRefusal";
+                            _sp = "CALL DD_SP_GetDoctorsConsentRefusal(:userId, :teamId)";
                             userId = 0;
                         }
                     }
                     else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
                     {
-                        _sp = "DD_SP_GetApprovedDoctorsConsentRefusal";
+                        _sp = "CALL DD_SP_GetApprovedDoctorsConsentRefusal(:userId)";
                         userId = UserId;
                     }
                     if (_sp != string.Empty)
                     {
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
                             if (userId != 0)
                             {
-                                cmd.Parameters.AddWithValue("@userId", UserId);
+                                cmd.Parameters.AddWithValue("userId", UserId);
                             }
                             if (!string.IsNullOrEmpty(teamId) && userId == 0)
                             {
-                                cmd.Parameters.AddWithValue("@TeamId", teamId);
+                                cmd.Parameters.AddWithValue("teamId", teamId);
                             }
                             cmd.CommandTimeout = 0;
                             await con.OpenAsync();
                             await cmd.ExecuteNonQueryAsync();
 
-                            using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                            using (NpgsqlDataReader reader = await cmd.ExecuteReaderAsync())
                             {
-                                while (reader.Read())
+                                while (await reader.ReadAsync())
                                 {
                                     DoctorRefusalResponse response = new DoctorRefusalResponse();
                                     response.DASID = (int?)reader["DasId"];
@@ -129,76 +130,75 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 _logger.LogError("GetDoctorRefusalsConsent throws error: " + ex.Message);
                 return null;
             }
-           
         }
+
         private async Task<List<DoctorRefusalResponse>> GetDoctorRefusalsProofOfReceipt(enDAS_DD_DoctorRefusalStatus enRefusalTypeStatus, int UserId, string role, string policy, string teamId = "")
         {
-
             List<DoctorRefusalResponse> DoctorRefusalList = new List<DoctorRefusalResponse>();
             var _sp = string.Empty;
             var userId = UserId;
             var employeeData = LoadEmployeeData(role, userId.ToString());
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.PendingAtMyEnd)
                 {
                     if (DisplayDataToCurrentUser(policy, employeeData))
                     {
-                        _sp = "DD_SP_GetDoctorsProofOfReceiptRefusal";
+                        _sp = "CALL DD_SP_GetDoctorsProofOfReceiptRefusal(:userId, :teamId)";
                         userId = 0;
                     }
                 }
                 else if (enRefusalTypeStatus == enDAS_DD_DoctorRefusalStatus.Approved)
                 {
-                    _sp = "DD_SP_GetApprovedDoctorsProofOfRecepitRefusal";
+                    _sp = "CALL DD_SP_GetApprovedDoctorsProofOfRecepitRefusal(:userId)";
                     userId = UserId;
                 }
-                if (_sp != string.Empty) { 
-               
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                if (_sp != string.Empty)
                 {
-                    con.Open();
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    if (userId != 0)
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
-                        cmd.Parameters.AddWithValue("@userId", UserId);
-                    }
-                    if (!string.IsNullOrEmpty(teamId) && userId == 0)
-                    {
-                      cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    }
-                        cmd.ExecuteNonQuery();
-
-                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                    {
-                        while (await reader.ReadAsync())
+                        await con.OpenAsync();
+                        cmd.CommandType = CommandType.Text;
+                        if (userId != 0)
                         {
-                            DoctorRefusalResponse response = new DoctorRefusalResponse();
-                            response.DASID = (int?)reader["DasId"];
-                            response.DASCode = (string?)reader["DASCode"];
-                            response.DASCreatedby = reader["CreatedBy"].ToString()!;
-                            response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
-                            response.Honorarium = reader["Honorarium"].ToString()!;
-                            response.Doctor = reader["CustomerName"].ToString()!;
-                            response.Speciality = reader["CustomerSpeciality"].ToString()!;
-                            response.Brick = reader["Brick"].ToString()!;
-                            response.City = reader["CustomerCity"].ToString()!;
-                            response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
-                            response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
-                            response.Acknowledgedby = reader["Acknowledgedby"].ToString()!;
-                            response.Acknowledgedon = reader["Acknowledgedon"] != DBNull.Value ? (DateTime?)reader["Acknowledgedon"] : null;
-                            response.isMultiple = reader["IsMultiple"] != DBNull.Value ? (bool?)reader["IsMultiple"] : false;
-                            DoctorRefusalList.Add(response);
+                            cmd.Parameters.AddWithValue("userId", UserId);
+                        }
+                        if (!string.IsNullOrEmpty(teamId) && userId == 0)
+                        {
+                            cmd.Parameters.AddWithValue("teamId", teamId);
+                        }
+                        await cmd.ExecuteNonQueryAsync();
+
+                        using (NpgsqlDataReader reader = await cmd.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                DoctorRefusalResponse response = new DoctorRefusalResponse();
+                                response.DASID = (int?)reader["DasId"];
+                                response.DASCode = (string?)reader["DASCode"];
+                                response.DASCreatedby = reader["CreatedBy"].ToString()!;
+                                response.DASApprovedOn = (DateTime)reader["ApprovedOn"];
+                                response.Honorarium = reader["Honorarium"].ToString()!;
+                                response.Doctor = reader["CustomerName"].ToString()!;
+                                response.Speciality = reader["CustomerSpeciality"].ToString()!;
+                                response.Brick = reader["Brick"].ToString()!;
+                                response.City = reader["CustomerCity"].ToString()!;
+                                response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
+                                response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
+                                response.Acknowledgedby = reader["Acknowledgedby"].ToString()!;
+                                response.Acknowledgedon = reader["Acknowledgedon"] != DBNull.Value ? (DateTime?)reader["Acknowledgedon"] : null;
+                                response.isMultiple = reader["IsMultiple"] != DBNull.Value ? (bool?)reader["IsMultiple"] : false;
+                                DoctorRefusalList.Add(response);
+                            }
                         }
                     }
                 }
             }
-            }
             return DoctorRefusalList;
-
         }
 
-        public bool UpdateProofOfReceiptAcknowlegement(List<DoctorRefusalUpdateRequest> request)
+
+        public async Task<bool> UpdateProofOfReceiptAcknowlegement(List<DoctorRefusalUpdateRequest> request)
         {
             try
             {
@@ -206,20 +206,20 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 DateTime localDateTime = DateTime.Now.ToLocalTime();
                 foreach (var item in request)
                 {
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
-                        string _sp = "DAS_SP_UpdateAcknowledgementProofOfReceiptPolicy";
-                        con.Open();
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        string _sp = "CALL DAS_SP_UpdateAcknowledgementProofOfReceiptPolicy(:AcknowledgedOn, :AcknowledgedBy, :IsAckowledge, :DASId)";
+                        await con.OpenAsync();
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", localDateTime);
-                            cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
-                            cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
-                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+                            cmd.Parameters.AddWithValue("AcknowledgedOn", localDateTime);
+                            cmd.Parameters.AddWithValue("AcknowledgedBy", item.ApprovedBy);
+                            cmd.Parameters.AddWithValue("IsAckowledge", item.isApproved);
+                            cmd.Parameters.AddWithValue("DASId", item.DASId);
 
-                            cmd.ExecuteNonQuery();
+                            await cmd.ExecuteNonQueryAsync();
                         }
                         con.Close();
                     }
@@ -234,7 +234,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
         }
 
-        public bool UpdateProofOfReceiptAcknowlegementMultiple(List<DoctorRefusalUpdateMultiplePORRequest> request)
+        public async Task<bool> UpdateProofOfReceiptAcknowlegementMultiple(List<DoctorRefusalUpdateMultiplePORRequest> request)
         {
             try
             {
@@ -243,21 +243,21 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
                 foreach (var item in request)
                 {
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
-                        string _sp = "DAS_SP_UpdateAcknowledgementProofOfReceiptPolicyMultiple";
-                        con.Open();
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        string _sp = "CALL DAS_SP_UpdateAcknowledgementProofOfReceiptPolicyMultiple(:AcknowledgedOn, :AcknowledgedBy, :IsAckowledge, :DASId, :Id)";
+                        await con.OpenAsync();
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", localDateTime);
-                            cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
-                            cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
-                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
-                            cmd.Parameters.AddWithValue("@Id", item.Id);
+                            cmd.Parameters.AddWithValue("AcknowledgedOn", localDateTime);
+                            cmd.Parameters.AddWithValue("AcknowledgedBy", item.ApprovedBy);
+                            cmd.Parameters.AddWithValue("IsAckowledge", item.isApproved);
+                            cmd.Parameters.AddWithValue("DASId", item.DASId);
+                            cmd.Parameters.AddWithValue("Id", item.Id);
 
-                            cmd.ExecuteNonQuery();
+                            await cmd.ExecuteNonQueryAsync();
                         }
                         con.Close();
                     }
@@ -272,28 +272,28 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
         }
 
-        public List<RefusalAcknowledgementNotificationResponse> UpdateConcentAcknowlegement(List<DoctorRefusalUpdateRequest> request)
+        public async Task<List<RefusalAcknowledgementNotificationResponse>> UpdateConcentAcknowlegement(List<DoctorRefusalUpdateRequest> request)
         {
             try
             {
                 _logger.LogInformation("UpdateConcentAcknowlegement Method Start");
-                List<RefusalAcknowledgementNotificationResponse> refusalList = new List<RefusalAcknowledgementNotificationResponse>(); 
+                List<RefusalAcknowledgementNotificationResponse> refusalList = new List<RefusalAcknowledgementNotificationResponse>();
                 foreach (var item in request)
                 {
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
-                        string _sp = "DD_SP_UpdateAcknowledgementDoctorConsent";
-                        con.Open();
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        string _sp = "CALL DD_SP_UpdateAcknowledgementDoctorConsent(:AcknowledgedOn, :AcknowledgedBy, :IsAckowledge, :DASId)";
+                        await con.OpenAsync();
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
 
-                            cmd.Parameters.AddWithValue("@AcknowledgedOn", item.ApprovedOn);
-                            cmd.Parameters.AddWithValue("@AcknowledgedBy", item.ApprovedBy);
-                            cmd.Parameters.AddWithValue("@IsAckowledge", item.isApproved);
-                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+                            cmd.Parameters.AddWithValue("AcknowledgedOn", item.ApprovedOn);
+                            cmd.Parameters.AddWithValue("AcknowledgedBy", item.ApprovedBy);
+                            cmd.Parameters.AddWithValue("IsAckowledge", item.isApproved);
+                            cmd.Parameters.AddWithValue("DASId", item.DASId);
 
-                            cmd.ExecuteNonQuery();
+                            await cmd.ExecuteNonQueryAsync();
                         }
                         con.Close();
                         RefusalAcknowledgementNotificationResponse response = new RefusalAcknowledgementNotificationResponse();
@@ -301,7 +301,6 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         response.ApprovedBy = item.ApprovedBy;
                         refusalList.Add(response);
                     }
-
                 }
                 _logger.LogInformation("UpdateConcentAcknowlegement Method End");
 
@@ -314,30 +313,27 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
         }
 
-
-
-        public List<ClosingApprovedDASResponse> GetClosingDAS(ClosingApprovedDASFilterModel request, string teamId = "")
+        public async Task<List<ClosingApprovedDASResponse>> GetClosingDAS(ClosingApprovedDASFilterModel request, string teamId = "")
         {
             try
             {
                 _logger.LogInformation("get Closing DAS Method Start");
                 List<ClosingApprovedDASResponse> ClosingDASList = new List<ClosingApprovedDASResponse>();
-               
-                var _sp = "DD_SP_GetClosingDAS";
-                using (SqlConnection con = new SqlConnection(connectionString))
+                var _sp = "CALL DD_SP_GetClosingDAS(:TeamId)";
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         con.Open();
-                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandType = CommandType.Text;
                         cmd.CommandTimeout = 0;
                         if (!string.IsNullOrEmpty(teamId))
                         {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("TeamId", teamId);
                         }
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (NpgsqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            while (reader.Read())
+                            while (await reader.ReadAsync())
                             {
                                 ClosingApprovedDASResponse response = new ClosingApprovedDASResponse();
                                 response.DASId = (int)reader["DASId"];
@@ -379,7 +375,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 {
                     ClosingDASList = ClosingDASList.Where(x => x.isClosed).ToList();
                 }
-               
+
                 ClosingDASList = FilteredResponseList(ClosingDASList, request);
                 _logger.LogInformation("get Closing DAS Method End");
                 return ClosingDASList;
@@ -390,7 +386,8 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-        public bool UpdateClosingDAS(List<UpdateClosingApprovedDASRequest> request)
+
+        public async Task<bool> UpdateClosingDAS(List<UpdateClosingApprovedDASRequest> request)
         {
             try
             {
@@ -398,25 +395,25 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 _logger.LogInformation("UpdateClosingDAS Method Start");
                 foreach (var item in request)
                 {
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
-                        string _sp = "DAS_SP_UpdateClosingDAS";
-                        con.Open();
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        string _sp = "CALL DAS_SP_UpdateClosingDAS(:IsDASClosed, :ClosingReason, :ClosedOn, :ClosedBy, :DASId)";
+                        await con.OpenAsync();
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.Parameters.AddWithValue("@IsDASClosed", item.closeDas);
-                            cmd.Parameters.AddWithValue("@ClosingReason", item.closingReason);
-                            cmd.Parameters.AddWithValue("@ClosedOn", localDateTime);
-                            cmd.Parameters.AddWithValue("@ClosedBy", item.closedBy);
-                            cmd.Parameters.AddWithValue("@DASId", item.dasId);
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.AddWithValue("IsDASClosed", item.closeDas);
+                            cmd.Parameters.AddWithValue("ClosingReason", item.closingReason);
+                            cmd.Parameters.AddWithValue("ClosedOn", localDateTime);
+                            cmd.Parameters.AddWithValue("ClosedBy", item.closedBy);
+                            cmd.Parameters.AddWithValue("DASId", item.dasId);
 
-                            cmd.ExecuteNonQuery();
+                            await cmd.ExecuteNonQueryAsync();
                         }
                         con.Close();
                     }
                 }
-                _logger.LogInformation("UpdateProofOfReceiptAcknowlegement Method End");
+                _logger.LogInformation("UpdateClosingDAS Method End");
                 return true;
             }
             catch (Exception ex)
@@ -425,6 +422,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return false;
             }
         }
+
 
         private List<ClosingApprovedDASResponse> FilteredResponseList(List<ClosingApprovedDASResponse> responses, ClosingApprovedDASFilterModel filter) {
             var query = responses.AsQueryable();
@@ -466,31 +464,31 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             return query.ToList();
         }
 
-        public List<DASVerificationResponse> GetDASVerificationListing(DASVerificationFilterModel request, string policies, string teamId = "")
+        public async Task<List<DASVerificationResponse>> GetDASVerificationListing(DASVerificationFilterModel request, string policies, string teamId = "")
         {
             try
             {
-                _logger.LogInformation("get Closing DAS Method Start");
+                _logger.LogInformation("get DAS Verification Method Start");
                 List<DASVerificationResponse> DASList = new List<DASVerificationResponse>();
                 string lastRoleToApprove = GetLastTrueRole(policies);
 
-                var _sp = "DD_SP_DASVerificationListing";
-                using (SqlConnection con = new SqlConnection(connectionString))
+                var _sp = "CALL DD_SP_DASVerificationListing(:LastRole, :TeamId)";
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
-                        con.Open();
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@LastRole", lastRoleToApprove);
+                        await con.OpenAsync();
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("LastRole", lastRoleToApprove);
+
                         if (!string.IsNullOrEmpty(teamId))
                         {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            cmd.Parameters.AddWithValue("TeamId", teamId);
                         }
-                        cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (NpgsqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            while (reader.Read())
+                            while (await reader.ReadAsync())
                             {
                                 DASVerificationResponse response = new DASVerificationResponse();
                                 response.DASID = reader["DASId"].ToString();
@@ -513,7 +511,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                                 response.TeamDirector = reader["TeamDirector"].ToString();
                                 response.ProofofReceipt = reader["UploadConsent"].ToString();
                                 response.ProofofReceiptuploadedby = reader["uploadedBy"].ToString();
-                                response.ProofofReceiptuploadedon = reader["UploadedOn"] != DBNull.Value ? (DateTime?)reader["UploadedOn"] : null;                                
+                                response.ProofofReceiptuploadedon = reader["UploadedOn"] != DBNull.Value ? (DateTime?)reader["UploadedOn"] : null;
                                 response.DigitalSignature = reader["digitalSignature"].ToString();
                                 response.VerificationDoneby = reader["VerificationDoneby"].ToString();
                                 response.VerificationDoneon = reader["VerificationDoneon"] != DBNull.Value ? (DateTime?)reader["VerificationDoneon"] : null;
@@ -528,6 +526,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                         }
                     }
                 }
+
                 foreach (var verificationItems in DASList)
                 {
                     if (!string.IsNullOrEmpty(verificationItems.DigitalSignature))
@@ -550,7 +549,7 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 }
 
                 DASList = FilteredResponse(DASList, request);
-                _logger.LogInformation("get Closing DAS Method End");
+                _logger.LogInformation("get DAS Verification Method End");
                 return DASList;
             }
             catch (Exception ex)
@@ -560,32 +559,35 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             }
         }
 
-        public bool GetDASVerificationSummaryJob() {
-            string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "DD_SP_JobDasVerificationSummary";
+        public async Task<bool> GetDASVerificationSummaryJob()
+        {
+            string query = "CALL DD_SP_JobDasVerificationSummary()";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
-                cmd.CommandType = CommandType.StoredProcedure;
-                try
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, connection))
                 {
-                    connection.Open();
-                    cmd.ExecuteNonQuery();
-                    return true;
-                }
-                catch (SqlException ex)
-                {
-                    Console.WriteLine($"SQL Error: {ex.Message}");
-                    return false;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error: {ex.Message}");
-                    return false;
+                    cmd.CommandType = CommandType.Text;
+                    try
+                    {
+                        await connection.OpenAsync();
+                        await cmd.ExecuteNonQueryAsync();
+                        return true;
+                    }
+                    catch (PostgresException ex)
+                    {
+                        Console.WriteLine($"Postgres Error: {ex.Message}");
+                        return false;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error: {ex.Message}");
+                        return false;
+                    }
                 }
             }
         }
+
         public static string GetLastTrueRole(string json)
         {
             JObject settingsObject = JObject.Parse(json);
@@ -623,32 +625,33 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             
             return query.ToList();
         }
-        public bool UpdateDASVerification(List<DASVerificationUpdateRequest> request)
+        public async Task<bool> UpdateDASVerification(List<DASVerificationUpdateRequest> request)
         {
             try
             {
                 _logger.LogInformation("UpdateDASVerification Method Start");
                 foreach (var item in request)
                 {
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
                         DateTime localDateTime = DateTime.Now.ToLocalTime();
-                        string _sp = "DD_SP_UpdateDASVerification";
-                        con.Open();
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        string _sp = "CALL DD_SP_UpdateDASVerification(:VerificationDoneby, :VerificationDoneon, :NotToBeVerified, :VerfierRemark, :VerficationOutcome, :DASId)";
+
+                        await con.OpenAsync();
+
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
 
-                            cmd.Parameters.AddWithValue("@VerificationDoneby", item.VerificationDoneby);
-                            cmd.Parameters.AddWithValue("@VerificationDoneon", localDateTime);
-                            cmd.Parameters.AddWithValue("@NotToBeVerified", item.NotToBeVerified);
-                            cmd.Parameters.AddWithValue("@VerfierRemark", item.VerfierRemark);
-                            cmd.Parameters.AddWithValue("@VerficationOutcome", item.VerficationOutcome);
-                            cmd.Parameters.AddWithValue("@DASId", item.DASId);
+                            cmd.Parameters.AddWithValue("VerificationDoneby", item.VerificationDoneby);
+                            cmd.Parameters.AddWithValue("VerificationDoneon", localDateTime);
+                            cmd.Parameters.AddWithValue("NotToBeVerified", item.NotToBeVerified);
+                            cmd.Parameters.AddWithValue("VerfierRemark", item.VerfierRemark);
+                            cmd.Parameters.AddWithValue("VerficationOutcome", item.VerficationOutcome);
+                            cmd.Parameters.AddWithValue("DASId", item.DASId);
 
-                            cmd.ExecuteNonQuery();
+                            await cmd.ExecuteNonQueryAsync();
                         }
-                        con.Close();
                     }
                 }
                 _logger.LogInformation("UpdateDASVerification Method End");
@@ -693,42 +696,48 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
         };
         }
 
-        public List<LastSixMonthsProduct> GetListOfLastSixMonthsProducts(int DasId) {
+        public async Task<List<LastSixMonthsProduct>> GetListOfLastSixMonthsProducts(int DasId)
+        {
             _logger.LogInformation("GetListOfLastSixMonthsProducts Method Start");
 
             List<LastSixMonthsProduct> lastSixMonthsProduct = new List<LastSixMonthsProduct>();
             List<ProductData> products = new List<ProductData>();
-            var lastmonths = GetMonthValues(DasId);
+            var lastmonths = await GetMonthValues(DasId); // Call asynchronously
             var _sp = "DD_SP_GetProductDataForLastSixMonths";
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (var con = new NpgsqlConnection(connectionString))
             {
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                await con.OpenAsync();
+                using (var cmd = new NpgsqlCommand(_sp, con))
                 {
-                    con.Open();
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DASID", DasId);
-                    cmd.ExecuteNonQuery();
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    await cmd.ExecuteNonQueryAsync();
+
+                    using (var reader = await cmd.ExecuteReaderAsync())
                     {
-                        while (reader.Read())
+                        while (await reader.ReadAsync())
                         {
-                            ProductData model = new ProductData();
-                            model.ProductID = reader["ProductID"].ToString();
-                            model.FiscalYearFromDate = (DateTime)reader["FiscalYearFromDate"];
-                            model.FiscalYearToDate = (DateTime)reader["FiscalYearToDate"];
-                            model.JanTP = (decimal)reader["JanTP"];
-                            model.FebTP = (decimal)reader["FebTP"];
-                            model.MarTP = (decimal)reader["MarTP"];
-                            model.AprTP = (decimal)reader["AprTP"];
-                            model.MayTP = (decimal)reader["MayTP"];
-                            model.JunTP = (decimal)reader["JunTP"];
-                            model.JulTP = (decimal)reader["JulTP"];
-                            model.AugTP = (decimal)reader["AugTP"];
-                            model.SepTP = (decimal)reader["SepTP"];
-                            model.OctTP = (decimal)reader["OctTP"];
-                            model.NovTP = (decimal)reader["NovTP"];
-                            model.DecTP = (decimal)reader["DecTP"];
+                            ProductData model = new ProductData
+                            {
+                                ProductID = reader["ProductID"].ToString(),
+                                FiscalYearFromDate = (DateTime)reader["FiscalYearFromDate"],
+                                FiscalYearToDate = (DateTime)reader["FiscalYearToDate"],
+                                JanTP = (decimal)reader["JanTP"],
+                                FebTP = (decimal)reader["FebTP"],
+                                MarTP = (decimal)reader["MarTP"],
+                                AprTP = (decimal)reader["AprTP"],
+                                MayTP = (decimal)reader["MayTP"],
+                                JunTP = (decimal)reader["JunTP"],
+                                JulTP = (decimal)reader["JulTP"],
+                                AugTP = (decimal)reader["AugTP"],
+                                SepTP = (decimal)reader["SepTP"],
+                                OctTP = (decimal)reader["OctTP"],
+                                NovTP = (decimal)reader["NovTP"],
+                                DecTP = (decimal)reader["DecTP"]
+                            };
+
                             products.Add(model);
                         }
                     }
@@ -738,34 +747,42 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             foreach (var monthData in lastmonths)
             {
                 decimal sum = products.Sum(p => p.GetSumForMonth(monthData.MonthName));
-                LastSixMonthsProduct model = new LastSixMonthsProduct();
-                model.Months = sum;
+                LastSixMonthsProduct model = new LastSixMonthsProduct
+                {
+                    Months = sum
+                };
                 lastSixMonthsProduct.Add(model);
             }
+
             return lastSixMonthsProduct;
         }
 
-        private List<LastSixMonthsData> GetMonthValues(int DAS_Id) {
-
+        private async Task<List<LastSixMonthsData>> GetMonthValues(int DAS_Id)
+        {
             List<LastSixMonthsData> result = new List<LastSixMonthsData>();
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand command = new SqlCommand("DD_SP_GetLastSixMonthsForDAS", connection);
-                command.CommandType = CommandType.StoredProcedure;
-                command.Parameters.AddWithValue("@DAS_Id", DAS_Id);
-
-                connection.Open();
-                SqlDataReader reader = command.ExecuteReader();
-
-                while (reader.Read())
+                await connection.OpenAsync();
+                using (var command = new NpgsqlCommand("DD_SP_GetLastSixMonthsForDAS", connection))
                 {
-                    LastSixMonthsData data = new LastSixMonthsData();
-                    data.MonthName = reader["MonthName"].ToString();
-                    data.Year = reader["Year"] != DBNull.Value ? (int)reader["Year"] : 0;
-                    result.Add(data);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@DAS_Id", DAS_Id);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            LastSixMonthsData data = new LastSixMonthsData
+                            {
+                                MonthName = reader["MonthName"].ToString(),
+                                Year = reader["Year"] != DBNull.Value ? (int)reader["Year"] : 0
+                            };
+
+                            result.Add(data);
+                        }
+                    }
                 }
-                reader.Close();
             }
 
             return result;
@@ -777,57 +794,56 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             try
             {
                 List<DasPORResponse> model = new List<DasPORResponse>();
-                var _sp = string.Empty;
-                if (type == enpendingPORTypes.SinglePORType)
+                string _sp = type == enpendingPORTypes.SinglePORType
+                    ? "DD_SP_GetPORByDASID"
+                    : "DD_SP_GetPORByDASIDMultiple";
+
+                using (var con = new NpgsqlConnection(connectionString))
                 {
-                    _sp = "DD_SP_GetPORByDASID";
-                }
-                else if(type == enpendingPORTypes.MultiplePORType)
-                {
-                    _sp = "DD_SP_GetPORByDASIDMultiple";
-                }
-                using (SqlConnection con = new SqlConnection(connectionString))
-                {
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    await con.OpenAsync();
+                    using (var cmd = new NpgsqlCommand(_sp, con))
                     {
-                        con.Open();
                         cmd.CommandType = CommandType.StoredProcedure;
                         cmd.Parameters.AddWithValue("@DASID", DasId);
-                        cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                        using (var reader = await cmd.ExecuteReaderAsync())
                         {
-                            while (reader.Read())
+                            while (await reader.ReadAsync())
                             {
-                                DasPORResponse response = new DasPORResponse();
-                                response.ID = (int?)reader["Id"];
-                                response.DASID = (int?)reader["DasId"];
-                                response.DASCode = (string)reader["DASCode"];
-                                response.ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString()!;
-                                response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
-                                response.CommentsofResponsibleIndividual = reader["Refusal"].ToString()!;
-                                response.DigitalSignature = reader["UploadConsent"] != DBNull.Value ? reader["UploadConsent"].ToString() : null;
+                                DasPORResponse response = new DasPORResponse
+                                {
+                                    ID = reader["Id"] as int?,
+                                    DASID = reader["DasId"] as int?,
+                                    DASCode = reader["DASCode"].ToString(),
+                                    ResponsibleIndividualforProofofReceipt = reader["ResponsibleIndividualforProofofReceipt"].ToString(),
+                                    CommentsofResponsibleIndividual = reader["Refusal"].ToString(),
+                                    DigitalSignature = reader["UploadConsent"] != DBNull.Value ? reader["UploadConsent"].ToString() : null
+                                };
+
                                 model.Add(response);
                             }
                         }
                     }
                 }
-                //foreach (var PORItems in model)
-                //{
-                //    if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
-                //    {
-                //        PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
-                //    }
-                //}
+
+                // Optional: Handle base64 conversion for the Digital Signature if required
+                // foreach (var PORItems in model)
+                // {
+                //     if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
+                //     {
+                //         PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
+                //     }
+                // }
+
                 return model;
             }
             catch (Exception ex)
             {
-                _logger.LogError("GetListOfPORagainstDAS exception:" + ex.Message);
+                _logger.LogError($"GetListOfPORagainstDAS exception: {ex.Message}");
                 return null;
             }
-           
         }
+
 
 
         #region Models
