@@ -46,41 +46,38 @@ namespace CRM_V5_API.Models.ConsentForm
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<GetConsentFormPolicyData> ConsentData = new List<GetConsentFormPolicyData>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string query = "DD_SP_GetDASProjectDetails";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GetDASProjectDetails(:EmpId, :TeamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.CommandTimeout = 0;
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("EmpId", empId);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
 
-                    cmd.Parameters.AddWithValue("@EmpId" , empId);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             GetConsentFormPolicyData pendingConsentData = new GetConsentFormPolicyData();
-                            pendingConsentData.DasId = reader.TryGetValue<int>("DASId");
-                            pendingConsentData.TeamId = reader.TryGetValue<int>("TeamId");
-                            pendingConsentData.Team = reader.TryGetValue<string>("TeamName");
-                            pendingConsentData.DASCode = reader.TryGetValue<string>("DASCode");
-                            pendingConsentData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            pendingConsentData.Territory = reader.TryGetValue<string>("TerritoryName");
-                            pendingConsentData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            pendingConsentData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            pendingConsentData.City = reader.TryGetValue<string>("CustomerCity");
-                            pendingConsentData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            pendingConsentData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-                            pendingConsentData.TitleOfAccount = reader.TryGetValue<string>("TitleofAccount");
+                            pendingConsentData.DasId = reader.GetInt32(reader.GetOrdinal("DASId"));
+                            pendingConsentData.TeamId = reader.GetInt32(reader.GetOrdinal("TeamId"));
+                            pendingConsentData.Team = reader.GetString(reader.GetOrdinal("TeamName"));
+                            pendingConsentData.DASCode = reader.GetString(reader.GetOrdinal("DASCode"));
+                            pendingConsentData.TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId"));
+                            pendingConsentData.Territory = reader.GetString(reader.GetOrdinal("TerritoryName"));
+                            pendingConsentData.SPO = reader.GetString(reader.GetOrdinal("SPO_Name"));
+                            pendingConsentData.CustomerName = reader.GetString(reader.GetOrdinal("CustomerName"));
+                            pendingConsentData.City = reader.GetString(reader.GetOrdinal("CustomerCity"));
+                            pendingConsentData.HonorariumAmount = reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            pendingConsentData.DASApprovedOn = reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime"));
 
-                            // Convert datetime fields
                             pendingConsentData.DASApprovedOnFormatted = DateHelper.FormatDate(pendingConsentData.DASApprovedOn);
                             pendingConsentData.HonorariumAmountString = pendingConsentData.HonorariumAmount.ToString("N0");
                             if (!reader.IsDBNull(reader.GetOrdinal("Beneficiary")))
                             {
-                                int beneficiaryValue = reader.TryGetValue<int>("Beneficiary");
+                                int beneficiaryValue = reader.GetInt32(reader.GetOrdinal("Beneficiary"));
                                 switch (beneficiaryValue)
                                 {
                                     case 0:
@@ -129,49 +126,48 @@ namespace CRM_V5_API.Models.ConsentForm
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = string.Empty;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 if (type == (int)enConsentForm.uploadConsent)
                 {
                     con.Open();
-                    insertQuery = "DD_SP_InsertConsentUpload";
-                    SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    //var file = FileHelper.SaveImage(request.uploadConsent);
+                    insertQuery = "CALL DD_SP_InsertConsentUpload(:Upload, :DasId, :StatusId, :EmpId, :EmpRole, :EntryDate)";
+                    NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con);
+                    cmd.CommandType = CommandType.Text;
 
-                    cmd.Parameters.AddWithValue("@Upload", request.uploadConsent);
-                    cmd.Parameters.AddWithValue("@DasId", request.DasId);
-                    cmd.Parameters.AddWithValue("@StatusId", status);
-                    cmd.Parameters.AddWithValue("@EmpId", empId);
-                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                    cmd.Parameters.AddWithValue("Upload", request.uploadConsent);
+                    cmd.Parameters.AddWithValue("DasId", request.DasId);
+                    cmd.Parameters.AddWithValue("StatusId", status);
+                    cmd.Parameters.AddWithValue("EmpId", empId);
+                    cmd.Parameters.AddWithValue("EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
                     var reader = cmd.ExecuteReader();
 
                     if (reader.Read())
                     {
-                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
-                        request.Message = reader.TryGetValue<string>("Message");
+                        request.IsAlreadyExists = reader.GetBoolean(reader.GetOrdinal("ResultValue"));
+                        request.Message = reader.GetString(reader.GetOrdinal("Message"));
                     }
                 }
                 else if (type == (int)enConsentForm.RefusualComments)
                 {
                     con.Open();
-                    insertQuery = "DD_SP_InsertConsentRefusal";
-                    SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    insertQuery = "CALL DD_SP_InsertConsentRefusal(:Refusal, :DasId, :StatusId, :EmpId, :EmpRole, :EntryDate)";
+                    NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con);
+                    cmd.CommandType = CommandType.Text;
 
-                    cmd.Parameters.AddWithValue("@Refusal", request.refusual);
-                    cmd.Parameters.AddWithValue("@DasId", request.DasId);
-                    cmd.Parameters.AddWithValue("@StatusId", status);
-                    cmd.Parameters.AddWithValue("@EmpId", empId);
-                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                    cmd.Parameters.AddWithValue("Refusal", request.refusual);
+                    cmd.Parameters.AddWithValue("DasId", request.DasId);
+                    cmd.Parameters.AddWithValue("StatusId", status);
+                    cmd.Parameters.AddWithValue("EmpId", empId);
+                    cmd.Parameters.AddWithValue("EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
                     var reader = cmd.ExecuteReader();
 
                     if (reader.Read())
                     {
-                        request.IsAlreadyExists = reader.TryGetValue<bool>("ResultValue");
-                        request.Message = reader.TryGetValue<string>("Message");
+                        request.IsAlreadyExists = reader.GetBoolean(reader.GetOrdinal("ResultValue"));
+                        request.Message = reader.GetString(reader.GetOrdinal("Message"));
                     }
                 }
                 else if (type == (int)enConsentForm.DelegateThisTask)
@@ -186,67 +182,65 @@ namespace CRM_V5_API.Models.ConsentForm
             return request;
         }
 
-
         public void SaveDelegateTask(List<ConsentDelegateTask> delegateTasks, int dasId, int status)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             foreach (ConsentDelegateTask task in delegateTasks)
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertDelegateTaskConsent", con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand("CALL DD_SP_InsertDelegateTaskConsent(:StatusId, :EmpId, :EmpRole, :PersonName, :DasId, :EntryDate)", con))
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@StatusId", status);
-                        cmd.Parameters.AddWithValue("@EmpId", task.EmpId);
-                        cmd.Parameters.AddWithValue("@EmpRole", task.Designation);
-                        cmd.Parameters.AddWithValue("@PersonName", task.Name);
-                        cmd.Parameters.AddWithValue("@DasId", dasId);
-                        cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("StatusId", status);
+                        cmd.Parameters.AddWithValue("EmpId", task.EmpId);
+                        cmd.Parameters.AddWithValue("EmpRole", task.Designation);
+                        cmd.Parameters.AddWithValue("PersonName", task.Name);
+                        cmd.Parameters.AddWithValue("DasId", dasId);
+                        cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
                         cmd.ExecuteNonQuery();
                     }
-
                 }
             }
         }
+
 
         public List<ConsentFormPolicyData> GetRefusedConsentPolicy(int type, int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<ConsentFormPolicyData> ConsentData = new List<ConsentFormPolicyData>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string query = "DD_SP_GetConsentFormPolicySummary";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GetConsentFormPolicySummary(:nsType, :teamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@nsType", type);
-                    cmd.Parameters.AddWithValue("@teamId", teamId);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("nsType", type);
+                    cmd.Parameters.AddWithValue("teamId", teamId);
 
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             ConsentFormPolicyData refusedData = new ConsentFormPolicyData();
 
-                            refusedData.DasId = reader.TryGetValue<int>("DASId");
-                            refusedData.DASCode = reader.TryGetValue<string>("DASCode");
-                            refusedData.TeamId = reader.TryGetValue<int>("TeamId");
-                            refusedData.Team = reader.TryGetValue<string>("TeamName");
-                            refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            refusedData.Territory = reader.TryGetValue<string>("TerritoryName");
-                            refusedData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            refusedData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            refusedData.City = reader.TryGetValue<string>("CustomerCity");
-                            refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-                            refusedData.Refusual = reader.TryGetValue<string>("Refusal");
-                            refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
-                            refusedData.ConsentRefusedOn = reader.TryGetValue<DateTime>("RefusalDate");
+                            refusedData.DasId = reader.GetInt32(reader.GetOrdinal("DASId"));
+                            refusedData.DASCode = reader.GetString(reader.GetOrdinal("DASCode"));
+                            refusedData.TeamId = reader.GetInt32(reader.GetOrdinal("TeamId"));
+                            refusedData.Team = reader.GetString(reader.GetOrdinal("TeamName"));
+                            refusedData.TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId"));
+                            refusedData.Territory = reader.GetString(reader.GetOrdinal("TerritoryName"));
+                            refusedData.SPO = reader.GetString(reader.GetOrdinal("SPO_Name"));
+                            refusedData.CustomerName = reader.GetString(reader.GetOrdinal("CustomerName"));
+                            refusedData.City = reader.GetString(reader.GetOrdinal("CustomerCity"));
+                            refusedData.HonorariumAmount = reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            refusedData.DASApprovedOn = reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime"));
+                            refusedData.Refusual = reader.GetString(reader.GetOrdinal("Refusal"));
+                            refusedData.AcknowledgedBy = reader.GetString(reader.GetOrdinal("Name"));
+                            refusedData.ConsentRefusedOn = reader.GetDateTime(reader.GetOrdinal("RefusalDate"));
 
                             refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
                             refusedData.FormattedConsentOn = DateHelper.FormatDate(refusedData.ConsentRefusedOn);
@@ -259,42 +253,42 @@ namespace CRM_V5_API.Models.ConsentForm
             return ConsentData;
         }
 
-
         public List<ConsentFormPolicyData> GetReceivedConsentPolicy(int type, int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<ConsentFormPolicyData> consentData = new List<ConsentFormPolicyData>();
             string baseUrl = _configuration["CorsSettings:BaseUrl"];
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string query = "DD_SP_GetConsentFormPolicySummary";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GetConsentFormPolicySummary(:nsType, :teamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@nsType", type);
-                    cmd.Parameters.AddWithValue("@teamId", teamId);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("nsType", type);
+                    cmd.Parameters.AddWithValue("teamId", teamId);
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             ConsentFormPolicyData refusedData = new ConsentFormPolicyData();
 
-                            refusedData.DasId = reader.TryGetValue<int>("DASId");
-                            refusedData.TeamId = reader.TryGetValue<int>("TeamId");
-                            refusedData.Team = reader.TryGetValue<string>("TeamName");
-                            refusedData.DASCode = reader.TryGetValue<string>("DASCode");
-                            refusedData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            refusedData.Territory = reader.TryGetValue<string>("TerritoryName");
-                            refusedData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            refusedData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            refusedData.City = reader.TryGetValue<string>("CustomerCity");
-                            refusedData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            refusedData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
+                            refusedData.DasId = reader.GetInt32(reader.GetOrdinal("DASId"));
+                            refusedData.TeamId = reader.GetInt32(reader.GetOrdinal("TeamId"));
+                            refusedData.Team = reader.GetString(reader.GetOrdinal("TeamName"));
+                            refusedData.DASCode = reader.GetString(reader.GetOrdinal("DASCode"));
+                            refusedData.TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId"));
+                            refusedData.Territory = reader.GetString(reader.GetOrdinal("TerritoryName"));
+                            refusedData.SPO = reader.GetString(reader.GetOrdinal("SPO_Name"));
+                            refusedData.CustomerName = reader.GetString(reader.GetOrdinal("CustomerName"));
+                            refusedData.City = reader.GetString(reader.GetOrdinal("CustomerCity"));
+                            refusedData.HonorariumAmount = reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            refusedData.DASApprovedOn = reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime"));
                             refusedData.dasDateFormat = DateHelper.FormatDate(refusedData.DASApprovedOn);
-                            
-                            refusedData.UploadConsent = reader.TryGetValue<string>("UploadConsent");
+
+                            refusedData.UploadConsent = reader.GetString(reader.GetOrdinal("UploadConsent"));
 
                             refusedData.ImageUrl = refusedData.UploadConsent;
 
@@ -316,14 +310,11 @@ namespace CRM_V5_API.Models.ConsentForm
                             }
                             refusedData.ImageUrl = baseUrl + refusedData.ImageUrl;
 
-
-                            //refusedData.UploadConsent = FileHelper.ImageToBase64ForApp(refusedData.UploadConsent);
-
-                            refusedData.AcknowledgedBy = reader.TryGetValue<string>("Name");
+                            refusedData.AcknowledgedBy = reader.GetString(reader.GetOrdinal("Name"));
 
                             if (reader["UploadedDate"] != DBNull.Value)
                             {
-                                refusedData.FormattedConsentOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));                               
+                                refusedData.FormattedConsentOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedDate")));
                             }
                             refusedData.HonorariumAmountString = refusedData.HonorariumAmount.ToString("N0");
                             consentData.Add(refusedData);
@@ -390,27 +381,30 @@ namespace CRM_V5_API.Models.ConsentForm
             }
             else if (consent == enRecordconsent.Name)
             {
-                List<employeeData> empData = new List<employeeData>(); 
-                string getEmpDataSP = "DD_SP_GetEmployeeData_Against_Role";
+                List<employeeData> empData = new List<employeeData>();
+                string getEmpDataSP = "CALL DD_SP_GetEmployeeData_Against_Role(:ntype)";
 
-                SqlConnection con = new SqlConnection(connectionString);
-                SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
-
-                con.Open();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ntype", type);
-
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    while (reader.Read())
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(getEmpDataSP, con))
                     {
-                        employeeData emp = new employeeData();
-                        emp.EmpId = reader.TryGetValue<int>("EmpId");
-                        emp.Name = reader.TryGetValue<string>("Name");
-                        emp.Email = reader.TryGetValue<string>("Email");
-                        emp.Designation = reader.TryGetValue<string>("Designation");
+                        con.Open();
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("ntype", type);
 
-                        empData.Add(emp);
+                        using (NpgsqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                employeeData emp = new employeeData(); 
+                                emp.EmpId = reader.IsDBNull(reader.GetOrdinal("EmpId")) ? 0 : reader.GetInt32(reader.GetOrdinal("EmpId"));
+                                emp.Name = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
+                                emp.Email = reader.IsDBNull(reader.GetOrdinal("Email")) ? null : reader.GetString(reader.GetOrdinal("Email"));
+                                emp.Designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? null : reader.GetString(reader.GetOrdinal("Designation"));
+
+                                empData.Add(emp);
+                            }
+                        }
                     }
                 }
 
@@ -593,27 +587,28 @@ namespace CRM_V5_API.Models.ConsentForm
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string ReturnStr = string.Empty;
 
-            string getEmpDataSP = "DD_SP_RequestToChangeTitleOfAccount";
+            string getEmpDataSP = "CALL DD_SP_RequestToChangeTitleOfAccount(:DasId, :RequestedAccountTitle)";
 
-            SqlConnection con = new SqlConnection(connectionString);
-            SqlCommand cmd = new SqlCommand(getEmpDataSP, con);
-
-            con.Open();
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@DasId", dasId);
-            cmd.Parameters.AddWithValue("@RequestedAccountTitle", RequestedAccountTitle);
-
-            int rowAffected = cmd.ExecuteNonQuery();
-            if (rowAffected > 0)
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                ReturnStr = "Request Submited SuccessFully";
-			}
+                using (NpgsqlCommand cmd = new NpgsqlCommand(getEmpDataSP, con))
+                {
+                    con.Open();
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("DasId", dasId);
+                    cmd.Parameters.AddWithValue("RequestedAccountTitle", RequestedAccountTitle);
+
+                    int rowAffected = cmd.ExecuteNonQuery();
+                    if (rowAffected > 0)
+                    {
+                        ReturnStr = "Request Submitted Successfully";
+                    }
+                }
+            }
+
             return ReturnStr;
-
-		}
-
-
-	}
+        }
+    }
     public class Role
     {
         public string Name { get; set; }

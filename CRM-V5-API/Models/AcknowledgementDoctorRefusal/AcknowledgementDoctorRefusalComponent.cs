@@ -702,16 +702,18 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
 
             List<LastSixMonthsProduct> lastSixMonthsProduct = new List<LastSixMonthsProduct>();
             List<ProductData> products = new List<ProductData>();
-            var lastmonths = await GetMonthValues(DasId); // Call asynchronously
+            var lastmonths = await GetMonthValues(DasId);
             var _sp = "DD_SP_GetProductDataForLastSixMonths";
 
             using (var con = new NpgsqlConnection(connectionString))
             {
                 await con.OpenAsync();
-                using (var cmd = new NpgsqlCommand(_sp, con))
+                using (var cmd = new NpgsqlCommand($"CALL {_sp}(:DASID)", con)) // Call the procedure with :DASID as the placeholder
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@DASID", DasId);
+                    cmd.CommandType = CommandType.Text; // Using text as we're directly calling the procedure
+
+                    // Adding parameter using the correct format for PostgreSQL
+                    cmd.Parameters.AddWithValue("DASID", DasId);
 
                     await cmd.ExecuteNonQueryAsync();
 
@@ -764,10 +766,12 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 await connection.OpenAsync();
-                using (var command = new NpgsqlCommand("DD_SP_GetLastSixMonthsForDAS", connection))
+                using (var command = new NpgsqlCommand("CALL DD_SP_GetLastSixMonthsForDAS(:DAS_Id)", connection)) // Call procedure using CALL
                 {
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@DAS_Id", DAS_Id);
+                    command.CommandType = CommandType.Text; // Using text for the procedure call
+
+                    // Adding parameter using the correct format for PostgreSQL
+                    command.Parameters.AddWithValue("DAS_Id", DAS_Id);
 
                     using (var reader = await command.ExecuteReaderAsync())
                     {
@@ -801,10 +805,12 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 using (var con = new NpgsqlConnection(connectionString))
                 {
                     await con.OpenAsync();
-                    using (var cmd = new NpgsqlCommand(_sp, con))
+                    using (var cmd = new NpgsqlCommand($"CALL {_sp}(:DASID)", con)) // Using CALL for PostgreSQL
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@DASID", DasId);
+                        cmd.CommandType = CommandType.Text;
+
+                        // Adding parameter using the correct format for PostgreSQL
+                        cmd.Parameters.AddWithValue("DASID", DasId);
 
                         using (var reader = await cmd.ExecuteReaderAsync())
                         {
@@ -826,15 +832,6 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                     }
                 }
 
-                // Optional: Handle base64 conversion for the Digital Signature if required
-                // foreach (var PORItems in model)
-                // {
-                //     if (!string.IsNullOrEmpty(PORItems.DigitalSignature))
-                //     {
-                //         PORItems.DigitalSignature = FileHelper.ImageToBase64(PORItems.DigitalSignature);
-                //     }
-                // }
-
                 return model;
             }
             catch (Exception ex)
@@ -843,8 +840,6 @@ namespace CRM_V5_API.Models.AcknowledgementDoctorRefusal
                 return null;
             }
         }
-
-
 
         #region Models
 
