@@ -67,12 +67,11 @@ namespace CRM_V5_API.Models.DAS
         {
             try
             {
-                //request.Honorarium = string.IsNullOrEmpty(request.HonorariumString) ? 0 : Convert.ToDecimal(request.HonorariumString.Replace(",", ""));
-                //request.Quotations.Amount = string.IsNullOrEmpty(request.Quotations.AmountString) ? 0 : Convert.ToDecimal(request.Quotations.AmountString.Replace(",", ""));
                 _logger.LogInformation("CreateDAS for APP started");
                 Stopwatch stopwatch = new Stopwatch();
                 stopwatch.Start();
-                string storedProcedureName = "DD_SP_CreateDAS";
+                string storedProcedureName = "CALL DD_SP_CreateDAS(:TerritoryId, :SPO_Name, :DoctorName, :DoctorCode, :DoctorSpeciality, :DoctorCity, :PendingCount, :ApprovedCount, :AcademicSpeciality, :PlannedExecutionDate, :Honorarium, :NoofMonths, :MonthlyInstallments, :TeamId, :Bankname, :IBAN, :TitleofAccount, :Beneficiary, :PaymentMode, :CreatedBy, :UserRole, :CreatedOn, :ProjectId, :ProjectStatusId, :DasCode, :Quotation)";
+
                 int dasId = 0;
                 var QuotationXml = ConvertObjectToXml(request.Quotations);
 
@@ -81,95 +80,93 @@ namespace CRM_V5_API.Models.DAS
                 request.TeamName = teamName;
                 request.DasStatusId = GetProjectStatusId(role);
                 var DasCode = GenerateDASID(teamName, DateTime.Now.Year);
-                using (SqlConnection con = new SqlConnection(connectionString))
+
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    SqlCommand cmd = new SqlCommand(storedProcedureName, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@TerritoryId", request.TerritoryId);
-                    cmd.Parameters.AddWithValue("@SPO_Name", request.SPO_Name);
-
-                    cmd.Parameters.AddWithValue("@DoctorName", request.CustomerDetail.Name);
-                    cmd.Parameters.AddWithValue("@DoctorCode", request.CustomerDetail.DoctorCode);
-                    cmd.Parameters.AddWithValue("@DoctorSpeciality", request.CustomerDetail.Speciality);
-                    cmd.Parameters.AddWithValue("@DoctorCity", request.CustomerDetail.City);
-                    cmd.Parameters.AddWithValue("@PendingCount", request.CustomerDetail.PendingRequestCount);
-                    cmd.Parameters.AddWithValue("@ApprovedCount", request.CustomerDetail.ApprovedRequestCount);
-
-                    cmd.Parameters.AddWithValue("@AcademicSpeciality", request.AcademicSpeciality);
-                    cmd.Parameters.AddWithValue("@PlannedExecutionDate", request.PlannedExecutionDate);
-                    cmd.Parameters.AddWithValue("@Honorarium", request.Honorarium);
-                    cmd.Parameters.AddWithValue("@NoofMonths", request.NoofMonths);
-                    cmd.Parameters.AddWithValue("@MonthlyInstallments", request.MonthlyInstallments);
-                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
-
-                    if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(storedProcedureName, con))
                     {
-                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname, ""));
-                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
-                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount, ""));
-                    }
-                    else
-                    {
-                        if (request.PaymentMode == (int)enPaymentMode.Online)
+                        cmd.CommandType = CommandType.Text;
+
+                        cmd.Parameters.AddWithValue("TerritoryId", request.TerritoryId);
+                        cmd.Parameters.AddWithValue("SPO_Name", request.SPO_Name);
+                        cmd.Parameters.AddWithValue("DoctorName", request.CustomerDetail.Name);
+                        cmd.Parameters.AddWithValue("DoctorCode", request.CustomerDetail.DoctorCode);
+                        cmd.Parameters.AddWithValue("DoctorSpeciality", request.CustomerDetail.Speciality);
+                        cmd.Parameters.AddWithValue("DoctorCity", request.CustomerDetail.City);
+                        cmd.Parameters.AddWithValue("PendingCount", request.CustomerDetail.PendingRequestCount);
+                        cmd.Parameters.AddWithValue("ApprovedCount", request.CustomerDetail.ApprovedRequestCount);
+                        cmd.Parameters.AddWithValue("AcademicSpeciality", request.AcademicSpeciality);
+                        cmd.Parameters.AddWithValue("PlannedExecutionDate", request.PlannedExecutionDate);
+                        cmd.Parameters.AddWithValue("Honorarium", request.Honorarium);
+                        cmd.Parameters.AddWithValue("NoofMonths", request.NoofMonths);
+                        cmd.Parameters.AddWithValue("MonthlyInstallments", request.MonthlyInstallments);
+                        cmd.Parameters.AddWithValue("TeamId", TeamId);
+
+                        if (request.Beneficiary == enBeneficiary.VendorHeadOffice)
                         {
-                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname, ""));
-                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
-                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount, ""));
+                            cmd.Parameters.AddWithValue("Bankname", nValidateValue(request.Bankname, ""));
+                            cmd.Parameters.AddWithValue("IBAN", nValidateValue(request.IBAN, ""));
+                            cmd.Parameters.AddWithValue("TitleofAccount", nValidateValue(request.TitleofAccount, ""));
                         }
                         else
                         {
-                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(request.TitleofAccount, ""));
-                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(request.Bankname, ""));
-                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(request.IBAN, ""));
+                            if (request.PaymentMode == (int)enPaymentMode.Online)
+                            {
+                                cmd.Parameters.AddWithValue("Bankname", nValidateValue(request.Bankname, ""));
+                                cmd.Parameters.AddWithValue("IBAN", nValidateValue(request.IBAN, ""));
+                                cmd.Parameters.AddWithValue("TitleofAccount", nValidateValue(request.TitleofAccount, ""));
+                            }
+                            else
+                            {
+                                cmd.Parameters.AddWithValue("TitleofAccount", nValidateValue(request.TitleofAccount, ""));
+                                cmd.Parameters.AddWithValue("Bankname", nValidateValue(request.Bankname, ""));
+                                cmd.Parameters.AddWithValue("IBAN", nValidateValue(request.IBAN, ""));
+                            }
                         }
-                    }
 
-                    cmd.Parameters.AddWithValue("@Beneficiary", request.Beneficiary);
-                    cmd.Parameters.AddWithValue("@PaymentMode", request.PaymentMode);
+                        cmd.Parameters.AddWithValue("Beneficiary", request.Beneficiary);
+                        cmd.Parameters.AddWithValue("PaymentMode", request.PaymentMode);
+                        cmd.Parameters.AddWithValue("CreatedBy", empId);
+                        cmd.Parameters.AddWithValue("UserRole", role);
+                        cmd.Parameters.AddWithValue("CreatedOn", DateTime.Now);
+                        cmd.Parameters.AddWithValue("ProjectId", request.ProjectId);
+                        cmd.Parameters.AddWithValue("ProjectStatusId", request.DasStatusId);
+                        cmd.Parameters.AddWithValue("DasCode", DasCode);
+                        cmd.Parameters.AddWithValue("Quotation", QuotationXml);
 
-                    cmd.Parameters.AddWithValue("@CreatedBy", empId);
-                    cmd.Parameters.AddWithValue("@UserRole", role);
+                        var dasIdParam = new NpgsqlParameter("DASID", NpgsqlTypes.NpgsqlDbType.Integer) { Direction = ParameterDirection.Output };
+                        cmd.Parameters.Add(dasIdParam);
 
-                    cmd.Parameters.AddWithValue("@CreatedOn", DateTime.Now);
-                    cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
-                    cmd.Parameters.AddWithValue("@ProjectStatusId", request.DasStatusId);
-                    cmd.Parameters.AddWithValue("@DasCode", DasCode);
-                    cmd.Parameters.AddWithValue("@Quotation", QuotationXml);
+                        cmd.ExecuteNonQuery();
 
+                        if (dasIdParam.Value != DBNull.Value)
+                        {
+                            dasId = Convert.ToInt32(dasIdParam.Value);
+                        }
+                        else
+                        {
+                            request = null;
+                            return request;
+                        }
 
-                    SqlParameter dasIdParam = new SqlParameter("@DASID", SqlDbType.Int);
-                    dasIdParam.Direction = ParameterDirection.Output;
-                    cmd.Parameters.Add(dasIdParam);
+                        stopwatch.Stop();
+                        _logger.LogInformation("CreateDAS: Stored procedure {SPName} executed in {ExecutionTime} minutes.", storedProcedureName, stopwatch.ElapsedMilliseconds / 60000.0);
 
-                    cmd.ExecuteNonQuery();
+                        _logger.LogInformation("CreateDAS: EntryLogs started");
+                        stopwatch.Start();
+                        ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
+                        request.DasId = dasId;
+                        request.DASCode = DasCode;
+                        stopwatch.Stop();
+                        _logger.LogInformation("CreateDAS: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
 
-                    if (dasIdParam.Value != DBNull.Value)
-                    {
-                        dasId = Convert.ToInt32(dasIdParam.Value);
-                    }
-                    else {
-                        request = null;
+                        var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
+                        request.TerritoryName = territoryName;
+                        _logger.LogInformation("CreateDAS for APP ended");
+
                         return request;
                     }
-                    stopwatch.Stop();
-                    _logger.LogInformation("CreateDAS: Stored procedure {SPName} executed in {ExecutionTime} minutes.", storedProcedureName, stopwatch.ElapsedMilliseconds / 60000.0);
-                   
-                    _logger.LogInformation("CreateDAS: EntryLogs started");
-                    stopwatch.Start();
-                    ProjectComponent.EntryLogs(dasId, empId, request.DasStatusId, role);
-                    request.DasId = dasId;
-                    request.DASCode = DasCode;
-                    stopwatch.Stop();
-                    _logger.LogInformation("CreateDAS: EntryLogs ended executed in {ExecutionTime} minutes.", stopwatch.ElapsedMilliseconds / 60000.0);
-
-
-                    var territoryName = ProjectComponent.getTerritoryName(request.TerritoryId);
-                    request.TerritoryName = territoryName;
-                    _logger.LogInformation("CreateDAS for APP ended");
-
-                    return request;
                 }
             }
             catch (Exception ex)
@@ -248,13 +245,14 @@ namespace CRM_V5_API.Models.DAS
 
         public bool cronJob_CheckAndSkipRequest()
         {
-            string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "DD_SP_CronJob_CheckAndSkipRequest";
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
+            string query = "CALL DD_SP_CronJob_CheckAndSkipRequest()";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
-                cmd.CommandType = CommandType.StoredProcedure;
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
+                cmd.CommandType = CommandType.Text;
+
                 try
                 {
                     connection.Open();
@@ -268,23 +266,26 @@ namespace CRM_V5_API.Models.DAS
                 }
             }
         }
+
         public async Task<List<UnderperformingResponse>> CronJob_NotifyUnderperformingDAS()
         {
-            string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "DD_SP_NotifyForUnderPerformingDAS";
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
+            string query = "CALL DD_SP_NotifyForUnderPerformingDAS()";
 
             List<UnderperformingResponse> das = new List<UnderperformingResponse>();
-            using (SqlConnection connection = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
-                cmd.CommandType = CommandType.StoredProcedure;
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
+                cmd.CommandType = CommandType.Text;
                 cmd.CommandTimeout = 0;
+
                 try
                 {
-                    connection.Open();
-                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    await connection.OpenAsync();
+                    using (NpgsqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
-                        while (reader.Read())
+                        while (await reader.ReadAsync())
                         {
                             var model = new UnderperformingResponse
                             {
@@ -292,7 +293,7 @@ namespace CRM_V5_API.Models.DAS
                                 TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName")),
                                 CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
                             };
-                            das.Add(model); 
+                            das.Add(model);
                         }
                     }
 
@@ -306,11 +307,10 @@ namespace CRM_V5_API.Models.DAS
             }
         }
 
-
         public static string getLastDasCode()
         {
             var DasCode = string.Empty;
-            string connectionString = _configuration.GetConnectionString("connectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
             string query = "SELECT DASCode FROM das_dd_dasProject ORDER BY DASId DESC LIMIT 1";
             using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -330,7 +330,7 @@ namespace CRM_V5_API.Models.DAS
         public static int GetProjectId(int DASId)
         {
             var projectId = 0;
-            string connectionString = _configuration.GetConnectionString("connectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
             string query = "SELECT ProjectId FROM DAS_DD_DASProject WHERE DASId = @DASId";
             using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -350,71 +350,20 @@ namespace CRM_V5_API.Models.DAS
 
 
 
-        public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
-        {
-            GET_DAS_DD_DAS_BY_ID das = new GET_DAS_DD_DAS_BY_ID();
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string _sp = "DD_SP_GETDAS";
-
-                SqlCommand cmd = new SqlCommand(_sp, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@DASId", dasId);
-                con.Open();
-                cmd.ExecuteScalar();
-
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    das.DasId = reader.TryGetValue<int>("DASId");
-                    das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                    das.TerritoryId = reader.TryGetValue<int>("TerritoryId");
-                    das.TeamId = reader.TryGetValue<int>("TeamId");
-                    das.DasCode = reader.TryGetValue<string>("DASCode");
-                    das.TeamName = reader.TryGetValue<string>("Name");
-                    das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
-
-                    das.CustomerDetail = new CustomerDetail
-                    {
-                        CustomerName = reader.TryGetValue<string>("CustomerName"),
-                        CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                        Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                        City = reader.TryGetValue<string>("CustomerCity"),
-                    };
-                    das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                    das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
-                    das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-                    das.PaymentMode = reader.TryGetValue<int>("PaymentMode");
-                    das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
-                    das.CreatedBy = reader.TryGetValue<int>("CreatedBy");
-                    das.ProjectId = reader.TryGetValue<int>("ProjectId");
-                }
-
-                var territoryName = ProjectComponent.getTerritoryName(das.TerritoryId.ToString());
-                das.TerritoryName = territoryName;
-
-
-                reader.Close();
-            }
-
-            return das;
-        }
-
-        public (List<GET_DAS_DD_DAS_Get_Pending> dasList, bool isAllowedToViewRejected) GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole,int pageNumber = 1, int pageSize = Constants.PageSize)
+        public (List<GET_DAS_DD_DAS_Get_Pending> dasList, bool isAllowedToViewRejected) GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole, int pageNumber = 1, int pageSize = Constants.PageSize)
         {
             try
             {
                 bool isAllowedToViewRejected = true;
                 List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
                 VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-
                     string _query = string.Empty;
+
                     if (status == enDASStatus.Pending)
                     {
-                        _query = "DD_SP_GetPendingDAS";
+                        _query = "CALL DD_SP_GetPendingDAS(:TeamId, :status)";
                     }
                     else if (status == enDASStatus.Rejected)
                     {
@@ -425,85 +374,72 @@ namespace CRM_V5_API.Models.DAS
                         }
                         else
                         {
-                            _query = "DD_SP_GetRejectedDAS";
+                            _query = "CALL DD_SP_GetRejectedDAS(:TeamId)";
                         }
                     }
                     else if (status == enDASStatus.Approved)
                     {
-                        _query = "DD_SP_GetApprovedDAS";
+                        _query = "CALL DD_SP_GetApprovedDAS(:ProjectStatusIds, :TeamId)";
                     }
 
-                    using (SqlCommand cmd = new SqlCommand(_query, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_query, con))
                     {
+                        cmd.Parameters.AddWithValue("TeamId", teamId);
+
                         if (status == enDASStatus.Pending)
                         {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-                            cmd.Parameters.AddWithValue("@status", projectStatus);
-
-                            //cmd.Parameters.AddWithValue("@pageNumber", pageNumber);
-                            //cmd.Parameters.AddWithValue("@pageSize", pageSize);
+                            cmd.Parameters.AddWithValue("status", projectStatus);
                         }
                         else if (status == enDASStatus.Rejected)
                         {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
+                            // Parameters for rejected DAS are already set above
                         }
                         else if (status == enDASStatus.Approved)
                         {
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", (int)enProjectStatus.Approved);
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-
+                            cmd.Parameters.AddWithValue("ProjectStatusIds", (int)enProjectStatus.Approved);
                         }
-                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.CommandType = CommandType.Text;
                         con.Open();
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (NpgsqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
-                                GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
-
-                                das.DasId = reader.TryGetValue<int>("DASId");
-                                das.DasCode = reader.TryGetValue<string>("DASCode");
-                                das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
-                                das.TeamId = reader.TryGetValue<string>("Name");
-                                das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
-                                das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
-                                das.CustomerDetail = new CustomerDetail
+                                GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending
                                 {
-
-                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId")),
+                                    DasCode = reader.IsDBNull(reader.GetOrdinal("DASCode")) ? null : reader.GetString(reader.GetOrdinal("DASCode")),
+                                    CreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
+                                    TeamId = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name")),
+                                    TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerDetail = new CustomerDetail
+                                    {
+                                        CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                        CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                        Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                        City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    },
+                                    AcademicSpeciality = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? null : reader.GetString(reader.GetOrdinal("AcademicSpeciality")),
+                                    Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    Beneficiary = reader.IsDBNull(reader.GetOrdinal("Beneficiary")) ? null : reader.GetString(reader.GetOrdinal("Beneficiary")),
+                                    PaymentMode = reader.IsDBNull(reader.GetOrdinal("PaymentMode")) ? null : reader.GetString(reader.GetOrdinal("PaymentMode")),
+                                    PlannedExecutionDate = reader.IsDBNull(reader.GetOrdinal("PlannedExecutionDate")) ? DateTime.MinValue.ToString("yyyy-MMM") : reader.GetDateTime(reader.GetOrdinal("PlannedExecutionDate")).ToString("yyyy-MMM"),
+                                    PendingCount = reader.IsDBNull(reader.GetOrdinal("PendingCount")) ? 0 : reader.GetInt32(reader.GetOrdinal("PendingCount")),
+                                    ApprovedCount = reader.IsDBNull(reader.GetOrdinal("ApprovedCount")) ? 0 : reader.GetInt32(reader.GetOrdinal("ApprovedCount")),
+                                    NoOfMonths = reader.IsDBNull(reader.GetOrdinal("NoofMonths")) ? 0 : reader.GetInt32(reader.GetOrdinal("NoofMonths")),
+                                    BankName = reader.IsDBNull(reader.GetOrdinal("Bankname")) ? null : reader.GetString(reader.GetOrdinal("Bankname")),
+                                    IBAN = reader.IsDBNull(reader.GetOrdinal("IBAN")) ? null : reader.GetString(reader.GetOrdinal("IBAN")),
+                                    TitleAccount = reader.IsDBNull(reader.GetOrdinal("TitleofAccount")) ? null : reader.GetString(reader.GetOrdinal("TitleofAccount")),
+                                    StartTrackingFrom = reader.IsDBNull(reader.GetOrdinal("PlannedExecutionDate")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("PlannedExecutionDate")),
+                                    FormattedStartTrackingFrom = DateHelper.FormatDate(reader.IsDBNull(reader.GetOrdinal("PlannedExecutionDate")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("PlannedExecutionDate"))),
+                                    ApprovedOn = reader.IsDBNull(reader.GetOrdinal("ApprovedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("ApprovedOn")),
                                 };
-                                das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
-                                das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                                das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
 
-                                das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
-                                das.PlannedExecutionDate = reader.TryGetValue<DateTime>("PlannedExecutionDate").ToString("yyyy-MMM");
-
-                                if (status == enDASStatus.Pending)
-                                {
-                                    das.PendingCount = reader.TryGetValue<int>("PendingCount");
-                                    das.ApprovedCount = reader.TryGetValue<int>("ApprovedCount");
-                                }
-                                das.NoOfMonths = reader.TryGetValue<int>("NoofMonths");
-                                das.BankName = reader.TryGetValue<string>("Bankname");
-                                das.IBAN = reader.TryGetValue<string>("IBAN");
-                                das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
-                                das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
-                                das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
-                                das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
-                                das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
-                                das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
-                                das.HonorariumString = das.Honorarium.ToString("N0");
-                                das.Duration = reader.TryGetValue<int>("ProjectDuration");
-                                das.ProjectStatus = reader.TryGetValue<int>("projectstatus");
-                                //das.TotalRecords = reader.TryGetValue<int>("TotalRecords");
-                                das.CanApproveCurrentDAS = getApprovalStatus(UserRole, das.ProjectStatus);
                                 dasList.Add(das);
-
                             }
+
+                            // Adding quotations
                             foreach (var item in dasList)
                             {
                                 var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
@@ -514,26 +450,25 @@ namespace CRM_V5_API.Models.DAS
                                         Id = x.Id,
                                         Vendorname = x.VenderName,
                                         Amount = x.QuotationRPs,
-                                        AmountString = x.QuotationRPs > 0 ? x.QuotationRPs.ToString("N0"): string.Empty,
+                                        AmountString = x.QuotationRPs > 0 ? x.QuotationRPs.ToString("N0") : string.Empty,
                                         File = x.Attacthments,
                                         IsRecommended = x.IsRecommended,
                                         FileUrl = x.fileUrl
-
                                     }).ToList();
                                 }
                             }
                         }
                     }
                 }
-                return (dasList,isAllowedToViewRejected);
+                return (dasList, isAllowedToViewRejected);
             }
             catch (Exception ex)
             {
-
+                _logger.LogError($"Error in GeDASbyStatus: {ex.Message}");
                 throw;
             }
-         
         }
+
         public bool getApprovalStatus(string userRole, int projectStatus) {
 
             //if user is SM and Poject is sm then it wont approve das
@@ -549,61 +484,60 @@ namespace CRM_V5_API.Models.DAS
             {
                 List<GET_DAS_DD_DAS_Get_Pending> dasList = new List<GET_DAS_DD_DAS_Get_Pending>();
                 VendorQuotationComponent vendorQuotation = new VendorQuotationComponent(_configuration);
-                using (SqlConnection con = new SqlConnection(connectionString))
+
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
+                    string _query = "CALL DD_SP_GetPendingDASTeam(:TeamId)"; // Use CALL for PostgreSQL
 
-                    string _query = "DD_SP_GetPendingDASTeam";
-
-                    using (SqlCommand cmd = new SqlCommand(_query, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_query, con))
                     {
-                        cmd.Parameters.AddWithValue("@TeamId", teamId);
+                        cmd.Parameters.AddWithValue("TeamId", teamId); // Use :parameterName syntax
 
-
-                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandType = CommandType.Text; // Use CommandType.Text
                         con.Open();
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+
+                        using (NpgsqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
                                 GET_DAS_DD_DAS_Get_Pending das = new GET_DAS_DD_DAS_Get_Pending();
 
-                                das.DasId = reader.TryGetValue<int>("DASId");
-                                das.DasCode = reader.TryGetValue<string>("DASCode");
-                                das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
-                                das.TeamId = reader.TryGetValue<string>("Name");
-                                das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
-                                das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
+                                das.DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"));
+                                das.DasCode = reader.IsDBNull(reader.GetOrdinal("DASCode")) ? null : reader.GetString(reader.GetOrdinal("DASCode"));
+                                das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"));
+                                das.TeamId = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
+                                das.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
+                                das.SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name"));
                                 das.CustomerDetail = new CustomerDetail
                                 {
-
-                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
+                                    CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
                                 };
-                                das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
-                                das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                                das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
+                                das.AcademicSpeciality = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? null : reader.GetString(reader.GetOrdinal("AcademicSpeciality"));
+                                das.Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                                das.Beneficiary = reader.IsDBNull(reader.GetOrdinal("Beneficiary")) ? null : reader.GetString(reader.GetOrdinal("Beneficiary"));
+                                das.PaymentMode = reader.IsDBNull(reader.GetOrdinal("PaymentMode")) ? null : reader.GetString(reader.GetOrdinal("PaymentMode"));
+                                das.PlannedExecutionDate = reader.IsDBNull(reader.GetOrdinal("PlannedExecutionDate")) ? DateTime.MinValue.ToString("yyyy-MMM") : reader.GetDateTime(reader.GetOrdinal("PlannedExecutionDate")).ToString("yyyy-MMM");
 
-                                das.PaymentMode = reader.TryGetValue<string>("PaymentMode");
-                                das.PlannedExecutionDate = reader.TryGetValue<DateTime>("PlannedExecutionDate").ToString("yyyy-MMM");
-
-                                das.PendingCount = reader.TryGetValue<int>("PendingCount");
-                                das.ApprovedCount = reader.TryGetValue<int>("ApprovedCount");
-                                das.NoOfMonths = reader.TryGetValue<int>("NoofMonths");
-                                das.BankName = reader.TryGetValue<string>("Bankname");
-                                das.IBAN = reader.TryGetValue<string>("IBAN");
-                                das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
-                                das.StartTrackingFrom = reader.TryGetValue<DateTime>("PlannedExecutionDate");
+                                das.PendingCount = reader.IsDBNull(reader.GetOrdinal("PendingCount")) ? 0 : reader.GetInt32(reader.GetOrdinal("PendingCount"));
+                                das.ApprovedCount = reader.IsDBNull(reader.GetOrdinal("ApprovedCount")) ? 0 : reader.GetInt32(reader.GetOrdinal("ApprovedCount"));
+                                das.NoOfMonths = reader.IsDBNull(reader.GetOrdinal("NoofMonths")) ? 0 : reader.GetInt32(reader.GetOrdinal("NoofMonths"));
+                                das.BankName = reader.IsDBNull(reader.GetOrdinal("Bankname")) ? null : reader.GetString(reader.GetOrdinal("Bankname"));
+                                das.IBAN = reader.IsDBNull(reader.GetOrdinal("IBAN")) ? null : reader.GetString(reader.GetOrdinal("IBAN"));
+                                das.TitleAccount = reader.IsDBNull(reader.GetOrdinal("TitleofAccount")) ? null : reader.GetString(reader.GetOrdinal("TitleofAccount"));
+                                das.StartTrackingFrom = reader.IsDBNull(reader.GetOrdinal("PlannedExecutionDate")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("PlannedExecutionDate"));
                                 das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
-                                das.ApprovedOn = reader.TryGetValue<DateTime>("ApprovedOn");
+                                das.ApprovedOn = reader.IsDBNull(reader.GetOrdinal("ApprovedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("ApprovedOn"));
                                 das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
                                 das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                                 das.HonorariumString = das.Honorarium.ToString("N0");
-                                das.Duration = reader.TryGetValue<int>("ProjectDuration");
+                                das.Duration = reader.IsDBNull(reader.GetOrdinal("ProjectDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectDuration"));
                                 dasList.Add(das);
-
                             }
+
+                            // Add quotations
                             foreach (var item in dasList)
                             {
                                 var quotation = vendorQuotation.GetVendorQuotationsByDasIdForApp(item.DasId);
@@ -618,7 +552,6 @@ namespace CRM_V5_API.Models.DAS
                                         File = x.Attacthments,
                                         IsRecommended = x.IsRecommended,
                                         FileUrl = x.fileUrl
-
                                     }).ToList();
                                 }
                             }
@@ -629,48 +562,47 @@ namespace CRM_V5_API.Models.DAS
             }
             catch (Exception ex)
             {
-
+                _logger.LogError($"Error in GetpendingDASByTeam: {ex.Message}");
                 throw;
             }
-
         }
 
         public List<GET_DAS_DD_DAS> GeDASInMyTerritories(int EmpId)
         {
             List<GET_DAS_DD_DAS> dasList = new List<GET_DAS_DD_DAS>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _query = "DD_SP_GetDASPendingInMyTerritories";
+                string _query = "CALL DD_SP_GetDASPendingInMyTerritories(:EmpID)";
 
-                using (SqlCommand cmd = new SqlCommand(_query, con))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(_query, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@EmpID", EmpId);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("EmpID", EmpId);
                     con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
-                            das.DasId = reader.TryGetValue<int>("DASId");
-                            das.DasCode = reader.TryGetValue<string>("DASCode");
-                            das.CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn");
+                            das.DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"));
+                            das.DasCode = reader.IsDBNull(reader.GetOrdinal("DASCode")) ? null : reader.GetString(reader.GetOrdinal("DASCode"));
+                            das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"));
                             das.FormattedCreatedOn = DateHelper.FormatDate(das.CreatedOn);
                             das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
-                            das.TeamId = reader.TryGetValue<string>("TeamName");
-                            das.TerritoryId = reader.TryGetValue<string>("TerritoryName");
-                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
+                            das.TeamId = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName"));
+                            das.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? null : reader.GetString(reader.GetOrdinal("TerritoryName"));
+                            das.SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name"));
                             das.CustomerDetail = new CustomerDetail
                             {
-                                CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                City = reader.TryGetValue<string>("CustomerCity")!
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"))
                             };
 
-                            das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
-                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                            das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-                            int paymentModeValue = reader.TryGetValue<int>("PaymentMode");
+                            das.AcademicSpeciality = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? null : reader.GetString(reader.GetOrdinal("AcademicSpeciality"));
+                            das.Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            das.Beneficiary = reader.IsDBNull(reader.GetOrdinal("Beneficiary")) ? null : reader.GetString(reader.GetOrdinal("Beneficiary"));
+                            int paymentModeValue = reader.IsDBNull(reader.GetOrdinal("PaymentMode")) ? 0 : reader.GetInt32(reader.GetOrdinal("PaymentMode"));
                             switch (paymentModeValue)
                             {
                                 case 0:
@@ -683,18 +615,16 @@ namespace CRM_V5_API.Models.DAS
                                     das.PaymentMode = "";
                                     break;
                             }
-                            das.BankName = reader.TryGetValue<string>("Bankname");
-                            das.IBAN = reader.TryGetValue<string>("IBAN");
-                            das.TitleAccount = reader.TryGetValue<string>("TitleofAccount");
-                            das.Vendorname = reader.TryGetValue<string>("Vendorname");
-                            das.Amount = reader.TryGetValue<decimal>("Amount");
-
+                            das.BankName = reader.IsDBNull(reader.GetOrdinal("Bankname")) ? null : reader.GetString(reader.GetOrdinal("Bankname"));
+                            das.IBAN = reader.IsDBNull(reader.GetOrdinal("IBAN")) ? null : reader.GetString(reader.GetOrdinal("IBAN"));
+                            das.TitleAccount = reader.IsDBNull(reader.GetOrdinal("TitleofAccount")) ? null : reader.GetString(reader.GetOrdinal("TitleofAccount"));
+                            das.Vendorname = reader.IsDBNull(reader.GetOrdinal("Vendorname")) ? null : reader.GetString(reader.GetOrdinal("Vendorname"));
+                            das.Amount = reader.IsDBNull(reader.GetOrdinal("Amount")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Amount"));
 
                             das.FormattedStartTrackingFrom = DateHelper.FormatDate(das.StartTrackingFrom);
                             das.FormattedApprovedOn = DateHelper.FormatDate(das.ApprovedOn);
 
-
-                            das.IsRecommended = reader.TryGetValue<bool>("IsRecommended");
+                            das.IsRecommended = reader.IsDBNull(reader.GetOrdinal("IsRecommended")) ? false : reader.GetBoolean(reader.GetOrdinal("IsRecommended"));
                             das.ApprovalPendingAt = GetRoleByStatusId((int)das.ProjectStatusId);
                             das.HonorariumString = das.Honorarium.ToString("N0");
                             das.AmountString = das.Amount.ToString("N0");
@@ -743,49 +673,48 @@ namespace CRM_V5_API.Models.DAS
             int ProjectStatusId = 0;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
             var vendorQuotaionPolicies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy);
-
             var VendorPolicy = GetRoleAndEmployeeCodesFromPolicy(vendorQuotaionPolicies.Settings);
 
             GET_DAS_DD_DAS das = new GET_DAS_DD_DAS();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "DD_SP_UPDATEDASSTATUS";
+                string _sp = "CALL DD_SP_UPDATEDASSTATUS(:DASId, :ProjectStatusId)";
 
                 if (isApproved)
                     ProjectStatusId = ApproveDASStatusByRole(role);
                 else
                     ProjectStatusId = RejectDASStatusByRole(role);
 
-                using (SqlCommand cmd = new SqlCommand(_sp, con))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@DASId", dasId);
-                    cmd.Parameters.AddWithValue("@ProjectStatusId", ProjectStatusId);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("DASId", dasId);
+                    cmd.Parameters.AddWithValue("ProjectStatusId", ProjectStatusId);
                     con.Open();
                     cmd.ExecuteNonQuery();
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            das.DasId = reader.TryGetValue<int>("DASId");
+                            das.DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"));
                             das.ProjectStatusId = (enProjectStatus)reader["ProjectStatusId"];
 
-                            das.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            das.TeamId = reader.TryGetValue<string>("TeamId");
-                            das.TeamName = reader.TryGetValue<string>("Name");
-                            das.SPO_Name = reader.TryGetValue<string>("SPO_Name");
+                            das.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? null : reader.GetString(reader.GetOrdinal("TerritoryId"));
+                            das.TeamId = reader.IsDBNull(reader.GetOrdinal("TeamId")) ? null : reader.GetString(reader.GetOrdinal("TeamId"));
+                            das.TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
+                            das.SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name"));
                             das.CustomerDetail = new CustomerDetail
                             {
-                                CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                                Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                City = reader.TryGetValue<string>("CustomerCity")
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity"))
                             };
-                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                            das.AcademicSpeciality = reader.TryGetValue<string>("AcademicSpeciality");
-                            das.Beneficiary = reader.TryGetValue<string>("Beneficiary");
-                            int paymentModeValue = reader.TryGetValue<int>("PaymentMode");
+                            das.Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            das.AcademicSpeciality = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? null : reader.GetString(reader.GetOrdinal("AcademicSpeciality"));
+                            das.Beneficiary = reader.IsDBNull(reader.GetOrdinal("Beneficiary")) ? null : reader.GetString(reader.GetOrdinal("Beneficiary"));
+                            int paymentModeValue = reader.IsDBNull(reader.GetOrdinal("PaymentMode")) ? 0 : reader.GetInt32(reader.GetOrdinal("PaymentMode"));
 
                             switch (paymentModeValue)
                             {
@@ -799,12 +728,15 @@ namespace CRM_V5_API.Models.DAS
                                     das.PaymentMode = "";
                                     break;
                             }
-                            das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
+                            das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("CreatedOn"));
                         }
                     }
                 }
             }
-            if (ProjectStatusId == (int)enProjectStatus.Approved || ProjectStatusId == (int)enProjectStatus.PendingAtPM || ProjectStatusId == (int)enProjectStatus.PendingAtBUH || ProjectStatusId == (int)enProjectStatus.PendingAtSM || ProjectStatusId == (int)enProjectStatus.PendingAtDSM || ProjectStatusId == (int)enProjectStatus.PendingAtTD || ProjectStatusId == (int)enProjectStatus.PendingAtTH) {
+
+            // Handling email notifications and project status logic...
+            if (ProjectStatusId == (int)enProjectStatus.Approved || ProjectStatusId == (int)enProjectStatus.PendingAtPM || ProjectStatusId == (int)enProjectStatus.PendingAtBUH || ProjectStatusId == (int)enProjectStatus.PendingAtSM || ProjectStatusId == (int)enProjectStatus.PendingAtDSM || ProjectStatusId == (int)enProjectStatus.PendingAtTD || ProjectStatusId == (int)enProjectStatus.PendingAtTH)
+            {
                 var lastRole = AcknowledgementDoctorRefusalComponent.GetLastTrueRole(policies.Settings);
                 if (lastRole == role)
                 {
@@ -821,6 +753,7 @@ namespace CRM_V5_API.Models.DAS
                     }
                 }
             }
+
             if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH)
             {
                 int projectId = GetProjectId(dasId);
@@ -828,35 +761,41 @@ namespace CRM_V5_API.Models.DAS
                 bool emailDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, userData.EmployeeId);
                 bool emailDAS1 = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO, userData.EmployeeId);
             }
+
             if (ProjectStatusId == (int)enProjectStatus.RejectBySM || ProjectStatusId == (int)enProjectStatus.RejectByDSM)
             {
                 bool emailDAS = new EmailComponent(_configuration).SendEmail(userData.EmployeeId, userData.UserId, 1, dasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, userData.EmployeeId);
             }
+
             return das;
         }
+
         public void UpdateQuotations(List<Quotation> quotations, int id, int EditBy)
         {
             var xmlQuotation = new ProjectComponent(_configuration).ConvertListToXml(quotations);
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                using (SqlCommand cmd = new SqlCommand("DD_SP_EditVendorQuotation", con))
+                using (NpgsqlCommand cmd = new NpgsqlCommand("CALL DD_SP_EditVendorQuotation(:QuotationXML, :DASId, :EditByUser)", con)) // Use CALL for PostgreSQL
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.Text;
 
-                    cmd.Parameters.AddWithValue("@QuotationXML", xmlQuotation);
-                    cmd.Parameters.AddWithValue("@DASId", id);
-                    cmd.Parameters.AddWithValue("@EditByUser", EditBy);
+                    cmd.Parameters.AddWithValue("QuotationXML", xmlQuotation);
+                    cmd.Parameters.AddWithValue("DASId", id);
+                    cmd.Parameters.AddWithValue("EditByUser", EditBy);
 
                     cmd.ExecuteNonQuery();
                 }
+
                 foreach (var quotation in quotations)
                 {
                     quotation.FileUrl = GetUrlByAttachmentPath(quotation.File);
                 }
+
                 con.Close();
             }
         }
+
         private string GetUrlByAttachmentPath(string ImagePath)
         {
 
@@ -883,19 +822,19 @@ namespace CRM_V5_API.Models.DAS
         }
         public void SaveQuotations(Quotation quotations, int id)
         {
-            //var file = FileHelper.SaveImageWeb(quotation.File);
-            using (SqlConnection con = new SqlConnection(connectionString))
+            //var file = FileHelper.SaveImageWeb(quotations.File);
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
+                using (NpgsqlCommand cmd = new NpgsqlCommand("CALL DD_SP_InsertQuotation(:Vendorname, :Amount, :IsRecommended, :FilePath, :DASId)", con)) // Use CALL for PostgreSQL
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.Text; // CommandType.Text for PostgreSQL
 
-                    cmd.Parameters.AddWithValue("@Vendorname", quotations.Vendorname);
-                    cmd.Parameters.AddWithValue("@Amount", quotations.Amount);
-                    cmd.Parameters.AddWithValue("@IsRecommended", quotations.IsRecommended);
-                    cmd.Parameters.AddWithValue("@FilePath", quotations.File);
-                    cmd.Parameters.AddWithValue("@DASId", id);
+                    cmd.Parameters.AddWithValue("Vendorname", quotations.Vendorname);
+                    cmd.Parameters.AddWithValue("Amount", quotations.Amount);
+                    cmd.Parameters.AddWithValue("IsRecommended", quotations.IsRecommended);
+                    cmd.Parameters.AddWithValue("FilePath", quotations.File);
+                    cmd.Parameters.AddWithValue("DASId", id);
 
                     cmd.ExecuteNonQuery();
                 }
@@ -908,18 +847,18 @@ namespace CRM_V5_API.Models.DAS
             foreach (VendorQuotationForWeb quotation in quotations)
             {
                 var file = FileHelper.SaveImageWeb(quotation.File);
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    using (SqlCommand cmd = new SqlCommand("DD_SP_InsertQuotation", con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand("CALL DD_SP_InsertQuotation(:Vendorname, :Amount, :IsRecommended, :FilePath, :DASId)", con)) // Use CALL for PostgreSQL
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandType = CommandType.Text;
 
-                        cmd.Parameters.AddWithValue("@Vendorname", quotation.Vendorname);
-                        cmd.Parameters.AddWithValue("@Amount", quotation.Amount);
-                        cmd.Parameters.AddWithValue("@IsRecommended", quotation.IsRecommended);
-                        cmd.Parameters.AddWithValue("@FilePath", file);
-                        cmd.Parameters.AddWithValue("@DASId", id);
+                        cmd.Parameters.AddWithValue("Vendorname", quotation.Vendorname);
+                        cmd.Parameters.AddWithValue("Amount", quotation.Amount);
+                        cmd.Parameters.AddWithValue("IsRecommended", quotation.IsRecommended);
+                        cmd.Parameters.AddWithValue("FilePath", file);
+                        cmd.Parameters.AddWithValue("DASId", id);
 
                         cmd.ExecuteNonQuery();
                     }
@@ -927,7 +866,6 @@ namespace CRM_V5_API.Models.DAS
                 }
             }
         }
-
 
         public int ApproveDASStatusByRole(string role)
         {
@@ -989,84 +927,88 @@ namespace CRM_V5_API.Models.DAS
         public List<GET_DAS_DD_FilterDAS> GetFilterationDAS(int filterstatus, string CreaterRole, string teamId = "")
         {
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
-
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "Get_DAS_SP_ForWEB";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                string _sp = "CALL Get_DAS_SP_ForWEB(:enDasFilter, :statusId, :UserRole, :TeamId)";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
-                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandType = CommandType.Text;
+
                 int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
                 string UserFullRole = new ProjectComponent(_configuration).getRolesByCharacters(CreaterRole);
-                cmd.Parameters.AddWithValue("@enDasFilter", filterstatus);
-                cmd.Parameters.AddWithValue("@statusId", statusId);
-                cmd.Parameters.AddWithValue("@UserRole", UserFullRole);
-                if(!string.IsNullOrEmpty(teamId)){ 
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                cmd.Parameters.AddWithValue("enDasFilter", filterstatus);
+                cmd.Parameters.AddWithValue("statusId", statusId);
+                cmd.Parameters.AddWithValue("UserRole", UserFullRole);
+
+                if (!string.IsNullOrEmpty(teamId))
+                {
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
                 }
 
                 con.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.HasRows)
                     {
                         while (reader.Read())
                         {
                             GET_DAS_DD_FilterDAS das = new GET_DAS_DD_FilterDAS();
-                            das.DASID = reader.TryGetValue<int>("DasId");
-                            das.ProjectId = reader.TryGetValue<int>("ProjectId");
-                            das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
-                            //das.ApprovalStatus = (enProjectStatus)reader["ApprovalStatus"];
-                            int approvalStatusValue = (int)reader["ApprovalStatus"];
+
+                            // Fetching values from the reader
+                            das.DASID = reader.IsDBNull(reader.GetOrdinal("DasId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DasId"));
+                            das.ProjectId = reader.IsDBNull(reader.GetOrdinal("ProjectId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectId"));
+                            das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("CreatedOn"));
+
+                            int approvalStatusValue = reader.IsDBNull(reader.GetOrdinal("ApprovalStatus")) ? 0 : reader.GetInt32(reader.GetOrdinal("ApprovalStatus"));
                             das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
 
-                            string[] suffixes = { "DSM",  "SM", "PM", "BUH" , "TH" , "TD" };
-                                                                    
-                            // Find the suffix in the original string
+                            string[] suffixes = { "DSM", "SM", "PM", "BUH", "TH", "TD" };
                             string foundSuffix = suffixes.FirstOrDefault(suffix => das.ApprovalStatus.EndsWith(suffix));
-
-                            if (!string.IsNullOrEmpty(foundSuffix))
+                            if (das.ApprovalStatus != null && !string.IsNullOrEmpty(foundSuffix))
                             {
-                                // Insert the name before the found suffix
-                                das.ApprovalStatus = das.ApprovalStatus.Replace(foundSuffix, $" {reader.TryGetValue<string>("ApprovalUserName")} ({foundSuffix})");
+                                string approvalUserName = reader.IsDBNull(reader.GetOrdinal("ApprovalUserName"))
+                                ? string.Empty : reader.GetString(reader.GetOrdinal("ApprovalUserName"));
+
+                                das.ApprovalStatus = das.ApprovalStatus.Replace(foundSuffix, $"{approvalUserName} ({foundSuffix})");
+
                             }
 
-                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole").ToUpper();
-                            das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
-                            das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
-                            das.TerritoryName = reader.TryGetValue<string>("Territory");
-                            das.Team = reader.TryGetValue<string>("Team");
-                            das.CustomerCode = reader.TryGetValue<string>("CustomerCode");
-                            das.Doctor = reader.TryGetValue<string>("Doctor");
-                            das.City = reader.TryGetValue<string>("City");
-                            das.AcademicService = reader.TryGetValue<string>("AcademicService");
-                            das.SalesExpected = reader.TryGetValue<decimal>("SalesLastSixMonthsValue");
-                            das.NoOfInstallement = reader.TryGetValue<int>("NoOfInstallement");
-                            das.MonthlyInstallments = reader.TryGetValue<decimal>("MonthlyInstallments");
-                            das.TeamShare = reader.TryGetValue<decimal>("TeamShare");
-                            das.DASDuration = reader.TryGetValue<int>("DASDuration");
-                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-                            das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
-                            das.LastApprovedOn = reader.TryGetValue<DateTime>("LastApprovedOn");
+                            das.CreatedRole = reader.IsDBNull(reader.GetOrdinal("CreatedRole")) ? string.Empty : reader.GetString(reader.GetOrdinal("CreatedRole")).ToUpper();
+                            das.CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? string.Empty : reader.GetString(reader.GetOrdinal("CreatedBy"));
+                            das.CreaterEmployeeStatus = reader.IsDBNull(reader.GetOrdinal("CreaterEmployeeStatus")) ? string.Empty : reader.GetString(reader.GetOrdinal("CreaterEmployeeStatus"));
+                            das.TerritoryName = reader.IsDBNull(reader.GetOrdinal("Territory")) ? string.Empty : reader.GetString(reader.GetOrdinal("Territory"));
+                            das.Team = reader.IsDBNull(reader.GetOrdinal("Team")) ? string.Empty : reader.GetString(reader.GetOrdinal("Team"));
+                            das.CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerCode"));
+                            das.Doctor = reader.IsDBNull(reader.GetOrdinal("Doctor")) ? string.Empty : reader.GetString(reader.GetOrdinal("Doctor"));
+                            das.City = reader.IsDBNull(reader.GetOrdinal("City")) ? string.Empty : reader.GetString(reader.GetOrdinal("City"));
+                            das.AcademicService = reader.IsDBNull(reader.GetOrdinal("AcademicService")) ? string.Empty : reader.GetString(reader.GetOrdinal("AcademicService"));
+                            das.SalesExpected = reader.IsDBNull(reader.GetOrdinal("SalesLastSixMonthsValue")) ? 0 : reader.GetDecimal(reader.GetOrdinal("SalesLastSixMonthsValue"));
+                            das.NoOfInstallement = reader.IsDBNull(reader.GetOrdinal("NoOfInstallement")) ? 0 : reader.GetInt32(reader.GetOrdinal("NoOfInstallement"));
+                            das.MonthlyInstallments = reader.IsDBNull(reader.GetOrdinal("MonthlyInstallments")) ? 0 : reader.GetDecimal(reader.GetOrdinal("MonthlyInstallments"));
+                            das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TeamShare"));
+                            das.DASDuration = reader.IsDBNull(reader.GetOrdinal("DASDuration")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASDuration"));
+                            das.Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            das.LastApprovedBy = reader.IsDBNull(reader.GetOrdinal("LastApprovedBy")) ? string.Empty : reader.GetString(reader.GetOrdinal("LastApprovedBy"));
+                            das.LastApprovedOn = reader.IsDBNull(reader.GetOrdinal("LastApprovedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("LastApprovedOn"));
+
                             das.products = new List<Products>();
                             das.ProductSales = new List<ProductSales>();
-                            string productId = reader.TryGetValue<string>("ProductId");
+
+                            string productId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? string.Empty : reader.GetString(reader.GetOrdinal("ProductId"));
                             Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
                             if (product == null && !string.IsNullOrEmpty(productId))
                             {
                                 product = new Products
                                 {
-                                    ProductId = reader.TryGetValue<string>("ProductId"),
-                                    Product = reader.TryGetValue<string>("Product")
+                                    ProductId = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? string.Empty : reader.GetString(reader.GetOrdinal("ProductId")),
+                                    Product = reader.IsDBNull(reader.GetOrdinal("Product")) ? string.Empty : reader.GetString(reader.GetOrdinal("Product"))
                                 };
                                 das.products.Add(product);
-                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
                             }
 
-                            das.PreviousStatus = getPreviousStatusDAS(das.DASID);
-                            //das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
-                            //das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
+                            das.PreviousStatus = GetPreviousStatusDAS(das.DASID);
                             if (approvalStatusValue == PendingDASStatusByRole(CreaterRole))
                             {
                                 if (!dasList.Any(i => i.DASID == das.DASID))
@@ -1083,12 +1025,13 @@ namespace CRM_V5_API.Models.DAS
                     reader.Close();
                 }
             }
-            string ProductIds = string.Empty;
-            ProductIds = string.Join(",", dasList.SelectMany(project => project.products)
+
+            string ProductIds = string.Join(",", dasList.SelectMany(project => project.products)
                 .Select(product => product.ProductId).Distinct()
                 .Where(id => id != null)
                 .ToArray());
             GetUnitsAndRateFromProductIdsWEB(ProductIds);
+
             foreach (var existingProject in dasList)
             {
                 if (existingProject.products != null && existingProject.products.Count > 0)
@@ -1098,7 +1041,6 @@ namespace CRM_V5_API.Models.DAS
                         existingProject.ProductSales = GetUnitsAndRateFromProductIdsWEB(products.ProductId);
                         existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
                         existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
-                       
                     }
                 }
                 existingProject.TeamwiseHonorarium = under.TeamSharePercentage(existingProject.CustomerCode);
@@ -1110,33 +1052,35 @@ namespace CRM_V5_API.Models.DAS
         public int GetPendingDasCount(string CreaterRole, string teamId = "")
         {
             int Count = 0;
-            DataTable dt = new DataTable();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _sp = "Get_DD_PendingDASCount";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                string _sp = "CALL Get_DD_PendingDASCount(:statusId, :TeamId)";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
-                cmd.CommandType = CommandType.StoredProcedure;
-                int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
+                cmd.CommandType = CommandType.Text;
 
-                cmd.Parameters.AddWithValue("@statusId", statusId);
+                int statusId = ProjectComponent.GetProjectStatusIdByPolicy(CreaterRole);
+                cmd.Parameters.AddWithValue("statusId", statusId);
+
                 if (!string.IsNullOrEmpty(teamId))
                 {
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
                 }
+
                 con.Open();
-                using (SqlDataAdapter sda = new SqlDataAdapter(cmd))
+                using (NpgsqlDataAdapter sda = new NpgsqlDataAdapter(cmd))
                 {
+                    DataTable dt = new DataTable();
                     sda.Fill(dt);
-                    if(dt != null && dt.Rows.Count > 0)
+                    if (dt.Rows.Count > 0)
                     {
                         Count = Convert.ToInt32(dt.Rows[0][0]);
                     }
                 }
-
             }
             return Count;
         }
+
         public string GetNextTrueRoleAfterLoggedInRole(List<ApprovalAuthorityList> roles, string loggedInRole)
         {
             int loggedInRoleIndex = roles.FindIndex(role => role.Role.Equals(loggedInRole, StringComparison.OrdinalIgnoreCase));
@@ -1164,18 +1108,19 @@ namespace CRM_V5_API.Models.DAS
         public List<GET_DAS_DD_FilterDAS> DasApprovedOrReject(List<ApprovedOrRejectForWeb> approvedOrRejectForWeb, string userId)
         {
             List<GET_DAS_DD_FilterDAS> dasList = new List<GET_DAS_DD_FilterDAS>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 int ProjectStatusId = 0;
-                string _sp = "ApprovedOrReject_DAS_SP_ForWEB";
-                SqlCommand cmd = new SqlCommand(_sp, con);
+                string _sp = "CALL ApprovedOrReject_DAS_SP_ForWEB(:DasId, :EmpId, :ProjectStatus, :EmpRole, :EntryDate)";
+                NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
                 cmd.CommandTimeout = 0;
-                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandType = CommandType.Text;
 
                 foreach (var item in approvedOrRejectForWeb)
                 {
-                    cmd.Parameters.AddWithValue("@DasId", item.DasId);
-                    cmd.Parameters.AddWithValue("@EmpId", item.EmpId);
+                    cmd.Parameters.Clear(); // Clear previous parameters to avoid conflicts
+                    cmd.Parameters.AddWithValue("DasId", item.DasId);
+                    cmd.Parameters.AddWithValue("EmpId", item.EmpId);
 
                     var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
                     var vendorQuotaionPolicies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy);
@@ -1184,14 +1129,15 @@ namespace CRM_V5_API.Models.DAS
 
                     var responsiblePerson = getRole(ConsentFormPolicies.Settings);
                     var IsMatch = ProjectComponent.IsRoleMatch(policies.Settings);
+
                     if (item.IsApproved)
                     {
                         if (lastRole == item.CreaterRole)
                         {
                             ProjectStatusId = (int)enProjectStatus.Approved;
-                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
-                            bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
-                            bool emailUploadPORDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
+                            new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASApprovalByFinalAuthority, item.EmpId);
+                            new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestToUploadConsent, item.EmpId);
+                            new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.RequestUploadedPOR, item.EmpId);
                         }
                         else
                         {
@@ -1208,16 +1154,15 @@ namespace CRM_V5_API.Models.DAS
                             }
                             if (ProjectStatusId == (int)enProjectStatus.PendingAtPM || ProjectStatusId == (int)enProjectStatus.PendingAtBUH || ProjectStatusId == (int)enProjectStatus.PendingAtTH || ProjectStatusId == (int)enProjectStatus.PendingAtTD)
                             {
-                                bool emailSentFellowApprover = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, item.EmpId);
+                                new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASCreationPMOrHigherAuthority, item.EmpId);
                             }
+
                             var VendorPolicy = GetRoleAndEmployeeCodesFromPolicy(vendorQuotaionPolicies.Settings);
-                            //if (nextTrueRole == VendorPolicy.Role) {
-                                foreach (var employeeCode in VendorPolicy.EmployeeCodes)
-                                {
-                                    int EmployeeCode = GetEmployeeId(employeeCode);
-                                    bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
-                                }
-                            //}
+                            foreach (var employeeCode in VendorPolicy.EmployeeCodes)
+                            {
+                                int EmployeeCode = GetEmployeeId(employeeCode);
+                                new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.QuotationUpload, EmployeeCode);
+                            }
                         }
                     }
                     else
@@ -1229,30 +1174,32 @@ namespace CRM_V5_API.Models.DAS
                             var nextTrueRole = GetNextTrueRoleAfterLoggedInRole(IsMatch, item.CreaterRole);
                             ProjectStatusId = ProjectComponent.GetProjectStatusIdByPolicy(nextTrueRole.ToLower());
                         }
-                        if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH || ProjectStatusId == (int)enProjectStatus.RejectByTH ) {
+
+                        if (ProjectStatusId == (int)enProjectStatus.RejectByPM || ProjectStatusId == (int)enProjectStatus.RejectByBUH || ProjectStatusId == (int)enProjectStatus.RejectByTH)
+                        {
                             int projectId = GetProjectId(item.DasId);
-                            
-                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, item.EmpId);
-                            bool emailDAS1 = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO,item.EmpId);
+
+                            new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectHO, item.EmpId);
+                            new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, projectId, "Dascreationandapproval", (int)enEmail_Notifications.ProjectRejectHO, item.EmpId);
                         }
+
                         if (ProjectStatusId == (int)enProjectStatus.RejectBySM || ProjectStatusId == (int)enProjectStatus.RejectByDSM)
                         {
-                            bool emailDAS = new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, item.EmpId);
+                            new EmailComponent(_configuration).SendEmail(item.EmpId, userId, 1, item.DasId, "Dascreationandapproval", (int)enEmail_Notifications.DASRejectFF, item.EmpId);
                         }
-                        
                     }
 
-                    cmd.Parameters.AddWithValue("@ProjectStatus", ProjectStatusId);
-                    cmd.Parameters.AddWithValue("@EmpRole", item.CreaterRole);
-                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                    cmd.Parameters.AddWithValue("ProjectStatus", ProjectStatusId);
+                    cmd.Parameters.AddWithValue("EmpRole", item.CreaterRole);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
                     con.Open();
                     int id = Convert.ToInt32(cmd.ExecuteScalar());
                     ProjectComponent.EntryLogs(item.DasId, item.EmpId, ProjectStatusId, item.CreaterRole);
-
                 }
-                dasList = GetFilterationDAS(approvedOrRejectForWeb[0].enDASFilter, approvedOrRejectForWeb[0].CreaterRole);
 
+                // Call GetFilterationDAS to return the result after updates
+                dasList = GetFilterationDAS(approvedOrRejectForWeb[0].enDASFilter, approvedOrRejectForWeb[0].CreaterRole);
             }
             return dasList;
         }
@@ -1294,7 +1241,7 @@ namespace CRM_V5_API.Models.DAS
         public static int GetEmployeeId(string Code)
         {
             int EmpId = 0;
-            string connectionString = _configuration.GetConnectionString("connectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
             string query = "SELECT _emp.EmpId FROM TblEmployee AS _emp WHERE _emp.EmpCode = @EmpCode AND Active = 1";
             using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
@@ -1312,93 +1259,95 @@ namespace CRM_V5_API.Models.DAS
             return EmpId;
         }
 
-        public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject,string UserRole)
+        public List<GET_DAS_DD_UserWise> DasUserWiseApprovedOrReject(DD_DAS_Filters_ApprovedOrReject dD_DAS_Filters_ApprovedOrReject, string UserRole)
         {
             bool isAllowedToViewRejected = true;
             isAllowedToViewRejected = new ProjectComponent(_configuration).IsAllowedToViewRejectedProjects(UserRole);
 
             UnderPerformingDASComponent under = new UnderPerformingDASComponent(_configuration);
             List<GET_DAS_DD_UserWise> dasList = new List<GET_DAS_DD_UserWise>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            // PostgreSQL connection string
+            string connectionString = _configuration.GetConnectionString("PostgreSQLConnection");
+
+            using (var con = new NpgsqlConnection(connectionString))
             {
-                string ProjectStatusIds = "";
-                string _sp = "Get_UserWiseDAS_SP_ForWEB";
-                SqlCommand cmd = new SqlCommand(_sp, con);
-                cmd.CommandTimeout = 0;
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
-
-                con.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                string _sp = "CALL Get_UserWiseDAS_SP_ForWEB(:EmpId)";
+                using (var cmd = new NpgsqlCommand(_sp, con))
                 {
-                    if (reader.HasRows)
+                    cmd.CommandTimeout = 0;
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("EmpId", dD_DAS_Filters_ApprovedOrReject.EmpId);
+
+                    con.Open();
+                    using (var reader = cmd.ExecuteReader()) // NpgsqlDataReader here
                     {
-                        while (reader.Read())
+                        if (reader.HasRows)
                         {
-                            GET_DAS_DD_UserWise das = new GET_DAS_DD_UserWise();
-                            das.DASID = reader.TryGetValue<int>("DASId");
-                            das.DASCode = reader.TryGetValue<string>("DASCode");
-                            das.CreatedOn = reader.TryGetValue<DateTime>("CreatedOn");
-                            das.CreatedBy = reader.TryGetValue<string>("CreatedBy");
-
-                            //das.TeamShare = reader.IsDBNull(reader.GetOrdinal("TeamShare")) ? "" : reader["TeamShare"].ToString()!;                            
-                            das.CreaterEmployeeStatus = reader.TryGetValue<string>("CreaterEmployeeStatus");
-                            int approvalStatusValue = (int)reader["ApprovalStatus"];
-                            das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
-
-                            das.CreatedRole = reader.TryGetValue<string>("CreatedRole");
-                            das.Territory = reader.TryGetValue<string>("Territory");
-                            das.Team = reader.TryGetValue<string>("Team");
-                            das.Doctor = reader.TryGetValue<string>("Doctor");
-                            das.DoctorId = reader.TryGetValue<string>("DoctorId");
-                            das.City = reader.TryGetValue<string>("City");
-                            das.AcademicService = reader.TryGetValue<string>("AcademicService");
-                            das.NoOfInstallement = reader.TryGetValue<int>("NoOfInstallement");
-                            das.MonthlyInstallments = reader.TryGetValue<decimal>("MonthlyInstallments");
-                            das.DASDuration = reader.TryGetValue<int>("DASDuration");
-                            das.Honorarium = reader.TryGetValue<decimal>("Honorarium");
-
-
-                            das.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            das.TeamId = reader.TryGetValue<string>("TeamId");
-                            das.products = new List<Products>();
-                            das.ProductSales = new List<ProductSales>();
-                            das.LastApprovedBy = reader.TryGetValue<string>("LastApprovedBy");
-                            das.LastApprovedOn = reader.TryGetValue<DateTime>("LastApprovedOn");
-
-                            string productId = reader.TryGetValue<string>("ProductId");
-                            Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
-                            if (product == null)
+                            while (reader.Read())
                             {
-                                product = new Products
+                                GET_DAS_DD_UserWise das = new GET_DAS_DD_UserWise();
+                                das.DASID = reader.GetInt32(reader.GetOrdinal("DASId"));
+                                das.DASCode = reader.GetString(reader.GetOrdinal("DASCode"));
+                                das.CreatedOn = reader.GetDateTime(reader.GetOrdinal("CreatedOn"));
+                                das.CreatedBy = reader.GetString(reader.GetOrdinal("CreatedBy"));
+
+                                das.CreaterEmployeeStatus = reader.GetString(reader.GetOrdinal("CreaterEmployeeStatus"));
+                                int approvalStatusValue = reader.GetInt32(reader.GetOrdinal("ApprovalStatus"));
+                                das.ApprovalStatus = ((enProjectStatus)approvalStatusValue).ToString();
+
+                                das.CreatedRole = reader.GetString(reader.GetOrdinal("CreatedRole"));
+                                das.Territory = reader.GetString(reader.GetOrdinal("Territory"));
+                                das.Team = reader.GetString(reader.GetOrdinal("Team"));
+                                das.Doctor = reader.GetString(reader.GetOrdinal("Doctor"));
+                                das.DoctorId = reader.GetString(reader.GetOrdinal("DoctorId"));
+                                das.City = reader.GetString(reader.GetOrdinal("City"));
+                                das.AcademicService = reader.GetString(reader.GetOrdinal("AcademicService"));
+                                das.NoOfInstallement = reader.GetInt32(reader.GetOrdinal("NoOfInstallement"));
+                                das.MonthlyInstallments = reader.GetDecimal(reader.GetOrdinal("MonthlyInstallments"));
+                                das.DASDuration = reader.GetInt32(reader.GetOrdinal("DASDuration"));
+                                das.Honorarium = reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+
+                                das.TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId"));
+                                das.TeamId = reader.GetString(reader.GetOrdinal("TeamId"));
+                                das.products = new List<Products>();
+                                das.ProductSales = new List<ProductSales>();
+                                das.LastApprovedBy = reader.GetString(reader.GetOrdinal("LastApprovedBy"));
+                                das.LastApprovedOn = reader.GetDateTime(reader.GetOrdinal("LastApprovedOn"));
+
+                                string productId = reader.GetString(reader.GetOrdinal("ProductId"));
+                                Products product = das.products.FirstOrDefault(p => p.ProductId == productId);
+                                if (product == null)
                                 {
-                                    ProductId = reader.TryGetValue<string>("ProductId"),
-                                    Product = reader.TryGetValue<string>("Product"),
-                                };
-                                das.products.Add(product);
-                                //das.ProductSales.AddRange(GetUnitsAndRate(product.ProductId));
-                            }
-                            //das.AvgSalesperMonthMonths = decimal.Round(das.ProductSales.Sum(i => i.Rate) / 6);
-                            //das.AvgSales6Months = das.AvgSalesperMonthMonths * 6;
-                            if (!dasList.Any(i => i.DASID == das.DASID))
-                            {
-                                dasList.Add(das);
-                            }
-                            else if (dasList.Any(i => i.DASID == das.DASID && !i.products.Any(i => i.ProductId == productId)))
-                            {
-                                dasList.Find(i => i.DASID == das.DASID && !i.products.Any(i => i.ProductId == productId))?.products.AddRange(das.products);
+                                    product = new Products
+                                    {
+                                        ProductId = reader.GetString(reader.GetOrdinal("ProductId")),
+                                        Product = reader.GetString(reader.GetOrdinal("Product")),
+                                    };
+                                    das.products.Add(product);
+                                }
+
+                                if (!dasList.Any(i => i.DASID == das.DASID))
+                                {
+                                    dasList.Add(das);
+                                }
+                                else if (dasList.Any(i => i.DASID == das.DASID && !i.products.Any(i => i.ProductId == productId)))
+                                {
+                                    dasList.Find(i => i.DASID == das.DASID && !i.products.Any(i => i.ProductId == productId))?.products.AddRange(das.products);
+                                }
                             }
                         }
+                        reader.Close();
                     }
-                    reader.Close();
                 }
             }
-            string ProductIds = string.Empty;
-            ProductIds = string.Join(",", dasList.SelectMany(project => project.products)
+
+            string ProductIds = string.Join(",", dasList.SelectMany(project => project.products)
                 .Select(product => product.ProductId).Distinct()
                 .Where(id => id != null)
                 .ToArray());
             GetUnitsAndRateFromProductIdsWEB(ProductIds);
+
             foreach (var existingProject in dasList)
             {
                 if (existingProject.products != null && existingProject.products.Count > 0)
@@ -1407,15 +1356,16 @@ namespace CRM_V5_API.Models.DAS
                     {
                         existingProject.ProductSales = GetUnitsAndRateFromProductIdsWEB(products.ProductId);
                         if (existingProject.ProductSales != null)
-                        { 
+                        {
                             existingProject.AvgSalesperMonthMonths = decimal.Round(existingProject.ProductSales.Sum(i => i.Rate) / 6);
                             existingProject.AvgSales6Months = existingProject.AvgSalesperMonthMonths * 6;
                         }
-
                     }
                 }
                 existingProject.TeamwiseHonorarium = under.TeamSharePercentage(existingProject.DoctorId);
             }
+
+            // Filter results based on additional criteria
             if (!string.IsNullOrEmpty(dD_DAS_Filters_ApprovedOrReject.Team) && !dD_DAS_Filters_ApprovedOrReject.Team.Equals("ALL"))
             {
                 dasList = dasList.Where(i => i.TeamId == dD_DAS_Filters_ApprovedOrReject.Team).ToList();
@@ -1473,6 +1423,7 @@ namespace CRM_V5_API.Models.DAS
 
                 dasList = dasList.Where(r => r.LastApprovedOn >= startOfDay && r.LastApprovedOn <= endOfDay).ToList();
             }
+
             return dasList;
         }
 
@@ -1484,23 +1435,19 @@ namespace CRM_V5_API.Models.DAS
             {
                 if (productDataTableWEB == null || productDataTableWEB.Rows.Count == 0)
                 {
-                    string connectionString = _configuration.GetConnectionString("ConnectionString");
+                    string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
 
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                     {
-                        if (con.State == ConnectionState.Closed)
-                        {
-                            con.Open();
-                        }
-                        string GetProductDataSP = "DD_SP_GetRateAndUnitsAsync";
+                        con.Open();
+                        string GetProductDataSP = "CALL DD_SP_GetRateAndUnitsAsync(:ProductIds)";
 
-                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(GetProductDataSP, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.CommandTimeout = 0;
-                            cmd.Parameters.AddWithValue("@ProductIds", ProductId);
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.AddWithValue("ProductIds", ProductId);
 
-                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                             {
                                 if (da != null)
                                 {
@@ -1523,10 +1470,8 @@ namespace CRM_V5_API.Models.DAS
                     })
                     .ToList();
 
-                // Add filtered and mapped products to productList
                 productList.AddRange(query);
                 return productList;
-              
             }
             catch (Exception ex)
             {
@@ -1534,73 +1479,73 @@ namespace CRM_V5_API.Models.DAS
                 return null;
             }
         }
+
         public ProductPriceList GetProductPrice(string productId)
         {
             ProductPriceList productData = new ProductPriceList();
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
 
             var month = DateTime.Now.Month;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string GetProductDataSP = "DD_SP_GetProductPrice";
+                string GetProductDataSP = "CALL DD_SP_GetProductPrice(:ProductID)";
 
-                SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ProductID", productId);
+                NpgsqlCommand cmd = new NpgsqlCommand(GetProductDataSP, con);
+                cmd.CommandType = CommandType.Text;
+                cmd.Parameters.AddWithValue("ProductID", productId);
 
-                using (SqlDataReader GetUserReader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
-
-                    if (GetUserReader.Read())
+                    if (reader.Read())
                     {
-                        productData.ProductId = GetUserReader.TryGetValue<string>("ProductID");
-                        productData.ProductName = GetUserReader.TryGetValue<string>("Product");
+                        productData.ProductId = reader.GetFieldValue<string>(reader.GetOrdinal("ProductID"));
+                        productData.ProductName = reader.GetFieldValue<string>(reader.GetOrdinal("Product"));
 
+                        // Using a switch statement to assign the correct product price based on the month
                         switch (month)
                         {
                             case (int)enMonths.Jan:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JanTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("JanTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("JanTP"));
                                 break;
                             case (int)enMonths.February:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("FebTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("FebTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("FebTP"));
                                 break;
                             case (int)enMonths.March:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MarTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("MarTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("MarTP"));
                                 break;
                             case (int)enMonths.April:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AprTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("AprTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("AprTP"));
                                 break;
                             case (int)enMonths.May:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MayTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("MayTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("MayTP"));
                                 break;
                             case (int)enMonths.June:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JunTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("JunTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("JunTP"));
                                 break;
                             case (int)enMonths.July:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JulTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("JulTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("JulTP"));
                                 break;
                             case (int)enMonths.August:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AugTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("AugTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("AugTP"));
                                 break;
                             case (int)enMonths.September:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("SepTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("SepTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("SepTP"));
                                 break;
                             case (int)enMonths.October:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("OctTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("OctTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("OctTP"));
                                 break;
                             case (int)enMonths.November:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("NovTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("NovTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("NovTP"));
                                 break;
                             case (int)enMonths.December:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("DecTP");
+                                productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("DecTP")) ? 0 : reader.GetFieldValue<decimal>(reader.GetOrdinal("DecTP"));
                                 break;
                             default:
                                 break;
                         }
-
                     }
-                    GetUserReader.Close();
+                    reader.Close();
                 }
             }
             return productData;
@@ -1608,23 +1553,22 @@ namespace CRM_V5_API.Models.DAS
 
         public List<ProductSales> GetUnitsAndRate(string ProductId)
         {
-             List<ProductSales> productList = new List<ProductSales>();
+            List<ProductSales> productList = new List<ProductSales>();
             try
             {
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
+                string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    string GetProductDataSP = "DD_SP_GetRateAndUnits";
+                    string GetProductDataSP = "CALL DD_SP_GetRateAndUnits(:productId)";
 
-                    using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(GetProductDataSP, con))
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.CommandTimeout = 0;
-                        cmd.Parameters.AddWithValue("@productId", ProductId);
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("productId", ProductId);
 
-                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                         {
                             DataTable dataTable = new DataTable();
                             adapter.Fill(dataTable);
@@ -1649,41 +1593,57 @@ namespace CRM_V5_API.Models.DAS
             }
             catch (Exception ex)
             {
-
+                // Log the error
+                _logger.LogError($"Exception occurred: {ex.Message}");
                 return productList;
             }
-         
         }
 
-        public string getPreviousStatusDAS(int DASId) {
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string _sp = "DAS_SP_GetDASProviousStatus";
+        public string GetPreviousStatusDAS(int DASId)
+        {
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
+            string _sp = "CALL DAS_SP_GetDASProviousStatus(:DASId)";
             int previousStatus = 0;
             string empName = string.Empty;
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                SqlCommand cmd = new SqlCommand(_sp, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@DASId", DASId);
 
-                con.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+            try
+            {
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    if (reader.Read())
+                    NpgsqlCommand cmd = new NpgsqlCommand(_sp, con)
                     {
-                        previousStatus = (int)reader["Status"];
-                        empName = reader["Name"].ToString();
+                        CommandType = CommandType.Text
+                    };
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.AddWithValue("DASId", DASId);
+
+                    con.Open();
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            previousStatus = reader.IsDBNull(reader.GetOrdinal("Status")) ? 0 : reader.GetFieldValue<int>(reader.GetOrdinal("Status"));
+                            empName = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetFieldValue<string>(reader.GetOrdinal("Name"));
+                        }
                     }
                 }
+
+                var status = GetProjectStatusName(previousStatus);
+                if (string.IsNullOrEmpty(status))
+                {
+                    return string.Empty;
+                }
+
+                var result = $"{status} ({empName})";
+                return result;
             }
-            var status = GetProjectStatusName(previousStatus);
-            if (String.IsNullOrEmpty(status)) {
-                return string.Empty;
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while fetching previous DAS status: {ex.Message}");
+                return string.Empty;  // Or return a specific error message if needed
             }
-            var result = $"{status} ({empName})";
-            return result;
         }
+
         public string GetProjectStatusName(int statusId)
         {
             if (Enum.IsDefined(typeof(enProjectStatus), statusId))
@@ -1741,63 +1701,67 @@ namespace CRM_V5_API.Models.DAS
 
         public EDIT_DAS_DD_DAS EditDas(int DasId, [FromBody] EDIT_DAS_DD_DAS editRequest, int EditBy)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString().ToString();
             EDIT_DAS_DD_DAS editDas = new EDIT_DAS_DD_DAS();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                SqlTransaction transaction = con.BeginTransaction();
+                NpgsqlTransaction transaction = con.BeginTransaction();
                 try
                 {
-                    string updateProject = "DD_SP_UpdateDAS";
+                    string updateProject = "CALL DD_SP_UpdateDAS(:DASId, :AcademicSpeciality, :Honorarium, :MonthlyInstallments, :PaymentMode, :Beneficiary, :Bankname, :IBAN, :TitleofAccount)";
 
-                    SqlCommand cmd = new SqlCommand(updateProject, con, transaction);
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@DASId", DasId);
-                    cmd.Parameters.AddWithValue("@AcademicSpeciality", editRequest.AcademicSpeciality);
-                    cmd.Parameters.AddWithValue("@Honorarium", editRequest.Honorarium);
-                    cmd.Parameters.AddWithValue("@MonthlyInstallments", editRequest.MonthlyInstallments);
-                    cmd.Parameters.AddWithValue("@PaymentMode", editRequest.PaymentMode);
-                    cmd.Parameters.AddWithValue("@Beneficiary", editRequest.Beneficiary);
-
-                    if (editRequest.Beneficiary == enBeneficiary.VendorHeadOffice)
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(updateProject, con, transaction))
                     {
-                        cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname, ""));
-                        cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN, ""));
-                        cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
-                    }
-                    else
-                    {
-                        if (editRequest.PaymentMode == (int)enPaymentMode.Online)
+                        cmd.CommandType = CommandType.Text;
+
+                        cmd.Parameters.AddWithValue("DASId", DasId);
+                        cmd.Parameters.AddWithValue("AcademicSpeciality", editRequest.AcademicSpeciality);
+                        cmd.Parameters.AddWithValue("Honorarium", editRequest.Honorarium);
+                        cmd.Parameters.AddWithValue("MonthlyInstallments", editRequest.MonthlyInstallments);
+                        cmd.Parameters.AddWithValue("PaymentMode", editRequest.PaymentMode);
+                        cmd.Parameters.AddWithValue("Beneficiary", editRequest.Beneficiary);
+
+                        if (editRequest.Beneficiary == enBeneficiary.VendorHeadOffice)
                         {
-                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname, ""));
-                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN, ""));
-                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
+                            cmd.Parameters.AddWithValue("Bankname", nValidateValue(editRequest.Bankname, ""));
+                            cmd.Parameters.AddWithValue("IBAN", nValidateValue(editRequest.IBAN, ""));
+                            cmd.Parameters.AddWithValue("TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
                         }
                         else
                         {
-                            cmd.Parameters.AddWithValue("@TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
-                            cmd.Parameters.AddWithValue("@Bankname", nValidateValue(editRequest.Bankname, ""));
-                            cmd.Parameters.AddWithValue("@IBAN", nValidateValue(editRequest.IBAN, ""));
+                            if (editRequest.PaymentMode == (int)enPaymentMode.Online)
+                            {
+                                cmd.Parameters.AddWithValue("Bankname", nValidateValue(editRequest.Bankname, ""));
+                                cmd.Parameters.AddWithValue("IBAN", nValidateValue(editRequest.IBAN, ""));
+                                cmd.Parameters.AddWithValue("TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
+                            }
+                            else
+                            {
+                                cmd.Parameters.AddWithValue("TitleofAccount", nValidateValue(editRequest.TitleofAccount, ""));
+                                cmd.Parameters.AddWithValue("Bankname", nValidateValue(editRequest.Bankname, ""));
+                                cmd.Parameters.AddWithValue("IBAN", nValidateValue(editRequest.IBAN, ""));
+                            }
                         }
+
+                        if (editRequest.Quotations != null)
+                            UpdateQuotations(editRequest.Quotations, DasId, EditBy);
+
+                        cmd.ExecuteNonQuery();
+
+                        transaction.Commit();
+                        editRequest.DasId = DasId;
                     }
-
-                    if (editRequest.Quotations != null)
-                        UpdateQuotations(editRequest.Quotations, DasId, EditBy);
-
-                    cmd.ExecuteNonQuery();
-
-                    transaction.Commit();
-                    editRequest.DasId = DasId;
                 }
                 catch (Exception ex)
                 {
                     transaction.Rollback();
+                    _logger.LogError($"Error occurred while editing DAS: {ex.Message}");
                     throw;
                 }
             }
+
             return editRequest;
         }
 
@@ -1809,29 +1773,30 @@ namespace CRM_V5_API.Models.DAS
             }
             return val;
         }
-        public bool AcceptRejectDAS(int DasId, int status , int EmpId , string userRole, int projectId)
+        public bool AcceptRejectDAS(int DasId, int status, int EmpId, string userRole, int projectId)
         {
-            string connectionString = _configuration.GetConnectionString("ConnectionString");
-            string updateQuery = "ApprovedOrReject_DAS_SP_ForMobile";
+            string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
+            string updateQuery = "CALL ApprovedOrReject_DAS_SP_ForMobile(:ProjectStatusId, :DASId, :ProjectId, :EmpId, :EmpRole, :EntryDate)";
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(updateQuery, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.Clear();
-                cmd.Parameters.AddWithValue("@ProjectStatusId", status);
-                cmd.Parameters.AddWithValue("@DASId", DasId);
-                cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                cmd.Parameters.AddWithValue("@EmpRole", userRole);
-                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                using (NpgsqlCommand cmd = new NpgsqlCommand(updateQuery, con))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.AddWithValue("ProjectStatusId", status);
+                    cmd.Parameters.AddWithValue("DASId", DasId);
+                    cmd.Parameters.AddWithValue("ProjectId", projectId);
+                    cmd.Parameters.AddWithValue("EmpId", EmpId);
+                    cmd.Parameters.AddWithValue("EmpRole", userRole);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
-
-                con.Open();
-                int rowsAffected = cmd.ExecuteNonQuery();
-                if (rowsAffected > 0)
-                    return true;
-                return false;
+                    con.Open();
+                    int rowsAffected = cmd.ExecuteNonQuery();
+                    if (rowsAffected > 0)
+                        return true;
+                    return false;
+                }
             }
         }
 
@@ -1893,22 +1858,22 @@ namespace CRM_V5_API.Models.DAS
         }
 
 
-        public List<int> GetEmployeeIdsByTeamAndPolicy(int teamId,string role)
+        public List<int> GetEmployeeIdsByTeamAndPolicy(int teamId, string role)
         {
             List<int> empIds = new List<int>();
 
             try
             {
-                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-                using (SqlConnection connection = new SqlConnection(connectionString))
+                string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
+                using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
                 {
                     connection.Open();
-                    using (SqlCommand command = new SqlCommand("GetEmployees_UploadConsent", connection))
+                    using (NpgsqlCommand command = new NpgsqlCommand("CALL GetEmployees_UploadConsent(:TeamId, :Role)", connection))
                     {
-                        command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@TeamId", teamId);
-                        command.Parameters.AddWithValue("@Role", role);
-                        using (SqlDataReader reader = command.ExecuteReader())
+                        command.CommandType = CommandType.Text;
+                        command.Parameters.AddWithValue("TeamId", teamId);
+                        command.Parameters.AddWithValue("Role", role);
+                        using (NpgsqlDataReader reader = command.ExecuteReader())
                         {
                             while (reader.Read())
                             {
