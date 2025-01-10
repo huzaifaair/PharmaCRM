@@ -1,5 +1,6 @@
 ﻿using CRM_V5_API.Helper;
 using CRM_V5_API.Models.Product;
+using Npgsql;
 using SoftronicServices;
 using System.Data;
 using System.Data.SqlClient;
@@ -17,7 +18,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         public SalesVsTargetComponent(IConfiguration configuration)
         {
             //_configuration = configuration;
-            connectionString = configuration.GetConnectionString("ConnectionString");
+            connectionString = configuration.GetConnectionString("ConnectionString").ToString();
             dataService = new DataServices(_configuration);
             dataService.BeginProcess(connectionString);
         }
@@ -27,38 +28,34 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         {
             DataSet DsSalesVsTarget = new DataSet();
             response = new SalesResponse();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string GetProductDataSP = "Sp_PharmaCRM_SVT";
+                string GetProductDataSP = "CALL Sp_PharmaCRM_SVT(:Param_GroupId, :Param_TeamId, :Param_ProductId, :Param_TerritoryId, :Param_RegionId, :Param_DistrictId, :Param_SalesChannel, :Param_IsActualPrice, :Param_InvoiceDate_From, :Param_InvoiceDate_To)";
 
-                using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(GetProductDataSP, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    //cmd.Parameters.AddWithValue("@Param_SaleChannel", requestBody.BrandId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_GroupId", requestBody.BrandId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_TeamId", requestBody.TeamId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_ProductId", requestBody.ProductId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_TerritoryId", requestBody.TerritoryId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_RegionId", requestBody.RegionId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_DistrictId", requestBody.DistrictId ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_SalesChannel", requestBody.SaleChannel ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@Param_IsActualPrice", requestBody.IsActualPrice);
-                    cmd.Parameters.AddWithValue("@Param_InvoiceDate_From", DateTime.ParseExact(requestBody.DateFrom, "dd MMM yyyy", CultureInfo.InvariantCulture));
-                    cmd.Parameters.AddWithValue("@Param_InvoiceDate_To", DateTime.ParseExact(requestBody.DateTo, "dd MMM yyyy", CultureInfo.InvariantCulture));
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("Param_GroupId", requestBody.BrandId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_TeamId", requestBody.TeamId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_ProductId", requestBody.ProductId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_TerritoryId", requestBody.TerritoryId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_RegionId", requestBody.RegionId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_DistrictId", requestBody.DistrictId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_SalesChannel", requestBody.SaleChannel ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Param_IsActualPrice", requestBody.IsActualPrice);
+                    cmd.Parameters.AddWithValue("Param_InvoiceDate_From", DateTime.ParseExact(requestBody.DateFrom, "dd MMM yyyy", CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("Param_InvoiceDate_To", DateTime.ParseExact(requestBody.DateTo, "dd MMM yyyy", CultureInfo.InvariantCulture));
 
                     cmd.CommandTimeout = 0;
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
-
                         if (reader.HasRows)
                         {
                             response.CurrentYearMonthlySales = new List<MonthWiseInfo>();
                             response.CurrentYearMonthlySales = MapToList<MonthWiseInfo>(reader);
                         }
-
 
                         if (reader.NextResult())
                         {
@@ -77,12 +74,9 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                                 response.CurrentYearMonthlyTarget = MapToList<MonthWiseInfo>(reader);
                             }
                         }
-
                     }
                 }
-
             }
-
             return response;
         }
 
@@ -90,28 +84,24 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
         {
             try
             {
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
-                string GetProductDataSP = "Sp_PharmaCRM_GetFilters";
+                string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
+                string GetProductDataSP = "CALL Sp_PharmaCRM_GetFilters(:EmpId, :CompanyId, :FromDate, :ToDate)";
                 FilterResponse resp = new FilterResponse();
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-
-
-                    using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(GetProductDataSP, con))
                     {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@EmpId", empId);
-                        cmd.Parameters.AddWithValue("@CompanyId", cCode);
-                        cmd.Parameters.AddWithValue("@FromDate", dateFrom);
-                        cmd.Parameters.AddWithValue("@ToDate", dateTo);
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.AddWithValue("EmpId", empId);
+                        cmd.Parameters.AddWithValue("CompanyId", cCode);
+                        cmd.Parameters.AddWithValue("FromDate", dateFrom);
+                        cmd.Parameters.AddWithValue("ToDate", dateTo);
 
                         cmd.CommandTimeout = 0;
-                        using (SqlDataReader GetUserReader = cmd.ExecuteReader())
+                        using (NpgsqlDataReader GetUserReader = cmd.ExecuteReader())
                         {
-
                             if (GetUserReader.HasRows)
-
                             {
                                 resp.FiscalYears = new List<string?>();
                                 while (GetUserReader.Read())
@@ -122,9 +112,7 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                             }
 
                             if (GetUserReader.NextResult())
-
                             {
-
                                 if (GetUserReader.HasRows)
                                 {
                                     resp.Teams = new List<Team>();
@@ -133,7 +121,6 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                             }
 
                             if (GetUserReader.NextResult())
-
                             {
                                 resp.Brands = new List<Brand>();
                                 if (GetUserReader.HasRows)
@@ -143,7 +130,6 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                             }
 
                             if (GetUserReader.NextResult())
-
                             {
                                 resp.Products = new List<Product>();
                                 if (GetUserReader.HasRows)
@@ -153,7 +139,6 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                             }
 
                             if (GetUserReader.NextResult())
-
                             {
                                 resp.Regions = new List<Region>();
                                 if (GetUserReader.HasRows)
@@ -163,7 +148,6 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                             }
 
                             if (GetUserReader.NextResult())
-
                             {
                                 resp.Districts = new List<District>();
                                 if (GetUserReader.HasRows)
@@ -171,8 +155,8 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                                     resp.Districts = MapToList<District>(GetUserReader);
                                 }
                             }
-                            if (GetUserReader.NextResult())
 
+                            if (GetUserReader.NextResult())
                             {
                                 resp.Territories = new List<Territory>();
                                 if (GetUserReader.HasRows)
@@ -180,8 +164,6 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                                     resp.Territories = MapToList<Territory>(GetUserReader);
                                 }
                             }
-
-
 
                             GetUserReader.Close();
                         }
@@ -191,12 +173,11 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
             }
             catch (Exception ex)
             {
-                // Log the exception
                 return null;
             }
         }
 
-        public static List<T> MapToList<T>(SqlDataReader reader) where T : new()
+        public static List<T> MapToList<T>(NpgsqlDataReader reader) where T : new()
         {
             var results = new List<T>();
             var properties = typeof(T).GetProperties();
@@ -206,18 +187,26 @@ namespace CRM_V5_API.Models.Dashboard.SalesVsTarget
                 var instance = new T();
                 foreach (var property in properties)
                 {
-                    if (!reader.HasColumn(property.Name) || reader[property.Name] == DBNull.Value)
-                        continue;
+                    try
+                    {
+                        int columnIndex = reader.GetOrdinal(property.Name);
+                        if (reader.IsDBNull(columnIndex))
+                            continue;
 
-                    var propertyType = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
-                    var safeValue = Convert.ChangeType(reader[property.Name], propertyType);
-                    property.SetValue(instance, safeValue);
+                        var propertyType = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+                        var safeValue = Convert.ChangeType(reader[property.Name], propertyType);
+                        property.SetValue(instance, safeValue);
+                    }
+                    catch (IndexOutOfRangeException)
+                    {
+                        continue;
+                    }
                 }
                 results.Add(instance);
             }
-
             return results;
         }
+
 
     }
 
