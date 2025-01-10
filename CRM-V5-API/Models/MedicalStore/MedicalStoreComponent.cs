@@ -286,7 +286,7 @@ namespace CRM_V5_API.Models.MedicalStore
                 {
                     CustomerDetailForWeb spoData = new CustomerDetailForWeb
                     {
-                        DoctorCode = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("DoctorCode")),
+                        DoctorCode = SPODetailsReader.GetInt32(SPODetailsReader.GetOrdinal("DoctorCode")),
                         DoctorId = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("DoctorId")),
                         Name = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("FirstName")),
                         City = SPODetailsReader.GetString(SPODetailsReader.GetOrdinal("City")),

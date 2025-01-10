@@ -34,6 +34,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
                 string countQuery = "CALL DD_SP_DashboardAPIs(:status)";
                 using (NpgsqlCommand cmd = new NpgsqlCommand(countQuery, con))
                 {
+                    cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("status", status);
                     con.Open();
                     using (NpgsqlDataReader reader = cmd.ExecuteReader())
@@ -208,6 +209,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
             {
                 using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
+                    cmd.CommandType = CommandType.Text;
                     cmd.Parameters.AddWithValue("module", modules);
                     cmd.Parameters.AddWithValue("type", type);
                     cmd.Parameters.AddWithValue("status", status);
