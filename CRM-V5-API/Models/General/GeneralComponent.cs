@@ -1,4 +1,5 @@
-﻿using Org.BouncyCastle.Ocsp;
+﻿using Npgsql;
+using Org.BouncyCastle.Ocsp;
 using Softronic.ERP.DbCommon;
 using System.Data;
 using System.Data.SqlClient;
@@ -12,417 +13,324 @@ namespace CRM_V5_API.Models.General
 
         public static DataTable GetBrandGroups(string companyid, string FiscalYearCode, int TeamID, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetBrancGroups";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", companyid),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@TeamID", TeamID)
-                    });
-                ObjStoredProc.Execute(GeneralDataSet, "BrandGroups");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetBrancGroups(:companyid, :FiscalYearCode, :TeamID)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-        public static DataTable GetTeams(string companyid, string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole,string ConnectionString)
+
+        public static DataTable GetTeams(string companyid, string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamsDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeams";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@selectedEmployee", selectedEmployee),
-                    new SqlParameter("@Type", Type),
-                    new SqlParameter("@LoginEmpID", LoginEmpID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                ObjStoredProc.Execute(TeamsDataSet, "Teams");
-                if (TeamsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetTeams(:companyid, :selectedEmployee, :Type, :LoginEmpID, :LoginUserRole)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return TeamsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("selectedEmployee", selectedEmployee);
+                    cmd.Parameters.AddWithValue("Type", Type);
+                    cmd.Parameters.AddWithValue("LoginEmpID", LoginEmpID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-
 
         public static DataTable GetRole(string Compcode, string Teams, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamsDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetRole";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
-                    new SqlParameter("@Teams", Teams),
-                    });
-                ObjStoredProc.Execute(TeamsDataSet, "Teams");
-                if (TeamsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetRole(:Compcode, :Teams)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return TeamsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("Compcode", Compcode);
+                    cmd.Parameters.AddWithValue("Teams", Teams);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetApprovalAuthorites(string Compcode, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamsDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetApprovalAuthorites";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
-                    });
-                ObjStoredProc.Execute(TeamsDataSet, "Teams");
-                if (TeamsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetApprovalAuthorites(:Compcode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return TeamsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("Compcode", Compcode);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
-
-        public static DataTable GetArea(string Compcode, string Teams, string Role,string ConnectionString)
+        public static DataTable GetArea(string Compcode, string Teams, string Role, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamsDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetArea";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", Compcode),
-                    new SqlParameter("@Teams", Teams),
-                    new SqlParameter("@Role", Role),
-                    });
-                ObjStoredProc.Execute(TeamsDataSet, "Teams");
-                if (TeamsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetArea(:Compcode, :Teams, :Role)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return TeamsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("Compcode", Compcode);
+                    cmd.Parameters.AddWithValue("Teams", Teams);
+                    cmd.Parameters.AddWithValue("Role", Role);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
-        public static DataTable GetVacantTeams(string companyid,string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole,string ConnectionString)
+        public static DataTable GetVacantTeams(string companyid, string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamsDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeams";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@selectedEmployee", selectedEmployee),
-                    new SqlParameter("@Type", Type),
-                    new SqlParameter("@LoginEmpID", LoginEmpID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                ObjStoredProc.Execute(TeamsDataSet, "Teams");
-                if (TeamsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetTeams(:companyid, :selectedEmployee, :Type, :LoginEmpID, :LoginUserRole)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return TeamsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("selectedEmployee", selectedEmployee);
+                    cmd.Parameters.AddWithValue("Type", Type);
+                    cmd.Parameters.AddWithValue("LoginEmpID", LoginEmpID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-
 
         public static DataTable GetDistributor(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetDistributor";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                billsStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetDistributor(:compCode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetDistributorRetailer(string companyid, string DistributorId, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetDistributorRetailer";
-
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                string query = "CALL Sp_GetDistributorRetailer(:compCode, :DistributorId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    cmd.Parameters.AddWithValue("DistributorId", DistributorId);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
-
-                            new SqlParameter("@compCode", companyid),
-                            new SqlParameter("@DistributorId", DistributorId)
-                     }
-                );
-
-                billsStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
-                {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetCity(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetCity";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                billsStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetCity(:compCode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetBrick(string companyid, string CityId, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetBrick";
-
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                string query = "CALL Sp_GetBrick(:compCode, :CityId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    cmd.Parameters.AddWithValue("CityId", CityId);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
-
-                            new SqlParameter("@compCode", companyid),
-                            new SqlParameter("@CityId", CityId)
-                     }
-                );
-
-                billsStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
-                {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
+
 
         public static DataTable GetEmployeeType(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetEmployeeType";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "EmployeeType");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetEmployeeType(:compCode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-        
+
         public static DataTable GetFiscalYearApproval(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYearReport";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetFiscalYearReport(:compCode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
+
         public static DataTable GetFiscalYearReport(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYearReport";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetFiscalYearReport(:compCode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetFiscalYear(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetFiscalYear";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetFiscalYear(:compCode)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-        public static DataTable GetDistributorType(string companyid,string TeamId, string ConnectionString)
+
+        public static DataTable GetDistributorType(string companyid, string TeamId, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOEmployeesStoredProc.Connection == null)
-                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributorType";
-                SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", TeamId)
-                    });
-                SPOEmployeesStoredProc.Execute(GeneralDataSet, "Designation");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetDistributorType(:companyid, :TeamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", TeamId);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-
-
 
         public static DataTable GetDesignation(string companyid, string EmployeeTypeCode, string FiscalYearcode, string TeamId, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOEmployeesStoredProc.Connection == null)
-                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeDesignation";
-                SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-              new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
-              new SqlParameter("@FiscalYearcode", FiscalYearcode),
-              new SqlParameter("@TeamId", TeamId),
-                    });
-                SPOEmployeesStoredProc.Execute(GeneralDataSet, "Designation");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetEmployeeDesignation(:companyid, :EmployeeTypeCode, :FiscalYearcode, :TeamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                    cmd.Parameters.AddWithValue("FiscalYearcode", FiscalYearcode);
+                    cmd.Parameters.AddWithValue("TeamId", TeamId);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
@@ -430,156 +338,123 @@ namespace CRM_V5_API.Models.General
 
         public static DataTable GetDesignationExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOEmployeesStoredProc.Connection == null)
-                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet EmployeesDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeDesignationExpensePolicy";
-                SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
-                if (EmployeesDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetEmployeeDesignationExpensePolicy(:companyid)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return EmployeesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetProvinceExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOProvincesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOProvincesStoredProc.Connection == null)
-                    SPOProvincesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet ProvinceDataSet = new DataSet();
-                SPOProvincesStoredProc.ProcedureName = "Sp_PharmaCRM_GetProvice";
-                SPOProvincesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOProvincesStoredProc.Execute(ProvinceDataSet, "Provinces");
-                if (ProvinceDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetProvice(:companyid)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return ProvinceDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
 
-        public static DataTable GetCityExpensePolicy(string companyid,int provinceId, string ConnectionString)
+        public static DataTable GetCityExpensePolicy(string companyid, int provinceId, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOCitiesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOCitiesStoredProc.Connection == null)
-                    SPOCitiesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet CityDataSet = new DataSet();
-                SPOCitiesStoredProc.ProcedureName = "Sp_PharmaCRM_GetCity";
-                SPOCitiesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@ProvinceID", provinceId)
-                    });
-                SPOCitiesStoredProc.Execute(CityDataSet, "Cities");
-                if (CityDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetCity(:companyid, :ProvinceID)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return CityDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("ProvinceID", provinceId);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
+
 
         public static DataTable GetAllowanceExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOAllowancesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOAllowancesStoredProc.Connection == null)
-                    SPOAllowancesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet AllowancesDataSet = new DataSet();
-                SPOAllowancesStoredProc.ProcedureName = "Sp_PharmaCRM_GetAllowance";
-                SPOAllowancesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOAllowancesStoredProc.Execute(AllowancesDataSet, "Allowances");
-                if (AllowancesDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetAllowance(:companyid)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return AllowancesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-
 
         public static DataTable GetEmployees(string companyid, int Type, string TeamId, string Empid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOEmployeesStoredProc.Connection == null)
-                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet EmployeesDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployees";
-                SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@Type", Type),
-                    new SqlParameter("@TeamId", TeamId),
-                    new SqlParameter("@Empid", Empid)
-
-                    });
-                SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
-                if (EmployeesDataSet.Tables.Count > 0)
+                string query = "CALL Sp_PharmaCRM_GetEmployees(:companyid, :Type, :TeamId, :Empid)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return EmployeesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("Type", Type);
+                    cmd.Parameters.AddWithValue("TeamId", TeamId);
+                    cmd.Parameters.AddWithValue("Empid", Empid);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
+
         public static DataTable GetMonthAgainstFiscalYear(string compCode, string SelectedFiscalYear, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetMonthAgainstFiscalYear";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@compCode", compCode),
-                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveReportMonth");
-                if (GeneralDataSet.Tables.Count > 0)
+                string query = "CALL Sp_GetMonthAgainstFiscalYear(:compCode, :SelectedFiscalYear)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compCode", compCode);
+                    cmd.Parameters.AddWithValue("SelectedFiscalYear", SelectedFiscalYear);
+                    con.Open();
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataTable dataTable = new DataTable();
+                        da.Fill(dataTable);
+                        return dataTable.Rows.Count > 0 ? dataTable : null;
+                    }
                 }
             }
         }
-
-
 
         public class TeamModel
         {
