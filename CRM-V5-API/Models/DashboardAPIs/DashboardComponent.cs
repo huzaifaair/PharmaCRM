@@ -25,44 +25,41 @@ namespace CRM_V5_API.Models.DashboardAPIs
             dataService.BeginProcess(connectionString);
         }
 
-        public DashboardAPIResult GetCountOfDashboardAPIs(int status,int teamId = 0)
+        public DashboardAPIResult GetCountOfDashboardAPIs(int status, int teamId = 0)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DashboardAPIResult result = new DashboardAPIResult();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string countQuery = "DD_SP_DashboardAPIs";
-                using (SqlCommand cmd = new SqlCommand(countQuery, con))
+                string countQuery = "CALL DD_SP_DashboardAPIs(:status)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(countQuery, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Status", status);
+                    cmd.Parameters.AddWithValue("status", status);
                     con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             string dashboardType = reader.GetString(reader.GetOrdinal("DashboardType"));
                             int count = reader.GetInt32(reader.GetOrdinal("Count"));
 
-                            if (dashboardType == "PendingDAS")
+                            switch (dashboardType)
                             {
-                                result.PendingDAS = count;
-                            }
-                            else if (dashboardType == "PendingProject")
-                            {
-                                result.PendingProject = count;
-                            }
-                            else if (dashboardType == "PendingUnderperforming")
-                            {
-                                result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS(enRequestForType.AtMyEnd,teamId,0).Count;
-                            }
-                            else if (dashboardType == "PendingPOR")
-                            {
-                                result.PendingPOR = count;
-                            }
-                            else if (dashboardType == "PendingConsent")
-                            {
-                                result.PendingConsent = count;
+                                case "PendingDAS":
+                                    result.PendingDAS = count;
+                                    break;
+                                case "PendingProject":
+                                    result.PendingProject = count;
+                                    break;
+                                case "PendingUnderperforming":
+                                    result.PendingUnderperforming = new UnderPerformingDASComponent(_configuration).GetSingleUnderperformingDAS(enRequestForType.AtMyEnd, teamId, 0).Count;
+                                    break;
+                                case "PendingPOR":
+                                    result.PendingPOR = count;
+                                    break;
+                                case "PendingConsent":
+                                    result.PendingConsent = count;
+                                    break;
                             }
                         }
                     }
@@ -71,49 +68,46 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return result;
         }
 
-
-
-
         public List<GetOpenDAS> GetOpenDasDetails(int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<GetOpenDAS> openDas = new List<GetOpenDAS>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string query = "DD_SP_GetOpenDASDetails";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GetOpenDASDetails(:empId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
                     con.Open();
-                    cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    cmd.Parameters.AddWithValue("empId", EmpId);
+                    cmd.CommandType = CommandType.Text;
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            int projectId = reader.TryGetValue<int>("ProjectId");
+                            int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
                             var data = openDas.FirstOrDefault(p => p.ProjectId == projectId);
                             if (data == null)
                             {
-                                int durationPassedDays = reader.TryGetValue<int>("DurationPassedDays");
-                                int durationRemainingDays = reader.TryGetValue<int>("DurationRemainingDays");
+                                int durationPassedDays = reader.GetInt32(reader.GetOrdinal("DurationPassedDays"));
+                                int durationRemainingDays = reader.GetInt32(reader.GetOrdinal("DurationRemainingDays"));
                                 data = new GetOpenDAS
                                 {
                                     ProjectId = projectId,
-                                    DAS_ID = reader.TryGetValue<int>("DASId"),
-                                    DASCode = reader.TryGetValue<string>("DASCode"),
-                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
-                                    Region = reader.TryGetValue<string>("Region"),
-                                    District = reader.TryGetValue<string>("District"),
-                                    Territory = reader.TryGetValue<string>("TerritoryName"),
-                                    Doctor = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
-                                    SalesTarget = reader.TryGetValue<decimal>("SalesTarget"),
-                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieve"),
+                                    DAS_ID = reader.GetInt32(reader.GetOrdinal("DASId")),
+                                    DASCode = reader.GetString(reader.GetOrdinal("DASCode")),
+                                    ProjectName = reader.GetString(reader.GetOrdinal("ProjectName")),
+                                    Region = reader.GetString(reader.GetOrdinal("Region")),
+                                    District = reader.GetString(reader.GetOrdinal("District")),
+                                    Territory = reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    Doctor = reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    Honorarium = reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    SalesTarget = reader.GetDecimal(reader.GetOrdinal("SalesTarget")),
+                                    SalesAchieved = reader.GetDecimal(reader.GetOrdinal("SalesAchieve")),
                                     DurationPassed = FormatDuration(durationPassedDays),
                                     DurationRemaining = RemainingFormatDuration(durationRemainingDays),
-                                    CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
-                                    Duration = reader.TryGetValue<int>("ProjectDuration"),
+                                    CreatedOn = reader.GetDateTime(reader.GetOrdinal("CreatedOn")),
+                                    Duration = reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
                                 };
                                 data.HonorariumString = data.Honorarium.ToString("N0");
                                 data.SalesTargetString = data.SalesTarget.ToString("N0");
@@ -131,42 +125,42 @@ namespace CRM_V5_API.Models.DashboardAPIs
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             List<GetOpenDAS> openDas = new List<GetOpenDAS>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string query = "DD_SP_GetOpenDASByTeam";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GetOpenDASByTeam(:teamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
                     con.Open();
-                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    cmd.Parameters.AddWithValue("teamId", TeamId);
+                    cmd.CommandType = CommandType.Text;
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            int projectId = reader.TryGetValue<int>("ProjectId");
+                            int projectId = reader.GetInt32(reader.GetOrdinal("ProjectId"));
                             var data = openDas.FirstOrDefault(p => p.ProjectId == projectId);
                             if (data == null)
                             {
-                                int durationPassedDays = reader.TryGetValue<int>("DurationPassedDays");
-                                int durationRemainingDays = reader.TryGetValue<int>("DurationRemainingDays");
+                                int durationPassedDays = reader.GetInt32(reader.GetOrdinal("DurationPassedDays"));
+                                int durationRemainingDays = reader.GetInt32(reader.GetOrdinal("DurationRemainingDays"));
                                 data = new GetOpenDAS
                                 {
                                     ProjectId = projectId,
-                                    DAS_ID = reader.TryGetValue<int>("DASId"),
-                                    DASCode = reader.TryGetValue<string>("DASCode"),
-                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
-                                    Region = reader.TryGetValue<string>("Region"),
-                                    District = reader.TryGetValue<string>("District"),
-                                    Territory = reader.TryGetValue<string>("TerritoryName"),
-                                    Doctor = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
-                                    SalesTarget = reader.TryGetValue<decimal>("SalesTarget"),
-                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieve"),
+                                    DAS_ID = reader.GetInt32(reader.GetOrdinal("DASId")),
+                                    DASCode = reader.GetString(reader.GetOrdinal("DASCode")),
+                                    ProjectName = reader.GetString(reader.GetOrdinal("ProjectName")),
+                                    Region = reader.GetString(reader.GetOrdinal("Region")),
+                                    District = reader.GetString(reader.GetOrdinal("District")),
+                                    Territory = reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    Doctor = reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    Honorarium = reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    SalesTarget = reader.GetDecimal(reader.GetOrdinal("SalesTarget")),
+                                    SalesAchieved = reader.GetDecimal(reader.GetOrdinal("SalesAchieve")),
                                     DurationPassed = FormatDuration(durationPassedDays),
                                     DurationRemaining = RemainingFormatDuration(durationRemainingDays),
-                                    CreatedOn = reader.TryGetValue<DateTime>("CreatedOn"),
-                                    Duration = reader.TryGetValue<int>("ProjectDuration"),
+                                    CreatedOn = reader.GetDateTime(reader.GetOrdinal("CreatedOn")),
+                                    Duration = reader.GetInt32(reader.GetOrdinal("ProjectDuration")),
                                 };
                                 data.SalesAchievedString = data.SalesAchieved.ToString("N0");
                                 data.SalesTargetString = data.SalesTarget.ToString("N0");
@@ -179,6 +173,7 @@ namespace CRM_V5_API.Models.DashboardAPIs
             }
             return openDas.OrderBy(x => x.CreatedOn).ToList();
         }
+
 
         private string FormatDuration(int totalDays)
         {
@@ -202,92 +197,30 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return $"{days} days";
         }
 
-        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids , int EmpId, string role = "")
+        public int GetCountsByModule(int modules, int type, int status, int teamId, List<int> ids, int EmpId, string role = "")
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "DD_SP_GetCountByModule";
+            string query = "CALL DD_SP_GetCountByModule(:module, :type, :status, :teamId, :ids, :empId, :role)";
             int count = 0;
-
             string idsString = string.Join(",", ids);
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-                    cmd.Parameters.AddWithValue("@Module", modules);
-                    cmd.Parameters.AddWithValue("@Type", type);
-
-                    if (modules == (int)enModules.Projects)
-                    {
-                        if (type == (int)enCountStatusListing.RequestAtMyEnd)
-                        {
-                            var projectStatusId = ProjectComponent.GetStatusIdForProject(role);
-                            cmd.Parameters.AddWithValue("@Status", projectStatusId);
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-
-                        }
-                        else if (type == (int)enCountStatusListing.RequestInTerritory)
-                        {
-                            var policy = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority);
-                            var roles = ProjectComponent.IsRoleMatch(policy.Settings);
-                            if (roles != null && roles.Any(urole => urole.RoleVal == true && string.Equals(urole.Role, role, StringComparison.OrdinalIgnoreCase)))
-                            {
-                                var projectStatusId = ProjectComponent.GetStatusIdForProject(role);
-                                cmd.Parameters.AddWithValue("@Status", projectStatusId);
-                                cmd.Parameters.AddWithValue("@TeamId", teamId);
-                            }
-                            else {
-                                return count = 0;
-                            }
-                            
-                        }
-                        else if (type == (int)enCountStatusListing.RequestApproved)
-                        {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-                            cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
-                        }
-                        else if (type == (int)enCountStatusListing.RequestTBD)
-                        {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-                            cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
-                        }
-                    }
-                    else if (modules == (int)enModules.DAS)
-                    {
-                        if (type == (int)enCountStatusListing.RequestAtMyEnd)
-                        {
-                            cmd.Parameters.AddWithValue("@Status", status);
-                        }
-                        else if (type == (int)enCountStatusListing.RequestInTerritory)
-                        {
-                            cmd.Parameters.AddWithValue("@EmpID", EmpId);
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
-                        }
-                        else if (type == (int)enCountStatusListing.RequestApproved)
-                        {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
-                        }
-                        else if (type == (int)enCountStatusListing.RequestTBD)
-                        {
-                            cmd.Parameters.AddWithValue("@TeamId", teamId);
-                            cmd.Parameters.AddWithValue("@ProjectStatusIds", idsString);
-                        }
-                    }
-                    else if (modules == (int)enModules.ConsentForm)
-                    {
-                        cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    }
-                        cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.CommandTimeout = 0;
+                    cmd.Parameters.AddWithValue("module", modules);
+                    cmd.Parameters.AddWithValue("type", type);
+                    cmd.Parameters.AddWithValue("status", status);
+                    cmd.Parameters.AddWithValue("teamId", teamId);
+                    cmd.Parameters.AddWithValue("ids", idsString);
+                    cmd.Parameters.AddWithValue("empId", EmpId);
+                    cmd.Parameters.AddWithValue("role", role);
                     con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            count = reader.TryGetValue<int>("TotalCount");
+                            count = reader.GetInt32(reader.GetOrdinal("TotalCount"));
                         }
                     }
                 }
@@ -295,46 +228,44 @@ namespace CRM_V5_API.Models.DashboardAPIs
             return count;
         }
 
-        public DashboardAPIResult GetCountOfDashboardByTeam(int status , int TeamId)
+        public DashboardAPIResult GetCountOfDashboardByTeam(int status, int TeamId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             DashboardAPIResult result = new DashboardAPIResult();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string countQuery = "DD_SP_DashboardCountTeam";
-                using (SqlCommand cmd = new SqlCommand(countQuery, con))
+                string countQuery = "CALL DD_SP_DashboardCountTeam(:status, :teamId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(countQuery, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Status", status);
-                    cmd.Parameters.AddWithValue("@TeamId", TeamId); 
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("status", status);
+                    cmd.Parameters.AddWithValue("teamId", TeamId);
                     con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
                             string dashboardType = reader.GetString(reader.GetOrdinal("DashboardType"));
                             int count = reader.GetInt32(reader.GetOrdinal("Count"));
 
-                            if (dashboardType == "PendingDAS")
+                            switch (dashboardType)
                             {
-                                result.PendingDAS = count;
-                            }
-                            else if (dashboardType == "PendingProject")
-                            {
-                                result.PendingProject = count;
-                            }
-                            else if (dashboardType == "PendingConsent")
-                            {
-                                result.PendingConsent = count;
-                            }
-                            else if (dashboardType == "PendingPOR")
-                            {
-                                result.PendingPOR = count;
-                            }
-                            else if (dashboardType == "PendingUnderperforming")
-                            {
-                                result.PendingUnderperforming = count;
+                                case "PendingDAS":
+                                    result.PendingDAS = count;
+                                    break;
+                                case "PendingProject":
+                                    result.PendingProject = count;
+                                    break;
+                                case "PendingConsent":
+                                    result.PendingConsent = count;
+                                    break;
+                                case "PendingPOR":
+                                    result.PendingPOR = count;
+                                    break;
+                                case "PendingUnderperforming":
+                                    result.PendingUnderperforming = count;
+                                    break;
                             }
                         }
                     }
@@ -348,36 +279,37 @@ namespace CRM_V5_API.Models.DashboardAPIs
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<EmployeeLookup> result = new List<EmployeeLookup>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string _SP = "DD_SP_GETEMPLOYEE_LOOKUP";
-                using (SqlCommand cmd = new SqlCommand(_SP, con))
+                string _SP = "CALL DD_SP_GETEMPLOYEE_LOOKUP()";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(_SP, con))
                 {
                     cmd.CommandTimeout = 0;
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.Text;
                     con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            EmployeeLookup model = new EmployeeLookup();
-                            model.EmpId = reader.TryGetValue<int>("EmpId");
-                            model.EmpCode = reader.TryGetValue<string>("EmpCode");
-                            model.EmployeeName = reader.TryGetValue<string>("EmployeeName");
-                            model.MainDepartment = reader.TryGetValue<string>("MainDepartment");
-                            model.Department = reader.TryGetValue<string>("Department");
-                            model.Designation = reader.TryGetValue<string>("Designation");
-                            model.Active = reader.TryGetValue<string>("Active");
-                            model.Role = reader.TryGetValue<string>("Role");
-
+                            EmployeeLookup model = new EmployeeLookup
+                            {
+                                EmpId = reader.GetInt32(reader.GetOrdinal("EmpId")),
+                                EmpCode = reader.GetString(reader.GetOrdinal("EmpCode")),
+                                EmployeeName = reader.GetString(reader.GetOrdinal("EmployeeName")),
+                                MainDepartment = reader.GetString(reader.GetOrdinal("MainDepartment")),
+                                Department = reader.GetString(reader.GetOrdinal("Department")),
+                                Designation = reader.GetString(reader.GetOrdinal("Designation")),
+                                Active = reader.GetString(reader.GetOrdinal("Active")),
+                                Role = reader.GetString(reader.GetOrdinal("Role"))
+                            };
                             result.Add(model);
-
                         }
                     }
                 }
             }
             return result;
         }
+
 
         public List<EmployeeRoles> GetEmployeeRoles()
         {
