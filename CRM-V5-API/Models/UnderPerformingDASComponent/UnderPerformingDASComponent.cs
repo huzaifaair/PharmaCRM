@@ -44,7 +44,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     {
                         if (reader.Read())
                         {
-                            string roleJson = reader.TryGetValue<string>("Settings");
+                            string roleJson = reader.IsDBNull(reader.GetOrdinal("Settings")) ? string.Empty : reader.GetString(reader.GetOrdinal("Settings"));
 
                             if (IsRoleMatch(roleJson, role))
                             {
@@ -75,225 +75,79 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             string baseUrl = _configuration["CorsSettings:BaseUrl"];
-            List<UNDERPERFORMING_DAS_SINGLE> underperformind_data = new List<UNDERPERFORMING_DAS_SINGLE>();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            List<UNDERPERFORMING_DAS_SINGLE> underperforming_data = new List<UNDERPERFORMING_DAS_SINGLE>();
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                string query = "DD_SP_GETSINGLEUNDERPERFORMING";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GETSINGLEUNDERPERFORMING(:listType, :teamId, :createdBy)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
                     con.Open();
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    if (listType == enRequestForType.AtMyEnd) {
-                        cmd.Parameters.AddWithValue("@CreatedBy", createdBy);
-                    }
-                    else if(listType == enRequestForType.ByTeam) { 
-                        cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    }
+                    cmd.Parameters.AddWithValue("listType", (int)listType);
+                    cmd.Parameters.AddWithValue("teamId", teamId == 0 ? DBNull.Value : (object)teamId);
+                    cmd.Parameters.AddWithValue("createdBy", createdBy == 0 ? DBNull.Value : (object)createdBy);
                     cmd.CommandTimeout = 0;
                     cmd.ExecuteNonQuery();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            int projectId = reader.TryGetValue<int>("ProjectId");
-                            var data = underperformind_data.FirstOrDefault(p => p.ProjectID == projectId);
+                            int projectId = reader.IsDBNull(reader.GetOrdinal("ProjectId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectId"));
+                            var data = underperforming_data.FirstOrDefault(p => p.ProjectID == projectId);
                             if (data == null)
                             {
                                 data = new UNDERPERFORMING_DAS_SINGLE
                                 {
                                     ProjectID = projectId,
-                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
-                                    TeamId = reader.TryGetValue<int>("TeamId"),
-                                    TeamName = reader.TryGetValue<string>("TeamName"),
-                                    TerritoryId = reader.TryGetValue<int>("TerritoryId"),
-                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
-                                    CurrentSPO = reader.TryGetValue<string>("SPO_Name"),
-                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
-                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
-                                    AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
-                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
+                                    ProjectName = reader.IsDBNull(reader.GetOrdinal("ProjectName")) ? string.Empty : reader.GetString(reader.GetOrdinal("ProjectName")),
+                                    TeamId = reader.IsDBNull(reader.GetOrdinal("TeamId")) ? 0 : reader.GetInt32(reader.GetOrdinal("TeamId")),
+                                    TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TeamName")),
+                                    TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? 0 : reader.GetInt32(reader.GetOrdinal("TerritoryId")),
+                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    CurrentSPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    AcademicService = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? string.Empty : reader.GetString(reader.GetOrdinal("AcademicSpeciality")),
+                                    CreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
                                     TotalSalesTarget = getTotalSalesTarget(projectId),
-                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
-                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
+                                    DurationPassed = getDurationPassed(reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
+                                    SalesAchieved = reader.IsDBNull(reader.GetOrdinal("SalesAchieved")) ? 0 : reader.GetDecimal(reader.GetOrdinal("SalesAchieved")),
                                     Comments = new List<CommentList>()
                                 };
                                 data.TotalSalesTargetString = data.TotalSalesTarget.ToString("N0");
                                 data.SalesAchievedString = data.SalesAchieved.ToString("N0");
                                 data.FormattedCreatedOn = DateHelper.FormatDate(data.CreatedOn);
                                 data.HonorariumString = data.Honorarium.ToString("N0");
-                                underperformind_data.Add(data);
+                                underperforming_data.Add(data);
                             }
 
-                            int commentId = reader.TryGetValue<int>("Id");
+                            int commentId = reader.IsDBNull(reader.GetOrdinal("Id")) ? 0 : reader.GetInt32(reader.GetOrdinal("Id"));
                             var comment = data.Comments.FirstOrDefault(c => c.Id == commentId);
                             if (comment == null)
                             {
-                                var attachment = reader.TryGetValue<string>("Attachment");
+                                var attachment = reader.IsDBNull(reader.GetOrdinal("Attachment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Attachment"));
                                 comment = new CommentList
                                 {
                                     Id = commentId,
-                                    Comment = reader.TryGetValue<string>("Comment"),
-                                    AddedBy = reader.TryGetValue<string>("Name"),
-                                    EmployeeId = reader.TryGetValue<int>("AddedBy"),
-                                    Attachment = reader.TryGetValue<string>("Attachment"),
-                                    //Attachment = FileHelper.ImageToBase64ForApp(attachment),
+                                    Comment = reader.IsDBNull(reader.GetOrdinal("Comment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Comment")),
+                                    AddedBy = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name")),
+                                    EmployeeId = reader.IsDBNull(reader.GetOrdinal("AddedBy")) ? 0 : reader.GetInt32(reader.GetOrdinal("AddedBy")),
+                                    Attachment = attachment,
                                     Replies = new List<ReplyList>()
                                 };
 
-                                if (attachment == null)
+                                if (string.IsNullOrEmpty(attachment))
                                 {
                                     comment.ImageUrl = string.Empty;
                                 }
                                 else
                                 {
-                                    comment.ImageUrl = comment.Attachment;
+                                    comment.ImageUrl = attachment;
                                     if (!string.IsNullOrEmpty(comment.ImageUrl))
                                     {
                                         if (comment.ImageUrl.Contains("wwwroot"))
-                                        {
-                                            int index = comment.ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
-                                            comment.ImageUrl = comment.ImageUrl.Substring(index);
-                                        }
-                                        else
-                                        {
-                                            if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
-                                            {
-                                                comment.ImageUrl = comment.ImageUrl.Substring(2);
-                                            }
-                                        }
-                                        comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
-                                    }
-                                    comment.ImageUrl = baseUrl + comment.ImageUrl;
-                                }
-
-                                // Handle nullable AddedOn date
-                                if (reader["AddedOn"] != DBNull.Value)
-                                {
-                                    comment.AddedOn = reader.GetDateTime(reader.GetOrdinal("AddedOn"));
-                                    comment.FormattedAddedOn = DateHelper.FormatDate(comment.AddedOn);
-                                }
-
-                                data.Comments.Add(comment);
-                            }
-
-                            int replyCommentId = reader.TryGetValue<int>("ReplyId");
-                            if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
-                            {
-                                var reply = new ReplyList
-                                {
-                                    Id = replyCommentId,
-                                    Comment = reader.TryGetValue<string>("ReplyComment"),
-                                    AddedBy = reader.TryGetValue<string>("ReplyAddedBy"),
-                                    EmployeeId = reader.TryGetValue<int>("ReplyAddedby")
-                                };
-
-                                // Handle nullable ReplyAddedOn date
-                                if (reader["ReplyAddedOn"] != DBNull.Value)
-                                {
-                                    reply.AddedOn = reader.GetDateTime(reader.GetOrdinal("ReplyAddedOn"));
-                                    reply.FormattedAddedOn = DateHelper.FormatDate(reply.AddedOn);
-                                }
-
-                                comment.Replies.Add(reply);
-                            }
-                        }
-                    }
-                }
-            }
-            return underperformind_data.OrderByDescending(x => x.ProjectID).ToList();
-        }
-
-        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString");
-            List<UNDERPERFORMING_DAS_Multiple> underperformind_data = new List<UNDERPERFORMING_DAS_Multiple>();
-            string baseUrl = _configuration["CorsSettings:BaseUrl"];
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string query = "DD_SP_GETMULTIUNDERPERFORMING";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    con.Open();
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    if (listType == enRequestForType.AtMyEnd)
-                    {
-                        cmd.Parameters.AddWithValue("@CreatedBy", createdBy);
-                    }
-                    else if (listType == enRequestForType.ByTeam)
-                    {
-                        cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    }
-                    cmd.CommandTimeout = 0;
-                    cmd.ExecuteNonQuery();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            int projectId = reader.TryGetValue<int>("ProjectId");
-                            var singleTeamdata = underperformind_data.FirstOrDefault(p => p.ProjectID == projectId);
-
-                            if (singleTeamdata == null)
-                            {
-                                singleTeamdata = new UNDERPERFORMING_DAS_Multiple
-                                {
-                                    ProjectID = projectId,
-                                    ProjectName = reader.TryGetValue<string>("ProjectName"),
-                                    TeamId = reader.TryGetValue<string>("TeamIds"),
-                                    TeamName = reader.TryGetValue<string>("TeamNames"),
-                                    TerritoryId = reader.TryGetValue<int>("TerritoryId"),
-                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
-                                    CurrentSPO = reader.TryGetValue<string>("SPO_Name"),
-                                    CustomerCode = reader.TryGetValue<string>("CustomerCode"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    Speciality = reader.TryGetValue<string>("CustomerSpeciality"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
-                                    Honorarium = reader.TryGetValue<decimal>("Honorarium"),
-                                    AcademicService = reader.TryGetValue<string>("AcademicSpeciality"),
-                                    CreatedOn = reader.TryGetValue<DateTime>("RequestCreatedOn"),
-                                    //FormattedCreatedOn = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
-                                    TeamShare = string.Empty,
-                                    TotalSalesTarget = getTotalSalesTarget(projectId),
-                                    DurationPassed = getDurationPassed(reader.TryGetValue<DateTime>("RequestCreatedOn")),
-                                    SalesAchieved = reader.TryGetValue<decimal>("SalesAchieved"),
-                                    Comments = new List<CommentList>()
-                                };
-                                singleTeamdata.SalesAchievedString = singleTeamdata.SalesAchieved.ToString("N0");
-                                singleTeamdata.TotalSalesTargetString = singleTeamdata.TotalSalesTarget.ToString("N0");
-                                singleTeamdata.FormattedCreatedOn = DateHelper.FormatDate(singleTeamdata.CreatedOn);
-                                singleTeamdata.HonorariumString = singleTeamdata.Honorarium.ToString("N0");
-                                underperformind_data.Add(singleTeamdata);
-                            }
-
-                            int commentId = reader.TryGetValue<int>("Id");
-                            var comment = singleTeamdata.Comments.FirstOrDefault(c => c.Id == commentId);
-                            if (comment == null)
-                            {
-                                var attachment = reader.TryGetValue<string>("Attachment");
-                                comment = new CommentList
-                                {
-                                    Id = commentId,
-                                    Comment = reader.TryGetValue<string>("Comment"),
-                                    AddedBy = reader.TryGetValue<string>("Name"),
-                                    AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
-                                    EmployeeId = reader.TryGetValue<int>("AddedBy"),
-                                    //Attachment = FileHelper.ImageToBase64ForApp(attachment),
-                                    Attachment = reader.TryGetValue<string>("Attachment"),
-                                    Replies = new List<ReplyList>()
-                                };
-
-                                if (comment.Attachment == null)
-                                {
-                                    comment.ImageUrl = string.Empty;
-                                }
-                                else
-                                {
-                                    comment.ImageUrl = comment.Attachment;
-                                    if (!string.IsNullOrEmpty(comment.ImageUrl))
-                                    {
-                                        if (comment.ImageUrl.Contains("wwwroot"))   
                                         {
                                             int index = comment.ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
                                             comment.ImageUrl = comment.ImageUrl.Substring(index);
@@ -307,29 +161,27 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                                     comment.ImageUrl = baseUrl + comment.ImageUrl;
                                 }
 
-                                // Handle nullable AddedOn date
-                                if (reader["AddedOn"] != DBNull.Value)
+                                if (!reader.IsDBNull(reader.GetOrdinal("AddedOn")))
                                 {
                                     comment.AddedOn = reader.GetDateTime(reader.GetOrdinal("AddedOn"));
                                     comment.FormattedAddedOn = DateHelper.FormatDate(comment.AddedOn);
                                 }
 
-                                singleTeamdata.Comments.Add(comment);
+                                data.Comments.Add(comment);
                             }
 
-                            int replyCommentId = reader.TryGetValue<int>("ReplyCommentId");
+                            int replyCommentId = reader.IsDBNull(reader.GetOrdinal("ReplyId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ReplyId"));
                             if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
                             {
                                 var reply = new ReplyList
                                 {
                                     Id = replyCommentId,
-                                    Comment = reader.TryGetValue<string>("ReplyComment"),
-                                    AddedBy = reader.TryGetValue<string>("ReplyAddedByName"),
-                                    EmployeeId = reader.TryGetValue<int>("ReplyCommentEmpId")
+                                    Comment = reader.IsDBNull(reader.GetOrdinal("ReplyComment")) ? string.Empty : reader.GetString(reader.GetOrdinal("ReplyComment")),
+                                    AddedBy = reader.IsDBNull(reader.GetOrdinal("ReplyAddedBy")) ? string.Empty : reader.GetString(reader.GetOrdinal("ReplyAddedBy")),
+                                    EmployeeId = reader.IsDBNull(reader.GetOrdinal("ReplyAddedby")) ? 0 : reader.GetInt32(reader.GetOrdinal("ReplyAddedby"))
                                 };
 
-                                // Handle nullable ReplyAddedOn date
-                                if (reader["ReplyAddedOn"] != DBNull.Value)
+                                if (!reader.IsDBNull(reader.GetOrdinal("ReplyAddedOn")))
                                 {
                                     reply.AddedOn = reader.GetDateTime(reader.GetOrdinal("ReplyAddedOn"));
                                     reply.FormattedAddedOn = DateHelper.FormatDate(reply.AddedOn);
@@ -341,115 +193,234 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     }
                 }
             }
-            foreach (var das in underperformind_data)
+            return underperforming_data.OrderByDescending(x => x.ProjectID).ToList();
+        }
+
+        public List<UNDERPERFORMING_DAS_Multiple> GetMultipleUnderperformingDAS(enRequestForType listType, int teamId = 0, int createdBy = 0)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            List<UNDERPERFORMING_DAS_Multiple> underperforming_data = new List<UNDERPERFORMING_DAS_Multiple>();
+            string baseUrl = _configuration["CorsSettings:BaseUrl"];
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
+            {
+                string query = "CALL DD_SP_GETMULTIUNDERPERFORMING(:listType, :teamId, :createdBy)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
+                {
+                    con.Open();
+                    cmd.Parameters.AddWithValue("listType", (int)listType);
+                    cmd.Parameters.AddWithValue("teamId", teamId == 0 ? DBNull.Value : (object)teamId);
+                    cmd.Parameters.AddWithValue("createdBy", createdBy == 0 ? DBNull.Value : (object)createdBy);
+                    cmd.CommandTimeout = 0;
+                    cmd.ExecuteNonQuery();
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int projectId = reader.IsDBNull(reader.GetOrdinal("ProjectId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectId"));
+                            var singleTeamdata = underperforming_data.FirstOrDefault(p => p.ProjectID == projectId);
+
+                            if (singleTeamdata == null)
+                            {
+                                singleTeamdata = new UNDERPERFORMING_DAS_Multiple
+                                {
+                                    ProjectID = projectId,
+                                    ProjectName = reader.IsDBNull(reader.GetOrdinal("ProjectName")) ? string.Empty : reader.GetString(reader.GetOrdinal("ProjectName")),
+                                    TeamId = reader.IsDBNull(reader.GetOrdinal("TeamIds")) ? string.Empty : reader.GetString(reader.GetOrdinal("TeamIds")),
+                                    TeamName = reader.IsDBNull(reader.GetOrdinal("TeamNames")) ? string.Empty : reader.GetString(reader.GetOrdinal("TeamNames")),
+                                    TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? 0 : reader.GetInt32(reader.GetOrdinal("TerritoryId")),
+                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    CurrentSPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    AcademicService = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? string.Empty : reader.GetString(reader.GetOrdinal("AcademicSpeciality")),
+                                    CreatedOn = reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn")),
+                                    TeamShare = string.Empty,
+                                    TotalSalesTarget = getTotalSalesTarget(projectId),
+                                    DurationPassed = getDurationPassed(reader.IsDBNull(reader.GetOrdinal("RequestCreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("RequestCreatedOn"))),
+                                    SalesAchieved = reader.IsDBNull(reader.GetOrdinal("SalesAchieved")) ? 0 : reader.GetDecimal(reader.GetOrdinal("SalesAchieved")),
+                                    Comments = new List<CommentList>()
+                                };
+                                singleTeamdata.SalesAchievedString = singleTeamdata.SalesAchieved.ToString("N0");
+                                singleTeamdata.TotalSalesTargetString = singleTeamdata.TotalSalesTarget.ToString("N0");
+                                singleTeamdata.FormattedCreatedOn = DateHelper.FormatDate(singleTeamdata.CreatedOn);
+                                singleTeamdata.HonorariumString = singleTeamdata.Honorarium.ToString("N0");
+                                underperforming_data.Add(singleTeamdata);
+                            }
+
+                            int commentId = reader.IsDBNull(reader.GetOrdinal("Id")) ? 0 : reader.GetInt32(reader.GetOrdinal("Id"));
+                            var comment = singleTeamdata.Comments.FirstOrDefault(c => c.Id == commentId);
+                            if (comment == null)
+                            {
+                                var attachment = reader.IsDBNull(reader.GetOrdinal("Attachment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Attachment"));
+                                comment = new CommentList
+                                {
+                                    Id = commentId,
+                                    Comment = reader.IsDBNull(reader.GetOrdinal("Comment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Comment")),
+                                    AddedBy = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name")),
+                                    AddedOn = reader.IsDBNull(reader.GetOrdinal("AddedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("AddedOn")),
+                                    EmployeeId = reader.IsDBNull(reader.GetOrdinal("AddedBy")) ? 0 : reader.GetInt32(reader.GetOrdinal("AddedBy")),
+                                    Attachment = attachment,
+                                    Replies = new List<ReplyList>()
+                                };
+
+                                if (string.IsNullOrEmpty(attachment))
+                                {
+                                    comment.ImageUrl = string.Empty;
+                                }
+                                else
+                                {
+                                    comment.ImageUrl = attachment;
+                                    if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                    {
+                                        if (comment.ImageUrl.Contains("wwwroot"))
+                                        {
+                                            int index = comment.ImageUrl.IndexOf("wwwroot") + "wwwroot".Length;
+                                            comment.ImageUrl = comment.ImageUrl.Substring(index);
+                                        }
+                                        else if (comment.ImageUrl.Length > 2 && comment.ImageUrl[1] == ':')
+                                        {
+                                            comment.ImageUrl = comment.ImageUrl.Substring(2);
+                                        }
+                                        comment.ImageUrl = comment.ImageUrl.Replace("\\", "/");
+                                    }
+                                    comment.ImageUrl = baseUrl + comment.ImageUrl;
+                                }
+
+                                singleTeamdata.Comments.Add(comment);
+                            }
+
+                            int replyCommentId = reader.IsDBNull(reader.GetOrdinal("ReplyCommentId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ReplyCommentId"));
+                            if (replyCommentId > 0 && !comment.Replies.Any(r => r.Id == replyCommentId))
+                            {
+                                var reply = new ReplyList
+                                {
+                                    Id = replyCommentId,
+                                    Comment = reader.IsDBNull(reader.GetOrdinal("ReplyComment")) ? string.Empty : reader.GetString(reader.GetOrdinal("ReplyComment")),
+                                    AddedBy = reader.IsDBNull(reader.GetOrdinal("ReplyAddedByName")) ? string.Empty : reader.GetString(reader.GetOrdinal("ReplyAddedByName")),
+                                    EmployeeId = reader.IsDBNull(reader.GetOrdinal("ReplyCommentEmpId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ReplyCommentEmpId"))
+                                };
+
+                                if (!reader.IsDBNull(reader.GetOrdinal("ReplyAddedOn")))
+                                {
+                                    reply.AddedOn = reader.GetDateTime(reader.GetOrdinal("ReplyAddedOn"));
+                                    reply.FormattedAddedOn = DateHelper.FormatDate(reply.AddedOn);
+                                }
+
+                                comment.Replies.Add(reply);
+                            }
+                        }
+                    }
+                }
+            }
+            foreach (var das in underperforming_data)
             {
                 das.TeamwiseHonorarium = TeamSharePercentage(das.CustomerCode);
             }
-            return underperformind_data.OrderByDescending(x => x.ProjectID).ToList(); ;
+            return underperforming_data.OrderByDescending(x => x.ProjectID).ToList(); ;
         }
 
-        public List<TeamwiseHonorarium> TeamSharePercentage(string CustomerCode) {
-
+        public List<TeamwiseHonorarium> TeamSharePercentage(string CustomerCode)
+        {
             try
             {
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 List<TeamwiseHonorarium> team = new List<TeamwiseHonorarium>();
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    string query = "DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium";
-                    SqlCommand cmd = new SqlCommand(query, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-                    cmd.Parameters.AddWithValue("@DoctorCode", CustomerCode);
-                    cmd.Parameters.AddWithValue("@DASCompletionStatus", (int)enDASStatus_Reports.All);
-
+                    string query = "CALL DD_SP_DoctorwiseAnalysisReport_DoctorDASTeamHonorarium(:DoctorCode, :DASCompletionStatus)";
+                    NpgsqlCommand cmd = new NpgsqlCommand(query, con);
+                    cmd.Parameters.AddWithValue("DoctorCode", CustomerCode);
+                    cmd.Parameters.AddWithValue("DASCompletionStatus", (int)enDASStatus_Reports.All);
                     cmd.ExecuteNonQuery();
 
-                    SqlDataReader reader = cmd.ExecuteReader();
-
-                    while (reader.Read())
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
                     {
-                        TeamwiseHonorarium model = new TeamwiseHonorarium();
-                        model.Team = reader["TeamName"].ToString();
-                        model.Amount = reader["TotalHonorarium"] != DBNull.Value ? (decimal)reader["TotalHonorarium"] : 0;
-                        model.PlannedPercentage = reader["HonorariumPercentage"] != DBNull.Value ? (decimal)reader["HonorariumPercentage"] : 0;
-                        team.Add(model);
+                        while (reader.Read())
+                        {
+                            TeamwiseHonorarium model = new TeamwiseHonorarium();
+                            model.Team = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TeamName"));
+                            model.Amount = reader.IsDBNull(reader.GetOrdinal("TotalHonorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TotalHonorarium"));
+                            model.PlannedPercentage = reader.IsDBNull(reader.GetOrdinal("HonorariumPercentage")) ? 0 : reader.GetDecimal(reader.GetOrdinal("HonorariumPercentage"));
+                            team.Add(model);
+                        }
                     }
-
-                    reader.Close();
-
                 }
                 return team;
 
             }
             catch (Exception)
             {
-
                 return null;
             }
-
-          
         }
+
+
         public Get_insert_Underperforming InsertComment(InsertComment request, int empId, string userRole)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string connectionString = _configuration.GetConnectionString("connectionString");
             Get_insert_Underperforming response = new Get_insert_Underperforming();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                using (SqlTransaction transaction = con.BeginTransaction())
+                using (NpgsqlTransaction transaction = con.BeginTransaction())
                 {
                     try
                     {
-                        string insertQuery = "DD_SP_InsertUnderperformingComment";
-                        using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
+                        string insertQuery = "CALL DD_SP_InsertUnderperformingComment(:Comment, :AddedBy, :UserRole, :ProjectId, :EntryDate)";
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con, transaction))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
-
-                            cmd.Parameters.AddWithValue("@Comment", request.Comment);
-                            cmd.Parameters.AddWithValue("@AddedBy", empId);
-                            cmd.Parameters.AddWithValue("@UserRole", userRole);
-                            cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
-                            cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.AddWithValue("Comment", request.Comment ?? string.Empty);
+                            cmd.Parameters.AddWithValue("AddedBy", empId);
+                            cmd.Parameters.AddWithValue("UserRole", userRole);
+                            cmd.Parameters.AddWithValue("ProjectId", request.ProjectId);
+                            cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
                             cmd.ExecuteNonQuery();
                         }
+
                         string selectQuery = @"
-                                            SELECT TOP 1 cm.ProjectId , cm.Comment , cm.UserRole, cm.AddedOn, cm.Attachment, emp.Name
-                                            FROM DAS_DD_InsertUnderperformingComment cm 
-                                            JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId
-                                            WHERE cm.AddedBy = @AddedBy AND cm.ProjectId = @ProjectId
-                                            ORDER BY cm.AddedOn DESC";
+                    SELECT cm.ProjectId, cm.Comment, cm.UserRole, cm.AddedOn, cm.Attachment, emp.Name
+                    FROM DAS_DD_InsertUnderperformingComment cm
+                    JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId
+                    WHERE cm.AddedBy = :AddedBy AND cm.ProjectId = :ProjectId
+                    ORDER BY cm.AddedOn DESC
+                    LIMIT 1";
 
-                        using (SqlCommand selectCmd = new SqlCommand(selectQuery, con, transaction))
+                        using (NpgsqlCommand selectCmd = new NpgsqlCommand(selectQuery, con, transaction))
                         {
-                            selectCmd.Parameters.AddWithValue("@AddedBy", empId);
-                            selectCmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                            selectCmd.Parameters.AddWithValue("AddedBy", empId);
+                            selectCmd.Parameters.AddWithValue("ProjectId", request.ProjectId);
 
-                            using (SqlDataReader reader = selectCmd.ExecuteReader())
+                            using (NpgsqlDataReader reader = selectCmd.ExecuteReader())
                             {
                                 if (reader.Read())
                                 {
                                     response = new Get_insert_Underperforming
                                     {
-                                        ProjectId = reader.TryGetValue<int>("ProjectId"),
-                                        UserRole = reader.TryGetValue<string>("UserRole"),
-                                        AddedBy = reader.TryGetValue<string>("Name"),
-                                        AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
-                                        Comment = reader.TryGetValue<string>("Comment")
+                                        ProjectId = reader.IsDBNull(reader.GetOrdinal("ProjectId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectId")),
+                                        UserRole = reader.IsDBNull(reader.GetOrdinal("UserRole")) ? string.Empty : reader.GetString(reader.GetOrdinal("UserRole")),
+                                        AddedBy = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name")),
+                                        AddedOn = reader.IsDBNull(reader.GetOrdinal("AddedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("AddedOn")),
+                                        Comment = reader.IsDBNull(reader.GetOrdinal("Comment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Comment"))
                                     };
                                 }
                             }
                             response.EmployeeId = empId;
                         }
+
                         transaction.Commit();
                     }
                     catch (Exception ex)
                     {
                         transaction.Rollback();
-                        throw;
+                        throw new Exception("Error while inserting comment", ex);
                     }
                 }
             }
@@ -458,59 +429,64 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
 
         public Get_insert_Underperforming InsertCommentWithAttachment(InsertComment request, int empId, string userRole)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string connectionString = _configuration.GetConnectionString("connectionString");
             Get_insert_Underperforming response = new Get_insert_Underperforming();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                using (SqlTransaction transaction = con.BeginTransaction())
+                using (NpgsqlTransaction transaction = con.BeginTransaction())
                 {
                     try
                     {
-                        string insertQuery = "DD_SP_InsertUnderperformingCommentWithAttachment";
-                        using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
+                        string insertQuery = "CALL DD_SP_InsertUnderperformingCommentWithAttachment(:Comment, :AddedBy, :UserRole, :ProjectId, :Attachment, :EntryDate)";
+                        using (NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con, transaction))
                         {
-                            // var file = FileHelper.SaveImage(request.Attachment);
-                            cmd.CommandType = CommandType.StoredProcedure;
-
-                            cmd.Parameters.AddWithValue("@Comment", request.Comment);
-                            cmd.Parameters.AddWithValue("@AddedBy", empId);
-                            cmd.Parameters.AddWithValue("@UserRole", userRole);
-                            cmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
-                            cmd.Parameters.AddWithValue("@attachment", request.Attachment);
-                            cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.AddWithValue("Comment", request.Comment ?? string.Empty);
+                            cmd.Parameters.AddWithValue("AddedBy", empId);
+                            cmd.Parameters.AddWithValue("UserRole", userRole);
+                            cmd.Parameters.AddWithValue("ProjectId", request.ProjectId);
+                            cmd.Parameters.AddWithValue("Attachment", request.Attachment ?? string.Empty);
+                            cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
                             cmd.ExecuteNonQuery();
                         }
+
                         string selectQuery = @"
-                                            SELECT TOP 1 cm.ProjectId , cm.Comment , cm.UserRole, cm.AddedOn, cm.Attachment, emp.Name
-                                            FROM DAS_DD_InsertUnderperformingComment cm 
-                                            JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId
-                                            WHERE cm.AddedBy = @AddedBy AND cm.ProjectId = @ProjectId
-                                            ORDER BY cm.AddedOn DESC";
+                    SELECT cm.ProjectId, cm.Comment, cm.UserRole, cm.AddedOn, cm.Attachment, emp.Name
+                    FROM DAS_DD_InsertUnderperformingComment cm
+                    JOIN vEmployeeAll emp ON cm.AddedBy = emp.EmpId
+                    WHERE cm.AddedBy = :AddedBy AND cm.ProjectId = :ProjectId
+                    ORDER BY cm.AddedOn DESC
+                    LIMIT 1";
 
-                        using (SqlCommand selectCmd = new SqlCommand(selectQuery, con, transaction))
+                        using (NpgsqlCommand selectCmd = new NpgsqlCommand(selectQuery, con, transaction))
                         {
-                            selectCmd.Parameters.AddWithValue("@AddedBy", empId);
-                            selectCmd.Parameters.AddWithValue("@ProjectId", request.ProjectId);
+                            selectCmd.Parameters.AddWithValue("AddedBy", empId);
+                            selectCmd.Parameters.AddWithValue("ProjectId", request.ProjectId);
 
-                            using (SqlDataReader reader = selectCmd.ExecuteReader())
+                            using (NpgsqlDataReader reader = selectCmd.ExecuteReader())
                             {
                                 if (reader.Read())
                                 {
                                     response = new Get_insert_Underperforming
                                     {
-                                        ProjectId = reader.TryGetValue<int>("ProjectId"),
-                                        UserRole = reader.TryGetValue<string>("UserRole"),
-                                        AddedBy = reader.TryGetValue<string>("Name"),
-                                        AddedOn = reader.TryGetValue<DateTime>("AddedOn"),
-                                        Comment = reader.TryGetValue<string>("Comment"),
-                                        Attachment = reader.TryGetValue<string>("attachment"),
-
+                                        ProjectId = reader.IsDBNull(reader.GetOrdinal("ProjectId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectId")),
+                                        UserRole = reader.IsDBNull(reader.GetOrdinal("UserRole")) ? string.Empty : reader.GetString(reader.GetOrdinal("UserRole")),
+                                        AddedBy = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name")),
+                                        AddedOn = reader.IsDBNull(reader.GetOrdinal("AddedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("AddedOn")),
+                                        Comment = reader.IsDBNull(reader.GetOrdinal("Comment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Comment")),
+                                        Attachment = reader.IsDBNull(reader.GetOrdinal("Attachment")) ? string.Empty : reader.GetString(reader.GetOrdinal("Attachment"))
                                     };
                                 }
                             }
-                            response.Attachment = FileHelper.ImageToBase64ForApp(response.Attachment);
+
+                            if (!string.IsNullOrEmpty(response.Attachment))
+                            {
+                                response.Attachment = FileHelper.ImageToBase64ForApp(response.Attachment);
+                            }
+
                             response.EmployeeId = empId;
                         }
 
@@ -519,37 +495,41 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
                     catch (Exception ex)
                     {
                         transaction.Rollback();
-                        throw;
+                        throw new Exception("Error while inserting comment with attachment", ex);
                     }
                 }
             }
             return response;
         }
 
-
         public UpdateComment UpdateComment(int Id, string comment, string role, int empId)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string connectionString = _configuration.GetConnectionString("connectionString");
             UpdateComment request = new UpdateComment();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string insertQuery = "DD_SP_UpdateUnderperformingComment";
-                SqlCommand cmd = new SqlCommand(insertQuery, con);
-                cmd.CommandType = CommandType.StoredProcedure;
+                string updateQuery = "CALL DD_SP_UpdateUnderperformingComment(:Comment, :AddedBy, :UserRole, :Id, :EntryDate)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(updateQuery, con))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("Comment", comment ?? string.Empty);
+                    cmd.Parameters.AddWithValue("AddedBy", empId);
+                    cmd.Parameters.AddWithValue("UserRole", role);
+                    cmd.Parameters.AddWithValue("Id", Id);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
-                cmd.Parameters.AddWithValue("@Comment", comment);
-                cmd.Parameters.AddWithValue("@AddedBy", empId);
-                cmd.Parameters.AddWithValue("@UserRole", role);
-                cmd.Parameters.AddWithValue("@Id", Id);
-                cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                    cmd.ExecuteNonQuery();
+                }
 
-                cmd.ExecuteNonQuery();
                 request.Id = Id;
                 request.Comment = comment;
             }
+
             return request;
         }
+
 
         public int DeleteComment(int? Id)
         {
@@ -569,19 +549,22 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
 
         public decimal getTotalSalesTarget(int projectId)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "DD_SP_GetTotalSalesTarget";
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "CALL DD_SP_GetTotalSalesTarget(:ProjectId)";
             decimal totalSalesTarget = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.CommandType = CommandType.StoredProcedure;
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
+                cmd.CommandType = CommandType.Text;
+                cmd.Parameters.AddWithValue("ProjectId", projectId);
                 con.Open();
-                cmd.Parameters.AddWithValue("@ProjectId", projectId);
-                SqlDataReader reader = cmd.ExecuteReader();
-                if (reader.Read())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
-                    totalSalesTarget = reader.TryGetValue<decimal>("TotalSalesTarget");
+                    if (reader.Read())
+                    {
+                        totalSalesTarget = reader.IsDBNull(reader.GetOrdinal("TotalSalesTarget")) ? 0 : reader.GetDecimal(reader.GetOrdinal("TotalSalesTarget"));
+                    }
                 }
             }
             return totalSalesTarget;
@@ -601,41 +584,42 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
 
         public InsertCommentReply InsertCommentReply(InsertCommentReply request, int empId)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string insertQuery = "DD_SP_InsertReplyComment";
-                using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                string insertQuery = "CALL DD_SP_InsertReplyComment(:Comment, :AddedBy, :Id, :EntryDate)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(insertQuery, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.Text;
 
-                    cmd.Parameters.AddWithValue("@Comment", request.Comment);
-                    cmd.Parameters.AddWithValue("@AddedBy", empId);
-                    cmd.Parameters.AddWithValue("@Id", request.Id);
-                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                    cmd.Parameters.AddWithValue("Comment", request.Comment);
+                    cmd.Parameters.AddWithValue("AddedBy", empId);
+                    cmd.Parameters.AddWithValue("Id", request.Id);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
                     cmd.ExecuteNonQuery();
                 }
             }
             return request;
         }
+
         public List<int> GetEmployeeIdsByTeam(int teamId)
         {
             List<int> empIds = new List<int>();
 
             try
             {
-                string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-                using (SqlConnection connection = new SqlConnection(connectionString))
+                string connectionString = _configuration.GetConnectionString("connectionString");
+                using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
                 {
                     connection.Open();
 
-                    using (SqlCommand command = new SqlCommand("GetEmployeesByPolicy_ForUndrperforming", connection))
+                    using (NpgsqlCommand command = new NpgsqlCommand("CALL GetEmployeesByPolicy_ForUndrperforming(:TeamId)", connection))
                     {
-                        command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@TeamId", teamId);
-                        using (SqlDataReader reader = command.ExecuteReader())
+                        command.CommandType = CommandType.Text;
+                        command.Parameters.AddWithValue("TeamId", teamId);
+                        using (NpgsqlDataReader reader = command.ExecuteReader())
                         {
                             while (reader.Read())
                             {
@@ -654,6 +638,7 @@ namespace CRM_V5_API.Models.UnderPerformingDAS
             }
             return empIds;
         }
+
     }
 
     public class Get_insert_Underperforming
