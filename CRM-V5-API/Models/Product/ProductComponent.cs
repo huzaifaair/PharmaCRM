@@ -82,26 +82,27 @@ namespace CRM_V5_API.Models.Product
             {
                 string connectionString = _configuration.GetConnectionString("ConnectionString");
                 List<ProductList> productList = new List<ProductList>();
-                using (SqlConnection con = new SqlConnection(connectionString))
+
+                using (var con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
                     foreach (var teamId in teams)
                     {
-                        string _sp = "DD_SP_GETTeamsProducts";
-                        using (SqlCommand cmd = new SqlCommand(_sp, con))
+                        string _sp = "CALL DD_SP_GETTeamsProducts(:TeamId)";
+                        using (var cmd = new NpgsqlCommand(_sp, con))
                         {
                             cmd.CommandTimeout = 0;
-                            cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.Parameters.Add(new SqlParameter("@TeamId", SqlDbType.Int) { Value = teamId });
-                            
-                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.AddWithValue("TeamId", teamId);
+
+                            using (var reader = cmd.ExecuteReader())
                             {
                                 while (reader.Read())
                                 {
                                     ProductList productData = new ProductList
                                     {
-                                        ProductId = reader.TryGetValue<string>("ProductID"),
-                                        ProductName = reader.TryGetValue<string>("Product")
+                                        ProductId = reader["ProductID"] != DBNull.Value ? reader["ProductID"].ToString() : string.Empty,
+                                        ProductName = reader["Product"] != DBNull.Value ? reader["Product"].ToString() : string.Empty
                                     };
                                     productList.Add(productData);
                                 }
@@ -109,49 +110,50 @@ namespace CRM_V5_API.Models.Product
                         }
                     }
                 }
+
                 return productList;
             }
             catch (Exception ex)
             {
-                // Log the exception
                 return null;
             }
         }
+
         public Product GetUnitsAndRate(string ProductId)
         {
-            productDataTable = new DataTable();
+            DataTable productDataTable = new DataTable();
             List<ProductUnitAsync> productList = new List<ProductUnitAsync>();
             Product prod = new Product();
+
             try
             {
-                    LogHelper.Info("In GetUnitsAndRate");
-                    string connectionString = _configuration.GetConnectionString("ConnectionString");
+                string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                using (var con = new NpgsqlConnection(connectionString))
+                {
+                    if (con.State == ConnectionState.Closed)
                     {
-                        if(con.State == ConnectionState.Closed)
-                        { 
-                            con.Open();
-                        }
-                        string GetProductDataSP = "DD_SP_GetRateAndUnits";
+                        con.Open();
+                    }
+                    string GetProductDataSP = "CALL DD_SP_GetRateAndUnits(:ProductId)";
 
-                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                    using (var cmd = new NpgsqlCommand(GetProductDataSP, con))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.CommandTimeout = 0;
+                        cmd.Parameters.AddWithValue("ProductId", ProductId);
+
+                        using (var da = new NpgsqlDataAdapter(cmd))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.CommandTimeout = 0;
-                            cmd.Parameters.AddWithValue("@productId", ProductId);
-
-                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            if (da != null)
                             {
-                                if(da != null)
-                                { 
-                                    da.Fill(productDataTable);
-                                    LogHelper.Info("In GetUnitsAndRate successfully get from dt : ");
-                                }
+                                da.Fill(productDataTable);
                             }
                         }
                     }
-                if(productDataTable != null && productDataTable.Rows.Count > 0)
+                }
+
+                if (productDataTable != null && productDataTable.Rows.Count > 0)
                 {
                     productList = productDataTable.AsEnumerable()
                         .Select(row => new ProductUnitAsync
@@ -164,9 +166,6 @@ namespace CRM_V5_API.Models.Product
                             ProductName = row.Field<string>("Product")
                         })
                         .ToList();
-
-                    // Add filtered and mapped products to productList
-                    //productList.AddRange(query);
 
                     if (productList.Any())
                     {
@@ -188,7 +187,6 @@ namespace CRM_V5_API.Models.Product
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception occurred: {ex.Message}");
                 throw;
             }
 
@@ -202,12 +200,13 @@ namespace CRM_V5_API.Models.Product
                 LastSixMnthAvgUnit = prod?.LastSixMnthAvgUnit ?? 0,
                 Rate = prod?.Rate ?? 0,
                 RateString = prod.RateString ?? string.Empty,
-                LastSixMnthAvgUnitString= prod.LastSixMnthAvgUnitString ?? string.Empty,
-                LastSixMnthAvgRateString= prod.LastSixMnthAvgRateString ?? string.Empty,
-                LastMnthRateString= prod.LastMnthRateString ?? string.Empty,
-                LastMnthUnitString= prod.LastMnthUnitString ?? string.Empty,
+                LastSixMnthAvgUnitString = prod.LastSixMnthAvgUnitString ?? string.Empty,
+                LastSixMnthAvgRateString = prod.LastSixMnthAvgRateString ?? string.Empty,
+                LastMnthRateString = prod.LastMnthRateString ?? string.Empty,
+                LastMnthUnitString = prod.LastMnthUnitString ?? string.Empty,
             };
         }
+
 
 
         DataTable productDataTable = new DataTable();
@@ -221,20 +220,21 @@ namespace CRM_V5_API.Models.Product
                 {
                     string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (var con = new NpgsqlConnection(connectionString))
                     {
                         if (con.State == ConnectionState.Closed)
                         {
-                            con.Open();
+                            await con.OpenAsync();
                         }
-                        string GetProductDataSP = "DD_SP_GetRateAndUnitsAsync";
+                        string GetProductDataSP = "CALL DD_SP_GetRateAndUnitsAsync(:ProductId)";
 
-                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        using (var cmd = new NpgsqlCommand(GetProductDataSP, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
                             cmd.CommandTimeout = 0;
+                            cmd.Parameters.AddWithValue("ProductId", ProductId);
 
-                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            using (var da = new NpgsqlDataAdapter(cmd))
                             {
                                 if (da != null)
                                 {
@@ -258,7 +258,6 @@ namespace CRM_V5_API.Models.Product
                     })
                     .ToList();
 
-                // Add filtered and mapped products to productList
                 productList.AddRange(query);
 
                 if (productList.Any())
@@ -301,21 +300,21 @@ namespace CRM_V5_API.Models.Product
                 {
                     string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-                    using (SqlConnection con = new SqlConnection(connectionString))
+                    using (var con = new NpgsqlConnection(connectionString))
                     {
                         if (con.State == ConnectionState.Closed)
                         {
-                            con.Open();
+                            await con.OpenAsync();
                         }
-                        string GetProductDataSP = "DD_SP_GetRateAndUnitsAsync";
+                        string GetProductDataSP = "CALL DD_SP_GetRateAndUnitsAsync(:ProductId)";
 
-                        using (SqlCommand cmd = new SqlCommand(GetProductDataSP, con))
+                        using (var cmd = new NpgsqlCommand(GetProductDataSP, con))
                         {
-                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandType = CommandType.Text;
                             cmd.CommandTimeout = 0;
-                            cmd.Parameters.AddWithValue("@ProductIds" , ProductId);
+                            cmd.Parameters.AddWithValue("ProductId", ProductId);
 
-                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                            using (var da = new NpgsqlDataAdapter(cmd))
                             {
                                 if (da != null)
                                 {
@@ -339,7 +338,6 @@ namespace CRM_V5_API.Models.Product
                     })
                     .ToList();
 
-                // Add filtered and mapped products to productList
                 productList.AddRange(query);
 
                 if (productList.Any())
@@ -347,7 +345,7 @@ namespace CRM_V5_API.Models.Product
                     var LastMonthdate = DateTime.Now.AddMonths(-1);
                     prod.ProductId = productList[0].ProductId;
                     prod.ProductName = productList[0].ProductName;
-                    prod.Rate = GetProductPrice(prod.ProductId).ProductPrice;
+                    prod.Rate =GetProductPrice(prod.ProductId).ProductPrice;
                     prod.LastMnthUnit = productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Units ?? 0;
                     prod.LastMnthRate = Convert.ToInt32(productList.Find(i => i.Months == LastMonthdate.Month && i.Year == LastMonthdate.Year)?.Rate ?? 0);
                     prod.LastSixMnthAvgUnit = productList.Sum(i => i.Units) / 6;
@@ -371,162 +369,171 @@ namespace CRM_V5_API.Models.Product
                 Rate = prod?.Rate ?? 0,
             };
         }
-        
-        public List<FellowApprover> GetFellowApprovers(int designationCode, int teamId)
+
+        public async Task<List<FellowApprover>> GetFellowApproversAsync(int designationCode, int teamId)
         {
             List<FellowApprover> fellowApprovers = new List<FellowApprover>();
             string connectionString = _configuration.GetConnectionString("ConnectionString").ToString();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (var con = new NpgsqlConnection(connectionString))
             {
-                string _spName = "DD_Get_TeamEmpAll";
-                SqlCommand cmd = new SqlCommand(_spName, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@DsgId", designationCode);
-                cmd.Parameters.AddWithValue("@TeamId", teamId);
-
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                string _spName = "CALL DD_Get_TeamEmpAll(:DsgId, :TeamId)";
+                using (var cmd = new NpgsqlCommand(_spName, con))
                 {
-                    FellowApprover fellowApprover = new FellowApprover();
-                    fellowApprover.EmpId = reader.TryGetValue<int>("EmpId");
-                    fellowApprover.EmpIdName = reader.TryGetValue<string>("Name");
-                    fellowApprover.DsgId = reader.TryGetValue<int>("DsgId");
-                    fellowApprover.Designation = reader.TryGetValue<string>("Designation");
-                    fellowApprover.Team = reader.TryGetValue<string>("Team");
-                    fellowApprover.TeamID = teamId;
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("DsgId", designationCode);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
 
-                    fellowApprovers.Add(fellowApprover);
+                    await con.OpenAsync();
+                    using (var reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            FellowApprover fellowApprover = new FellowApprover
+                            {
+                                EmpId = reader.GetInt32(reader.GetOrdinal("EmpId")),
+                                EmpIdName = reader.GetString(reader.GetOrdinal("Name")),
+                                DsgId = reader.GetInt32(reader.GetOrdinal("DsgId")),
+                                Designation = reader.GetString(reader.GetOrdinal("Designation")),
+                                Team = reader.GetString(reader.GetOrdinal("Team")),
+                                TeamID = teamId
+                            };
+
+                            fellowApprovers.Add(fellowApprover);
+                        }
+                    }
                 }
-
-                reader.Close();
             }
 
-            return fellowApprovers.OrderBy(x=> x.EmpIdName).ToList();
+            return fellowApprovers.OrderBy(x => x.EmpIdName).ToList();
         }
 
-        public List<Team> GetAllTeams()
+        public async Task<List<Team>> GetAllTeamsAsync()
         {
             List<Team> teams = new List<Team>();
             string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (var con = new NpgsqlConnection(connectionString))
             {
-                string query = "DD_SP_GETTeams";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                string query = "CALL DD_SP_GETTeams()";
+                using (var cmd = new NpgsqlCommand(query, con))
                 {
-                    Team team = new Team();
-                    team.TeamId = reader.TryGetValue<string>("TeamId");
-                    team.TeamName = reader.TryGetValue<string>("Name");
-                    teams.Add(team);
+                    cmd.CommandType = CommandType.Text;
+
+                    await con.OpenAsync();
+                    using (var reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            Team team = new Team();
+                            team.TeamId = reader.IsDBNull(reader.GetOrdinal("TeamId")) ? string.Empty : reader.GetString(reader.GetOrdinal("TeamId"));
+                            team.TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name"));
+                            teams.Add(team);
+                        }
+                    }
                 }
-                reader.Close();
             }
             return teams.OrderBy(x => x.TeamName).ToList();
         }
-        public string GetDsgIdAgainstEmpId(int empId)
+
+        public async Task<string> GetDsgIdAgainstEmpIdAsync(int empId)
         {
             string DsgId = string.Empty;
             string connectionString = _configuration.GetConnectionString("ConnectionString");
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (var con = new NpgsqlConnection(connectionString))
             {
-                string query = "DD_Get_DesIdEmpAll";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@EmpId", empId);
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                string query = "CALL DD_Get_DesIdEmpAll(:EmpId)";
+                using (var cmd = new NpgsqlCommand(query, con))
                 {
-                    DsgId = reader.TryGetValue<string>("DsgId");
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("EmpId", empId);
+
+                    await con.OpenAsync();
+                    using (var reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            DsgId = reader.IsDBNull(reader.GetOrdinal("DsgId")) ? string.Empty : reader.GetString(reader.GetOrdinal("DsgId"));
+                        }
+                    }
                 }
-                reader.Close();
             }
             return DsgId;
         }
 
-
         public ProductPriceList GetProductPrice(string productId)
         {
             ProductPriceList productData = new ProductPriceList();
-            string connectionString = _configuration.GetConnectionString("ConnectionString");            
-            
+            string connectionString = _configuration.GetConnectionString("ConnectionString");
             var month = DateTime.Now.Month;
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (var con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                string GetProductDataSP = "DD_SP_GetProductPrice";
+                string GetProductDataSP = "CALL DD_SP_GetProductPrice(:ProductID)";
 
-                SqlCommand cmd = new SqlCommand(GetProductDataSP, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ProductID", productId);
-
-                using (SqlDataReader GetUserReader = cmd.ExecuteReader())
+                using (var cmd = new NpgsqlCommand(GetProductDataSP, con))
                 {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("ProductID", productId);
 
-                    if (GetUserReader.Read())
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        productData.ProductId = GetUserReader.TryGetValue<string>("ProductID");
-                        productData.ProductName = GetUserReader.TryGetValue<string>("Product");
-
-                        switch (month)
+                        if (reader.Read())
                         {
-                            case (int)enMonths.Jan:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JanTP");
-                                break;
-                            case (int)enMonths.February:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("FebTP");
-                                break;
-                            case (int)enMonths.March:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MarTP");
-                                break;
-                            case (int)enMonths.April:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AprTP");
-                                break;
-                            case (int)enMonths.May:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("MayTP");
-                                break;
-                            case (int)enMonths.June:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JunTP");
-                                break;
-                            case (int)enMonths.July:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("JulTP");
-                                break;
-                            case (int)enMonths.August:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("AugTP");
-                                break;
-                            case (int)enMonths.September:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("SepTP");
-                                break;
-                            case (int)enMonths.October:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("OctTP");
-                                break;
-                            case (int)enMonths.November:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("NovTP");
-                                break;
-                            case (int)enMonths.December:
-                                productData.ProductPrice = GetUserReader.TryGetValue<decimal>("DecTP");
-                                break;
-                            default:                                
-                                break;
-                        }
+                            productData.ProductId = reader.IsDBNull(reader.GetOrdinal("ProductID")) ? string.Empty : reader.GetString(reader.GetOrdinal("ProductID"));
+                            productData.ProductName = reader.IsDBNull(reader.GetOrdinal("Product")) ? string.Empty : reader.GetString(reader.GetOrdinal("Product"));
 
+                            switch (month)
+                            {
+                                case (int)enMonths.Jan:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("JanTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("JanTP"));
+                                    break;
+                                case (int)enMonths.February:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("FebTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("FebTP"));
+                                    break;
+                                case (int)enMonths.March:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("MarTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("MarTP"));
+                                    break;
+                                case (int)enMonths.April:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("AprTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("AprTP"));
+                                    break;
+                                case (int)enMonths.May:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("MayTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("MayTP"));
+                                    break;
+                                case (int)enMonths.June:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("JunTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("JunTP"));
+                                    break;
+                                case (int)enMonths.July:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("JulTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("JulTP"));
+                                    break;
+                                case (int)enMonths.August:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("AugTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("AugTP"));
+                                    break;
+                                case (int)enMonths.September:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("SepTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("SepTP"));
+                                    break;
+                                case (int)enMonths.October:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("OctTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("OctTP"));
+                                    break;
+                                case (int)enMonths.November:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("NovTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("NovTP"));
+                                    break;
+                                case (int)enMonths.December:
+                                    productData.ProductPrice = reader.IsDBNull(reader.GetOrdinal("DecTP")) ? 0 : reader.GetDecimal(reader.GetOrdinal("DecTP"));
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
                     }
-                    GetUserReader.Close();
                 }
             }
             return productData;
         }
+
+
 
     }
     public class ProductList

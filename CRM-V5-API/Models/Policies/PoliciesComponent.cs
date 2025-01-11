@@ -40,7 +40,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<DasSuccessfullCriteria>(dasSuccessfullCriteria);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -55,7 +55,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<List<RejectedDas>>(rejectedDas);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.RejectedDAS).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] {"PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.RejectedDAS).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -70,7 +70,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<EscalationPolicy>(escalationPolicy);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EscalationPolicy).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] {"PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EscalationPolicy).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -85,7 +85,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<ApprovalAuthority>(approvalAuthority);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -99,7 +99,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<Metrics>(metrics);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.Metrics).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.Metrics).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
