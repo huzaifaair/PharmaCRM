@@ -90,7 +90,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 NotificationServiceRequest? notificationModel = null;
                 string notificationStatus = string.Empty;
 
-                foreach (var item in result)
+                foreach (var item in result.Result)
                 {
                     var dasData = dasComponent.GetDAS(item.DASId);
                     var employeeId = item.ApprovedBy;
