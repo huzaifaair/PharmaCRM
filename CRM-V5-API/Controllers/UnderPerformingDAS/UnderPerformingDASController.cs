@@ -138,7 +138,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                 if (IsAttach)
                 {
                     var insertRequest = under.InsertCommentWithAttachment(request, user.EmployeeId, role);
-                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    var Name = notification.GetNameByEmpId(user.EmployeeId);
                     templateKey = enNotificationLabel.UnderperformingDASUpdate;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment};
                     int notificationLabel = type == 1 ? (int)enNotificationLabel.UnderperformingAdded_single : (int)enNotificationLabel.UnderperformingAdded_multiple;
@@ -184,7 +184,7 @@ namespace CRM_V5_API.Controllers.UnderPerformingDAS
                 else
                 {
                     var insertRequest = under.InsertComment(request, user.EmployeeId, role);
-                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    var Name = notification.GetNameByEmpId(user.EmployeeId);
                     templateKey = enNotificationLabel.UnderperformingDASUpdate;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), ROLE = user.UserRole.ToUpper(), ADDEDBY = Name, DOCTOR = projectData.CustomerName, COMMENTS = request.Comment };
                     int notificationLabel = type == 1 ? (int)enNotificationLabel.UnderperformingAdded_single : (int)enNotificationLabel.UnderperformingAdded_multiple;

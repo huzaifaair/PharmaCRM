@@ -104,7 +104,7 @@ namespace CRM_V5_API.Controllers.Project
                 }
 
                 var role = PC.getRolesByCharacters(roleForStatus);
-                var tokenList = notification.getFcmTokenByDesignation(role);
+                var tokenList = notification.GetFcmTokenByDesignation(role);
                 var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
                 NotificationServiceRequest? notificationModel = null;
@@ -425,7 +425,7 @@ namespace CRM_V5_API.Controllers.Project
             NotificationServiceRequest? notificationModel = null;
             string notificationStatus = "Notification sent successfully";
             
-            var tokenList = notification.getFcmTokenByEmpId(empId);
+            var tokenList = notification.GetFcmTokenByEmpId(empId);
             var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
             
             try
@@ -487,7 +487,7 @@ namespace CRM_V5_API.Controllers.Project
 
                     if (UserRole != null)
                     {
-                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, DasData.CreatedBy);
+                        var DASCreationForWeb = PC.DASCreationAndProject(DasData, UserRole, DasData.CreatedBy).Result;
 
                         if (DASCreationForWeb != null)
                         {

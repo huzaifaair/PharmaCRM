@@ -185,7 +185,7 @@ namespace CRM_V5_API.Controllers.VendorQuotations
                 string EntUserEmpID = utilities.GetEmployeeId(HttpContext, EntUser);
                 var teamlist = tc.GetTeamsByEmpId(EntUserEmpID);
                 string concatenatedTeamIDs = string.Join(",", teamlist.Select(team => team.TeamId.ToString()));
-                var getQuotationData = vendorQuotation.ShowAllDAS(en , EmpRole , EmpId, concatenatedTeamIDs);
+                var getQuotationData = vendorQuotation.ShowAllDASAsync(en, EmpRole, EmpId, concatenatedTeamIDs).Result;
                 if (getQuotationData != null)
                     return Ok(new
                     {

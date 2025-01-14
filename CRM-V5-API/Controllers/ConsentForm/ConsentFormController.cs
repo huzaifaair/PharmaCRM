@@ -98,7 +98,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                 if (ConsentData.IsAlreadyExists == false)
                 {
                     var dasData = dasComponent.GetDAS(ConsentData.DasId);
-                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    var Name = notification.GetNameByEmpId(user.EmployeeId);
                     var teamName = ProjectComponent.getTeamName(user.TeamId);
 
 
@@ -172,7 +172,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
                         bool emailUploadConsentDAS = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, dasData.DasId, "Dascreationandapproval", (int)enEmail_Notifications.ConsentDelegate, employeeId);
                         
                         templateKey = enNotificationLabel.ConsentFormDelegated;
-                        var TeamNames = notification.getNameAndTeamByEmpId(employeeId);
+                        var TeamNames = notification.GetNameAndTeamByEmpId(employeeId);
 
                         responseValue = new { DAS_ID = dasData.DasId, NOTIFICATION_LABEL = templateKey.ToString(), DASID = dasData.DasId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName, ROLE = designation, EMP_NAME = Name, TEAM = teamName };
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = dasData.DasId };
@@ -182,7 +182,7 @@ namespace CRM_V5_API.Controllers.ConsentForm
 
                     var responsiblePerson = cfc.getRole(policies.Settings);
                     var role = PC.getRolesByCharacters(responsiblePerson);
-                    var tokenList = notification.getFcmTokenByDesignation(role);
+                    var tokenList = notification.GetFcmTokenByDesignation(role);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
                     NotificationServiceRequest? notificationModel = null;
