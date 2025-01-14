@@ -646,7 +646,7 @@ public class DASController : ControllerBase
                 if (responsiblePerson != null && !String.IsNullOrEmpty(responsiblePerson.Role))
                 {
                     var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson.Role);
-                    var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
+                    var tokenList = new NotificationsServices(_configuration).GetFcmTokenByDesignation(Role);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
                     try
