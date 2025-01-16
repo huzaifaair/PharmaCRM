@@ -90,7 +90,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 NotificationServiceRequest? notificationModel = null;
                 string notificationStatus = string.Empty;
 
-                foreach (var item in result)
+                foreach (var item in result.Result)
                 {
                     var dasData = dasComponent.(item.DASId);
                     var employeeId = item.ApprovedBy;
@@ -235,7 +235,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                 int EntUserEmpID = Convert.ToInt16(Utilities.GetEmployeeId(HttpContext, EntUser));
 
                 var result = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).UpdateClosingDAS(request);
-                if (result) {
+                if (result.Result) {
                     foreach (var item in request)
                     {
                         bool emailSent = email.SendEmail(EntUserEmpID, EntUser, companyId, item.dasId, "closingapproveddas", (int)enEmail_Notifications.ClosingApprovedDAS, EntUserEmpID);
@@ -294,7 +294,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
         [HttpGet("CronJob_GetDASVerificationSummary")]
         public IActionResult CronJob_GetDASVerificationSummary()
         {
-            bool IsRun = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationSummaryJob();
+            bool IsRun = new AcknowledgementDoctorRefusalComponent(_configuration, _logger).GetDASVerificationSummaryJob().Result;
             if (IsRun)
             {
                 return Ok();

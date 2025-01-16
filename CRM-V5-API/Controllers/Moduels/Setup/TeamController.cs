@@ -260,7 +260,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var teamData = pc.GetAllTeamsAsync();
+                    var teamData = pc.GetAllTeamsAsync().Result;
                     if (teamData != null)
                     {
                         return Ok(teamData);
@@ -294,7 +294,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    var fellowApprovers = pc.GetFellowApproversAsync(designationCode, teamId);
+                    var fellowApprovers = pc.GetFellowApproversAsync(designationCode, teamId).Result;
                     if (fellowApprovers != null)
                     {
                         return Ok(fellowApprovers);
@@ -328,9 +328,7 @@ namespace CRM_V5_API.Controllers.Modules.Setup
 
                 if (!string.IsNullOrEmpty(prefix))
                 {
-                    // Await the asynchronous call to GetDsgIdAgainstEmpIdAsync
-                    var DsgId = await pc.GetDsgIdAgainstEmpIdAsync(EmpId);
-
+                    var DsgId = pc.GetDsgIdAgainstEmpIdAsync(EmpId).Result;
                     if (!string.IsNullOrEmpty(DsgId))
                     {
                         return Ok(DsgId);

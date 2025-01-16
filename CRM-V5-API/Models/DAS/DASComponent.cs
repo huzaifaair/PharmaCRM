@@ -348,6 +348,56 @@ namespace CRM_V5_API.Models.DAS
             return projectId;
         }
 
+        public GET_DAS_DD_DAS_BY_ID GetDAS(int dasId)
+        {
+            GET_DAS_DD_DAS_BY_ID das = new GET_DAS_DD_DAS_BY_ID();
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
+            {
+                string _sp = "CALL DD_SP_GETDAS(:DASId)";
+
+                using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("DASId", dasId);
+                    con.Open();
+                    cmd.ExecuteScalar();
+
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            das.DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"));
+                            das.ProjectStatusId = (enProjectStatus)reader.GetInt32(reader.GetOrdinal("ProjectStatusId"));
+                            das.TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? 0 : reader.GetInt32(reader.GetOrdinal("TerritoryId"));
+                            das.TeamId = reader.IsDBNull(reader.GetOrdinal("TeamId")) ? 0 : reader.GetInt32(reader.GetOrdinal("TeamId"));
+                            das.DasCode = reader.IsDBNull(reader.GetOrdinal("DASCode")) ? null : reader.GetString(reader.GetOrdinal("DASCode"));
+                            das.TeamName = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
+                            das.SPO_Name = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? null : reader.GetString(reader.GetOrdinal("SPO_Name"));
+
+                            das.CustomerDetail = new CustomerDetail
+                            {
+                                CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? null : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                CustomerCode = reader.IsDBNull(reader.GetOrdinal("CustomerCode")) ? null : reader.GetString(reader.GetOrdinal("CustomerCode")),
+                                Speciality = reader.IsDBNull(reader.GetOrdinal("CustomerSpeciality")) ? null : reader.GetString(reader.GetOrdinal("CustomerSpeciality")),
+                                City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? null : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                            };
+                            das.Honorarium = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium"));
+                            das.AcademicSpeciality = reader.IsDBNull(reader.GetOrdinal("AcademicSpeciality")) ? null : reader.GetString(reader.GetOrdinal("AcademicSpeciality"));
+                            das.Beneficiary = reader.IsDBNull(reader.GetOrdinal("Beneficiary")) ? null : reader.GetString(reader.GetOrdinal("Beneficiary"));
+                            das.PaymentMode = reader.IsDBNull(reader.GetOrdinal("PaymentMode")) ? 0 : reader.GetInt32(reader.GetOrdinal("PaymentMode"));
+                            das.CreatedOn = reader.IsDBNull(reader.GetOrdinal("CreatedOn")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("CreatedOn"));
+                            das.CreatedBy = reader.IsDBNull(reader.GetOrdinal("CreatedBy")) ? 0 : reader.GetInt32(reader.GetOrdinal("CreatedBy"));
+                            das.ProjectId = reader.IsDBNull(reader.GetOrdinal("ProjectId")) ? 0 : reader.GetInt32(reader.GetOrdinal("ProjectId"));
+                        }
+                    }
+                }
+
+                var territoryName = ProjectComponent.getTerritoryName(das.TerritoryId.ToString());
+                das.TerritoryName = territoryName;
+            }
+
+            return das;
+        }
 
 
         public (List<GET_DAS_DD_DAS_Get_Pending> dasList, bool isAllowedToViewRejected) GeDASbyStatus(int teamId, enDASStatus status, string projectStatus, string UserRole, int pageNumber = 1, int pageSize = Constants.PageSize)
