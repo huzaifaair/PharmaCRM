@@ -92,7 +92,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
 
                 foreach (var item in result.Result)
                 {
-                    var dasData = dasComponent.(item.DASId);
+                    var dasData = dasComponent.GetDAS(item.DASId);
                     var employeeId = item.ApprovedBy;
                     var Name = new NotificationsServices(_configuration).GetNameByEmpId(employeeId);
                     var TeamNames = new NotificationsServices(_configuration).GetNameAndTeamByEmpId(employeeId);
