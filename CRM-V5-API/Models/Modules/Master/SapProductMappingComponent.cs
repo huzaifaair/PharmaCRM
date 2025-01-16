@@ -1,32 +1,8 @@
 ﻿using System;
-using System.ComponentModel.Design;
 using System.Data;
-using System.Data.SqlClient;
-using System.Reflection.Emit;
-using System.Text.RegularExpressions;
-using CRM_V5_API.Helper;
+using Npgsql;
 using CRM_V5_API.Models.Modules.Setup;
-using CRM_V5_API.Models.Security;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
-using OfficeOpenXml;
-using Softronic.ERP.DbCommon;
-using OfficeOpenXml.Style;
-using System.IO;
-using System.Drawing;
-using System;
-using System.IO;
-using System.Net.Mime;
-using System.Net.Http.Headers;
-using static StackExchange.Redis.Role;
 using Microsoft.AspNetCore.Mvc;
-using System.Data.Common;
-using static CRM_V5_API.Controllers.Security.SecurityController;
-using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
-using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
-using Azure.Storage.Blobs.Models;
-using System.Runtime.CompilerServices;
-using static CRM_V5_API.Models.Modules.Master.GeneralizeExcelReportComponent;
-
 
 namespace CRM_V5_API.Models.Modules.Master
 {
@@ -34,36 +10,45 @@ namespace CRM_V5_API.Models.Modules.Master
     {
         string result = "";
 
-
-
+        // Migrated GetSapProduct to use Npgsql (PostgreSQL)
         public static DataTable GetSapProduct(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOAllowancesStoredProc = new SqlStoredProcedure(ConnectionString))
+            // Npgsql connection object for PostgreSQL
+            using (NpgsqlConnection conn = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOAllowancesStoredProc.Connection == null)
-                    SPOAllowancesStoredProc.Connection = new SqlConnection(ConnectionString);
+                // Open the connection
+                conn.Open();
 
-                DataSet AllowancesDataSet = new DataSet();
-                SPOAllowancesStoredProc.ProcedureName = "Sp_PharmaCRM_GetSAPProducts";
-                SPOAllowancesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", companyid),
-                    });
-                SPOAllowancesStoredProc.Execute(AllowancesDataSet, "Allowances");
-                if (AllowancesDataSet.Tables.Count > 0)
+                // Create the command object and set the procedure name
+                using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetSAPProducts", conn))
                 {
-                    return AllowancesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("@Compcode", companyid);
+
+                    // Create a data adapter to fill the data
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        // Create a DataSet to hold the result
+                        DataSet AllowancesDataSet = new DataSet();
+                        da.Fill(AllowancesDataSet);
+
+                        // Check if there are any tables in the dataset and return the first one
+                        if (AllowancesDataSet.Tables.Count > 0)
+                        {
+                            return AllowancesDataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
-
-
-
-
     }
+
     public class SAPProductModel
     {
         public int? SAPProductID { get; set; }

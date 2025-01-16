@@ -1,14 +1,9 @@
 ﻿using System;
-using System.ComponentModel.Design;
 using System.Data;
-using System.Data.SqlClient;
-using System.Reflection.Emit;
 using System.Text.RegularExpressions;
+using Npgsql;
 using CRM_V5_API.Models.Modules.Setup;
-using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc;
-using Softronic.ERP.DbCommon;
-using static CRM_V5_API.Controllers.Security.SecurityController;
 
 namespace CRM_V5_API.Models.Modules.Setup
 {
@@ -25,231 +20,203 @@ namespace CRM_V5_API.Models.Modules.Setup
             return Regex.IsMatch(input, pattern);
         }
 
-        public static DataTable GetBrandGroup(string companyid,  string ConnectionString)
+        public static DataTable GetBrandGroup(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_GetBrandGroup", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@companyid", companyid);
 
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetBrandGroup";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid)
-                    });
-                billsStoredProc.Execute(DistributorsDataSet, "BrandGroups");
-                if (DistributorsDataSet.Tables.Count > 0)
-                {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet DistributorsDataSet = new DataSet();
+                        adapter.Fill(DistributorsDataSet);
+
+                        return DistributorsDataSet.Tables.Count > 0 ? DistributorsDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
 
-
-
-        public static bool InsertBrandGroup(string Compcode, string ID, string Name,  bool Active, string userid, string userEmpId, string UserEmpName, string UserEmpCode,string EntTerminal,string EntTerminalIP,string MaxBrandGroupId,string Operation, string Connectionstring, out string Message)
+        public static bool InsertBrandGroup(string Compcode, string ID, string Name, bool Active, string userid, string userEmpId, string UserEmpName, string UserEmpCode, string EntTerminal, string EntTerminalIP, string MaxBrandGroupId, string Operation, string Connectionstring, out string Message)
         {
-
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    oTransaction = connection.BeginTransaction();
 
-                    objStoredProc.ProcedureName = "Sp_BrandGroupDML";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    using (var cmd = new NpgsqlCommand("Sp_BrandGroupDML", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@companyid", Compcode);
+                        cmd.Parameters.AddWithValue("@Id", ID);
+                        cmd.Parameters.AddWithValue("@Name", Name);
+                        cmd.Parameters.AddWithValue("@Active", Active);
+                        cmd.Parameters.AddWithValue("@userid", userid);
+                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("@MaxBrandGroupId", MaxBrandGroupId);
+                        cmd.Parameters.AddWithValue("@Operation", Operation);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
                         {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@companyid", Compcode),
-                            new SqlParameter("@Id", ID),
-                            new SqlParameter("@Name", Name),
-                            new SqlParameter("@Active", Active),
-                            new SqlParameter("@userid", userid),
-                            new SqlParameter("@userEmpId", userEmpId),
-                            new SqlParameter("@UserEmpName", UserEmpName),
-                            new SqlParameter("@UserEmpCode", UserEmpCode),
-                            new SqlParameter("@EntTerminal", EntTerminal),
-                            new SqlParameter("@EntTerminalIP", EntTerminalIP),
-                            new SqlParameter("@MaxBrandGroupId", MaxBrandGroupId),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
 
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else if (Message.Contains("Validation"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                        if (Message.Contains("Successful") || Message.Contains("Validation"))
+                        {
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                if (oTransaction != null)
+                    oTransaction.Rollback();
                 return false;
             }
         }
 
         public static bool UpdateBrandGroup(string Compcode, string ID, string Name, bool Active, string userid, string userEmpId, string UserEmpName, string UserEmpCode, string EntTerminal, string EntTerminalIP, string MaxBrandGroupId, string Operation, string Connectionstring, out string Message)
         {
-
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    oTransaction = connection.BeginTransaction();
 
-                    objStoredProc.ProcedureName = "Sp_BrandGroupDML";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    using (var cmd = new NpgsqlCommand("Sp_BrandGroupDML", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@companyid", Compcode);
+                        cmd.Parameters.AddWithValue("@Id", ID);
+                        cmd.Parameters.AddWithValue("@Name", Name);
+                        cmd.Parameters.AddWithValue("@Active", Active);
+                        cmd.Parameters.AddWithValue("@userid", userid);
+                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("@MaxBrandGroupId", MaxBrandGroupId);
+                        cmd.Parameters.AddWithValue("@Operation", Operation);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
                         {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@companyid", Compcode),
-                            new SqlParameter("@Id", ID),
-                            new SqlParameter("@Name", Name),
-                            new SqlParameter("@Active", Active),
-                            new SqlParameter("@userid", userid),
-                            new SqlParameter("@userEmpId", userEmpId),
-                            new SqlParameter("@UserEmpName", UserEmpName),
-                            new SqlParameter("@UserEmpCode", UserEmpCode),
-                            new SqlParameter("@EntTerminal", EntTerminal),
-                            new SqlParameter("@EntTerminalIP", EntTerminalIP),
-                            new SqlParameter("@MaxBrandGroupId", MaxBrandGroupId),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
 
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else if (Message.Contains("Validation"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                        if (Message.Contains("Successful") || Message.Contains("Validation"))
+                        {
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                if (oTransaction != null)
+                    oTransaction.Rollback();
                 return false;
             }
         }
 
         public static bool DeleteBrandGroup(string Compcode, string ID, string Name, bool Active, string userid, string userEmpId, string UserEmpName, string UserEmpCode, string EntTerminal, string EntTerminalIP, string MaxBrandGroupId, string Operation, string Connectionstring, out string Message)
         {
-
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    oTransaction = connection.BeginTransaction();
 
-                    objStoredProc.ProcedureName = "Sp_BrandGroupDML";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    using (var cmd = new NpgsqlCommand("Sp_BrandGroupDML", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@companyid", Compcode);
+                        cmd.Parameters.AddWithValue("@Id", ID);
+                        cmd.Parameters.AddWithValue("@Name", Name);
+                        cmd.Parameters.AddWithValue("@Active", Active);
+                        cmd.Parameters.AddWithValue("@userid", userid);
+                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("@MaxBrandGroupId", MaxBrandGroupId);
+                        cmd.Parameters.AddWithValue("@Operation", Operation);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
                         {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@companyid", Compcode),
-                            new SqlParameter("@Id", ID),
-                            new SqlParameter("@Name", Name),
-                            new SqlParameter("@Active", Active),
-                            new SqlParameter("@userid", userid),
-                            new SqlParameter("@userEmpId", userEmpId),
-                            new SqlParameter("@UserEmpName", UserEmpName),
-                            new SqlParameter("@UserEmpCode", UserEmpCode),
-                            new SqlParameter("@EntTerminal", EntTerminal),
-                            new SqlParameter("@EntTerminalIP", EntTerminalIP),
-                            new SqlParameter("@MaxBrandGroupId", MaxBrandGroupId),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
 
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else if (Message.Contains("Validation"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                        if (Message.Contains("Successful") || Message.Contains("Validation"))
+                        {
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                if (oTransaction != null)
+                    oTransaction.Rollback();
                 return false;
             }
         }
-
-
 
         public class BrandGroupModel
         {
@@ -266,8 +233,5 @@ namespace CRM_V5_API.Models.Modules.Setup
             public string? EntDate { get; set; }
             public string? Maxid { get; set; }
         }
-
-
-
     }
 }

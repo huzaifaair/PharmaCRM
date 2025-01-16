@@ -92,11 +92,11 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
 
                 foreach (var item in result)
                 {
-                    var dasData = dasComponent.GetDAS(item.DASId);
+                    var dasData = dasComponent.(item.DASId);
                     var employeeId = item.ApprovedBy;
-                    var Name = new NotificationsServices(_configuration).getNameByEmpId(employeeId);
-                    var TeamNames = new NotificationsServices(_configuration).getNameAndTeamByEmpId(employeeId);
-                    var userRole = new NotificationsServices(_configuration).getUserRole(employeeId);
+                    var Name = new NotificationsServices(_configuration).GetNameByEmpId(employeeId);
+                    var TeamNames = new NotificationsServices(_configuration).GetNameAndTeamByEmpId(employeeId);
+                    var userRole = new NotificationsServices(_configuration).GetUserRole(employeeId);
 
                     templateKey = enNotificationLabel.ConsentFormRefusalhasbeenAcknowledgment;
                     responseValue = new { NOTIFICATION_LABEL = templateKey.ToString(), DAS_ID = item.DASId, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName,  ROLE = userRole.ToUpper(), EMP_NAME = Name, TEAM = TeamNames };
@@ -104,7 +104,7 @@ namespace CRM_V5_API.Controllers.AcknoledgementDoctorRefusal
                     var responsiblePerson = cfc.getRole(consentPolicy.Settings);
                     
                     var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson);
-                    var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
+                    var tokenList = new NotificationsServices(_configuration).GetFcmTokenByDesignation(Role);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
                     
                     try

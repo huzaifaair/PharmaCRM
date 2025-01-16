@@ -14,505 +14,487 @@ using Softronic.ERP.DbCommon;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using CRM_V5_API.Models.DAS;
+using Npgsql;
 
 namespace CRM_V5_API.Models.Modules.Master
 {
     public class SalesAnalysisComponent
     {
-        public static DataTable GetFiscalYearReport(string companyid, string ConnectionString)
+
+
+
+        public static DataTable GetFiscalYearReport(string companyid, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetYear_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetYear_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
-                        new SqlParameter("@compcode", companyid)
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "FiscalYear");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
                     }
-                    );
-
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GET FISCAL YEAR REPORT END
-
-        public static DataTable GetTeamReport(string companyid, string UserRole, string EntUserEmpID, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetTeams_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@LoginRole", UserRole),
-                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Teams");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GET TEAM REPORT END  
-
-        public static DataTable GetRegionReport(string companyid, string teamId, string UserRole, string EntUserEmpID, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetTeamsRegions_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@TeamId", teamId),
-                        new SqlParameter("@LoginRole", UserRole),
-                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Regions");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GET REGION REPORT END 
-
-
-        public static DataTable GetDistrictReport(string companyid, string teamId,string regionId, string UserRole, string EntUserEmpID, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetTeamsDistricts_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@TeamId", teamId),
-                        new SqlParameter("@RegionId", regionId),
-                        new SqlParameter("@LoginRole", UserRole),
-                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Districts");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GET REGION REPORT END 
-
-
-        public static DataTable GetTerritoryReport(string companyid, string teamId, string regionId, string districtId, string UserRole, string EntUserEmpID, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetTeamsTerritories_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@TeamId", teamId),
-                        new SqlParameter("@RegionId", regionId),
-                        new SqlParameter("@DistrictId", districtId),
-                        new SqlParameter("@LoginRole", UserRole),
-                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Territories");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GET TERITTORY REPORT END 
-
-
-        public static DataTable GetCitiesReport(string companyid, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetCities_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compcode", companyid)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Cities");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GET TERITTORY REPORT END 
-
-        public static DataTable GetDistributorReport(string companyid,string distributorType, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributor_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compcode", companyid),
-                        new SqlParameter("@distributorType", distributorType),
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Distributor");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } //GETDISTRIBUTOR REPORT END GetDistributorBrick
-
-
-        public static DataTable GetdistributorBrickReport(string Compcode, string distributorType, string distributorId, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributorBricks_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compcode", Compcode),
-                        new SqlParameter("@distributortype",distributorType),
-                        new SqlParameter("@distributorid", distributorId),
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Brick Data");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
                 }
             }
         }
 
+        public static DataTable GetTeamReport(string companyid, string userRole, string entUserEmpID, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeams_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@LoginRole", userRole);
+                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Teams");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static DataTable GetRegionReport(string companyid, string teamId, string userRole, string entUserEmpID, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeamsRegions_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@TeamId", teamId);
+                    command.Parameters.AddWithValue("@LoginRole", userRole);
+                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Regions");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static DataTable GetDistrictReport(string companyid, string teamId, string regionId, string userRole, string entUserEmpID, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeamsDistricts_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@TeamId", teamId);
+                    command.Parameters.AddWithValue("@RegionId", regionId);
+                    command.Parameters.AddWithValue("@LoginRole", userRole);
+                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Districts");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static DataTable GetTerritoryReport(string companyid, string teamId, string regionId, string districtId, string userRole, string entUserEmpID, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeamsTerritories_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@TeamId", teamId);
+                    command.Parameters.AddWithValue("@RegionId", regionId);
+                    command.Parameters.AddWithValue("@DistrictId", districtId);
+                    command.Parameters.AddWithValue("@LoginRole", userRole);
+                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Territories");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static DataTable GetCitiesReport(string companyid, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetCities_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Cities");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static DataTable GetDistributorReport(string companyid, string distributorType, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetDistributor_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("@distributorType", distributorType);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Distributor");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 1. Get Distributor Brick Report (Already migrated above)
+        public static DataTable GetDistributorBrickReport(string compcode, string distributorType, string distributorId, string connectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetDistributorBricks_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", compcode);
+                    command.Parameters.AddWithValue("@distributortype", distributorType);
+                    command.Parameters.AddWithValue("@distributorid", distributorId);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "Brick Data");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Get Distributor Customer Report
         public static DataTable GetdistributorCustomerReport(string companyid, string distributorType, string distributorId, string brickId, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetDistributorCustomer_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("@distributortype", distributorType);
+                    command.Parameters.AddWithValue("@distributorid", distributorId);
+                    command.Parameters.AddWithValue("@brickId", brickId);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributorCustomer_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
-                        new SqlParameter("@compcode", companyid),
-                        new SqlParameter("@distributortype",distributorType),
-                        new SqlParameter("@distributorid", distributorId),
-                        new SqlParameter("@brickId",brickId)
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "CustomerData");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
                     }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "CustomerData");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-
                 }
             }
         }
 
+        // 3. Get Company Report
         public static DataTable GetCompanyReport(string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetProductCompanies_Rpt";
-                //GeneralStoredProc.AddParameterRange(
-                //    new SqlParameter[]
-                //    {
-                //        new SqlParameter("@compcode", companyid),
-                //    }
-                //    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "BrandData");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetProductCompanies_Rpt", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.CommandType = CommandType.StoredProcedure;
 
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "BrandData");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
 
+        // 4. Get Brand Group Report
         public static DataTable GetBrandGroupReport(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetBrandGroups_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetBrandGroups_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
-                        new SqlParameter("@compcode", companyid),
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "BrandGroupData");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
                     }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "BrandGroupData");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-
                 }
             }
         }
 
+        // 5. Get Brand Report
         public static DataTable GetBrandReport(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetBrands_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetBrands_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
-                        new SqlParameter("@compcode", companyid),
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "BrandData");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
                     }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "BrandData");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-
                 }
             }
         }
 
+        // 6. Get Product Report
         public static DataTable GetProductReport(string companyid, string brandId, string brandGroupId, string teamIds, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetBrandAndGroupWiseProduct_Rpt", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("@BrandId", brandId);
+                    command.Parameters.AddWithValue("@BrandGroupId", brandGroupId);
+                    command.Parameters.AddWithValue("@TeamIDs", teamIds);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetBrandAndGroupWiseProduct_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
-                        new SqlParameter("@compcode", companyid),
-                        new SqlParameter("@BrandId", brandId),
-                        new SqlParameter("@BrandGroupId", brandGroupId),
-                        new SqlParameter("@TeamIDs", teamIds),
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "ProductData");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
                     }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "ProductData");
-
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-
                 }
             }
         }
 
-
-        public static DataTable GetWeeklySales(DateTime DateFrom, DateTime DateTo, string TeamsId, string RegionsId, string DistrictsId, string TerritoriesId, string CityId, string DistributorType, string DistributorId, string BricksId, string CustomersId,string ProductCompany,string BrandGroupsId,string BrandsId, string ProductsId, string GroupFirst, string GroupSecond, string GroupThird,string GroupForth,string SalesRepresentation, string ConnectionString)
+        // 7. Get Weekly Sales Report
+        public static DataTable GetWeeklySales(DateTime DateFrom, DateTime DateTo, string TeamsId, string RegionsId, string DistrictsId, string TerritoriesId, string CityId, string DistributorType, string DistributorId, string BricksId, string CustomersId, string ProductCompany, string BrandGroupsId, string BrandsId, string ProductsId, string GroupFirst, string GroupSecond, string GroupThird, string GroupForth, string SalesRepresentation, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_SalesAnalysisMonthly_Rpt";
-
-                GeneralStoredProc.CommandTimeout = 0;
-
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@DateFrom", DateFrom.ToString("yyyy-MM-dd")),
-                    new SqlParameter("@DateTo", DateTo.ToString("yyyy-MM-dd")),
-                    new SqlParameter("@TeamsId", TeamsId),
-                    new SqlParameter("@RegionsId", RegionsId),
-                    new SqlParameter("@DistrictsId", DistrictsId),
-                    new SqlParameter("@TerritoriesId", TerritoriesId),
-                    new SqlParameter("@CityId", CityId),
-                    new SqlParameter("@DistributorType", DistributorType),
-                    new SqlParameter("@DistributorId", DistributorId),
-                    new SqlParameter("@BricksId", BricksId),
-                    new SqlParameter("@CustomersId", CustomersId),
-                    new SqlParameter("@ProductCompany", ProductCompany),
-                    new SqlParameter("@BrandGroupsId", BrandGroupsId),
-                    new SqlParameter("@BrandsId", BrandsId),
-                    new SqlParameter("@ProductsId", ProductsId),
-                    new SqlParameter("@GroupFirst", GroupFirst),
-                    new SqlParameter("@GroupSecond", GroupSecond),
-                    new SqlParameter("@GroupThird", GroupThird),
-                    new SqlParameter("@GroupForth", GroupForth),
-                    new SqlParameter("@SalesRepresentation", SalesRepresentation)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_SalesAnalysisMonthly_Rpt", connection))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@DateFrom", DateFrom.ToString("yyyy-MM-dd"));
+                    command.Parameters.AddWithValue("@DateTo", DateTo.ToString("yyyy-MM-dd"));
+                    command.Parameters.AddWithValue("@TeamsId", TeamsId);
+                    command.Parameters.AddWithValue("@RegionsId", RegionsId);
+                    command.Parameters.AddWithValue("@DistrictsId", DistrictsId);
+                    command.Parameters.AddWithValue("@TerritoriesId", TerritoriesId);
+                    command.Parameters.AddWithValue("@CityId", CityId);
+                    command.Parameters.AddWithValue("@DistributorType", DistributorType);
+                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("@BricksId", BricksId);
+                    command.Parameters.AddWithValue("@CustomersId", CustomersId);
+                    command.Parameters.AddWithValue("@ProductCompany", ProductCompany);
+                    command.Parameters.AddWithValue("@BrandGroupsId", BrandGroupsId);
+                    command.Parameters.AddWithValue("@BrandsId", BrandsId);
+                    command.Parameters.AddWithValue("@ProductsId", ProductsId);
+                    command.Parameters.AddWithValue("@GroupFirst", GroupFirst);
+                    command.Parameters.AddWithValue("@GroupSecond", GroupSecond);
+                    command.Parameters.AddWithValue("@GroupThird", GroupThird);
+                    command.Parameters.AddWithValue("@GroupForth", GroupForth);
+                    command.Parameters.AddWithValue("@SalesRepresentation", SalesRepresentation);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "SalesAnalysis");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
 
-
+        // 8. Get Product Pairing Report
         public static DataTable GetProductPairing(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_ProductPairing_Rpt";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                new SqlParameter("@companyid", companyid)
-                    });
-
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-
-
-                if (GeneralDS.Tables.Count > 0)
+                connection.Open();
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_ProductPairing_Rpt", connection))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@companyid", companyid);
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataSet dataSet = new DataSet();
+                        adapter.Fill(dataSet, "ProductPairing");
+
+                        if (dataSet.Tables.Count > 0)
+                        {
+                            return dataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }

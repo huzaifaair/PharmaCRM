@@ -365,7 +365,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             UserRole = Utilities.GetUserRole(Prefix);
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
 
-            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(Compcode, distributorType, distributorId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable BrickData = CustomerSalesComponent.GetDistributorBrickReport(Compcode, distributorType, distributorId, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBrickModel> BrickList = new List<DistributorBrickModel>();
             if (BrickData.Rows.Count > 0)
             {
@@ -416,7 +416,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             UserRole = Utilities.GetUserRole(Prefix);
             EntUserEmpName = Utilities.GetUserEmpName(Prefix);
 
-            DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(Compcode, selectedDistributorType, selectedDistributor, brickIds, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable CustomerData = CustomerSalesComponent.GetDistributorCustomerReport(Compcode, selectedDistributorType, selectedDistributor, brickIds, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorCustomerModel> CustomerList = new List<DistributorCustomerModel>();
             if (CustomerData.Rows.Count > 0)
             {

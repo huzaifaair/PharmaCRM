@@ -6,6 +6,7 @@ using System.Reflection.Emit;
 using System.Text.RegularExpressions;
 using CRM_V5_API.Controllers.Moduels.Master;
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 using Softronic.ERP.DbCommon;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -26,145 +27,131 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
-        public static bool InsertChainPharmacy(DataTable TerritoryBricks, string Connectionstring, out string Message)
+        public static bool InsertChainPharmacy(DataTable TerritoryBricks, string connectionString, out string Message)
         {
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
-            DataSet dsTerritoryBricks = new DataSet("ds");
-            dsTerritoryBricks.Tables.Add(TerritoryBricks);
-            dsTerritoryBricks.Tables[0].TableName = "SS_ChainPharmacies";
-            string DetailXML = dsTerritoryBricks.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
 
-                    objStoredProc.ProcedureName = "SP_ChainPharmacies_Insert";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    var dsTerritoryBricks = new DataSet("ds");
+                    dsTerritoryBricks.Tables.Add(TerritoryBricks);
+                    dsTerritoryBricks.Tables[0].TableName = "SS_ChainPharmacies";
+                    string detailXml = dsTerritoryBricks.GetXml();
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                    using (var command = new NpgsqlCommand("CALL SP_ChainPharmacies_Insert(@DetailXML, @Message)", connection))
+                    {
+                        command.Parameters.AddWithValue("@DetailXML", detailXml);
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
+                            Size = 1000,
+                            Direction = ParameterDirection.Output
+                        };
+                        command.Parameters.Add(messageParam);
 
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        command.ExecuteNonQuery();
+                        Message = messageParam.Value?.ToString()?.Trim();
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
 
-        public static bool DeleteChainPharmacy(int CPDetailID, string Connectionstring, out string Message)
+        public static bool DeleteChainPharmacy(int CPDetailID, string connectionString, out string Message)
         {
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
-
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
 
-                    objStoredProc.ProcedureName = "SP_ChainPharmacies_Delete";
-                    oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                    using (var command = new NpgsqlCommand("CALL SP_ChainPharmacies_Delete(@CPDetailID, @Message)", connection))
+                    {
+                        command.Parameters.AddWithValue("@CPDetailID", CPDetailID);
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
+                            Size = 1000,
+                            Direction = ParameterDirection.Output
+                        };
+                        command.Parameters.Add(messageParam);
 
-                            new SqlParameter("@CPDetailID", CPDetailID),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        command.ExecuteNonQuery();
+                        Message = messageParam.Value?.ToString()?.Trim();
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
 
-        public static DataSet GetChainPharmacies(string companyid, string DistributorId, string RetailerId, string ConnectionString)
+        public static DataSet GetChainPharmacies(string companyid, string DistributorId, string RetailerId, string connectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+                using (var command = new NpgsqlCommand("CALL Sp_GetSS_ChainPharmacy_Pharmacies(@compCode, @DistributorId, @RetailerId)", connection))
+                {
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("@RetailerId", RetailerId);
 
-                DataSet TeamTerritories = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetSS_ChainPharmacy_Pharmacies";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid),
-                    new SqlParameter("@DistributorId", DistributorId ),
-                    new SqlParameter("@RetailerId", RetailerId )
-                    });
-                billsStoredProc.Execute(TeamTerritories, "ChainPharmacies");
-                if (TeamTerritories.Tables.Count > 0)
-                {
-                    return TeamTerritories;
-                }
-                else
-                {
-                    return null;
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataset = new DataSet();
+                    adapter.Fill(dataset);
+
+                    return dataset.Tables.Count > 0 ? dataset : null;
                 }
             }
         }
 
-        public static DataSet GetChainPharmaciesProducts(string companyid, string DistributorId, string RetailerId, string ConnectionString)
+        public static DataSet GetChainPharmaciesProducts(string companyid, string DistributorId, string RetailerId, string connectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+                using (var command = new NpgsqlCommand("CALL Sp_GetReatilerProduct(@compCode, @DistributorId, @RetailerId)", connection))
+                {
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("@RetailerId", RetailerId);
 
-                DataSet TeamTerritories = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetReatilerProduct";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid),
-                    new SqlParameter("@DistributorId", DistributorId ),
-                    new SqlParameter("@RetailerId", RetailerId )
-                    });
-                billsStoredProc.Execute(TeamTerritories, "GetReatilerProduct");
-                if (TeamTerritories.Tables.Count > 0)
-                {
-                    return TeamTerritories;
-                }
-                else
-                {
-                    return null;
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataset = new DataSet();
+                    adapter.Fill(dataset);
+
+                    return dataset.Tables.Count > 0 ? dataset : null;
                 }
             }
         }
 
+        public static DataSet GetChainPharmaciesDealerss(string companyid, string DistributorId, string RetailerId, string connectionString)
+        {
+            using (var connection = new NpgsqlConnection(connectionString))
+            {
+                using (var command = new NpgsqlCommand("CALL Sp_GetReatilerChainPharmacies(@compCode, @DistributorId, @RetailerId)", connection))
+                {
+                    command.Parameters.AddWithValue("@compCode", companyid);
+                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("@RetailerId", RetailerId);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataset = new DataSet();
+                    adapter.Fill(dataset);
+
+                    return dataset.Tables.Count > 0 ? dataset : null;
+                }
+            }
+        }
         //public static DataSet GetChainPharmaciesProductsDynamic(string companyid, string DistributorId, string RetailerId, string ConnectionString)
         //{
         //    List<DynamicRow> dynamicData = new List<DynamicRow>();
@@ -208,31 +195,6 @@ namespace CRM_V5_API.Models.Modules.Master
         //    return dynamicData;
         //}
 
-        public static DataSet GetChainPharmaciesDealerss(string companyid, string DistributorId, string RetailerId, string ConnectionString)
-        {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamTerritories = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_GetReatilerChainPharmacies";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid),
-                    new SqlParameter("@DistributorId", DistributorId ),
-                    new SqlParameter("@RetailerId", RetailerId )
-                    });
-                billsStoredProc.Execute(TeamTerritories, "GetReatilerChainPharmacies");
-                if (TeamTerritories.Tables.Count > 0)
-                {
-                    return TeamTerritories;
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
 
     }
 

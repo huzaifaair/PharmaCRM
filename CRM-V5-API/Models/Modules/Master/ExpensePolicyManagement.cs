@@ -17,7 +17,6 @@ namespace CRM_V5_API.Models.Modules.Master
 {
     public class ExpensePolicyManagement
     {
-
         public static DataTable GetDesignationExpensePolicy(string companyid, string ConnectionString)
         {
             using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -28,17 +27,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet EmployeesDataSet = new DataSet();
                 SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeDesignationExpensePolicy";
                 SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
+                    new SqlParameter[] { new SqlParameter("@companyid", companyid) });
                 SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
-                if (EmployeesDataSet.Tables.Count > 0)
-                {
-                    return EmployeesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                return EmployeesDataSet.Tables.Count > 0 ? EmployeesDataSet.Tables[0] : null;
             }
         }
 
@@ -52,17 +43,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet ProvinceDataSet = new DataSet();
                 SPOProvincesStoredProc.ProcedureName = "Sp_PharmaCRM_GetProvice";
                 SPOProvincesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
+                    new SqlParameter[] { new SqlParameter("@companyid", companyid) });
                 SPOProvincesStoredProc.Execute(ProvinceDataSet, "Provinces");
-                if (ProvinceDataSet.Tables.Count > 0)
-                {
-                    return ProvinceDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                return ProvinceDataSet.Tables.Count > 0 ? ProvinceDataSet.Tables[0] : null;
             }
         }
 
@@ -76,18 +59,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet CityDataSet = new DataSet();
                 SPOCitiesStoredProc.ProcedureName = "Sp_PharmaCRM_GetCity";
                 SPOCitiesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@ProvinceID", provinceId)
-                    });
+                    new SqlParameter[] { new SqlParameter("@companyid", companyid), new SqlParameter("@ProvinceID", provinceId) });
                 SPOCitiesStoredProc.Execute(CityDataSet, "Cities");
-                if (CityDataSet.Tables.Count > 0)
-                {
-                    return CityDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                return CityDataSet.Tables.Count > 0 ? CityDataSet.Tables[0] : null;
             }
         }
 
@@ -101,17 +75,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet AllowancesDataSet = new DataSet();
                 SPOAllowancesStoredProc.ProcedureName = "Sp_PharmaCRM_GetAllowance";
                 SPOAllowancesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
+                    new SqlParameter[] { new SqlParameter("@companyid", companyid) });
                 SPOAllowancesStoredProc.Execute(AllowancesDataSet, "Allowances");
-                if (AllowancesDataSet.Tables.Count > 0)
-                {
-                    return AllowancesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                return AllowancesDataSet.Tables.Count > 0 ? AllowancesDataSet.Tables[0] : null;
             }
         }
 
@@ -125,20 +91,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet VehiclesDataSet = new DataSet();
                 SPOVehiclesStoredProc.ProcedureName = "Sp_PharmaCRM_GetVehicle";
                 SPOVehiclesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
+                    new SqlParameter[] { new SqlParameter("@companyid", companyid) });
                 SPOVehiclesStoredProc.Execute(VehiclesDataSet, "Vehicles");
-                if (VehiclesDataSet.Tables.Count > 0)
-                {
-                    return VehiclesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                return VehiclesDataSet.Tables.Count > 0 ? VehiclesDataSet.Tables[0] : null;
             }
         }
-
 
         public static bool SaveExpencePolicyData(DataTable mainDataTable, DataTable detailDataTable, string Connectionstring, out string Message)
         {
@@ -148,7 +105,7 @@ namespace CRM_V5_API.Models.Modules.Master
             ds.Tables.Add(detailDataTable);
             ds.Tables[0].TableName = "tblExpensePolicyDetail";
             string tblExpensePolicyDetailXML = ds.GetXml();
-            
+
             try
             {
                 using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
@@ -162,22 +119,22 @@ namespace CRM_V5_API.Models.Modules.Master
                     objStoredProc.AddParameterRange(
                         new SqlParameter[]
                         {
-                            new SqlParameter("@Compcode", mainDataTable.Rows[0]["Compcode"]),
-                            new SqlParameter("@ID", mainDataTable.Rows[0]["ID"]),
-                            new SqlParameter("@DesignationID", mainDataTable.Rows[0]["designationId"]),
-                            new SqlParameter("@ProvinceID", mainDataTable.Rows[0]["provinceId"]),
-                            new SqlParameter("@Cities", mainDataTable.Rows[0]["Cities"]),
-                            new SqlParameter("@Allocatedwef", Utilities.SaveDate(mainDataTable.Rows[0]["Allocatedwef"])),
-                            new SqlParameter("@tblExpensePolicyDetailXML", tblExpensePolicyDetailXML),
-                            new SqlParameter("@EntUser", mainDataTable.Rows[0]["EntUser"]),
-                            new SqlParameter("@EntUserCode", mainDataTable.Rows[0]["EntUserCode"]),
-                            new SqlParameter("@EntUserEmpID", mainDataTable.Rows[0]["EntUserEmpID"]),
-                            new SqlParameter("@EntUserEmpName", mainDataTable.Rows[0]["EntUserEmpName"]),
-                            new SqlParameter("@EntTerm", mainDataTable.Rows[0]["EntTerm"]),
-                            new SqlParameter("@EntTermIP", mainDataTable.Rows[0]["EntTermIP"]),
-                            new SqlParameter("@UpdUser", mainDataTable.Rows[0]["EntUser"]),
-                            new SqlParameter("@UpdTerminal", mainDataTable.Rows[0]["EntTerm"]),
-                            new SqlParameter("@Message", SqlDbType.NVarChar, 1000) { Direction = ParameterDirection.Output }
+                    new SqlParameter("@Compcode", mainDataTable.Rows[0]["Compcode"]),
+                    new SqlParameter("@ID", mainDataTable.Rows[0]["ID"]),
+                    new SqlParameter("@DesignationID", mainDataTable.Rows[0]["designationId"]),
+                    new SqlParameter("@ProvinceID", mainDataTable.Rows[0]["provinceId"]),
+                    new SqlParameter("@Cities", mainDataTable.Rows[0]["Cities"]),
+                    new SqlParameter("@Allocatedwef", Utilities.SaveDate(mainDataTable.Rows[0]["Allocatedwef"])),
+                    new SqlParameter("@tblExpensePolicyDetailXML", tblExpensePolicyDetailXML),
+                    new SqlParameter("@EntUser", mainDataTable.Rows[0]["EntUser"]),
+                    new SqlParameter("@EntUserCode", mainDataTable.Rows[0]["EntUserCode"]),
+                    new SqlParameter("@EntUserEmpID", mainDataTable.Rows[0]["EntUserEmpID"]),
+                    new SqlParameter("@EntUserEmpName", mainDataTable.Rows[0]["EntUserEmpName"]),
+                    new SqlParameter("@EntTerm", mainDataTable.Rows[0]["EntTerm"]),
+                    new SqlParameter("@EntTermIP", mainDataTable.Rows[0]["EntTermIP"]),
+                    new SqlParameter("@UpdUser", mainDataTable.Rows[0]["EntUser"]),
+                    new SqlParameter("@UpdTerminal", mainDataTable.Rows[0]["EntTerm"]),
+                    new SqlParameter("@Message", SqlDbType.NVarChar, 1000) { Direction = ParameterDirection.Output }
                         }
                     );
 
@@ -205,7 +162,6 @@ namespace CRM_V5_API.Models.Modules.Master
             }
         }
 
-
         public static DataSet GetExpensePolicyData(string compCode, int designationId, int provinceId, string Cities, DateTime Allocatedwef, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -216,28 +172,20 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyData";
                 GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@compCode", compCode),
-                        new SqlParameter("@DesignationID", designationId),
-                        new SqlParameter("@ProvinceID", provinceId),
-                        new SqlParameter("@Cities", Cities),
-                        new SqlParameter("@Allocatedwef", Utilities.SaveDate(Allocatedwef)),
-
+                    new SqlParameter[]
+                    {
+                new SqlParameter("@compCode", compCode),
+                new SqlParameter("@DesignationID", designationId),
+                new SqlParameter("@ProvinceID", provinceId),
+                new SqlParameter("@Cities", Cities),
+                new SqlParameter("@Allocatedwef", Utilities.SaveDate(Allocatedwef)),
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "ExpensePolicy");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
-                }
+                return GeneralDataSet.Tables.Count > 0 ? GeneralDataSet : null;
             }
         }
 
-
-        public static DataTable GetExpensePolicyDataCopy(string compCode, string ConnectionString) 
+        public static DataTable GetExpensePolicyDataCopy(string compCode, string ConnectionString)
         {
             using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
             {
@@ -247,19 +195,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 DataSet GeneralDataSet = new DataSet();
                 GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyDataCopy";
                 GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@compCode", compCode),
-
-                    });
+                    new SqlParameter[] { new SqlParameter("@compCode", compCode) });
                 GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                return GeneralDataSet.Tables.Count > 0 ? GeneralDataSet.Tables[0] : null;
             }
         }
 
@@ -274,28 +212,20 @@ namespace CRM_V5_API.Models.Modules.Master
                 GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyLookUpData";
                 GeneralStoredProc.AddParameterRange(
                     new SqlParameter[] {
-                        new SqlParameter("@CompCode", CompCode),
-                        new SqlParameter("@ID", ID)
+                new SqlParameter("@CompCode", CompCode),
+                new SqlParameter("@ID", ID)
                     });
                 GeneralStoredProc.Execute(GeneralDataSet, "ExpensePolicy");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
-                }
+                return GeneralDataSet.Tables.Count > 0 ? GeneralDataSet : null;
             }
         }
 
+
     }
-
-
 }
 
 
-public class DesignationModelsss
+    public class DesignationModelsss
 {
     public int? dsgid { get; set; }
     public string? dsgName { get; set; }
