@@ -49,8 +49,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand command = new NpgsqlCommand("SP_CRM_TeamRegionSMs_Insert", connection))
                     {
                         command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@DetailXML", DetailXML);
-                        command.Parameters.AddWithValue("@Operation", Operation);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML);
+                        command.Parameters.AddWithValue("Operation", Operation);
 
                         transaction = connection.BeginTransaction();
                         command.Transaction = transaction;
@@ -95,7 +95,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand command = new NpgsqlCommand("SP_CRM_TeamRegionSMs_InsertUpdate", connection))
                     {
                         command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML);
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000) { Direction = ParameterDirection.Output };
                         command.Parameters.Add(messageParam);
 
@@ -134,7 +134,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand command = new NpgsqlCommand("SP_CRM_TeamRegionDistricts_InsertUpdate", connection))
                     {
                         command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML);
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000) { Direction = ParameterDirection.Output };
                         command.Parameters.Add(messageParam);
 
@@ -169,9 +169,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand command = new NpgsqlCommand("Sp_PharmaCRM_DeleteRegionSMs", connection))
                     {
                         command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@DID", DID);
-                        command.Parameters.AddWithValue("@EntUser", EntUser);
-                        command.Parameters.AddWithValue("@EntTerm", EntTerm);
+                        command.Parameters.AddWithValue("DID", DID);
+                        command.Parameters.AddWithValue("EntUser", EntUser);
+                        command.Parameters.AddWithValue("EntTerm", EntTerm);
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000) { Direction = ParameterDirection.Output };
                         command.Parameters.Add(messageParam);
 
@@ -206,9 +206,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand command = new NpgsqlCommand("Sp_PharmaCRM_DeleteRegionDistricts", connection))
                     {
                         command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@DID", DID);
-                        command.Parameters.AddWithValue("@EntUser", EntUser);
-                        command.Parameters.AddWithValue("@EntTerm", EntTerm);
+                        command.Parameters.AddWithValue("DID", DID);
+                        command.Parameters.AddWithValue("EntUser", EntUser);
+                        command.Parameters.AddWithValue("EntTerm", EntTerm);
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000) { Direction = ParameterDirection.Output };
                         command.Parameters.Add(messageParam);
 
@@ -247,8 +247,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (var cmd = new NpgsqlCommand("SP_CRM_TeamRegionDistricts_Insert", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Operation", operation);
-                        cmd.Parameters.AddWithValue("@DetailXML", detailXml);
+                        cmd.Parameters.AddWithValue("Operation", operation);
+                        cmd.Parameters.AddWithValue("DetailXML", detailXml);
 
                         var resultTable = new DataTable();
                         using (var reader = cmd.ExecuteReader())
@@ -274,7 +274,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetSPOEmployees", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -296,11 +296,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistricts", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@RegionID", RegionID);
-                    cmd.Parameters.AddWithValue("@DistrictID", DistrictID);
-                    cmd.Parameters.AddWithValue("@SelectedEmpID", SelectedEmpID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("DistrictID", DistrictID);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -322,8 +322,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistributorBricks", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@distributorid", distributorid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("distributorid", distributorid);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -345,11 +345,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistrict", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@RegionID", RegionID);
-                    cmd.Parameters.AddWithValue("@Operation", Operation);
-                    cmd.Parameters.AddWithValue("@SelectedEmpID", SelectedEmpID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -371,11 +371,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionSM", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@RegionID", RegionID);
-                    cmd.Parameters.AddWithValue("@Operation", Operation);
-                    cmd.Parameters.AddWithValue("@SelectedEmpID", SelectedEmpID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -397,11 +397,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistrictData", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -423,11 +423,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistrictDataCount", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     var result = cmd.ExecuteScalar();
                     return result != null ? Convert.ToInt32(result) : 0;
@@ -443,10 +443,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionBUH", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -469,12 +469,12 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistricts", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    cmd.Parameters.AddWithValue("@SelectedEmpID", SelectedEmpID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())
@@ -496,8 +496,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesSPO", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
 
                     var dataSet = new DataSet();
                     using (var reader = cmd.ExecuteReader())

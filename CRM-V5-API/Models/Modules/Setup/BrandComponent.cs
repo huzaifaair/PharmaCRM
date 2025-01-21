@@ -27,11 +27,11 @@ namespace CRM_V5_API.Models.Modules.Setup
             {
                 connection.Open();
                 DataTable dt = new DataTable();
-                string query = "SELECT * FROM Sp_GetBrand(@companyid)"; // Modify with actual stored procedure call
+                string query = "SELECT * FROM Sp_GetBrand(:companyid)"; // Modify with actual stored procedure call
 
                 using (NpgsqlCommand cmd = new NpgsqlCommand(query, connection))
                 {
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
                         adapter.Fill(dt);
@@ -60,18 +60,18 @@ namespace CRM_V5_API.Models.Modules.Setup
                         cmd.Transaction = transaction;
 
                         // Add parameters to the command
-                        cmd.Parameters.AddWithValue("@companyid", Compcode);
-                        cmd.Parameters.AddWithValue("@Id", ID);
-                        cmd.Parameters.AddWithValue("@Name", Name);
-                        cmd.Parameters.AddWithValue("@Active", Active);
-                        cmd.Parameters.AddWithValue("@userid", userid);
-                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
-                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
-                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
-                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
-                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
-                        cmd.Parameters.AddWithValue("@MaxBrandId", MaxBrandId);
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
+                        cmd.Parameters.AddWithValue("companyid", Compcode);
+                        cmd.Parameters.AddWithValue("Id", ID);
+                        cmd.Parameters.AddWithValue("Name", Name);
+                        cmd.Parameters.AddWithValue("Active", Active);
+                        cmd.Parameters.AddWithValue("userid", userid);
+                        cmd.Parameters.AddWithValue("userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("MaxBrandId", MaxBrandId);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
 
                         // Output parameter
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Text)

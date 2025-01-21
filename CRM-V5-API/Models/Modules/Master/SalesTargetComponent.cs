@@ -44,11 +44,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@selectedEmployee", selectedEmployee);
-                    cmd.Parameters.AddWithValue("@Type", Type);
-                    cmd.Parameters.AddWithValue("@LoginEmpID", LoginEmpID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("selectedEmployee", selectedEmployee);
+                    cmd.Parameters.AddWithValue("Type", Type);
+                    cmd.Parameters.AddWithValue("LoginEmpID", LoginEmpID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     // Use NpgsqlDataAdapter to fill DataSet
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
@@ -81,10 +81,10 @@ namespace CRM_V5_API.Models.Modules.Master
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     // Use NpgsqlDataAdapter to fill DataSet
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
@@ -117,15 +117,15 @@ namespace CRM_V5_API.Models.Modules.Master
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    cmd.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
-                    cmd.Parameters.AddWithValue("@FiscalYearFromDate", FiscalYearFromDate);
-                    cmd.Parameters.AddWithValue("@FiscalYearToDate", FiscalYearToDate);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    cmd.Parameters.AddWithValue("FiscalYearFromDate", FiscalYearFromDate);
+                    cmd.Parameters.AddWithValue("FiscalYearToDate", FiscalYearToDate);
 
                     // Use NpgsqlDataAdapter to fill DataSet
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
@@ -158,15 +158,15 @@ namespace CRM_V5_API.Models.Modules.Master
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    cmd.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
-                    cmd.Parameters.AddWithValue("@FiscalYearFromDate", FiscalYearFromDate);
-                    cmd.Parameters.AddWithValue("@FiscalYearToDate", FiscalYearToDate);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    cmd.Parameters.AddWithValue("FiscalYearFromDate", FiscalYearFromDate);
+                    cmd.Parameters.AddWithValue("FiscalYearToDate", FiscalYearToDate);
 
                     // Use NpgsqlDataAdapter to fill DataSet
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
@@ -199,17 +199,17 @@ namespace CRM_V5_API.Models.Modules.Master
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@CompCode", companyid);
-                    cmd.Parameters.AddWithValue("@FromYear", 2023);
-                    cmd.Parameters.AddWithValue("@FromMonth", 7);
-                    cmd.Parameters.AddWithValue("@ToYear", 2024);
-                    cmd.Parameters.AddWithValue("@ToMonth", 7);
-                    cmd.Parameters.AddWithValue("@DistributorType", "-1");
-                    cmd.Parameters.AddWithValue("@DistributorId", "-1");
-                    cmd.Parameters.AddWithValue("@CustomerId", "-1");
-                    cmd.Parameters.AddWithValue("@BrickId", "-1");
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@ProductId", "-1");
+                    cmd.Parameters.AddWithValue("CompCode", companyid);
+                    cmd.Parameters.AddWithValue("FromYear", 2023);
+                    cmd.Parameters.AddWithValue("FromMonth", 7);
+                    cmd.Parameters.AddWithValue("ToYear", 2024);
+                    cmd.Parameters.AddWithValue("ToMonth", 7);
+                    cmd.Parameters.AddWithValue("DistributorType", "-1");
+                    cmd.Parameters.AddWithValue("DistributorId", "-1");
+                    cmd.Parameters.AddWithValue("CustomerId", "-1");
+                    cmd.Parameters.AddWithValue("BrickId", "-1");
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("ProductId", "-1");
 
                     // Use NpgsqlDataAdapter to fill DataSet
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))

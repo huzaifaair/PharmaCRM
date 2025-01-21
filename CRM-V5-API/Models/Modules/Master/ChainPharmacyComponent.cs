@@ -41,9 +41,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     dsTerritoryBricks.Tables[0].TableName = "SS_ChainPharmacies";
                     string detailXml = dsTerritoryBricks.GetXml();
 
-                    using (var command = new NpgsqlCommand("CALL SP_ChainPharmacies_Insert(@DetailXML, @Message)", connection))
+                    using (var command = new NpgsqlCommand("CALL SP_ChainPharmacies_Insert(:DetailXML, :Message)", connection))
                     {
-                        command.Parameters.AddWithValue("@DetailXML", detailXml);
+                        command.Parameters.AddWithValue("DetailXML", detailXml);
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
                             Size = 1000,
@@ -73,9 +73,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     connection.Open();
 
-                    using (var command = new NpgsqlCommand("CALL SP_ChainPharmacies_Delete(@CPDetailID, @Message)", connection))
+                    using (var command = new NpgsqlCommand("CALL SP_ChainPharmacies_Delete(:CPDetailID, :Message)", connection))
                     {
-                        command.Parameters.AddWithValue("@CPDetailID", CPDetailID);
+                        command.Parameters.AddWithValue("CPDetailID", CPDetailID);
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
                             Size = 1000,
@@ -100,11 +100,11 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_GetSS_ChainPharmacy_Pharmacies(@compCode, @DistributorId, @RetailerId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetSS_ChainPharmacy_Pharmacies(:compCode, :DistributorId, :RetailerId)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
-                    command.Parameters.AddWithValue("@RetailerId", RetailerId);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("RetailerId", RetailerId);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();
@@ -119,11 +119,11 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_GetReatilerProduct(@compCode, @DistributorId, @RetailerId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetReatilerProduct(:compCode, :DistributorId, :RetailerId)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
-                    command.Parameters.AddWithValue("@RetailerId", RetailerId);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("RetailerId", RetailerId);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();
@@ -138,11 +138,11 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_GetReatilerChainPharmacies(@compCode, @DistributorId, @RetailerId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetReatilerChainPharmacies(:compCode, :DistributorId, :RetailerId)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
-                    command.Parameters.AddWithValue("@RetailerId", RetailerId);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("RetailerId", RetailerId);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();

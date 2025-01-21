@@ -45,7 +45,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("GetIncentiveDisbursementData", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", companyid);
+                    cmd.Parameters.AddWithValue("compCode", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -81,15 +81,15 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Compcode", dataTable.Rows[0]["Compcode"]);
-                        cmd.Parameters.AddWithValue("@PayrollMonth", dataTable.Rows[0]["PayrollMonth"]);
-                        cmd.Parameters.AddWithValue("@ID", dataTable.Rows[0]["ID"]);
-                        cmd.Parameters.AddWithValue("@EntUser", dataTable.Rows[0]["EntUser"]);
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
-                        cmd.Parameters.AddWithValue("@EntTerm", dataTable.Rows[0]["EntTerm"]);
-                        cmd.Parameters.AddWithValue("@EntTermIP", dataTable.Rows[0]["EntTermIP"]);
-                        cmd.Parameters.AddWithValue("@EntUserCode", dataTable.Rows[0]["EntUserCode"]);
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
+                        cmd.Parameters.AddWithValue("Compcode", dataTable.Rows[0]["Compcode"]);
+                        cmd.Parameters.AddWithValue("PayrollMonth", dataTable.Rows[0]["PayrollMonth"]);
+                        cmd.Parameters.AddWithValue("ID", dataTable.Rows[0]["ID"]);
+                        cmd.Parameters.AddWithValue("EntUser", dataTable.Rows[0]["EntUser"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
+                        cmd.Parameters.AddWithValue("EntTerm", dataTable.Rows[0]["EntTerm"]);
+                        cmd.Parameters.AddWithValue("EntTermIP", dataTable.Rows[0]["EntTermIP"]);
+                        cmd.Parameters.AddWithValue("EntUserCode", dataTable.Rows[0]["EntUserCode"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
 
                         // Output parameter
                         NpgsqlParameter paramMessage = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
@@ -139,25 +139,25 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Compcode", dataTable.Rows[0]["Compcode"]);
-                        cmd.Parameters.AddWithValue("@ID", dataTable.Rows[0]["ID"]);
-                        cmd.Parameters.AddWithValue("@ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]);
-                        cmd.Parameters.AddWithValue("@SuperviseDays", dataTable.Rows[0]["SuperviseDays"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]);
-                        cmd.Parameters.AddWithValue("@ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]);
+                        cmd.Parameters.AddWithValue("Compcode", dataTable.Rows[0]["Compcode"]);
+                        cmd.Parameters.AddWithValue("ID", dataTable.Rows[0]["ID"]);
+                        cmd.Parameters.AddWithValue("ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]);
+                        cmd.Parameters.AddWithValue("SuperviseDays", dataTable.Rows[0]["SuperviseDays"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]);
 
-                        cmd.Parameters.AddWithValue("@EntUser", dataTable.Rows[0]["EntUser"]);
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
-                        cmd.Parameters.AddWithValue("@EntTerm", dataTable.Rows[0]["EntTerm"]);
-                        cmd.Parameters.AddWithValue("@EntTermIP", dataTable.Rows[0]["EntTermIP"]);
-                        cmd.Parameters.AddWithValue("@EntUserCode", dataTable.Rows[0]["EntUserCode"]);
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
+                        cmd.Parameters.AddWithValue("EntUser", dataTable.Rows[0]["EntUser"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
+                        cmd.Parameters.AddWithValue("EntTerm", dataTable.Rows[0]["EntTerm"]);
+                        cmd.Parameters.AddWithValue("EntTermIP", dataTable.Rows[0]["EntTermIP"]);
+                        cmd.Parameters.AddWithValue("EntUserCode", dataTable.Rows[0]["EntUserCode"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
 
                         // Output parameter
                         NpgsqlParameter paramMessage = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
@@ -207,18 +207,18 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Compcode", dataTable.Rows[0]["Compcode"]);
-                        cmd.Parameters.AddWithValue("@ID", dataTable.Rows[0]["ID"]);
-                        cmd.Parameters.AddWithValue("@Cc", dataTable.Rows[0]["Cc"]);
-                        cmd.Parameters.AddWithValue("@BCc", dataTable.Rows[0]["BCc"]);
-                        cmd.Parameters.AddWithValue("@selectedTeamListRole", dataTable.Rows[0]["selectedTeamListRole"]);
+                        cmd.Parameters.AddWithValue("Compcode", dataTable.Rows[0]["Compcode"]);
+                        cmd.Parameters.AddWithValue("ID", dataTable.Rows[0]["ID"]);
+                        cmd.Parameters.AddWithValue("Cc", dataTable.Rows[0]["Cc"]);
+                        cmd.Parameters.AddWithValue("BCc", dataTable.Rows[0]["BCc"]);
+                        cmd.Parameters.AddWithValue("selectedTeamListRole", dataTable.Rows[0]["selectedTeamListRole"]);
 
-                        cmd.Parameters.AddWithValue("@EntUser", dataTable.Rows[0]["EntUser"]);
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
-                        cmd.Parameters.AddWithValue("@EntTerm", dataTable.Rows[0]["EntTerm"]);
-                        cmd.Parameters.AddWithValue("@EntTermIP", dataTable.Rows[0]["EntTermIP"]);
-                        cmd.Parameters.AddWithValue("@EntUserCode", dataTable.Rows[0]["EntUserCode"]);
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
+                        cmd.Parameters.AddWithValue("EntUser", dataTable.Rows[0]["EntUser"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
+                        cmd.Parameters.AddWithValue("EntTerm", dataTable.Rows[0]["EntTerm"]);
+                        cmd.Parameters.AddWithValue("EntTermIP", dataTable.Rows[0]["EntTermIP"]);
+                        cmd.Parameters.AddWithValue("EntUserCode", dataTable.Rows[0]["EntUserCode"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
 
                         // Output parameter
                         NpgsqlParameter paramMessage = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
@@ -261,7 +261,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetIncentiveProcessMonth", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", companyid);
+                    cmd.Parameters.AddWithValue("compCode", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -284,11 +284,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetIncentiveProcessProductGrid", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", compCode);
-                    cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                    cmd.Parameters.AddWithValue("@MonthYear", MonthYear);
-                    cmd.Parameters.AddWithValue("@EmpCode", EmpCode);
-                    cmd.Parameters.AddWithValue("@MasterID", MasterID);
+                    cmd.Parameters.AddWithValue("compCode", compCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("MonthYear", MonthYear);
+                    cmd.Parameters.AddWithValue("EmpCode", EmpCode);
+                    cmd.Parameters.AddWithValue("MasterID", MasterID);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -310,8 +310,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetIncentiveReportMonth", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", compCode);
-                    cmd.Parameters.AddWithValue("@SelectedFiscalYear", SelectedFiscalYear);
+                    cmd.Parameters.AddWithValue("compCode", compCode);
+                    cmd.Parameters.AddWithValue("SelectedFiscalYear", SelectedFiscalYear);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -333,8 +333,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetIncentiveProcessReportArea", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", CompCode);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("compCode", CompCode);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -356,7 +356,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetIncentiveApprovalAuthority", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Compcode", loginCompanyID);
+                    cmd.Parameters.AddWithValue("Compcode", loginCompanyID);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -379,13 +379,13 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetIncentiveProcessReport", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", Compcode);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                    cmd.Parameters.AddWithValue("@MonthYear", MonthYear);
-                    cmd.Parameters.AddWithValue("@TeamIDs", TeamIDs);
-                    cmd.Parameters.AddWithValue("@RoleIDs", RoleIDs);
-                    cmd.Parameters.AddWithValue("@AreaIDs", AreaIDs);
-                    cmd.Parameters.AddWithValue("@GroupByIDs", GroupByIDs);
+                    cmd.Parameters.AddWithValue("compCode", Compcode);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("MonthYear", MonthYear);
+                    cmd.Parameters.AddWithValue("TeamIDs", TeamIDs);
+                    cmd.Parameters.AddWithValue("RoleIDs", RoleIDs);
+                    cmd.Parameters.AddWithValue("AreaIDs", AreaIDs);
+                    cmd.Parameters.AddWithValue("GroupByIDs", GroupByIDs);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -407,15 +407,15 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_IncentivePolicyProcess", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", companyid);
-                    cmd.Parameters.AddWithValue("@MonthYear", MonthYear);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                    cmd.Parameters.AddWithValue("@Quarter", Quarter);
-                    cmd.Parameters.AddWithValue("@EntUser", EntUser);
-                    cmd.Parameters.AddWithValue("@EntUserEmpID", EntUserEmpID);
-                    cmd.Parameters.AddWithValue("@EntUserEmpName", EntUserEmpName);
-                    cmd.Parameters.AddWithValue("@EntTerm", EntTerm);
-                    cmd.Parameters.AddWithValue("@EntTermIP", EntTermIP);
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    cmd.Parameters.AddWithValue("MonthYear", MonthYear);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("Quarter", Quarter);
+                    cmd.Parameters.AddWithValue("EntUser", EntUser);
+                    cmd.Parameters.AddWithValue("EntUserEmpID", EntUserEmpID);
+                    cmd.Parameters.AddWithValue("EntUserEmpName", EntUserEmpName);
+                    cmd.Parameters.AddWithValue("EntTerm", EntTerm);
+                    cmd.Parameters.AddWithValue("EntTermIP", EntTermIP);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -443,15 +443,15 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_IncentivePolicyProcessFinalized", connection, oTransaction))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Compcode", compCode);
-                        cmd.Parameters.AddWithValue("@MonthYear", IncentiveMonthValue);
-                        cmd.Parameters.AddWithValue("@Processed", Processed);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EntUser", EntUser);
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", EntUserEmpID);
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", EntUserEmpName);
-                        cmd.Parameters.AddWithValue("@EntTerm", EntTerm);
-                        cmd.Parameters.AddWithValue("@EntTermIP", EntTermIP);
+                        cmd.Parameters.AddWithValue("Compcode", compCode);
+                        cmd.Parameters.AddWithValue("MonthYear", IncentiveMonthValue);
+                        cmd.Parameters.AddWithValue("Processed", Processed);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EntUser", EntUser);
+                        cmd.Parameters.AddWithValue("EntUserEmpID", EntUserEmpID);
+                        cmd.Parameters.AddWithValue("EntUserEmpName", EntUserEmpName);
+                        cmd.Parameters.AddWithValue("EntTerm", EntTerm);
+                        cmd.Parameters.AddWithValue("EntTermIP", EntTermIP);
 
                         // Output parameter
                         NpgsqlParameter paramMessage = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
@@ -495,9 +495,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetEmailPolicyData", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compCode", companyid);
-                    cmd.Parameters.AddWithValue("@selectedTeamListRole", selectedTeamListRole);
-                    cmd.Parameters.AddWithValue("@EntUser", EntUser);
+                    cmd.Parameters.AddWithValue("compCode", companyid);
+                    cmd.Parameters.AddWithValue("selectedTeamListRole", selectedTeamListRole);
+                    cmd.Parameters.AddWithValue("=EntUser", EntUser);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(cmd))
                     {

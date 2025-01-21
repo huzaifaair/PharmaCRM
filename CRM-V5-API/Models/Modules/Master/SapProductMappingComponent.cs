@@ -25,7 +25,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     // Add parameters to the command
-                    cmd.Parameters.AddWithValue("@Compcode", companyid);
+                    cmd.Parameters.AddWithValue("Compcode", companyid);
 
                     // Create a data adapter to fill the data
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))

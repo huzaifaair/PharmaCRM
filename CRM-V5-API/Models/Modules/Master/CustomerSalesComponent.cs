@@ -27,9 +27,9 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL Sp_GetYear_Rpt(@compcode)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetYear_Rpt(:compcode)", connection))
                 {
-                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("compcode", companyid);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();
@@ -45,10 +45,10 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL Sp_GetDistributor_Rpt(@compCode, @distributorType)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetDistributor_Rpt(:compCode, :distributorType)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@distributorType", distributorTypeText);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("distributorType", distributorTypeText);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();
@@ -64,12 +64,12 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL Sp_GetDistributorCustomer_Rpt(@compCode, @distributortype, @distributorid, @brickId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetDistributorCustomer_Rpt(:compCode, :distributortype, :distributorid, :brickId)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@distributortype", distributorType);
-                    command.Parameters.AddWithValue("@distributorid", distributorId);
-                    command.Parameters.AddWithValue("@brickId", brickId);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("distributortype", distributorType);
+                    command.Parameters.AddWithValue("distributorid", distributorId);
+                    command.Parameters.AddWithValue("brickId", brickId);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();
@@ -85,11 +85,11 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL Sp_GetDistributorBricks_Rpt(@compCode, @distributortype, @distributorid)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetDistributorBricks_Rpt(:compCode, :distributortype, :distributorid)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@distributortype", distributorType);
-                    command.Parameters.AddWithValue("@distributorid", distributorId);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("distributortype", distributorType);
+                    command.Parameters.AddWithValue("distributorid", distributorId);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();
@@ -105,11 +105,11 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL Sp_GetTeams_Rpt(@compCode, @LoginRole, @LoginUserEmpId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetTeams_Rpt(:compCode, :LoginRole,:LoginUserEmpId)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@LoginRole", userRole);
-                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();
@@ -125,12 +125,12 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL Sp_GetTeamsProducts_Rpt(@compCode, @TeamId, @LoginRole, @LoginUserEmpId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_GetTeamsProducts_Rpt(:compCode, :TeamId, :LoginRole, :LoginUserEmpId)", connection))
                 {
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamid);
-                    command.Parameters.AddWithValue("@LoginRole", userRole);
-                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamid);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();
@@ -146,21 +146,21 @@ namespace CRM_V5_API.Models.Modules.Master
             using (var connection = new NpgsqlConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new NpgsqlCommand("CALL SS_sp_CustomerSales_YTD_Excel(@CompCode, @FromYear, @FromMonth, @ToYear, @ToMonth, @DistributorType, @DistributorId, @CustomerId, @BrickId, @TeamId, @ProductId, @UserRole, @EntUserEmpID)", connection))
+                using (var command = new NpgsqlCommand("CALL SS_sp_CustomerSales_YTD_Excel(:CompCode, :FromYear, :FromMonth, :ToYear, :ToMonth, :DistributorType, :DistributorId, :CustomerId, :BrickId, :TeamId, :ProductId, :UserRole, :EntUserEmpID)", connection))
                 {
-                    command.Parameters.AddWithValue("@CompCode", companyid);
-                    command.Parameters.AddWithValue("@FromYear", FY);
-                    command.Parameters.AddWithValue("@FromMonth", FM);
-                    command.Parameters.AddWithValue("@ToYear", TY);
-                    command.Parameters.AddWithValue("@ToMonth", TM);
-                    command.Parameters.AddWithValue("@DistributorType", DType);
-                    command.Parameters.AddWithValue("@DistributorId", DId);
-                    command.Parameters.AddWithValue("@CustomerId", CustId);
-                    command.Parameters.AddWithValue("@BrickId", BrickId);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@ProductId", ProductId);
-                    command.Parameters.AddWithValue("@UserRole", userRole);
-                    command.Parameters.AddWithValue("@EntUserEmpID", entUserEmpID);
+                    command.Parameters.AddWithValue("CompCode", companyid);
+                    command.Parameters.AddWithValue("FromYear", FY);
+                    command.Parameters.AddWithValue("FromMonth", FM);
+                    command.Parameters.AddWithValue("ToYear", TY);
+                    command.Parameters.AddWithValue("ToMonth", TM);
+                    command.Parameters.AddWithValue("DistributorType", DType);
+                    command.Parameters.AddWithValue("DistributorId", DId);
+                    command.Parameters.AddWithValue("CustomerId", CustId);
+                    command.Parameters.AddWithValue("BrickId", BrickId);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("ProductId", ProductId);
+                    command.Parameters.AddWithValue("UserRole", userRole);
+                    command.Parameters.AddWithValue("EntUserEmpID", entUserEmpID);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataSet = new DataSet();

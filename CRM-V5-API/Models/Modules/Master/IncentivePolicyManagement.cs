@@ -54,39 +54,39 @@ namespace CRM_V5_API.Models.Modules.Master
                         cmd.CommandType = CommandType.StoredProcedure;
 
                         // Add parameters
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EmployeeRole", EmployeeList[0].EmployeeRole);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@ExceedMonth", 0);
-                        cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                        cmd.Parameters.AddWithValue("@BrandGroupIds", BrandGroupIds);
-                        cmd.Parameters.AddWithValue("@DeductionsEmpType", DeductionsEmpType);
-                        cmd.Parameters.AddWithValue("@DeductionPercentage", DeductionPercentage);
-                        cmd.Parameters.AddWithValue("@SelectedID", SelectedID);
-                        cmd.Parameters.AddWithValue("@EmployeeTypeCode", "");
-                        cmd.Parameters.AddWithValue("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate);
-                        cmd.Parameters.AddWithValue("@FiscalYearToDate", EmployeeList[0].FiscalYearToDate);
-                        cmd.Parameters.AddWithValue("@MasterID", EmployeeList[0].MasterID);
-                        cmd.Parameters.AddWithValue("@ECminimum", EmployeeList[0].ECminimum);
-                        cmd.Parameters.AddWithValue("@ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget);
-                        cmd.Parameters.AddWithValue("@ECminimumYTD", EmployeeList[0].ECminimumYTD);
-                        cmd.Parameters.AddWithValue("@ECminimumSD", EmployeeList[0].ECminimumSD);
-                        cmd.Parameters.AddWithValue("@CCRupees", EmployeeList[0].CCRupees);
-                        cmd.Parameters.AddWithValue("@CCmax", EmployeeList[0].CCmax);
-                        cmd.Parameters.AddWithValue("@CClessthan", EmployeeList[0].CClessthan);
-                        cmd.Parameters.AddWithValue("@RolePromotion", EmployeeList[0].RolePromotion);
-                        cmd.Parameters.AddWithValue("@TeamIDs", EmployeeList[0].TeamIDs);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
-                        cmd.Parameters.AddWithValue("@CCmy3", EmployeeList[0].CCmy3);
-                        cmd.Parameters.AddWithValue("@Dedbg", EmployeeList[0].Dedbg);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("BrandGroupIds", BrandGroupIds);
+                        cmd.Parameters.AddWithValue("DeductionsEmpType", DeductionsEmpType);
+                        cmd.Parameters.AddWithValue("DeductionPercentage", DeductionPercentage);
+                        cmd.Parameters.AddWithValue("SelectedID", SelectedID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeList[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeList[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeList[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeList[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeList[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeList[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", EmployeeList[0].CCmy3);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeList[0].Dedbg);
 
                         // Output parameter
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
@@ -143,35 +143,35 @@ namespace CRM_V5_API.Models.Modules.Master
                         cmd.CommandType = CommandType.StoredProcedure;
 
                         // Add parameters
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EmployeeRole", EmployeeList[0].EmployeeRole);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@ExceedMonth", 0);
-                        cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                        cmd.Parameters.AddWithValue("@EmployeeTypeCode", "");
-                        cmd.Parameters.AddWithValue("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate);
-                        cmd.Parameters.AddWithValue("@FiscalYearToDate", EmployeeList[0].FiscalYearToDate);
-                        cmd.Parameters.AddWithValue("@MasterID", EmployeeList[0].MasterID);
-                        cmd.Parameters.AddWithValue("@ECminimum", EmployeeList[0].ECminimum);
-                        cmd.Parameters.AddWithValue("@ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget);
-                        cmd.Parameters.AddWithValue("@ECminimumYTD", EmployeeList[0].ECminimumYTD);
-                        cmd.Parameters.AddWithValue("@ECminimumSD", EmployeeList[0].ECminimumSD);
-                        cmd.Parameters.AddWithValue("@CCRupees", EmployeeList[0].CCRupees);
-                        cmd.Parameters.AddWithValue("@CCmax", EmployeeList[0].CCmax);
-                        cmd.Parameters.AddWithValue("@CClessthan", EmployeeList[0].CClessthan);
-                        cmd.Parameters.AddWithValue("@RolePromotion", EmployeeList[0].RolePromotion);
-                        cmd.Parameters.AddWithValue("@TeamIDs", EmployeeList[0].TeamIDs);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
-                        cmd.Parameters.AddWithValue("@CCmy3", EmployeeList[0].CCmy3);
-                        cmd.Parameters.AddWithValue("@Dedbg", EmployeeList[0].Dedbg);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeList[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeList[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeList[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeList[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeList[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeList[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", EmployeeList[0].CCmy3);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeList[0].Dedbg);
 
                         // Output parameter
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
@@ -218,39 +218,39 @@ namespace CRM_V5_API.Models.Modules.Master
                         cmd.CommandType = CommandType.StoredProcedure;
 
                         // Add parameters
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EmployeeRole", EmployeeListSM[0].EmployeeRole);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@ExceedMonth", 0);
-                        cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                        cmd.Parameters.AddWithValue("@BrandGroupIds", BrandGroupIds);
-                        cmd.Parameters.AddWithValue("@DeductionsEmpType", DeductionsEmpType);
-                        cmd.Parameters.AddWithValue("@DeductionPercentage", DeductionPercentage);
-                        cmd.Parameters.AddWithValue("@SelectedID", SelectedID);
-                        cmd.Parameters.AddWithValue("@EmployeeTypeCode", "");
-                        cmd.Parameters.AddWithValue("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate);
-                        cmd.Parameters.AddWithValue("@FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate);
-                        cmd.Parameters.AddWithValue("@MasterID", EmployeeListSM[0].MasterID);
-                        cmd.Parameters.AddWithValue("@ECminimum", EmployeeListSM[0].ECminimum);
-                        cmd.Parameters.AddWithValue("@ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget);
-                        cmd.Parameters.AddWithValue("@ECminimumYTD", EmployeeListSM[0].ECminimumYTD);
-                        cmd.Parameters.AddWithValue("@ECminimumSD", EmployeeListSM[0].ECminimumSD);
-                        cmd.Parameters.AddWithValue("@CCRupees", EmployeeListSM[0].CCRupees);
-                        cmd.Parameters.AddWithValue("@CCmax", EmployeeListSM[0].CCmax);
-                        cmd.Parameters.AddWithValue("@CClessthan", EmployeeListSM[0].CClessthan);
-                        cmd.Parameters.AddWithValue("@RolePromotion", EmployeeListSM[0].RolePromotion);
-                        cmd.Parameters.AddWithValue("@TeamIDs", EmployeeListSM[0].TeamIDs);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
-                        cmd.Parameters.AddWithValue("@CCmy3", EmployeeListSM[0].CCmy3);
-                        cmd.Parameters.AddWithValue("@Dedbg", 0);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeListSM[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("BrandGroupIds", BrandGroupIds);
+                        cmd.Parameters.AddWithValue("DeductionsEmpType", DeductionsEmpType);
+                        cmd.Parameters.AddWithValue("DeductionPercentage", DeductionPercentage);
+                        cmd.Parameters.AddWithValue("SelectedID", SelectedID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeListSM[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeListSM[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeListSM[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeListSM[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeListSM[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeListSM[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeListSM[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeListSM[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeListSM[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", EmployeeListSM[0].CCmy3);
+                        cmd.Parameters.AddWithValue("Dedbg", 0);
 
                         // Output parameter
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
@@ -306,35 +306,35 @@ namespace CRM_V5_API.Models.Modules.Master
                         cmd.CommandType = CommandType.StoredProcedure;
 
                         // Add parameters
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EmployeeRole", EmployeeListSM[0].EmployeeRole);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@ExceedMonth", 0);
-                        cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                        cmd.Parameters.AddWithValue("@EmployeeTypeCode", "");
-                        cmd.Parameters.AddWithValue("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate);
-                        cmd.Parameters.AddWithValue("@FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate);
-                        cmd.Parameters.AddWithValue("@MasterID", EmployeeListSM[0].MasterID);
-                        cmd.Parameters.AddWithValue("@ECminimum", EmployeeListSM[0].ECminimum);
-                        cmd.Parameters.AddWithValue("@ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget);
-                        cmd.Parameters.AddWithValue("@ECminimumYTD", EmployeeListSM[0].ECminimumYTD);
-                        cmd.Parameters.AddWithValue("@ECminimumSD", EmployeeListSM[0].ECminimumSD);
-                        cmd.Parameters.AddWithValue("@CCRupees", EmployeeListSM[0].CCRupees);
-                        cmd.Parameters.AddWithValue("@CCmax", EmployeeListSM[0].CCmax);
-                        cmd.Parameters.AddWithValue("@CClessthan", EmployeeListSM[0].CClessthan);
-                        cmd.Parameters.AddWithValue("@RolePromotion", EmployeeListSM[0].RolePromotion);
-                        cmd.Parameters.AddWithValue("@TeamIDs", EmployeeListSM[0].TeamIDs);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
-                        cmd.Parameters.AddWithValue("@CCmy3", 0);
-                        cmd.Parameters.AddWithValue("@Dedbg", 0);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeListSM[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeListSM[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeListSM[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeListSM[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeListSM[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeListSM[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeListSM[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeListSM[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeListSM[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeListSM[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", 0);
+                        cmd.Parameters.AddWithValue("Dedbg", 0);
 
                         // Output parameter
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
@@ -380,17 +380,17 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@FromTeamID", FromTeamID);
-                        cmd.Parameters.AddWithValue("@ToTeamID", ToTeamID);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("FromTeamID", FromTeamID);
+                        cmd.Parameters.AddWithValue("ToTeamID", ToTeamID);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
                         messageParam.Direction = ParameterDirection.Output;
@@ -446,50 +446,50 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EmployeeRole", EmployeeTypeList[0].EmployeeRole);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                        cmd.Parameters.AddWithValue("@BrandGroupIds", BrandGroupIds);
-                        cmd.Parameters.AddWithValue("@DeductionsEmpType", DeductionsEmpType);
-                        cmd.Parameters.AddWithValue("@DeductionPercentage", DeductionPercentage);
-                        cmd.Parameters.AddWithValue("@SelectedID", SelectedID);
-                        cmd.Parameters.AddWithValue("@FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate);
-                        cmd.Parameters.AddWithValue("@FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate);
-                        cmd.Parameters.AddWithValue("@EmployeeTypeCode", EmployeeTypeCode);
-                        cmd.Parameters.AddWithValue("@MasterID", EmployeeTypeList[0].MasterID);
-                        cmd.Parameters.AddWithValue("@ECmpottv", EmployeeTypeList[0].ECmpottv);
-                        cmd.Parameters.AddWithValue("@ECmpottb", EmployeeTypeList[0].ECmpottb);
-                        cmd.Parameters.AddWithValue("@ECDays", EmployeeTypeList[0].ECDays);
-                        cmd.Parameters.AddWithValue("@TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt);
-                        cmd.Parameters.AddWithValue("@TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt);
-                        cmd.Parameters.AddWithValue("@TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1);
-                        cmd.Parameters.AddWithValue("@TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt);
-                        cmd.Parameters.AddWithValue("@TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2);
-                        cmd.Parameters.AddWithValue("@TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt);
-                        cmd.Parameters.AddWithValue("@TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp);
-                        cmd.Parameters.AddWithValue("@TCCad", EmployeeTypeList[0].TCCad);
-                        cmd.Parameters.AddWithValue("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth);
-                        cmd.Parameters.AddWithValue("@ExceedMonth", EmployeeTypeList[0].ExceedMonth);
-                        cmd.Parameters.AddWithValue("@CCRupees", EmployeeTypeList[0].CCRupees);
-                        cmd.Parameters.AddWithValue("@CCMaxPer", EmployeeTypeList[0].CCMaxPer);
-                        cmd.Parameters.AddWithValue("@NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths);
-                        cmd.Parameters.AddWithValue("@ECmy", EmployeeTypeList[0].ECmy);
-                        cmd.Parameters.AddWithValue("@CCmy1", EmployeeTypeList[0].CCmy1);
-                        cmd.Parameters.AddWithValue("@CCmy2", EmployeeTypeList[0].CCmy2);
-                        cmd.Parameters.AddWithValue("@Dedbg", EmployeeTypeList[0].Dedbg);
-                        cmd.Parameters.AddWithValue("@TeamIDs", EmployeeTypeList[0].TeamIDs);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@DiscountXML", DiscountXML);
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
-                        cmd.Parameters.AddWithValue("@AchievementXMLDesignation", AchievementXMLDesignation);
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeTypeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("BrandGroupIds", BrandGroupIds);
+                        cmd.Parameters.AddWithValue("DeductionsEmpType", DeductionsEmpType);
+                        cmd.Parameters.AddWithValue("DeductionPercentage", DeductionPercentage);
+                        cmd.Parameters.AddWithValue("SelectedID", SelectedID);
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeTypeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECmpottv", EmployeeTypeList[0].ECmpottv);
+                        cmd.Parameters.AddWithValue("ECmpottb", EmployeeTypeList[0].ECmpottb);
+                        cmd.Parameters.AddWithValue("ECDays", EmployeeTypeList[0].ECDays);
+                        cmd.Parameters.AddWithValue("TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1);
+                        cmd.Parameters.AddWithValue("TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2);
+                        cmd.Parameters.AddWithValue("TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt);
+                        cmd.Parameters.AddWithValue("TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp);
+                        cmd.Parameters.AddWithValue("TCCad", EmployeeTypeList[0].TCCad);
+                        cmd.Parameters.AddWithValue("CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth);
+                        cmd.Parameters.AddWithValue("ExceedMonth", EmployeeTypeList[0].ExceedMonth);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeTypeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCMaxPer", EmployeeTypeList[0].CCMaxPer);
+                        cmd.Parameters.AddWithValue("NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths);
+                        cmd.Parameters.AddWithValue("ECmy", EmployeeTypeList[0].ECmy);
+                        cmd.Parameters.AddWithValue("CCmy1", EmployeeTypeList[0].CCmy1);
+                        cmd.Parameters.AddWithValue("CCmy2", EmployeeTypeList[0].CCmy2);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeTypeList[0].Dedbg);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeTypeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("DiscountXML", DiscountXML);
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AchievementXMLDesignation", AchievementXMLDesignation);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
                         messageParam.Direction = ParameterDirection.Output;
@@ -546,45 +546,45 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Compcode", Compcode);
-                        cmd.Parameters.AddWithValue("@ID", ID);
-                        cmd.Parameters.AddWithValue("@EmployeeRole", EmployeeTypeList[0].EmployeeRole);
-                        cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                        cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                        cmd.Parameters.AddWithValue("@FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate);
-                        cmd.Parameters.AddWithValue("@FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate);
-                        cmd.Parameters.AddWithValue("@EmployeeTypeCode", EmployeeTypeCode);
-                        cmd.Parameters.AddWithValue("@MasterID", EmployeeTypeList[0].MasterID);
-                        cmd.Parameters.AddWithValue("@ECmpottv", EmployeeTypeList[0].ECmpottv);
-                        cmd.Parameters.AddWithValue("@ECmpottb", EmployeeTypeList[0].ECmpottb);
-                        cmd.Parameters.AddWithValue("@ECDays", EmployeeTypeList[0].ECDays);
-                        cmd.Parameters.AddWithValue("@TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt);
-                        cmd.Parameters.AddWithValue("@TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt);
-                        cmd.Parameters.AddWithValue("@TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1);
-                        cmd.Parameters.AddWithValue("@TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt);
-                        cmd.Parameters.AddWithValue("@TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2);
-                        cmd.Parameters.AddWithValue("@TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt);
-                        cmd.Parameters.AddWithValue("@TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp);
-                        cmd.Parameters.AddWithValue("@TCCad", EmployeeTypeList[0].TCCad);
-                        cmd.Parameters.AddWithValue("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth);
-                        cmd.Parameters.AddWithValue("@ExceedMonth", EmployeeTypeList[0].ExceedMonth);
-                        cmd.Parameters.AddWithValue("@CCRupees", EmployeeTypeList[0].CCRupees);
-                        cmd.Parameters.AddWithValue("@CCMaxPer", EmployeeTypeList[0].CCMaxPer);
-                        cmd.Parameters.AddWithValue("@NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths);
-                        cmd.Parameters.AddWithValue("@ECmy", EmployeeTypeList[0].ECmy);
-                        cmd.Parameters.AddWithValue("@CCmy1", EmployeeTypeList[0].CCmy1);
-                        cmd.Parameters.AddWithValue("@CCmy2", EmployeeTypeList[0].CCmy2);
-                        cmd.Parameters.AddWithValue("@Dedbg", EmployeeTypeList[0].Dedbg);
-                        cmd.Parameters.AddWithValue("@TeamIDs", EmployeeTypeList[0].TeamIDs);
-                        cmd.Parameters.AddWithValue("@EntUser", AuditTrail["EntUser"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTerm", AuditTrail["EntTerm"].ToString());
-                        cmd.Parameters.AddWithValue("@EntTermIP", AuditTrail["EntTermIP"].ToString());
-                        cmd.Parameters.AddWithValue("@EntUserCode", AuditTrail["EntUserCode"].ToString());
-                        cmd.Parameters.AddWithValue("@DiscountXML", DiscountXML);
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
-                        cmd.Parameters.AddWithValue("@AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeTypeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeTypeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECmpottv", EmployeeTypeList[0].ECmpottv);
+                        cmd.Parameters.AddWithValue("ECmpottb", EmployeeTypeList[0].ECmpottb);
+                        cmd.Parameters.AddWithValue("ECDays", EmployeeTypeList[0].ECDays);
+                        cmd.Parameters.AddWithValue("TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1);
+                        cmd.Parameters.AddWithValue("TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2);
+                        cmd.Parameters.AddWithValue("TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt);
+                        cmd.Parameters.AddWithValue("TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp);
+                        cmd.Parameters.AddWithValue("TCCad", EmployeeTypeList[0].TCCad);
+                        cmd.Parameters.AddWithValue("CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth);
+                        cmd.Parameters.AddWithValue("ExceedMonth", EmployeeTypeList[0].ExceedMonth);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeTypeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCMaxPer", EmployeeTypeList[0].CCMaxPer);
+                        cmd.Parameters.AddWithValue("NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths);
+                        cmd.Parameters.AddWithValue("ECmy", EmployeeTypeList[0].ECmy);
+                        cmd.Parameters.AddWithValue("CCmy1", EmployeeTypeList[0].CCmy1);
+                        cmd.Parameters.AddWithValue("CCmy2", EmployeeTypeList[0].CCmy2);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeTypeList[0].Dedbg);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeTypeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("DiscountXML", DiscountXML);
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
                         messageParam.Direction = ParameterDirection.Output;
@@ -628,7 +628,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
                         messageParam.Direction = ParameterDirection.Output;
@@ -673,9 +673,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
-                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000)
+                        var messageParam = new NpgsqlParameter("Message", NpgsqlDbType.Varchar, 1000)
                         {
                             Direction = ParameterDirection.Output
                         };
@@ -716,9 +716,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@DID", DID);
-                        cmd.Parameters.AddWithValue("@EntUser", EntUser);
-                        cmd.Parameters.AddWithValue("@EntTerm", EntTerm);
+                        cmd.Parameters.AddWithValue("DID", DID);
+                        cmd.Parameters.AddWithValue("EntUser", EntUser);
+                        cmd.Parameters.AddWithValue("EntTerm", EntTerm);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000)
                         {
@@ -760,9 +760,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@DID", DID);
-                        cmd.Parameters.AddWithValue("@EntUser", EntUser);
-                        cmd.Parameters.AddWithValue("@EntTerm", EntTerm);
+                        cmd.Parameters.AddWithValue("DID", DID);
+                        cmd.Parameters.AddWithValue("EntUser", EntUser);
+                        cmd.Parameters.AddWithValue("EntTerm", EntTerm);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000)
                         {
@@ -808,8 +808,8 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
-                        cmd.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
                         using (var adapter = new NpgsqlDataAdapter(cmd))
                         {
@@ -850,7 +850,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetSPOEmployees", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -872,10 +872,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistricts", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@RegionID", RegionID);
-                    cmd.Parameters.AddWithValue("@DistrictID", DistrictID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("DistrictID", DistrictID);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -896,8 +896,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistributorBricks", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@distributorid", distributorid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("distributorid", distributorid);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -919,11 +919,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetEmployeeTypeDataBrandGroup", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                    cmd.Parameters.AddWithValue("@EmployeeTypeCode", EmployeeTypeCode);
-                    cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                    cmd.Parameters.AddWithValue("@ID", ID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("ID", ID);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -945,10 +945,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetEmployeeTypeData", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                    cmd.Parameters.AddWithValue("@EmployeeTypeCode", EmployeeTypeCode);
-                    cmd.Parameters.AddWithValue("@TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -970,10 +970,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionSM", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@RegionID", RegionID);
-                    cmd.Parameters.AddWithValue("@Operation", Operation);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -1021,11 +1021,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistrictDataCount", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -1072,11 +1072,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistricts", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -1150,7 +1150,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeDesignationData", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
 
                         using (var adapter = new NpgsqlDataAdapter(cmd))
                         {
@@ -1186,7 +1186,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeDataDSMGrid", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
 
                         using (var adapter = new NpgsqlDataAdapter(cmd))
                         {
@@ -1222,7 +1222,7 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeTypeDataSPOGrid", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@DiscountXML", DiscountXml);
+                        cmd.Parameters.AddWithValue("DiscountXML", DiscountXml);
 
                         using (var adapter = new NpgsqlDataAdapter(cmd))
                         {
@@ -1249,10 +1249,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetIncentivePolicyDataBrandGroup", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Compcode", companyid);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                    cmd.Parameters.AddWithValue("@TeamID", TeamID);
-                    cmd.Parameters.AddWithValue("@MasterID", ID);
+                    cmd.Parameters.AddWithValue("Compcode", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("MasterID", ID);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -1273,9 +1273,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetIncentivePolicyData", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@Compcode", companyid);
-                    cmd.Parameters.AddWithValue("@FiscalYearCode", FiscalYearCode);
-                    cmd.Parameters.AddWithValue("@TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("Compcode", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -1296,8 +1296,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesSPO", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
