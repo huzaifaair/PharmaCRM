@@ -48,9 +48,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand cmd = new NpgsqlCommand("SP_CRM_TeamTerritorySPOs_Insert", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
-                        cmd.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
                         using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                         {
@@ -87,9 +87,9 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand cmd = new NpgsqlCommand("SP_CRM_TeamTerritortBricks_Insert", conn)) // Check correct procedure name
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
-                        cmd.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
                         using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                         {
@@ -118,10 +118,10 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistributor", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@companyid", companyid);
-                        cmd.Parameters.AddWithValue("@teamId", teamId);
-                        cmd.Parameters.AddWithValue("@TerritoryID", TerritoryID);
-                        cmd.Parameters.AddWithValue("@DistributorID", DistributorID);
+                        cmd.Parameters.AddWithValue("companyid", companyid);
+                        cmd.Parameters.AddWithValue("teamId", teamId);
+                        cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                        cmd.Parameters.AddWithValue("DistributorID", DistributorID);
 
                         using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                         {
@@ -150,11 +150,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetBricks", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@companyid", companyId);
-                        cmd.Parameters.AddWithValue("@TeamId", TeamId);
-                        cmd.Parameters.AddWithValue("@TerritoryID", TerritoryID);
-                        cmd.Parameters.AddWithValue("@DistributorID", DistributorID);
-                        cmd.Parameters.AddWithValue("@BrickID", BrickID);
+                        cmd.Parameters.AddWithValue("companyid", companyId);
+                        cmd.Parameters.AddWithValue("TeamId", TeamId);
+                        cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                        cmd.Parameters.AddWithValue("DistributorID", DistributorID);
+                        cmd.Parameters.AddWithValue("BrickID", BrickID);
 
                         using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                         {
@@ -181,11 +181,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoryBrick", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@TerritoryID", TerritoryID);
-                    cmd.Parameters.AddWithValue("@Operation", Operation);
-                    cmd.Parameters.AddWithValue("@ApprovalLevel", ApprovalLevel);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("ApprovalLevel", ApprovalLevel);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -207,13 +207,13 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    cmd.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -235,13 +235,13 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    cmd.Parameters.AddWithValue("@UserID", UserID);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    cmd.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -262,11 +262,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritorySPO", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", teamId);
-                    cmd.Parameters.AddWithValue("@TerritoryID", TerritoryID);
-                    cmd.Parameters.AddWithValue("@Operation", Operation);
-                    cmd.Parameters.AddWithValue("@ApprovalLevel", ApprovalLevel);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("ApprovalLevel", ApprovalLevel);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -287,10 +287,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamDSM", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -312,10 +312,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandTimeout = 0;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
-                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -336,9 +336,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetTeamBrick", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
-                    cmd.Parameters.AddWithValue("@TeamId", TeamId);
-                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", TeamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
 
                     using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
                     {
@@ -355,15 +355,15 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoriesSPOsParent(@companyid, @TeamId, @LoginEmpid, @Approvallevel, @UserID, @LoginUserRole, @SelectedEmployee)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoriesSPOsParent(:companyid, :TeamId, :LoginEmpid, :Approvallevel, :UserID, :LoginUserRole, :SelectedEmployee)", connection))
                 {
-                    command.Parameters.AddWithValue("@companyid", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    command.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    command.Parameters.AddWithValue("@UserID", UserID);
-                    command.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    command.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
+                    command.Parameters.AddWithValue("companyid", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    command.Parameters.AddWithValue("UserID", UserID);
+                    command.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    command.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();
@@ -378,15 +378,15 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoriesBricksParent(@companyid, @TeamId, @LoginEmpid, @Approvallevel, @UserID, @LoginUserRole, @SelectedEmployee)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoriesBricksParent(:companyid, :TeamId, :LoginEmpid, :Approvallevel, :UserID, :LoginUserRole, :SelectedEmployee)", connection))
                 {
-                    command.Parameters.AddWithValue("@companyid", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    command.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    command.Parameters.AddWithValue("@UserID", UserID);
-                    command.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
-                    command.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
+                    command.Parameters.AddWithValue("companyid", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    command.Parameters.AddWithValue("UserID", UserID);
+                    command.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    command.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();
@@ -401,14 +401,14 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoryBricks(@companyid, @TeamId, @LoginEmpid, @Approvallevel, @UserID, @LoginUserRole)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoryBricks(:companyid, :TeamId, :LoginEmpid, :Approvallevel, :UserID, :LoginUserRole)", connection))
                 {
-                    command.Parameters.AddWithValue("@companyid", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
-                    command.Parameters.AddWithValue("@Approvallevel", Approvallevel);
-                    command.Parameters.AddWithValue("@UserID", UserID);
-                    command.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                    command.Parameters.AddWithValue("companyid", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    command.Parameters.AddWithValue("UserID", UserID);
+                    command.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();
@@ -433,11 +433,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     xmlData.Tables[0].TableName = "tblTerritorySPOmasterNew";
                     string detailXml = xmlData.GetXml();
 
-                    using (var command = new NpgsqlCommand("CALL SP_CRM_TeamTerritorySPO_Update(@Text, @DetailXML, @Message)", connection))
+                    using (var command = new NpgsqlCommand("CALL SP_CRM_TeamTerritorySPO_Update(:Text, :DetailXML, :Message)", connection))
                     {
-                        command.Parameters.AddWithValue("@Text", Text);
-                        command.Parameters.AddWithValue("@DetailXML", detailXml);
-                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        command.Parameters.AddWithValue("Text", Text);
+                        command.Parameters.AddWithValue("DetailXML", detailXml);
+                        var messageParam = new NpgsqlParameter("Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
                             Size = 1000,
                             Direction = ParameterDirection.Output
@@ -445,10 +445,10 @@ namespace CRM_V5_API.Models.Modules.Master
                         command.Parameters.Add(messageParam);
 
                         command.ExecuteNonQuery();
-                        Message = messageParam.Value.ToString();
-                    }
+                        Message = messageParam.Value?.ToString()?.Trim();
 
-                    return Message.Contains("Successful");
+                        return Message.Contains("Successful");
+                    }
                 }
             }
             catch (Exception ex)
@@ -472,11 +472,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     xmlData.Tables[0].TableName = "SS_BrickShareAllocation";
                     string detailXml = xmlData.GetXml();
 
-                    using (var command = new NpgsqlCommand("CALL SP_BrickShare_Insert(@Text, @DetailXML, @Message)", connection))
+                    using (var command = new NpgsqlCommand("CALL SP_BrickShare_Insert(:Text, :DetailXML, :Message)", connection))
                     {
-                        command.Parameters.AddWithValue("@Text", Text);
-                        command.Parameters.AddWithValue("@DetailXML", detailXml);
-                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        command.Parameters.AddWithValue("Text", Text);
+                        command.Parameters.AddWithValue("DetailXML", detailXml);
+                        var messageParam = new NpgsqlParameter("Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
                             Size = 1000,
                             Direction = ParameterDirection.Output
@@ -484,10 +484,10 @@ namespace CRM_V5_API.Models.Modules.Master
                         command.Parameters.Add(messageParam);
 
                         command.ExecuteNonQuery();
-                        Message = messageParam.Value.ToString();
-                    }
+                        Message = messageParam.Value?.ToString()?.Trim();
 
-                    return Message.Contains("Successful");
+                        return Message.Contains("Successful");
+                    }
                 }
             }
             catch (Exception ex)
@@ -496,7 +496,6 @@ namespace CRM_V5_API.Models.Modules.Master
                 return false;
             }
         }
-
 
         public static bool UpdateApprovalStatusTerritoryBrickReplica(DataTable TerritoryBrick, string Text, string connectionString, out string Message)
         {
@@ -512,11 +511,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     xmlData.Tables[0].TableName = "SS_BrickShareAllocation";
                     string detailXml = xmlData.GetXml();
 
-                    using (var command = new NpgsqlCommand("CALL SP_BrickShareReplica_Insert(@Text, @DetailXML, @Message)", connection))
+                    using (var command = new NpgsqlCommand("CALL SP_BrickShareReplica_Insert(:Text, :DetailXML, :Message)", connection))
                     {
-                        command.Parameters.AddWithValue("@Text", Text);
-                        command.Parameters.AddWithValue("@DetailXML", detailXml);
-                        var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        command.Parameters.AddWithValue("Text", Text);
+                        command.Parameters.AddWithValue("DetailXML", detailXml);
+                        var messageParam = new NpgsqlParameter("Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
                             Size = 1000,
                             Direction = ParameterDirection.Output
@@ -525,9 +524,6 @@ namespace CRM_V5_API.Models.Modules.Master
 
                         command.ExecuteNonQuery();
                         Message = messageParam.Value?.ToString()?.Trim();
-
-                        if (string.IsNullOrEmpty(Message))
-                            Message = "Successful";
 
                         return Message.Contains("Successful");
                     }
@@ -544,10 +540,10 @@ namespace CRM_V5_API.Models.Modules.Master
         {
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoriesSPO(@companyid, @TeamId)", connection))
+                using (var command = new NpgsqlCommand("CALL Sp_PharmaCRM_GetTeamTerritoriesSPO(:companyid, :TeamId)", connection))
                 {
-                    command.Parameters.AddWithValue("@companyid", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
+                    command.Parameters.AddWithValue("companyid", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
 
                     var adapter = new NpgsqlDataAdapter(command);
                     var dataset = new DataSet();
@@ -564,9 +560,9 @@ namespace CRM_V5_API.Models.Modules.Master
 
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL DD_SP_GetTeamAndTerritoriesByEmployeeId(@EmployeeId)", connection))
+                using (var command = new NpgsqlCommand("CALL DD_SP_GetTeamAndTerritoriesByEmployeeId(:EmployeeId)", connection))
                 {
-                    command.Parameters.AddWithValue("@EmployeeId", EmpId);
+                    command.Parameters.AddWithValue("EmployeeId", EmpId);
                     connection.Open();
 
                     using (var reader = command.ExecuteReader())
@@ -592,9 +588,9 @@ namespace CRM_V5_API.Models.Modules.Master
 
             using (var connection = new NpgsqlConnection(connectionString))
             {
-                using (var command = new NpgsqlCommand("CALL DD_SP_GETSPODETAILS_USING_TERRITORYID(@TerritoryId)", connection))
+                using (var command = new NpgsqlCommand("CALL DD_SP_GETSPODETAILS_USING_TERRITORYID(:TerritoryId)", connection))
                 {
-                    command.Parameters.AddWithValue("@TerritoryId", territoryId);
+                    command.Parameters.AddWithValue("TerritoryId", territoryId);
                     connection.Open();
 
                     using (var reader = command.ExecuteReader())
@@ -612,6 +608,7 @@ namespace CRM_V5_API.Models.Modules.Master
 
             return spoData;
         }
+
 
 
 

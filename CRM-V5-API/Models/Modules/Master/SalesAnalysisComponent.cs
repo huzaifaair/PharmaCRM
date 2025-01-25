@@ -32,7 +32,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetYear_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("compcode", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -61,9 +61,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeams_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@LoginRole", userRole);
-                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -92,10 +92,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeamsRegions_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@LoginRole", userRole);
-                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -124,11 +124,11 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeamsDistricts_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@RegionId", regionId);
-                    command.Parameters.AddWithValue("@LoginRole", userRole);
-                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("RegionId", regionId);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -157,12 +157,12 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetTeamsTerritories_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compCode", companyid);
-                    command.Parameters.AddWithValue("@TeamId", teamId);
-                    command.Parameters.AddWithValue("@RegionId", regionId);
-                    command.Parameters.AddWithValue("@DistrictId", districtId);
-                    command.Parameters.AddWithValue("@LoginRole", userRole);
-                    command.Parameters.AddWithValue("@LoginUserEmpId", entUserEmpID);
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("RegionId", regionId);
+                    command.Parameters.AddWithValue("DistrictId", districtId);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -191,7 +191,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetCities_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("compcode", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -220,8 +220,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetDistributor_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
-                    command.Parameters.AddWithValue("@distributorType", distributorType);
+                    command.Parameters.AddWithValue("compcode", companyid);
+                    command.Parameters.AddWithValue("distributorType", distributorType);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -250,9 +250,9 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetDistributorBricks_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", compcode);
-                    command.Parameters.AddWithValue("@distributortype", distributorType);
-                    command.Parameters.AddWithValue("@distributorid", distributorId);
+                    command.Parameters.AddWithValue("compcode", compcode);
+                    command.Parameters.AddWithValue("distributortype", distributorType);
+                    command.Parameters.AddWithValue("distributorid", distributorId);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -281,10 +281,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetDistributorCustomer_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
-                    command.Parameters.AddWithValue("@distributortype", distributorType);
-                    command.Parameters.AddWithValue("@distributorid", distributorId);
-                    command.Parameters.AddWithValue("@brickId", brickId);
+                    command.Parameters.AddWithValue("compcode", companyid);
+                    command.Parameters.AddWithValue("distributortype", distributorType);
+                    command.Parameters.AddWithValue("distributorid", distributorId);
+                    command.Parameters.AddWithValue("brickId", brickId);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -341,7 +341,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetBrandGroups_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("compcode", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -370,7 +370,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetBrands_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
+                    command.Parameters.AddWithValue("compcode", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -399,10 +399,10 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetBrandAndGroupWiseProduct_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@compcode", companyid);
-                    command.Parameters.AddWithValue("@BrandId", brandId);
-                    command.Parameters.AddWithValue("@BrandGroupId", brandGroupId);
-                    command.Parameters.AddWithValue("@TeamIDs", teamIds);
+                    command.Parameters.AddWithValue("compcode", companyid);
+                    command.Parameters.AddWithValue("BrandId", brandId);
+                    command.Parameters.AddWithValue("BrandGroupId", brandGroupId);
+                    command.Parameters.AddWithValue("TeamIDs", teamIds);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -431,26 +431,26 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_SalesAnalysisMonthly_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@DateFrom", DateFrom.ToString("yyyy-MM-dd"));
-                    command.Parameters.AddWithValue("@DateTo", DateTo.ToString("yyyy-MM-dd"));
-                    command.Parameters.AddWithValue("@TeamsId", TeamsId);
-                    command.Parameters.AddWithValue("@RegionsId", RegionsId);
-                    command.Parameters.AddWithValue("@DistrictsId", DistrictsId);
-                    command.Parameters.AddWithValue("@TerritoriesId", TerritoriesId);
-                    command.Parameters.AddWithValue("@CityId", CityId);
-                    command.Parameters.AddWithValue("@DistributorType", DistributorType);
-                    command.Parameters.AddWithValue("@DistributorId", DistributorId);
-                    command.Parameters.AddWithValue("@BricksId", BricksId);
-                    command.Parameters.AddWithValue("@CustomersId", CustomersId);
-                    command.Parameters.AddWithValue("@ProductCompany", ProductCompany);
-                    command.Parameters.AddWithValue("@BrandGroupsId", BrandGroupsId);
-                    command.Parameters.AddWithValue("@BrandsId", BrandsId);
-                    command.Parameters.AddWithValue("@ProductsId", ProductsId);
-                    command.Parameters.AddWithValue("@GroupFirst", GroupFirst);
-                    command.Parameters.AddWithValue("@GroupSecond", GroupSecond);
-                    command.Parameters.AddWithValue("@GroupThird", GroupThird);
-                    command.Parameters.AddWithValue("@GroupForth", GroupForth);
-                    command.Parameters.AddWithValue("@SalesRepresentation", SalesRepresentation);
+                    command.Parameters.AddWithValue("DateFrom", DateFrom.ToString("yyyy-MM-dd"));
+                    command.Parameters.AddWithValue("DateTo", DateTo.ToString("yyyy-MM-dd"));
+                    command.Parameters.AddWithValue("TeamsId", TeamsId);
+                    command.Parameters.AddWithValue("RegionsId", RegionsId);
+                    command.Parameters.AddWithValue("DistrictsId", DistrictsId);
+                    command.Parameters.AddWithValue("TerritoriesId", TerritoriesId);
+                    command.Parameters.AddWithValue("CityId", CityId);
+                    command.Parameters.AddWithValue("DistributorType", DistributorType);
+                    command.Parameters.AddWithValue("DistributorId", DistributorId);
+                    command.Parameters.AddWithValue("BricksId", BricksId);
+                    command.Parameters.AddWithValue("CustomersId", CustomersId);
+                    command.Parameters.AddWithValue("ProductCompany", ProductCompany);
+                    command.Parameters.AddWithValue("BrandGroupsId", BrandGroupsId);
+                    command.Parameters.AddWithValue("BrandsId", BrandsId);
+                    command.Parameters.AddWithValue("ProductsId", ProductsId);
+                    command.Parameters.AddWithValue("GroupFirst", GroupFirst);
+                    command.Parameters.AddWithValue("GroupSecond", GroupSecond);
+                    command.Parameters.AddWithValue("GroupThird", GroupThird);
+                    command.Parameters.AddWithValue("GroupForth", GroupForth);
+                    command.Parameters.AddWithValue("SalesRepresentation", SalesRepresentation);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {
@@ -479,7 +479,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (NpgsqlCommand command = new NpgsqlCommand("Sp_ProductPairing_Rpt", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("@companyid", companyid);
+                    command.Parameters.AddWithValue("companyid", companyid);
 
                     using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
                     {

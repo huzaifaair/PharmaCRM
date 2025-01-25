@@ -47,9 +47,9 @@ namespace CRM_V5_API.Models.Modules.Setup
                         cmd.Transaction = oTransaction;
 
                         // Add parameters to the command
-                        cmd.Parameters.AddWithValue("@companyid", "1");
-                        cmd.Parameters.AddWithValue("@Code", obj.Code);
-                        cmd.Parameters.AddWithValue("@Name", obj.Name);
+                        cmd.Parameters.AddWithValue("companyid", "1");
+                        cmd.Parameters.AddWithValue("Code", obj.Code);
+                        cmd.Parameters.AddWithValue("Name", obj.Name);
 
                         // Output parameter
                         NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Text)
@@ -75,6 +75,15 @@ namespace CRM_V5_API.Models.Modules.Setup
                 return false;
             }
         }
+        private static bool IsHexadecimal(string input)
+        {
+            // Define a regular expression pattern for hexadecimal
+            string pattern = @"^0x[0-9A-Fa-f]+$";
+
+            // Use Regex.IsMatch to check if the input matches the pattern
+            return Regex.IsMatch(input, pattern);
+        }
+
 
         public static bool ValidateKey(string apiKey, string SecurityConnectionstring, out string Message)
         {
@@ -308,6 +317,7 @@ namespace CRM_V5_API.Models.Modules.Setup
             return spoData;
         }
 
+
         public TeamBudget CreateTeamBudget(TeamBudget tb)
         {
             string connectionString = _configuration.GetConnectionString("ConnectionString");
@@ -318,19 +328,27 @@ namespace CRM_V5_API.Models.Modules.Setup
                 NpgsqlCommand cmd = new NpgsqlCommand(insertProcedure, con);
                 cmd.CommandType = CommandType.StoredProcedure;
 
+                // Add parameters to the command
                 cmd.Parameters.AddWithValue("Budget", tb.Budget);
-                cmd.Parameters.AddWithValue("@BudgetApprovedDAS", tb.BudgetApprovedDAS ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@BudgetPendingDAS", tb.BudgetPendingDAS ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@DataYear", tb.DataYear);
-                cmd.Parameters.AddWithValue("@TeamID", tb.TeamId);
-                cmd.Parameters.AddWithValue("@AddedOn", tb.AddedOn);
 
+                cmd.Parameters.AddWithValue("BudgetApprovedDAS", tb.BudgetApprovedDAS == 0 ? DBNull.Value : tb.BudgetApprovedDAS);
+                cmd.Parameters.AddWithValue("BudgetPendingDAS", tb.BudgetPendingDAS == 0 ? DBNull.Value : tb.BudgetPendingDAS);
+
+                          
+
+
+                cmd.Parameters.AddWithValue("DataYear", tb.DataYear);
+                cmd.Parameters.AddWithValue("TeamID", tb.TeamId);
+                cmd.Parameters.AddWithValue("AddedOn", tb.AddedOn);
+
+                // Open the connection and execute the command
                 con.Open();
                 cmd.ExecuteNonQuery();
             }
 
             return teamBudget;
         }
+
 
         public TeamBudget GetTeamBudget(int teamId)
         {

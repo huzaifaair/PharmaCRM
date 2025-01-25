@@ -21,7 +21,7 @@ namespace CRM_V5_API.Models.Modules.Master
                 using (var cmd = new NpgsqlCommand("Sp_MileageCity", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@compcode", companyid);
+                    cmd.Parameters.AddWithValue("compcode", companyid);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -57,22 +57,22 @@ namespace CRM_V5_API.Models.Modules.Master
                         using (var cmd = new NpgsqlCommand("PharmaCRM_SaveMileagePolicySP", connection))
                         {
                             cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.Parameters.AddWithValue("@Compcode", dataTable.Rows[0]["Compcode"]);
-                            cmd.Parameters.AddWithValue("@FromCityID", dataTable.Rows[0]["FromCityID"]);
-                            cmd.Parameters.AddWithValue("@ToCityID", dataTable.Rows[0]["ToCityID"]);
-                            cmd.Parameters.AddWithValue("@Distance", dataTable.Rows[0]["Distance"]);
-                            cmd.Parameters.AddWithValue("@StatusCode", dataTable.Rows[0]["StatusCode"]);
-                            cmd.Parameters.AddWithValue("@LastSavedon", dataTable.Rows[0]["LastSavedon"]);
-                            cmd.Parameters.AddWithValue("@LastSavedby", dataTable.Rows[0]["LastSavedby"]);
-                            cmd.Parameters.AddWithValue("@EntUser", dataTable.Rows[0]["EntUser"]);
-                            cmd.Parameters.AddWithValue("@EntUserCode", dataTable.Rows[0]["EntUserCode"]);
-                            cmd.Parameters.AddWithValue("@EntTerm", dataTable.Rows[0]["EntTerm"]);
-                            cmd.Parameters.AddWithValue("@EntTermIP", dataTable.Rows[0]["EntTermIP"]);
-                            cmd.Parameters.AddWithValue("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
-                            cmd.Parameters.AddWithValue("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
-                            cmd.Parameters.AddWithValue("@UpdUser", dataTable.Rows[0]["EntUser"]);
-                            cmd.Parameters.AddWithValue("@UpdTerminal", dataTable.Rows[0]["EntTerm"]);
-                            cmd.Parameters.AddWithValue("@tblExpensePolicyDetailXML", tblExpensePolicyDetailXML);
+                            cmd.Parameters.AddWithValue("Compcode", dataTable.Rows[0]["Compcode"]);
+                            cmd.Parameters.AddWithValue("FromCityID", dataTable.Rows[0]["FromCityID"]);
+                            cmd.Parameters.AddWithValue("ToCityID", dataTable.Rows[0]["ToCityID"]);
+                            cmd.Parameters.AddWithValue("Distance", dataTable.Rows[0]["Distance"]);
+                            cmd.Parameters.AddWithValue("StatusCode", dataTable.Rows[0]["StatusCode"]);
+                            cmd.Parameters.AddWithValue("LastSavedon", dataTable.Rows[0]["LastSavedon"]);
+                            cmd.Parameters.AddWithValue("LastSavedby", dataTable.Rows[0]["LastSavedby"]);
+                            cmd.Parameters.AddWithValue("EntUser", dataTable.Rows[0]["EntUser"]);
+                            cmd.Parameters.AddWithValue("EntUserCode", dataTable.Rows[0]["EntUserCode"]);
+                            cmd.Parameters.AddWithValue("EntTerm", dataTable.Rows[0]["EntTerm"]);
+                            cmd.Parameters.AddWithValue("EntTermIP", dataTable.Rows[0]["EntTermIP"]);
+                            cmd.Parameters.AddWithValue("EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
+                            cmd.Parameters.AddWithValue("EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
+                            cmd.Parameters.AddWithValue("UpdUser", dataTable.Rows[0]["EntUser"]);
+                            cmd.Parameters.AddWithValue("UpdTerminal", dataTable.Rows[0]["EntTerm"]);
+                            cmd.Parameters.AddWithValue("tblExpensePolicyDetailXML", tblExpensePolicyDetailXML);
 
                             var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
                             cmd.Parameters.Add(messageParam);

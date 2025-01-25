@@ -28,7 +28,7 @@ namespace CRM_V5_API.Models.Modules.Setup
                 using (var cmd = new NpgsqlCommand("Sp_GetBrandGroup", connection))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@companyid", companyid);
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
                     using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
@@ -57,18 +57,18 @@ namespace CRM_V5_API.Models.Modules.Setup
                     using (var cmd = new NpgsqlCommand("Sp_BrandGroupDML", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@companyid", Compcode);
-                        cmd.Parameters.AddWithValue("@Id", ID);
-                        cmd.Parameters.AddWithValue("@Name", Name);
-                        cmd.Parameters.AddWithValue("@Active", Active);
-                        cmd.Parameters.AddWithValue("@userid", userid);
-                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
-                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
-                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
-                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
-                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
-                        cmd.Parameters.AddWithValue("@MaxBrandGroupId", MaxBrandGroupId);
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
+                        cmd.Parameters.AddWithValue("companyid", Compcode);
+                        cmd.Parameters.AddWithValue("Id", ID);
+                        cmd.Parameters.AddWithValue("Name", Name);
+                        cmd.Parameters.AddWithValue("Active", Active);
+                        cmd.Parameters.AddWithValue("userid", userid);
+                        cmd.Parameters.AddWithValue("userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("MaxBrandGroupId", MaxBrandGroupId);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
                         {
@@ -116,18 +116,18 @@ namespace CRM_V5_API.Models.Modules.Setup
                     using (var cmd = new NpgsqlCommand("Sp_BrandGroupDML", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@companyid", Compcode);
-                        cmd.Parameters.AddWithValue("@Id", ID);
-                        cmd.Parameters.AddWithValue("@Name", Name);
-                        cmd.Parameters.AddWithValue("@Active", Active);
-                        cmd.Parameters.AddWithValue("@userid", userid);
-                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
-                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
-                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
-                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
-                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
-                        cmd.Parameters.AddWithValue("@MaxBrandGroupId", MaxBrandGroupId);
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
+                        cmd.Parameters.AddWithValue("companyid", Compcode);
+                        cmd.Parameters.AddWithValue("Id", ID);
+                        cmd.Parameters.AddWithValue("Name", Name);
+                        cmd.Parameters.AddWithValue("Active", Active);
+                        cmd.Parameters.AddWithValue("userid", userid);
+                        cmd.Parameters.AddWithValue("userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("MaxBrandGroupId", MaxBrandGroupId);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
                         {
@@ -175,18 +175,18 @@ namespace CRM_V5_API.Models.Modules.Setup
                     using (var cmd = new NpgsqlCommand("Sp_BrandGroupDML", connection))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@companyid", Compcode);
-                        cmd.Parameters.AddWithValue("@Id", ID);
-                        cmd.Parameters.AddWithValue("@Name", Name);
-                        cmd.Parameters.AddWithValue("@Active", Active);
-                        cmd.Parameters.AddWithValue("@userid", userid);
-                        cmd.Parameters.AddWithValue("@userEmpId", userEmpId);
-                        cmd.Parameters.AddWithValue("@UserEmpName", UserEmpName);
-                        cmd.Parameters.AddWithValue("@UserEmpCode", UserEmpCode);
-                        cmd.Parameters.AddWithValue("@EntTerminal", EntTerminal);
-                        cmd.Parameters.AddWithValue("@EntTerminalIP", EntTerminalIP);
-                        cmd.Parameters.AddWithValue("@MaxBrandGroupId", MaxBrandGroupId);
-                        cmd.Parameters.AddWithValue("@Operation", Operation);
+                        cmd.Parameters.AddWithValue("companyid", Compcode);
+                        cmd.Parameters.AddWithValue("Id", ID);
+                        cmd.Parameters.AddWithValue("Name", Name);
+                        cmd.Parameters.AddWithValue("Active", Active);
+                        cmd.Parameters.AddWithValue("userid", userid);
+                        cmd.Parameters.AddWithValue("userEmpId", userEmpId);
+                        cmd.Parameters.AddWithValue("UserEmpName", UserEmpName);
+                        cmd.Parameters.AddWithValue("UserEmpCode", UserEmpCode);
+                        cmd.Parameters.AddWithValue("EntTerminal", EntTerminal);
+                        cmd.Parameters.AddWithValue("EntTerminalIP", EntTerminalIP);
+                        cmd.Parameters.AddWithValue("MaxBrandGroupId", MaxBrandGroupId);
+                        cmd.Parameters.AddWithValue("Operation", Operation);
 
                         var messageParam = new NpgsqlParameter("@Message", NpgsqlTypes.NpgsqlDbType.Varchar, 1000)
                         {

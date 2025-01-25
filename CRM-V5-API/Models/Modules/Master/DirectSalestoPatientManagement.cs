@@ -39,11 +39,11 @@ namespace CRM_V5_API.Models.Modules.Master
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        cmd.Parameters.AddWithValue("@companyid", companyid);
-                        cmd.Parameters.AddWithValue("@selectedEmployee", selectedEmployee);
-                        cmd.Parameters.AddWithValue("@Type", Type);
-                        cmd.Parameters.AddWithValue("@LoginEmpID", LoginEmpID);
-                        cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                        cmd.Parameters.AddWithValue("companyid", companyid);
+                        cmd.Parameters.AddWithValue("selectedEmployee", selectedEmployee);
+                        cmd.Parameters.AddWithValue("Type", Type);
+                        cmd.Parameters.AddWithValue("LoginEmpID", LoginEmpID);
+                        cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
                         using (var adapter = new NpgsqlDataAdapter(cmd))
                         {
