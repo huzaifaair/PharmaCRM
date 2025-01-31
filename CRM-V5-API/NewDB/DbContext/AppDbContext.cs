@@ -17,13 +17,27 @@
         {
             base.OnModelCreating(modelBuilder);
 
-            // Configure FormField Many-to-Many Relationship
-            modelBuilder.Entity<FormField>()
+        // Configure Unique Constraints
+        modelBuilder.Entity<Form>()
+            .HasIndex(f => f.FormName)
+            .IsUnique();
+
+        modelBuilder.Entity<Field>(e =>
+        {
+            e.HasData(FieldSeeder.fields);
+        });
+
+        modelBuilder.Entity<Field>()
+            .HasIndex(f => f.FieldName)
+            .IsUnique();
+
+        // Configure FormField Many-to-Many Relationship
+        modelBuilder.Entity<FormField>()
                 .HasOne(ff => ff.Form)
                 .WithMany(f => f.FormFields)
                 .HasForeignKey(ff => ff.FormId)
                 .OnDelete(DeleteBehavior.Cascade);
-
+          
             modelBuilder.Entity<FormField>()
                 .HasOne(ff => ff.Field)
                 .WithMany(f => f.FormFields)
@@ -51,4 +65,6 @@
                 .HasForeignKey(fsd => fsd.FieldId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
-    }
+    // Seeder functions
+   
+}

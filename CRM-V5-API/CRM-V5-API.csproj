@@ -55,6 +55,7 @@
   <ItemGroup>
     <Folder Include="Images\" />
     <Folder Include="Models\NewFolder\" />
+    <Folder Include="NewDB\Services\" />
   </ItemGroup>
 
 </Project>
