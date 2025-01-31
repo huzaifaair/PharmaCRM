@@ -22,10 +22,19 @@ using Google.Apis.Auth.OAuth2;
 using CRM_V5_API.NotificationService;
 using Microsoft.Extensions.FileProviders;
 using Coravel;
+using Microsoft.EntityFrameworkCore;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+
+
+
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
 
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql("ConnectionString"));
 
 
 // Configuring SeriLog for logging 
@@ -46,6 +55,7 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Host.UseSerilog();
+
 
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
