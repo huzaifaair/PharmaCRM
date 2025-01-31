@@ -34,7 +34,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql("ConnectionString"));
+    options.UseNpgsql("Host=localhost;Port=5432;Database=PharmaCRM;Username=postgres;Password=123"));
 
 
 // Configuring SeriLog for logging 

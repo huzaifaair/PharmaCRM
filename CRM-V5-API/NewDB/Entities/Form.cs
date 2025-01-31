@@ -1,12 +1,11 @@
-﻿public class Form
+﻿
+public class Form
 {
-    public int Id { get; set; } // Unique identifier for the form
-    public string FormName { get; set; } = string.Empty; // Name of the form
-    public string? Description { get; set; } // Optional description field
+    public int Id { get; set; }  // Change this from string to int
+    public string FormName { get; set; } = null!;
+    public string Type { get; set; } = null!;
 
-    // Navigation property for the many-to-many relationship
+    // Navigation Properties
     public ICollection<FormField> FormFields { get; set; } = new List<FormField>();
-
-    // Navigation property for submissions
     public ICollection<FormSubmission> FormSubmissions { get; set; } = new List<FormSubmission>();
 }
