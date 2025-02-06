@@ -9,15 +9,19 @@ public class FormSubmissionRepository : IFormSubmissionRepository
     {
         _context = context;
     }
-
-    public async Task<PaginatedResponse<FormSubmission>> GetPaginatedFormSubmissionsAsync(int page, int pageSize)
+    public async Task<PaginatedResponse<FormSubmission>> GetPaginatedFormSubmissionsAsync(int page, int pageSize, int? formId = null)
     {
-        var totalCount = await _context.FormSubmissions.CountAsync();
+        var query = _context.FormSubmissions.Include(fs => fs.Form).AsQueryable();
 
+        if (formId.HasValue)
+        {
+            query = query.Where(fs => fs.FormId == formId.Value);
+        }
+
+        var totalCount = await query.CountAsync();
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
 
-        var data = await _context.FormSubmissions
-            .Include(fs => fs.Form)
+        var data = await query
             .OrderBy(fs => fs.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -32,6 +36,7 @@ public class FormSubmissionRepository : IFormSubmissionRepository
             Data = data
         };
     }
+
     public async Task<FormSubmission?> GetFormSubmissionByIdAsync(int id)
     {
         return await _context.FormSubmissions
