@@ -10,11 +10,30 @@ public class FormRepository : IFormRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Form>> GetAllFormsAsync()
+    public async Task<PaginatedResponse<Form>> GetPaginatedFormsAsync(int page, int pageSize)
     {
-        return await _context.Forms.Include(f => f.FormFields).ToListAsync();
+        var totalCount = await _context.Forms.CountAsync();
+
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+
+        var data = await _context.Forms
+            .Include(f => f.FormFields)
+            .OrderBy(f => f.Id) // You can adjust the sorting logic as needed
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PaginatedResponse<Form>
+        {
+            CurrentPage = page,
+            TotalPages = totalPages,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            Data = data
+        };
     }
 
+    // Get a form by its ID
     public async Task<Form?> GetFormByIdAsync(int id)
     {
         return await _context.Forms
@@ -22,6 +41,7 @@ public class FormRepository : IFormRepository
             .Include(f => f.FormSubmissions)
             .FirstOrDefaultAsync(f => f.Id == id);
     }
+
 
     public async Task AddFormAsync(Form form)
     {

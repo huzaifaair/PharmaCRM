@@ -31,6 +31,8 @@ using Npgsql;
 using CRM_V5_API.NewDB.Seeder_Functions.ISeeder;
 using Newtonsoft.Json;
 using CRM_V5_API.Controllers.NewDb.Mppaer;
+using CRM_V5_API.NewDB.Repositories.IRepos;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -115,6 +117,11 @@ builder.Services.AddControllers()
     {
         //options.JsonSerializerOptions.PropertyNameCaseInsensitive = false;
         //options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        options.SerializerSettings.ContractResolver = new DefaultContractResolver
+        {
+            NamingStrategy = new SnakeCaseNamingStrategy()
+        };
+        options.SerializerSettings.Formatting = Formatting.Indented; // Optional for pretty printing
         options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
     });
 
@@ -174,8 +181,18 @@ builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>();
 builder.Services.AddScoped<CronJobDasVerficationSummaryTask>();
 builder.Services.AddScoped<CronJobSendPORInstallmentTask>();
 builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>();
-builder.Services.AddScoped<IFormRepository,FormRepository>();
+
+
 builder.Services.AddScoped<FormService>();
+builder.Services.AddScoped<FormSubmissionService>();
+
+
+
+
+
+builder.Services.AddScoped<IFormRepository,FormRepository>();
+builder.Services.AddScoped<IFormSubmissionRepository, FormSubmissionRepository>();
+
 
 
 

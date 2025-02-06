@@ -1,0 +1,10 @@
+﻿namespace CRM_V5_API.NewDB.Repositories.IRepos
+{
+    public interface IFormSubmissionRepository
+    {
+        Task<PaginatedResponse<FormSubmission>> GetPaginatedFormSubmissionsAsync(int page, int pageSize);
+        Task<FormSubmission?> GetFormSubmissionByIdAsync(int id);
+
+
+    }
+}

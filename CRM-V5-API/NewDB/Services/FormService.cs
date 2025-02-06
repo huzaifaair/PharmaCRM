@@ -13,12 +13,32 @@ public class FormService
         _mapper = mapper;
     }
 
-    public async Task<IEnumerable<FormDto>> GetAllFormsAsync()
+    //public async Task<IEnumerable<FormDto>> GetAllFormsAsync()
+    //{
+    //    var forms = await _formRepository.GetAllFormsAsync();
+    //    return _mapper.Map<IEnumerable<FormDto>>(forms);
+    //}
+
+    //public async Task<FormDto?> GetFormByIdAsync(int id)
+    //{
+    //    var form = await _formRepository.GetFormByIdAsync(id);
+    //    return _mapper.Map<FormDto?>(form);
+    //}
+    public async Task<PaginatedResponse<FormDto>> GetPaginatedFormsAsync(int page, int pageSize)
     {
-        var forms = await _formRepository.GetAllFormsAsync();
-        return _mapper.Map<IEnumerable<FormDto>>(forms);
+        var result = await _formRepository.GetPaginatedFormsAsync(page, pageSize);
+
+        return new PaginatedResponse<FormDto>
+        {
+            CurrentPage = result.CurrentPage,
+            TotalPages = result.TotalPages,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount,
+            Data = _mapper.Map<IEnumerable<FormDto>>(result.Data)
+        };
     }
 
+    // Fetch a single form by ID
     public async Task<FormDto?> GetFormByIdAsync(int id)
     {
         var form = await _formRepository.GetFormByIdAsync(id);

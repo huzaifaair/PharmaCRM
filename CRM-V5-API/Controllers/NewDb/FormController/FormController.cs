@@ -14,23 +14,57 @@ public class FormsController : ControllerBase
 
     // GET: api/forms
     [HttpGet]
-    public async Task<IActionResult> GetForms()
+    public async Task<IActionResult> GetForms([FromQuery] int? id = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        var forms = await _formService.GetAllFormsAsync();
-        return Ok(forms);
+        if (id.HasValue)
+        {
+            // Fetch a single form by its ID
+            var form = await _formService.GetFormByIdAsync(id.Value);
+            if (form == null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Form not found."
+                });
+            }
+
+            var singleResponse = new
+            {
+                success = true,
+                data = form
+            };
+
+            return Ok(singleResponse);
+        }
+
+        if (page <= 0 || pageSize <= 0)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = "Page and pageSize must be greater than 0."
+            });
+        }
+
+        // Fetch paginated forms
+        var result = await _formService.GetPaginatedFormsAsync(page, pageSize);
+
+        var paginatedResponse = new
+        {
+            success = true,
+            data = new
+            {
+                current_page = result.CurrentPage,
+                total_pages = result.TotalPages,
+                page_size = result.PageSize,
+                total_count = result.TotalCount,
+                data = result.Data
+            }
+        };
+
+        return Ok(paginatedResponse);
     }
-
-    // GET: api/forms/{id}
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetForm(int id)
-    {
-        var form = await _formService.GetFormByIdAsync(id);
-        if (form == null)
-            return NotFound();
-
-        return Ok(form);
-    }
-
     // POST: api/forms
     [HttpPost]
     public async Task<IActionResult> CreateForm([FromBody] FormDto formDto)
