@@ -1,0 +1,16 @@
+﻿using AutoMapper;
+using CRM_V5_API.NewDB.Dtos;
+using CRM_V5_API.NewDB.Entities;
+
+namespace CRM_V5_API.Controllers.NewDb.Mppaer
+{
+    public class Mapper : Profile
+    {
+
+        public Mapper()
+        {
+            // Map from Form to FormDto
+            CreateMap<Form, FormDto>().ReverseMap();
+        }
+    }
+}

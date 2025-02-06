@@ -21,6 +21,80 @@ namespace CRM_V5_API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FieldOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("FieldId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FieldId");
+
+                    b.ToTable("FieldOptions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FieldId = 1,
+                            Name = "Option 1"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FieldId = 1,
+                            Name = "Option 2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FieldId = 2,
+                            Name = "Option 3"
+                        });
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "johndoe@example.com",
+                            Name = "John Doe"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "janesmith@example.com",
+                            Name = "Jane Smith"
+                        });
+                });
+
             modelBuilder.Entity("Field", b =>
                 {
                     b.Property<int>("Id")
@@ -30,12 +104,31 @@ namespace CRM_V5_API.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FieldName")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FieldName")
+                        .IsUnique();
+
                     b.ToTable("Fields");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FieldName = "First Name"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FieldName = "Last Name"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FieldName = "Email Address"
+                        });
                 });
 
             modelBuilder.Entity("Form", b =>
@@ -47,16 +140,28 @@ namespace CRM_V5_API.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FormName")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Type")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
                     b.ToTable("Forms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FormName = "Contact Us",
+                            Type = "Public"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FormName = "Feedback",
+                            Type = "Private"
+                        });
                 });
 
             modelBuilder.Entity("FormField", b =>
@@ -67,10 +172,10 @@ namespace CRM_V5_API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("FieldId")
+                    b.Property<int?>("FieldId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("FormId")
+                    b.Property<int?>("FormId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -80,6 +185,26 @@ namespace CRM_V5_API.Migrations
                     b.HasIndex("FormId");
 
                     b.ToTable("FormFields");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FieldId = 1,
+                            FormId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FieldId = 2,
+                            FormId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FieldId = 3,
+                            FormId = 2
+                        });
                 });
 
             modelBuilder.Entity("FormSubmission", b =>
@@ -90,7 +215,7 @@ namespace CRM_V5_API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("CreatedBy")
@@ -99,14 +224,13 @@ namespace CRM_V5_API.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("EntityId")
+                    b.Property<int?>("EntityId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("FormId")
+                    b.Property<int?>("FormId")
                         .HasColumnType("integer");
 
                     b.Property<string>("SubmittedBy")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -114,6 +238,26 @@ namespace CRM_V5_API.Migrations
                     b.HasIndex("FormId");
 
                     b.ToTable("FormSubmissions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2025, 2, 4, 9, 8, 49, 81, DateTimeKind.Utc).AddTicks(6796),
+                            CreatedBy = 1,
+                            EntityId = 1,
+                            FormId = 1,
+                            SubmittedBy = "John Doe"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 2, 4, 9, 8, 49, 81, DateTimeKind.Utc).AddTicks(6801),
+                            CreatedBy = 2,
+                            EntityId = 2,
+                            FormId = 2,
+                            SubmittedBy = "Jane Smith"
+                        });
                 });
 
             modelBuilder.Entity("FormSubmissionData", b =>
@@ -124,17 +268,16 @@ namespace CRM_V5_API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("FieldId")
+                    b.Property<int?>("FieldId")
                         .HasColumnType("integer");
 
                     b.Property<string>("FieldValue")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("SubmissionId")
+                    b.Property<int?>("SubmissionId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -143,7 +286,45 @@ namespace CRM_V5_API.Migrations
 
                     b.HasIndex("SubmissionId");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("FormSubmissionData");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FieldId = 1,
+                            FieldValue = "John",
+                            SubmissionId = 1,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FieldId = 2,
+                            FieldValue = "Doe",
+                            SubmissionId = 1,
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FieldId = 3,
+                            FieldValue = "janesmith@example.com",
+                            SubmissionId = 2,
+                            UserId = 2
+                        });
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FieldOption", b =>
+                {
+                    b.HasOne("Field", "Field")
+                        .WithMany("FieldOptions")
+                        .HasForeignKey("FieldId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Field");
                 });
 
             modelBuilder.Entity("FormField", b =>
@@ -151,14 +332,12 @@ namespace CRM_V5_API.Migrations
                     b.HasOne("Field", "Field")
                         .WithMany("FormFields")
                         .HasForeignKey("FieldId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("Form", "Form")
                         .WithMany("FormFields")
                         .HasForeignKey("FormId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Field");
 
@@ -170,8 +349,7 @@ namespace CRM_V5_API.Migrations
                     b.HasOne("Form", "Form")
                         .WithMany("FormSubmissions")
                         .HasForeignKey("FormId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Form");
                 });
@@ -181,22 +359,34 @@ namespace CRM_V5_API.Migrations
                     b.HasOne("Field", "Field")
                         .WithMany()
                         .HasForeignKey("FieldId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("FormSubmission", "FormSubmission")
                         .WithMany("FormSubmissionData")
                         .HasForeignKey("SubmissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CRM_V5_API.NewDB.Entities.User", "User")
+                        .WithMany("FormSubmissionData")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Field");
 
                     b.Navigation("FormSubmission");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.User", b =>
+                {
+                    b.Navigation("FormSubmissionData");
                 });
 
             modelBuilder.Entity("Field", b =>
                 {
+                    b.Navigation("FieldOptions");
+
                     b.Navigation("FormFields");
                 });
 

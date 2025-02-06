@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="13.0.1" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.19.1" />
     <PackageReference Include="Coravel" Version="5.0.4" />
     <PackageReference Include="EPPlus" Version="7.2.0" />
@@ -55,7 +56,6 @@
   <ItemGroup>
     <Folder Include="Images\" />
     <Folder Include="Models\NewFolder\" />
-    <Folder Include="NewDB\Services\" />
   </ItemGroup>
 
 </Project>

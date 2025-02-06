@@ -2,8 +2,8 @@
 public class Form
 {
     public int Id { get; set; }  // Change this from string to int
-    public string FormName { get; set; } = null!;
-    public string Type { get; set; } = null!;
+    public string? FormName { get; set; } = null!;
+    public string? Type { get; set; } = null!;
 
     // Navigation Properties
     public ICollection<FormField> FormFields { get; set; } = new List<FormField>();

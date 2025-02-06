@@ -29,14 +29,17 @@ using Npgsql.EntityFrameworkCore.PostgreSQL;
 
 using Npgsql;
 using CRM_V5_API.NewDB.Seeder_Functions.ISeeder;
+using Newtonsoft.Json;
+using CRM_V5_API.Controllers.NewDb.Mppaer;
 
 var builder = WebApplication.CreateBuilder(args);
 
 /// New Db Connection and Seeders
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql("Host=localhost;Port=5432;Database=PharmaCRM;Username=postgres;Password=123"));
+    options.UseNpgsql("Host=localhost;Port=5432;Database=CRM-Local;Username=postgres;Password=123"));
 
+builder.Services.AddAutoMapper(typeof(Mapper));
 
 
 // Register Seeders
@@ -46,22 +49,6 @@ builder.Services.AddTransient<ISeeder, FieldSeeder>();
 //builder.Services.AddTransient<ISeeder, FormSubmissionSeeder>();
 //builder.Services.AddTransient<ISeeder, FormSubmissionDataSeeder>();
 builder.Services.AddTransient<DatabaseSeeder>();
-
-var app = builder.Build();
-
-// Run Seeders
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var databaseSeeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-    await databaseSeeder.SeedAllAsync(dbContext);
-}
-
-
-
-// Configuring SeriLog for logging 
-
-// Correctly configure the log path
 var logPath = Path.Combine(AppContext.BaseDirectory, builder.Configuration.GetSection("CorsSettings:LogPath").Value);
 if (string.IsNullOrEmpty(logPath))
 {
@@ -82,7 +69,7 @@ builder.Host.UseSerilog();
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
 
-// Read CORS settings from configuration
+
 var corsSettings = builder.Configuration.GetSection("CorsSettings");
 var allowedOrigins = corsSettings.GetSection("AllowedOrigins").Get<string[]>();
 
@@ -124,10 +111,11 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<SessionHelper>();
 
 builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+    .AddNewtonsoftJson(options =>
     {
-        options.JsonSerializerOptions.PropertyNameCaseInsensitive = false;
-        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        //options.JsonSerializerOptions.PropertyNameCaseInsensitive = false;
+        //options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
     });
 
 // Add CORS services
@@ -181,12 +169,18 @@ builder.Services.AddSwaggerGen(c => {
 builder.Services.AddControllers();
 
 //Add services to the container for coravel
-builder.Services.AddHttpClient(); 
-builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>(); 
-builder.Services.AddScoped<CronJobDasVerficationSummaryTask>(); 
-builder.Services.AddScoped<CronJobSendPORInstallmentTask>(); 
-builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>(); 
-builder.Services.AddScheduler(); 
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<CronJobCheckAndSkipRequestTask>();
+builder.Services.AddScoped<CronJobDasVerficationSummaryTask>();
+builder.Services.AddScoped<CronJobSendPORInstallmentTask>();
+builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>();
+builder.Services.AddScoped<IFormRepository,FormRepository>();
+builder.Services.AddScoped<FormService>();
+
+
+
+
+builder.Services.AddScheduler();
 
 
 builder.Services.AddSingleton<NotificationsServices>();
@@ -197,7 +191,26 @@ FirebaseApp.Create(new AppOptions()
     Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
 });
 
+
 var app = builder.Build();
+
+// Run Seeders
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var databaseSeeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+    await databaseSeeder.SeedAllAsync(dbContext);
+}
+
+
+
+// Configuring SeriLog for logging 
+
+// Correctly configure the log path
+
+// Read CORS settings from configuration
+
+//var app = builder.Build();
 
 var swaggerEndpoint = builder.Configuration.GetSection("Swagger:Endpoint").Value;
 var apiName = builder.Configuration.GetSection("Swagger:ApiName").Value;
