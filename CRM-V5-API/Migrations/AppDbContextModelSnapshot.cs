@@ -21,6 +21,53 @@ namespace CRM_V5_API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Approval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("FormSubmissionId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("IsApproved")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("UserIdAssignedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UserIdAssignedTo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserIdAssignedBy");
+
+                    b.HasIndex("UserIdAssignedTo");
+
+                    b.ToTable("Approvals");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FormSubmissionId = 1,
+                            IsApproved = true,
+                            UserIdAssignedBy = 2,
+                            UserIdAssignedTo = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FormSubmissionId = 2,
+                            IsApproved = false,
+                            UserIdAssignedBy = 1,
+                            UserIdAssignedTo = 2
+                        });
+                });
+
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FieldOption", b =>
                 {
                     b.Property<int>("Id")
@@ -243,7 +290,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 2, 4, 9, 8, 49, 81, DateTimeKind.Utc).AddTicks(6796),
+                            CreatedAt = new DateTime(2025, 2, 6, 6, 26, 39, 206, DateTimeKind.Utc).AddTicks(8546),
                             CreatedBy = 1,
                             EntityId = 1,
                             FormId = 1,
@@ -252,7 +299,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 2, 4, 9, 8, 49, 81, DateTimeKind.Utc).AddTicks(6801),
+                            CreatedAt = new DateTime(2025, 2, 6, 6, 26, 39, 206, DateTimeKind.Utc).AddTicks(8554),
                             CreatedBy = 2,
                             EntityId = 2,
                             FormId = 2,
@@ -315,6 +362,23 @@ namespace CRM_V5_API.Migrations
                             SubmissionId = 2,
                             UserId = 2
                         });
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Approval", b =>
+                {
+                    b.HasOne("CRM_V5_API.NewDB.Entities.User", "AssignedBy")
+                        .WithMany("CreatedApprovals")
+                        .HasForeignKey("UserIdAssignedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CRM_V5_API.NewDB.Entities.User", "AssignedTo")
+                        .WithMany("AssignedApprovals")
+                        .HasForeignKey("UserIdAssignedTo")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AssignedBy");
+
+                    b.Navigation("AssignedTo");
                 });
 
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FieldOption", b =>
@@ -380,6 +444,10 @@ namespace CRM_V5_API.Migrations
 
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.User", b =>
                 {
+                    b.Navigation("AssignedApprovals");
+
+                    b.Navigation("CreatedApprovals");
+
                     b.Navigation("FormSubmissionData");
                 });
 

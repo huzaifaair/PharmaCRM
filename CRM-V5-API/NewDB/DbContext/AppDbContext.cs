@@ -14,6 +14,11 @@ public class AppDbContext : DbContext
     public DbSet<FormSubmissionData> FormSubmissionData { get; set; } = null!;
     public DbSet<FieldOption> FieldOptions { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
+    public DbSet<Approval> Approvals { get; set; } = null!;
+
+
+
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -71,6 +76,19 @@ public class AppDbContext : DbContext
             .HasForeignKey(fsd => fsd.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<Approval>()
+    .HasOne(a => a.AssignedTo)
+    .WithMany(u => u.AssignedApprovals) // Assuming User has a navigation property `AssignedApprovals`
+    .HasForeignKey(a => a.UserIdAssignedTo)
+    .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Approval>()
+            .HasOne(a => a.AssignedBy)
+            .WithMany(u => u.CreatedApprovals) // Assuming User has a navigation property `CreatedApprovals`
+            .HasForeignKey(a => a.UserIdAssignedBy)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
         // Seeding only User, Form, and Field data
         modelBuilder.Entity<User>().HasData(
             new User { Id = 1, Name = "John Doe", Email = "johndoe@example.com" },
@@ -125,9 +143,30 @@ public class AppDbContext : DbContext
 
 
         modelBuilder.Entity<FieldOption>().HasData(
-new FieldOption { Id = 1, Name = "Option 1", FieldId = 1 },
-new FieldOption { Id = 2, Name = "Option 2", FieldId = 1 },
-new FieldOption { Id = 3, Name = "Option 3", FieldId = 2 }
+            new FieldOption { Id = 1, Name = "Option 1", FieldId = 1 },
+            new FieldOption { Id = 2, Name = "Option 2", FieldId = 1 },
+            new FieldOption { Id = 3, Name = "Option 3", FieldId = 2 }
+        );
+
+        modelBuilder.Entity<Approval>().HasData(
+    new Approval
+    {
+        Id = 1,
+        FormSubmissionId = 1,
+        UserIdAssignedTo = 1,
+        UserIdAssignedBy = 2,
+        IsApproved = true
+    },
+    new Approval
+    {
+        Id = 2,
+        FormSubmissionId = 2,
+        UserIdAssignedTo = 2,
+        UserIdAssignedBy = 1,
+        IsApproved = false
+    }
 );
+
+
     }
 }
