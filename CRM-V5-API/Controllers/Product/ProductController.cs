@@ -69,7 +69,7 @@ namespace CRM_V5_API.Controllers.Product
         public IActionResult GetTeam()
         {
             ProductComponent pc = new ProductComponent(_configuration);
-            var TeamData = pc.GetAllTeams();
+            var TeamData = pc.GetAllTeamsAsync().Result;
             if (TeamData != null)
             {
                 return Ok(TeamData);
@@ -85,7 +85,7 @@ namespace CRM_V5_API.Controllers.Product
         public IActionResult GetFelloApprover(int designationCode, int teamId)
         {
             ProductComponent pc = new ProductComponent(_configuration);
-            var fellowApprovers = pc.GetFellowApprovers(designationCode, teamId);
+            var fellowApprovers = pc.GetFellowApproversAsync(designationCode, teamId).Result;
             if (fellowApprovers != null)
             {
                 return Ok(fellowApprovers);

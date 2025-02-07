@@ -13,6 +13,7 @@ using System.Text.Json;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using Serilog;
+using Npgsql;
 
 namespace CRM_V5_API.NotificationService
 {
@@ -132,158 +133,181 @@ namespace CRM_V5_API.NotificationService
 
         public NotificationTemplate GetTemplateByTemplateKey(enNotificationLabel templateKey)
         {
-            NotificationTemplate template = getTemplateByKey(templateKey);
+            NotificationTemplate template = GetTemplateByKey(templateKey);
             return template;
         }
-        public NotificationTemplate getTemplateByKey(enNotificationLabel templateKey)
+        public NotificationTemplate GetTemplateByKey(enNotificationLabel templateKey)
         {
-
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string storedProcedureName = "SELECT * FROM DAS_DD_PushNotificationContent WHERE NotificationLabel = @NotificationLabel";
+            string query = "SELECT * FROM DAS_DD_PushNotificationContent WHERE NotificationLabel = @NotificationLabel";
             NotificationTemplate policy = new NotificationTemplate();
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@NotificationLabel", (int)templateKey);
 
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
 
                 if (reader.Read())
                 {
-                    var NotificationLabel = reader.TryGetValue<int>("NotificationLabel");
+                    // Read and map the values from the database to the NotificationTemplate object
+                    var NotificationLabel = reader.IsDBNull(reader.GetOrdinal("NotificationLabel")) ? 0 : reader.GetInt32(reader.GetOrdinal("NotificationLabel"));
                     policy.TemplateKey = (enNotificationLabel)NotificationLabel;
-                    policy.Subject = reader.TryGetValue<string>("NotificationSubject");
-                    policy.Message = reader.TryGetValue<string>("NotificationContent");
+                    policy.Subject = reader.IsDBNull(reader.GetOrdinal("NotificationSubject")) ? string.Empty : reader.GetString(reader.GetOrdinal("NotificationSubject"));
+                    policy.Message = reader.IsDBNull(reader.GetOrdinal("NotificationContent")) ? string.Empty : reader.GetString(reader.GetOrdinal("NotificationContent"));
                 }
                 reader.Close();
             }
-            return policy;
-        }
-        public List<GetFcmTokenByDesignation> getFcmTokenByDesignation(string designation)
-        {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string storedProcedureName = "DD_SP_GetFcmToken";
-            List<GetFcmTokenByDesignation> policy = new List<GetFcmTokenByDesignation>();
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Designation", designation);
 
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    GetFcmTokenByDesignation empTokenList = new GetFcmTokenByDesignation();
-                    empTokenList.UserId = reader.TryGetValue<string>("UserId");
-                    empTokenList.FcmToken = reader.TryGetValue<string>("FCM_Token");
-                    empTokenList.UDID = reader.TryGetValue<string>("UDID");
-                    empTokenList.EmpId = reader.TryGetValue<int>("EmpId");
-
-                    policy.Add(empTokenList);
-                }
-                reader.Close();
-            }
             return policy;
         }
 
-        public List<GetFcmTokenByDesignation> getFcmTokenByEmpId(int EmpId)
+        public List<GetFcmTokenByDesignation> GetFcmTokenByDesignation(string designation)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "DD_SP_GetFcmByEmpId";
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string storedProcedureName = "CALL DD_SP_GetFcmToken(:Designation)";
             List<GetFcmTokenByDesignation> policy = new List<GetFcmTokenByDesignation>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@EmpId", EmpId);
-
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    GetFcmTokenByDesignation empTokenList = new GetFcmTokenByDesignation();
-                    empTokenList.UserId = reader.TryGetValue<string>("UserId");
-                    empTokenList.FcmToken = reader.TryGetValue<string>("FCM_Token");
-                    empTokenList.UDID = reader.TryGetValue<string>("UDID");
-                    empTokenList.EmpId = reader.TryGetValue<int>("EmpId");
+                    NpgsqlCommand cmd = new NpgsqlCommand(storedProcedureName, con);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("Designation", designation);
 
-                    policy.Add(empTokenList);
+                    con.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var empTokenList = new GetFcmTokenByDesignation
+                            {
+                                UserId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? null : reader.GetString(reader.GetOrdinal("UserId")),
+                                FcmToken = reader.IsDBNull(reader.GetOrdinal("FCM_Token")) ? null : reader.GetString(reader.GetOrdinal("FCM_Token")),
+                                UDID = reader.IsDBNull(reader.GetOrdinal("UDID")) ? null : reader.GetString(reader.GetOrdinal("UDID")),
+                                EmpId = reader.IsDBNull(reader.GetOrdinal("EmpId")) ? 0 : reader.GetInt32(reader.GetOrdinal("EmpId"))
+                            };
+                            policy.Add(empTokenList);
+                        }
+                    }
                 }
-                reader.Close();
             }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error occurred in GetFcmTokenByDesignation: {ex.Message}");
+            }
+
             return policy;
         }
 
-        public string getNameByEmpId(int EmpId)
+        public List<GetFcmTokenByDesignation> GetFcmTokenByEmpId(int EmpId)
+        {
+            string connectionString = _configuration.GetConnectionString("connectionString");
+            string query = "CALL DD_SP_GetFcmByEmpId(:EmpId)";
+            List<GetFcmTokenByDesignation> policy = new List<GetFcmTokenByDesignation>();
+
+            try
+            {
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
+                {
+                    NpgsqlCommand cmd = new NpgsqlCommand(query, con);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("EmpId", EmpId);
+
+                    con.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var empTokenList = new GetFcmTokenByDesignation
+                            {
+                                UserId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? null : reader.GetString(reader.GetOrdinal("UserId")),
+                                FcmToken = reader.IsDBNull(reader.GetOrdinal("FCM_Token")) ? null : reader.GetString(reader.GetOrdinal("FCM_Token")),
+                                UDID = reader.IsDBNull(reader.GetOrdinal("UDID")) ? null : reader.GetString(reader.GetOrdinal("UDID")),
+                                EmpId = reader.IsDBNull(reader.GetOrdinal("EmpId")) ? 0 : reader.GetInt32(reader.GetOrdinal("EmpId"))
+                            };
+                            policy.Add(empTokenList);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error occurred in GetFcmTokenByEmpId: {ex.Message}");
+            }
+
+            return policy;
+        }
+
+
+        public string GetNameByEmpId(int EmpId)
         {
             string Name = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
-            
-            string query = "select Name from vEmployeeAll where EmpId = @EmpId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            string query = "SELECT Name FROM vEmployeeAll WHERE EmpId = @EmpId";
+
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        Name = reader.TryGetValue<string>("Name");
+                        Name = reader.IsDBNull(reader.GetOrdinal("Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("Name"));
                     }
                 }
             }
             return Name;
         }
-        public string getUserRole(int EmpId)
+
+        public string GetUserRole(int EmpId)
         {
-            string desingation = string.Empty;
+            string designation = string.Empty;
             string connectionString = _configuration.GetConnectionString("connectionString");
 
-            string query = "select Designation from vEmployeeAll where EmpId = @EmpId";
+            string query = "SELECT Designation FROM vEmployeeAll WHERE EmpId = @EmpId";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
                 cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                using (NpgsqlDataReader reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
-                        desingation = reader.TryGetValue<string>("Designation");
+                        designation = reader.IsDBNull(reader.GetOrdinal("Designation")) ? string.Empty : reader.GetString(reader.GetOrdinal("Designation"));
                     }
                 }
             }
-            return desingation;
+            return designation;
         }
 
-
-
-        public GetTeamNames getNameAndTeamByEmpId(int EmpId)
+        public GetTeamNames GetNameAndTeamByEmpId(int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString");
             GetTeamNames getTeam = new GetTeamNames();
-            string query = "DD_SP_GetTeamNameAgiaintEmpId";
+            string query = "CALL DD_SP_GetTeamNameAgiaintEmpId(:EmpId)";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, connection);
                 connection.Open();
-                cmd.Parameters.AddWithValue("@EmpId", EmpId);
-                cmd.CommandType = CommandType.StoredProcedure;
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                cmd.Parameters.AddWithValue("EmpId", EmpId);
+                cmd.CommandType = CommandType.Text;
+
+                using (var reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        getTeam.Name = reader.TryGetValue<string>("Name");
-                        getTeam.TeamName.Add(reader.TryGetValue<string>("TeamName"));
+                        getTeam.Name = reader.IsDBNull(reader.GetOrdinal("Name")) ? null : reader.GetString(reader.GetOrdinal("Name"));
+                        getTeam.TeamName.Add(reader.IsDBNull(reader.GetOrdinal("TeamName")) ? null : reader.GetString(reader.GetOrdinal("TeamName")));
                     }
                 }
             }
@@ -295,7 +319,7 @@ namespace CRM_V5_API.NotificationService
             List<GetFcmTokenByDesignation> tokenList = new List<GetFcmTokenByDesignation>();
             foreach (var employee in Employees)
             {
-                var list = getFcmTokenByEmpId(employee);
+                var list = GetFcmTokenByEmpId(employee);
                 tokenList.AddRange(list);
             }
             return tokenList;

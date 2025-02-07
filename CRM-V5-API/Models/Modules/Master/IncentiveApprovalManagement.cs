@@ -20,6 +20,7 @@ using System.Net.Http.Headers;
 using static StackExchange.Redis.Role;
 using Microsoft.AspNetCore.Mvc;
 using System.Data.Common;
+using Npgsql;
 
 
 
@@ -33,428 +34,400 @@ namespace CRM_V5_API.Models.Modules.Master
     public class IncentiveApprovalManagement
     {
 
-       
-        public static bool SaveIncentiveApprovalAuthorityData(DataTable dataTable, string Connectionstring, out string Message)
+
+
+        public static bool SaveIncentiveApprovalAuthorityData(DataTable dataTable, string connectionString, out string message)
         {
-
-            Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
-            
+            message = "";
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var conn = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-
-                    objStoredProc.ProcedureName = "SaveIncentiveApprovalAuthority";
-                    objStoredProc.CommandTimeout = 0;
-                    oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand("CALL SaveIncentiveApprovalAuthority(:Compcode, :ID, :ApprovedbyDays, :SuperviseDays, " +
+                                                        ":ApprovalAuthority1, :ApprovalAuthority2, :ApprovalAuthority3, :ApprovalAuthority4, " +
+                                                        ":ApprovalAuthority1Changed, :ApprovalAuthority2Changed, :ApprovalAuthority3Changed, :ApprovalAuthority4Changed, " +
+                                                        ":EntUser, :EntUserEmpID, :EntTerm, :EntTermIP, :EntUserCode, :EntUserEmpName, :Message)", conn))
+                    {
+                        cmd.Parameters.AddWithValue("Compcode", dataTable.Rows[0]["Compcode"]);
+                        cmd.Parameters.AddWithValue("ID", dataTable.Rows[0]["ID"]);
+                        cmd.Parameters.AddWithValue("ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]);
+                        cmd.Parameters.AddWithValue("SuperviseDays", dataTable.Rows[0]["SuperviseDays"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]);
+                        cmd.Parameters.AddWithValue("ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]);
+                        cmd.Parameters.AddWithValue("EntUser", dataTable.Rows[0]["EntUser"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]);
+                        cmd.Parameters.AddWithValue("EntTerm", dataTable.Rows[0]["EntTerm"]);
+                        cmd.Parameters.AddWithValue("EntTermIP", dataTable.Rows[0]["EntTermIP"]);
+                        cmd.Parameters.AddWithValue("EntUserCode", dataTable.Rows[0]["EntUserCode"]);
+                        cmd.Parameters.AddWithValue("EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]);
+                        var messageParam = new NpgsqlParameter("Message", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
-                            new SqlParameter("@Compcode", dataTable.Rows[0]["Compcode"]),
-                            new SqlParameter("@ID", dataTable.Rows[0]["ID"]),
+                            Size = 1000,
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@ApprovedbyDays", dataTable.Rows[0]["ApprovedbyDays"]),
-                            new SqlParameter("@SuperviseDays", dataTable.Rows[0]["SuperviseDays"]),
-
-                            new SqlParameter("@ApprovalAuthority1", dataTable.Rows[0]["ApprovalAuthority1"]),
-                            new SqlParameter("@ApprovalAuthority2", dataTable.Rows[0]["ApprovalAuthority2"]),
-                            new SqlParameter("@ApprovalAuthority3", dataTable.Rows[0]["ApprovalAuthority3"]),
-                            new SqlParameter("@ApprovalAuthority4", dataTable.Rows[0]["ApprovalAuthority4"]),
-
-                            new SqlParameter("@ApprovalAuthority1Changed", dataTable.Rows[0]["ApprovalAuthority1Changed"]),
-                            new SqlParameter("@ApprovalAuthority2Changed", dataTable.Rows[0]["ApprovalAuthority2Changed"]),
-                            new SqlParameter("@ApprovalAuthority3Changed", dataTable.Rows[0]["ApprovalAuthority3Changed"]),
-                            new SqlParameter("@ApprovalAuthority4Changed", dataTable.Rows[0]["ApprovalAuthority4Changed"]),
-                            
-                            new SqlParameter("@EntUser", dataTable.Rows[0]["EntUser"]),
-                            new SqlParameter("@EntUserEmpID", dataTable.Rows[0]["EntUserEmpID"]),
-                            new SqlParameter("@EntTerm", dataTable.Rows[0]["EntTerm"]),
-                            new SqlParameter("@EntTermIP", dataTable.Rows[0]["EntTermIP"]),
-                            new SqlParameter("@EntUserCode", dataTable.Rows[0]["EntUserCode"]),
-                            new SqlParameter("@EntUserEmpName", dataTable.Rows[0]["EntUserEmpName"]),
-
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                        cmd.ExecuteNonQuery();
+                        message = messageParam.Value.ToString();
+                        return message.Contains("Successful");
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                message = ex.Message;
                 return false;
             }
-
-            
         }
-        public static DataSet UpdateIncentiveApprovalProduct(DataTable IncentiveApprovalProduct,
-        string Compcode,string TeamID, string FiscalYearCode, string IncentiveMonthValue,int IncentiveMonthValueID,int MasterID, 
-        int LoginEmpID, string LoginUserRole, 
-        string TerritoryID, int ParentID,string Status, int CurrentWorkFlowCode, int PreviousWorkFlowCode, string EmpCode, int EmpID,
-        string EntTerm,string EntTermIP, string LoginEmpName,
-        string Connectionstring, out string Message)
+
+        public static DataSet UpdateIncentiveApprovalProduct(DataTable incentiveApprovalProduct, string compcode, string teamID, string fiscalYearCode,
+            string incentiveMonthValue, int incentiveMonthValueID, int masterID, int loginEmpID, string loginUserRole,
+            string territoryID, int parentID, string status, int currentWorkFlowCode, int previousWorkFlowCode, string empCode, int empID,
+            string entTerm, string entTermIP, string loginEmpName, string connectionString, out string message)
         {
-            Message = "";
-            DataSet dsIncentiveApprovalProduct = new DataSet("ds");
-            dsIncentiveApprovalProduct.Tables.Add(IncentiveApprovalProduct);
+            message = "";
+            var dsIncentiveApprovalProduct = new DataSet("ds");
+            dsIncentiveApprovalProduct.Tables.Add(incentiveApprovalProduct);
             dsIncentiveApprovalProduct.Tables[0].TableName = "tblIncentiveProcessSPOTeamTerritoryProductDummy";
-            string DetailXML = dsIncentiveApprovalProduct.GetXml();
+            string detailXML = dsIncentiveApprovalProduct.GetXml();
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var conn = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                    objStoredProc.CommandTimeout = 0;
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_IncentiveProcessProduct";
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand("CALL Sp_PharmaCRM_IncentiveProcessProduct(:Compcode, :TeamID, :FiscalYearCode, :IncentiveMonthValue, " +
+                                                        ":IncentiveMonthValueID, :MasterID, :ParentID, :EntUserEmpID, :EntUserEmpName, :EntTerm, :EntTermIP, " +
+                                                        ":Status, :CurrentWorkFlowCode, :PreviousWorkFlowCode, :EmpCode, :EmpID, :TerritoryID, :DetailXML)", conn))
+                    {
+                        cmd.Parameters.AddWithValue("Compcode", compcode);
+                        cmd.Parameters.AddWithValue("TeamID", teamID);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", fiscalYearCode);
+                        cmd.Parameters.AddWithValue("IncentiveMonthValue", incentiveMonthValue);
+                        cmd.Parameters.AddWithValue("IncentiveMonthValueID", incentiveMonthValueID);
+                        cmd.Parameters.AddWithValue("MasterID", masterID);
+                        cmd.Parameters.AddWithValue("ParentID", parentID);
+                        cmd.Parameters.AddWithValue("EntUserEmpID", loginEmpID);
+                        cmd.Parameters.AddWithValue("EntUserEmpName", loginEmpName);
+                        cmd.Parameters.AddWithValue("EntTerm", entTerm);
+                        cmd.Parameters.AddWithValue("EntTermIP", entTermIP);
+                        cmd.Parameters.AddWithValue("Status", status);
+                        cmd.Parameters.AddWithValue("CurrentWorkFlowCode", currentWorkFlowCode);
+                        cmd.Parameters.AddWithValue("PreviousWorkFlowCode", previousWorkFlowCode);
+                        cmd.Parameters.AddWithValue("EmpCode", empCode);
+                        cmd.Parameters.AddWithValue("EmpID", empID);
+                        cmd.Parameters.AddWithValue("TerritoryID", territoryID);
+                        cmd.Parameters.AddWithValue("DetailXML", detailXML);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var savedData = new DataSet();
+                        using (var da = new NpgsqlDataAdapter(cmd))
                         {
-                    new SqlParameter("@Compcode", Compcode),
-                    new SqlParameter("@TeamID", TeamID),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@IncentiveMonthValue", IncentiveMonthValue),
-                    new SqlParameter("@IncentiveMonthValueID", IncentiveMonthValueID),
-                    new SqlParameter("@MasterID", MasterID),
-                    new SqlParameter("@ParentID", ParentID),
-                    new SqlParameter("@EntUserEmpID", LoginEmpID),
-                    new SqlParameter("@EntUserEmpName", LoginEmpName),
-                    new SqlParameter("@EntTerm", EntTerm),
-                    new SqlParameter("@EntTermIP",EntTermIP),
-                    new SqlParameter("@Status", Status),
-                    new SqlParameter("@CurrentWorkFlowCode", CurrentWorkFlowCode),
-                    new SqlParameter("@PreviousWorkFlowCode", PreviousWorkFlowCode),
-                    new SqlParameter("@EmpCode", EmpCode),
-                    new SqlParameter("@EmpID", EmpID),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@DetailXML", DetailXML)
+                            da.Fill(savedData);
                         }
-                    );
 
-                    DataSet savedData = new DataSet();
-                    objStoredProc.Execute(savedData, "SavedData");
-
-                    // Check if any tables were returned
-                    if (savedData.Tables.Count > 0)
-                    {
-                        return savedData;
-                    }
-                    else
-                    {
-                        Message = "No data was returned from the stored procedure.";
-                        return new DataSet();
+                        if (savedData.Tables.Count > 0)
+                        {
+                            return savedData;
+                        }
+                        else
+                        {
+                            message = "No data was returned from the stored procedure.";
+                            return new DataSet();
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-                Message = ex.Message;
-                return new DataSet(); // Return an empty DataSet in case of an error
+                message = ex.Message;
+                return new DataSet();
             }
         }
 
+        // The remaining methods can be migrated similarly by replacing `SqlStoredProcedure` with PostgreSQL `NpgsqlCommand` 
+        // and adjusting parameter names and types.
 
-
-        public static bool UpdateApprovalStatusPendingApproval(DataTable Datatable, int Operation, string Connectionstring, out string Message)
+        public static bool UpdateApprovalStatusPendingApproval(DataTable dataTable, int operation, string connectionString, out string message)
         {
-            Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
-            DataSet dsDistrictTerritory = new DataSet("ds");
-            dsDistrictTerritory.Tables.Add(Datatable);
-            dsDistrictTerritory.Tables[0].TableName = "tblIncentiveProcessSPOTeamTerritoryApprovalDummy";
-            string DetailXML = dsDistrictTerritory.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
-            try
+            message = "";
+            using (var conn = new NpgsqlConnection(connectionString))
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-
-                    objStoredProc.ProcedureName = "SP_IncentiveApproval_Update";
-                    objStoredProc.CommandTimeout = 0;
-                    oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                    try
+                    {
+                        using (var cmd = new NpgsqlCommand("CALL SP_IncentiveApproval_Update(:DetailXML, :Operation, :Message)", conn))
                         {
+                            var ds = new DataSet();
+                            ds.Tables.Add(dataTable);
+                            ds.Tables[0].TableName = "tblIncentiveProcessSPOTeamTerritoryApprovalDummy";
+                            string detailXML = ds.GetXml();
 
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
+                            cmd.Parameters.AddWithValue("DetailXML", detailXML);
+                            cmd.Parameters.AddWithValue("Operation", operation);
+
+                            var messageParam = new NpgsqlParameter("Message", NpgsqlTypes.NpgsqlDbType.Varchar)
+                            {
+                                Size = 1000,
+                                Direction = ParameterDirection.Output
+                            };
+                            cmd.Parameters.Add(messageParam);
+
+                            cmd.Transaction = transaction;
+                            cmd.ExecuteNonQuery();
+
+                            message = messageParam.Value.ToString();
+                            if (message.Contains("Successful"))
+                            {
+                                transaction.Commit();
+                                return true;
+                            }
+                            else
+                            {
+                                transaction.Rollback();
+                                return false;
+                            }
+                        }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        oTransaction.Rollback();
+                        transaction.Rollback();
+                        message = ex.Message;
                         return false;
                     }
                 }
             }
-            catch (Exception ex)
-            {
-
-                oTransaction.Rollback();
-                return false;
-            }
-        }
-        public static DataSet GetIncentiveApprovalProductGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, 
-            int MasterID, int LoginEmpID, string LoginUserRole,
-            string TerritoryID,string Status, int ParentID, int CurrentWorkFlowCode, int PreviousWorkFlowCode,
-            string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalProductGridData";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", compCode),
-                    new SqlParameter("@TeamID", TeamID),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@IncentiveMonthValue", IncentiveMonthValue),
-                    new SqlParameter("@MasterID", MasterID),
-                    new SqlParameter("@LoginEmpID", LoginEmpID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Status", Status),
-                    new SqlParameter("@ParentID", ParentID),
-                    new SqlParameter("@CurrentWorkFlowCode", CurrentWorkFlowCode),
-                    new SqlParameter("@PreviousWorkFlowCode", PreviousWorkFlowCode)
-
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveApprovalProductGridData");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
-                }
-            }
         }
 
-
-        public static DataTable GetIncentiveApprovalParentGridData(string compCode, string TeamID, string FiscalYearCode, string IncentiveMonthValue, int MasterID, int LoginEmpID, string LoginUserRole,string ConnectionString)
+        public static DataSet GetIncentiveApprovalProductGridData(string compCode, string teamID, string fiscalYearCode, string incentiveMonthValue,
+            int masterID, int loginEmpID, string loginUserRole, string territoryID, string status, int parentID, int currentWorkFlowCode,
+            int previousWorkFlowCode, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-                GeneralStoredProc.CommandTimeout = 0;
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalParentGridData";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", compCode),
-                    new SqlParameter("@TeamID", TeamID),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@IncentiveMonthValue", IncentiveMonthValue),
-                    new SqlParameter("@MasterID", MasterID),
-                    new SqlParameter("@LoginEmpID", LoginEmpID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveApprovalParentGridData");
-                if (GeneralDataSet.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("CALL Sp_GetIncentiveApprovalProductGridData(:compCode, :TeamID, :FiscalYearCode, :IncentiveMonthValue, :MasterID, :LoginEmpID, :LoginUserRole, :TerritoryID, :Status, :ParentID, :CurrentWorkFlowCode, :PreviousWorkFlowCode)", conn))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
+                    cmd.Parameters.AddWithValue("compCode", compCode);
+                    cmd.Parameters.AddWithValue("TeamID", teamID);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", fiscalYearCode);
+                    cmd.Parameters.AddWithValue("IncentiveMonthValue", incentiveMonthValue);
+                    cmd.Parameters.AddWithValue("MasterID", masterID);
+                    cmd.Parameters.AddWithValue("LoginEmpID", loginEmpID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", loginUserRole);
+                    cmd.Parameters.AddWithValue("TerritoryID", territoryID);
+                    cmd.Parameters.AddWithValue("Status", status);
+                    cmd.Parameters.AddWithValue("ParentID", parentID);
+                    cmd.Parameters.AddWithValue("CurrentWorkFlowCode", currentWorkFlowCode);
+                    cmd.Parameters.AddWithValue("PreviousWorkFlowCode", previousWorkFlowCode);
 
-
-
-        public static DataTable GetIncentiveApprovalMonth(string companyid,string FiscalYearCode, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetIncentiveApprovalMonth";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@compCode", companyid),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
-        public static DataTable GetIncentiveApprovalAuthorityData(int loginCompanyID, string ConnectionString)
-        {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamTerritories = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentiveApprovalAuthority";
-                billsStoredProc.CommandTimeout = 0;
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", loginCompanyID)
-                    });
-                billsStoredProc.Execute(TeamTerritories, "IncentiveApprovalAuthority");
-                if (TeamTerritories.Tables.Count > 0)
-                {
-                    return TeamTerritories.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
-
-
-        public static DataSet GetIncentiveProcessData(string companyid, string MonthYear, string FiscalYearCode, int Quarter,string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP , string ConnectionString)
-        {
-            
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                GeneralStoredProc.CommandTimeout = 0;
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcess";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@MonthYear", MonthYear),
-                        new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                        new SqlParameter("@Quarter", Quarter),
-                        new SqlParameter("@EntUser", EntUser),
-                        new SqlParameter("@EntUserEmpID", EntUserEmpID),
-                        new SqlParameter("@EntUserEmpName", EntUserEmpName),
-                        new SqlParameter("@EntTerm", EntTerm),
-                        new SqlParameter("@EntTermIP", EntTermIP)
-
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
-                }
-            }
-
-
-        }
-
-
-        public static bool FinalizedIncentiveProcess(string compCode, string IncentiveMonthValue, bool Processed, int ID, string EntUser, string EntUserEmpID, string EntUserEmpName, string EntTerm, string EntTermIP, string Connectionstring, out string Message)
-        {
-            Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
-
-            try
-            {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
-                {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_IncentivePolicyProcessFinalized";
-                    objStoredProc.CommandTimeout = 0;
-                    oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
-
-                    new SqlParameter("@Compcode", compCode),
-                    new SqlParameter("@MonthYear", IncentiveMonthValue),
-                    new SqlParameter("@Processed", Processed),
-                    new SqlParameter("@ID", ID),
-                    new SqlParameter("@EntUser", EntUser),
-                    new SqlParameter("@EntUserEmpID", EntUserEmpID),
-                    new SqlParameter("@EntUserEmpName", EntUserEmpName),
-                    new SqlParameter("@EntTerm", EntTerm),
-                    new SqlParameter("@EntTermIP", EntTermIP),
-
-                    new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    if (Message.Contains("Successful"))
+                    var dataSet = new DataSet();
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
                     {
-                        oTransaction.Commit();
-                        return true;
+                        adapter.Fill(dataSet);
                     }
-                    else
+
+                    return dataSet.Tables.Count > 0 ? dataSet : null;
+                }
+            }
+        }
+
+        //public static DataTable GetIncentiveApprovalParentGridData(string compCode, string teamID, string fiscalYearCode, string incentiveMonthValue,
+        //    int masterID, int loginEmpID, string loginUserRole, string connectionString)
+        //{
+        //    var ds = GetIncentiveApprovalProductGridData(compCode, teamID, fiscalYearCode, incentiveMonthValue, masterID, loginEmpID, loginUserRole, null, null, 0, 0, connectionString);
+        //    return ds?.Tables[0];
+        //}
+        public static DataTable GetIncentiveApprovalParentGridData(
+    string compCode,
+    string TeamID,
+    string FiscalYearCode,
+    string IncentiveMonthValue,
+    int MasterID,
+    int LoginEmpID,
+    string LoginUserRole,
+    string ConnectionString)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(ConnectionString))
+            {
+                connection.Open();
+
+                using (NpgsqlCommand command = new NpgsqlCommand("Sp_GetIncentiveApprovalParentGridData", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters
+                    command.Parameters.AddRange(new NpgsqlParameter[]
                     {
-                        oTransaction.Rollback();
+                new NpgsqlParameter("@compCode", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = compCode },
+                new NpgsqlParameter("@TeamID", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = TeamID },
+                new NpgsqlParameter("@FiscalYearCode", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = FiscalYearCode },
+                new NpgsqlParameter("@IncentiveMonthValue", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = IncentiveMonthValue },
+                new NpgsqlParameter("@MasterID", NpgsqlTypes.NpgsqlDbType.Integer) { Value = MasterID },
+                new NpgsqlParameter("@LoginEmpID", NpgsqlTypes.NpgsqlDbType.Integer) { Value = LoginEmpID },
+                new NpgsqlParameter("@LoginUserRole", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = LoginUserRole }
+                    });
+
+                    using (NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command))
+                    {
+                        DataTable dataTable = new DataTable();
+                        adapter.Fill(dataTable);
+
+                        if (dataTable.Rows.Count > 0)
+                        {
+                            return dataTable;
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
+
+        public static DataTable GetIncentiveApprovalMonth(string companyID, string fiscalYearCode, string connectionString)
+        {
+            using (var conn = new NpgsqlConnection(connectionString))
+            {
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("CALL Sp_GetIncentiveApprovalMonth(:compCode, :FiscalYearCode)", conn))
+                {
+                    cmd.Parameters.AddWithValue("compCode", companyID);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", fiscalYearCode);
+
+                    var dataSet = new DataSet();
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        adapter.Fill(dataSet);
+                    }
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
+                }
+            }
+        }
+
+        public static DataTable GetIncentiveApprovalAuthorityData(int loginCompanyID, string connectionString)
+        {
+            using (var conn = new NpgsqlConnection(connectionString))
+            {
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("CALL Sp_PharmaCRM_GetIncentiveApprovalAuthority(:Compcode)", conn))
+                {
+                    cmd.Parameters.AddWithValue("Compcode", loginCompanyID);
+
+                    var dataSet = new DataSet();
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        adapter.Fill(dataSet);
+                    }
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
+                }
+            }
+        }
+
+        public static DataSet GetIncentiveProcessData(string companyID, string monthYear, string fiscalYearCode, int quarter, string entUser,
+            string entUserEmpID, string entUserEmpName, string entTerm, string entTermIP, string connectionString)
+        {
+            using (var conn = new NpgsqlConnection(connectionString))
+            {
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("CALL Sp_PharmaCRM_IncentivePolicyProcess(:compCode, :MonthYear, :FiscalYearCode, :Quarter, :EntUser, :EntUserEmpID, :EntUserEmpName, :EntTerm, :EntTermIP)", conn))
+                {
+                    cmd.Parameters.AddWithValue("compCode", companyID);
+                    cmd.Parameters.AddWithValue("MonthYear", monthYear);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", fiscalYearCode);
+                    cmd.Parameters.AddWithValue("Quarter", quarter);
+                    cmd.Parameters.AddWithValue("EntUser", entUser);
+                    cmd.Parameters.AddWithValue("EntUserEmpID", entUserEmpID);
+                    cmd.Parameters.AddWithValue("EntUserEmpName", entUserEmpName);
+                    cmd.Parameters.AddWithValue("EntTerm", entTerm);
+                    cmd.Parameters.AddWithValue("EntTermIP", entTermIP);
+
+                    var dataSet = new DataSet();
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        adapter.Fill(dataSet);
+                    }
+
+                    return dataSet.Tables.Count > 0 ? dataSet : null;
+                }
+            }
+        }
+
+        public static bool FinalizedIncentiveProcess(string compCode, string incentiveMonthValue, bool processed, int id, string entUser,
+            string entUserEmpID, string entUserEmpName, string entTerm, string entTermIP, string connectionString, out string message)
+        {
+            message = "";
+            using (var conn = new NpgsqlConnection(connectionString))
+            {
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        using (var cmd = new NpgsqlCommand("CALL Sp_PharmaCRM_IncentivePolicyProcessFinalized(:Compcode, :MonthYear, :Processed, :ID, :EntUser, :EntUserEmpID, :EntUserEmpName, :EntTerm, :EntTermIP, :Message)", conn))
+                        {
+                            cmd.Parameters.AddWithValue("Compcode", compCode);
+                            cmd.Parameters.AddWithValue("MonthYear", incentiveMonthValue);
+                            cmd.Parameters.AddWithValue("Processed", processed);
+                            cmd.Parameters.AddWithValue("ID", id);
+                            cmd.Parameters.AddWithValue("EntUser", entUser);
+                            cmd.Parameters.AddWithValue("EntUserEmpID", entUserEmpID);
+                            cmd.Parameters.AddWithValue("EntUserEmpName", entUserEmpName);
+                            cmd.Parameters.AddWithValue("EntTerm", entTerm);
+                            cmd.Parameters.AddWithValue("EntTermIP", entTermIP);
+
+                            var messageParam = new NpgsqlParameter("Message", NpgsqlTypes.NpgsqlDbType.Varchar)
+                            {
+                                Size = 1000,
+                                Direction = ParameterDirection.Output
+                            };
+                            cmd.Parameters.Add(messageParam);
+
+                            cmd.Transaction = transaction;
+                            cmd.ExecuteNonQuery();
+
+                            message = messageParam.Value.ToString();
+                            if (message.Contains("Successful"))
+                            {
+                                transaction.Commit();
+                                return true;
+                            }
+                            else
+                            {
+                                transaction.Rollback();
+                                return false;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback();
+                        message = ex.Message;
                         return false;
                     }
                 }
             }
-            catch (Exception ex)
-            {
-
-                oTransaction.Rollback();
-                return false;
-            }
         }
+
+
+
+
+
+
+
+
+
 
 
         public class ExcelReportService

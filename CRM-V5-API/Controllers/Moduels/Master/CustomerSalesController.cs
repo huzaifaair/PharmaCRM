@@ -70,7 +70,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         public IActionResult GetDistributor(string compCode, string distributorTypeText)
         {
 
-            DataTable DistributorData = CustomerSalesComponent.GetdistributorReport(compCode, distributorTypeText, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable DistributorData = CustomerSalesComponent.GetDistributorReport(compCode, distributorTypeText, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorMMModel> DistributorList = new List<DistributorMMModel>();
             if (DistributorData.Rows.Count > 0)
             {
@@ -106,7 +106,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         public IActionResult GetDistributorCustomer(string companyId, string selectedDistributorType, string selectedDistributor, string value)
         {
 
-            DataTable CustomerData = CustomerSalesComponent.GetdistributorCustomerReport(companyId, selectedDistributorType, selectedDistributor, value, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable CustomerData = CustomerSalesComponent.GetDistributorCustomerReport(companyId, selectedDistributorType, selectedDistributor, value, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorCustomerMMModel> CustomerList = new List<DistributorCustomerMMModel>();
             if (CustomerData.Rows.Count > 0)
             {
@@ -141,7 +141,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
         public IActionResult GetDistributorBrick(string compCode, string distributorType, string distributorId)
         {
 
-            DataTable BrickData = CustomerSalesComponent.GetdistributorBrickReport(compCode, distributorType, distributorId, _configuration.GetConnectionString("ConnectionString").ToString());
+            DataTable BrickData = CustomerSalesComponent.GetDistributorBrickReport(compCode, distributorType, distributorId, _configuration.GetConnectionString("ConnectionString").ToString());
             List<DistributorBrickMMModel> BrickList = new List<DistributorBrickMMModel>();
             if (BrickData.Rows.Count > 0)
             {

@@ -6,6 +6,7 @@ using CRM_V5_API.Models.Policies;
 using CRM_V5_API.Models.UnderPerformingDAS;
 using CRM_V5_API.Service;
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 using Org.BouncyCastle.Ocsp;
 using SoftronicServices;
 using System.Data;
@@ -29,250 +30,244 @@ namespace CRM_V5_API.Models.POR
             _tokenService = tokenService;
         }
 
-        public List<pendingPORData> GetPendingPORs(int type , int EmpId)
+        public async Task<List<pendingPORData>> GetPendingPORs(int type, int EmpId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
             string query = string.Empty;
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            try
             {
-                con.Open();
-                if (type == (int)enpendingPORTypes.SinglePORType)
+                using (var con = new NpgsqlConnection(connectionString))
                 {
-                    query = "DD_SP_GETPENDINGPOR";
-                }
-                else if (type == (int)enpendingPORTypes.MultiplePORType)
-                {
-                    query = "DD_SP_GETPENDINGMULTIPOR";
-                }
+                    await con.OpenAsync();
 
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@EmpId" , EmpId);
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    if (type == (int)enpendingPORTypes.SinglePORType)
                     {
-                        while (reader.Read())
+                        query = "CALL DD_SP_GETPENDINGPOR(:EmpId)";
+                    }
+                    else if (type == (int)enpendingPORTypes.MultiplePORType)
+                    {
+                        query = "CALL DD_SP_GETPENDINGMULTIPOR(:EmpId)";
+                    }
+
+                    using (var cmd = new NpgsqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("EmpId", EmpId);
+
+                        using (var reader = await cmd.ExecuteReaderAsync())
                         {
-                            pendingPORData pendingData = new pendingPORData();
+                            while (await reader.ReadAsync())
+                            {
+                                pendingPORData pendingData = new pendingPORData
+                                {
+                                    DasId = reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId")),
+                                    TeamId = reader.IsDBNull(reader.GetOrdinal("TeamId")) ? 0 : reader.GetInt32(reader.GetOrdinal("TeamId")),
+                                    TeamName = reader.IsDBNull(reader.GetOrdinal("TeamName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TeamName")),
+                                    DASCode = reader.IsDBNull(reader.GetOrdinal("DASCode")) ? string.Empty : reader.GetString(reader.GetOrdinal("DASCode")),
+                                    TerritoryId = reader.IsDBNull(reader.GetOrdinal("TerritoryId")) ? string.Empty : reader.GetString(reader.GetOrdinal("TerritoryId")),
+                                    TerritoryName = reader.IsDBNull(reader.GetOrdinal("TerritoryName")) ? string.Empty : reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    SPO = reader.IsDBNull(reader.GetOrdinal("SPO_Name")) ? string.Empty : reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerName = reader.IsDBNull(reader.GetOrdinal("CustomerName")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    City = reader.IsDBNull(reader.GetOrdinal("CustomerCity")) ? string.Empty : reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    Brick = reader.IsDBNull(reader.GetOrdinal("Brick")) ? string.Empty : reader.GetString(reader.GetOrdinal("Brick")),
+                                    HonorariumAmount = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? 0 : reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    DASApprovedOn = reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime")),
+                                    FormattedDASApprovedOn = DateHelper.FormatDate(reader.IsDBNull(reader.GetOrdinal("DataEntryDateTime")) ? DateTime.MinValue : reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime"))),
+                                    ProofRequiredSince = DateTime.MinValue,
+                                    FormattedProofRequiredSince = DateHelper.FormatDate(DateTime.MinValue),
+                                    noOfMonths = reader.IsDBNull(reader.GetOrdinal("NoofMonths")) ? 0 : reader.GetInt32(reader.GetOrdinal("NoofMonths")),
+                                    Count = uploadedProofCount(reader.IsDBNull(reader.GetOrdinal("DASId")) ? 0 : reader.GetInt32(reader.GetOrdinal("DASId"))),
+                                    HonorariumAmountString = reader.IsDBNull(reader.GetOrdinal("Honorarium")) ? "0" : reader.GetDecimal(reader.GetOrdinal("Honorarium")).ToString("N0")
+                                };
 
-                            pendingData.DasId = reader.TryGetValue<int>("DASId");
-                            pendingData.TeamId = reader.TryGetValue<int>("TeamId");
-                            pendingData.TeamName = reader.TryGetValue<string>("TeamName");
-                            pendingData.DASCode = reader.TryGetValue<string>("DASCode");
-                            pendingData.TerritoryId = reader.TryGetValue<string>("TerritoryId");
-                            pendingData.TerritoryName = reader.TryGetValue<string>("TerritoryName");
-                            pendingData.SPO = reader.TryGetValue<string>("SPO_Name");
-                            pendingData.CustomerName = reader.TryGetValue<string>("CustomerName");
-                            pendingData.City = reader.TryGetValue<string>("CustomerCity");
-                            pendingData.Brick = reader.TryGetValue<string>("Brick");
-                            pendingData.HonorariumAmount = reader.TryGetValue<decimal>("Honorarium");
-                            pendingData.DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime");
-                            pendingData.FormattedDASApprovedOn = DateHelper.FormatDate(pendingData.DASApprovedOn);
-
-                            pendingData.ProofRequiredSince = DateTime.MinValue;
-                            pendingData.FormattedProofRequiredSince = DateHelper.FormatDate(pendingData.ProofRequiredSince);
-
-                            pendingData.noOfMonths = reader.TryGetValue<int>("NoofMonths");
-                            pendingData.Count = uploadedProofCount(pendingData.DasId);
-                            pendingData.HonorariumAmountString = pendingData.HonorariumAmount.ToString("N0");
-                            pendingSinglePORs.Add(pendingData);
+                                pendingSinglePORs.Add(pendingData);
+                            }
                         }
                     }
                 }
             }
+            catch (Exception ex)
+            {
+            }
+
             return pendingSinglePORs;
         }
 
         public int uploadedProofCount(int dasId)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
-            string query = "select count(*) UploadConset from DAS_DD_InsertProofOfReceipt where DAS_ID = @DAS_ID AND UploadConsent IS NOT NULL";
+            string query = "SELECT COUNT(*) AS UploadConset FROM DAS_DD_InsertProofOfReceipt WHERE DAS_ID = @DAS_ID AND UploadConsent IS NOT NULL";
             int count = 0;
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, con);
+                NpgsqlCommand cmd = new NpgsqlCommand(query, con);
 
                 con.Open();
                 cmd.Parameters.AddWithValue("@DAS_ID", dasId);
-                SqlDataReader reader = cmd.ExecuteReader();
+                NpgsqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
                 {
-                    count = reader.TryGetValue<int>("UploadConset");
+                    count = reader.IsDBNull(reader.GetOrdinal("UploadConset")) ? 0 : reader.GetInt32(reader.GetOrdinal("UploadConset"));
                 }
             }
             return count;
         }
-
 
         public DAS_SINGLE_POR_INSERT InsertSinglePOR(DAS_SINGLE_POR_INSERT request, int type, int empId, string empRole, int status, int ntype)
         {
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             string insertQuery = string.Empty;
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (var con = new NpgsqlConnection(connectionString))
             {
+                con.Open();
+
+                NpgsqlCommand cmd = null;
+
                 if (type == (int)enConsentForm.uploadConsent)
                 {
-                    con.Open();
-                    insertQuery = "DD_SP_InsertProofofReceipt";
-                    SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    //var file = FileHelper.SaveImage(request.UploadProof);
-
-                    cmd.Parameters.AddWithValue("@Upload", request.UploadProof);
-                    cmd.Parameters.AddWithValue("@DasId", request.Das_ID);
-                    cmd.Parameters.AddWithValue("@StatusId", status);
-                    cmd.Parameters.AddWithValue("@EmpId", empId);
-                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.Parameters.AddWithValue("@ntype", ntype);
-                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
-
-                    cmd.ExecuteNonQuery();
+                    insertQuery = "CALL DD_SP_InsertProofofReceipt(:Upload, :DasId, :StatusId, :EmpId, :EmpRole, :ntype, :EntryDate)";
+                    cmd = new NpgsqlCommand(insertQuery, con);
+                    cmd.Parameters.AddWithValue("Upload", request.UploadProof);
+                    cmd.Parameters.AddWithValue("DasId", request.Das_ID);
+                    cmd.Parameters.AddWithValue("StatusId", status);
+                    cmd.Parameters.AddWithValue("EmpId", empId);
+                    cmd.Parameters.AddWithValue("EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("ntype", ntype);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
                 }
                 else if (type == (int)enConsentForm.RefusualComments)
                 {
-                    con.Open();
-                    insertQuery = "DD_SP_InsertRefusalPOR";
-                    SqlCommand cmd = new SqlCommand(insertQuery, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@refusal", request.Refusal);
-                    cmd.Parameters.AddWithValue("@DasId", request.Das_ID);
-                    cmd.Parameters.AddWithValue("@StatusId", status);
-                    cmd.Parameters.AddWithValue("@EmpId", empId);
-                    cmd.Parameters.AddWithValue("@EmpRole", empRole);
-                    cmd.Parameters.AddWithValue("@ntype", ntype);
-                    cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
-
-                    cmd.ExecuteNonQuery();
+                    insertQuery = "CALL DD_SP_InsertRefusalPOR(:refusal, :DasId, :StatusId, :EmpId, :EmpRole, :ntype, :EntryDate)";
+                    cmd = new NpgsqlCommand(insertQuery, con);
+                    cmd.Parameters.AddWithValue("refusal", request.Refusal);
+                    cmd.Parameters.AddWithValue("DasId", request.Das_ID);
+                    cmd.Parameters.AddWithValue("StatusId", status);
+                    cmd.Parameters.AddWithValue("EmpId", empId);
+                    cmd.Parameters.AddWithValue("EmpRole", empRole);
+                    cmd.Parameters.AddWithValue("ntype", ntype);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
                 }
-                else if (type == (int)enConsentForm.DelegateThisTask)
+                else if (type == (int)enConsentForm.DelegateThisTask && request.delegateTaks.Any())
                 {
-                    if (request.delegateTaks.Count > 0)
-                    {
-                        SaveDelegateTaskPOR(request.delegateTaks, request.Das_ID, status, ntype);
-                    }
+                    SaveDelegateTaskPOR(request.delegateTaks, request.Das_ID, status, ntype, con);
+                }
+
+                if (cmd != null)
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.ExecuteNonQuery();
                 }
             }
             return request;
         }
 
-        public void SaveDelegateTaskPOR(List<ConsentDelegateTask> delegateTasks, int dasId, int status, int ntype)
+        public void SaveDelegateTaskPOR(List<ConsentDelegateTask> delegateTasks, int dasId, int status, int ntype, NpgsqlConnection con)
         {
-            string connectionString = _configuration.GetConnectionString("connectionString").ToString();
+            string insertQuery = "CALL DD_SP_InsertDelegateTaskPOR(:StatusId, :EmpId, :EmpRole, :PersonName, :DasId, :ntype, :EntryDate)";
+
             foreach (ConsentDelegateTask task in delegateTasks)
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (var cmd = new NpgsqlCommand(insertQuery, con))
                 {
-                    con.Open();
-                    string insertQuery = "DD_SP_InsertDelegateTaskPOR";
-                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@StatusId", status);
-                        cmd.Parameters.AddWithValue("@EmpId", task.EmpId);
-                        cmd.Parameters.AddWithValue("@EmpRole", task.Designation);
-                        cmd.Parameters.AddWithValue("@PersonName", task.Name);
-                        cmd.Parameters.AddWithValue("@DasId", dasId);
-                        cmd.Parameters.AddWithValue("@ntype", ntype);
-                        cmd.Parameters.AddWithValue("@EntryDate", DateTime.Now.ToLocalTime());
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("StatusId", status);
+                    cmd.Parameters.AddWithValue("EmpId", task.EmpId);
+                    cmd.Parameters.AddWithValue("EmpRole", task.Designation);
+                    cmd.Parameters.AddWithValue("PersonName", task.Name);
+                    cmd.Parameters.AddWithValue("DasId", dasId);
+                    cmd.Parameters.AddWithValue("ntype", ntype);
+                    cmd.Parameters.AddWithValue("EntryDate", DateTime.Now.ToLocalTime());
 
-                        cmd.ExecuteNonQuery();
-                    }
+                    cmd.ExecuteNonQuery();
                 }
             }
         }
 
         public List<UploadedPORData> GetProofOfReceiptData(int type)
         {
-            DataTable dt = new DataTable();
             string connectionString = _configuration.GetConnectionString("connectionString").ToString();
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
-            string query = string.Empty;
-            string baseUrl = _configuration["CorsSettings:BaseUrl"];
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (var con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                query = "DD_SP_GetProofOfReceiptData";
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                string query = "CALL DD_SP_GetProofOfReceiptData(:ProofType)";
+
+                using (var cmd = new NpgsqlCommand(query, con))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@ProofType", type);
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("ProofType", type);
 
                     Dictionary<int, UploadedPORData> dataDictionary = new Dictionary<int, UploadedPORData>();
 
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        //dt.Load(reader);
                         while (reader.Read())
                         {
-                            int dasId = reader.TryGetValue<int>("DASId");
-                            if (dataDictionary.ContainsKey(dasId))
-                            {
-                                var existingData = dataDictionary[dasId];
-
-                                if (reader["UploadedOn"] != DBNull.Value && type == 1)
-                                {
-                                    string Image = reader.TryGetValue<string>("Proof");
-
-                                    string ImageUrl = GetUrlByAttachmentPath(Image);
-
-                                    
-                                    DateList dateList = new DateList
-                                    {
-                                        UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
-                                        UploadedImage = ImageUrl
-                                    };
-                                    existingData.ProofUploaded.Add(dateList);
-                                }
-                            }
-                            else
+                            int dasId = reader.GetInt32(reader.GetOrdinal("DASId"));
+                            if (!dataDictionary.ContainsKey(dasId))
                             {
                                 UploadedPORData newData = new UploadedPORData
                                 {
                                     DasId = dasId,
-                                    TeamId = reader.TryGetValue<int>("TeamId"),
-                                    TeamName = reader.TryGetValue<string>("TeamName"),
-                                    DASCode = reader.TryGetValue<string>("DASCode"),
-                                    TerritoryId = reader.TryGetValue<string>("TerritoryId"),
-                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
-                                    SPO = reader.TryGetValue<string>("SPO_Name"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
-                                    Brick = reader.TryGetValue<string>("Brick"),
-                                    HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
-                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),
-                                    UploadedOn = reader.TryGetValue<DateTime>("UploadedOn"),
-                                    Message = "Digital Signature of the doctor",
+                                    TeamId = reader.GetInt32(reader.GetOrdinal("TeamId")),
+                                    TeamName = reader.GetString(reader.GetOrdinal("TeamName")),
+                                    DASCode = reader.GetString(reader.GetOrdinal("DASCode")),
+                                    TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId")),
+                                    TerritoryName = reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    SPO = reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    City = reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    Brick = reader.GetString(reader.GetOrdinal("Brick")),
+                                    HonorariumAmount = reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    DASApprovedOn = reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime")),
                                     ProofUploaded = new List<DateList>()
                                 };
+
                                 newData.FormattedDASApprovedOn = DateHelper.FormatDate(newData.DASApprovedOn);
-                                newData.FormattedUploaded = DateHelper.FormatDate(newData.UploadedOn);
                                 newData.HonorariumAmountString = newData.HonorariumAmount.ToString("N0");
+
                                 if (type == 2)
                                 {
-                                    newData.Refusal = reader.TryGetValue<string>("Proof");
+                                    newData.Refusal = reader.GetString(reader.GetOrdinal("Proof"));
                                 }
-                                if (reader.TryGetValue<DateTime?>("UploadedOn") != null && type == 1)
+
+                                if (type == 1 && reader.IsDBNull(reader.GetOrdinal("UploadedOn")) == false)
                                 {
-
-                                    string Image = reader.TryGetValue<string>("Proof");
-
-                                    string ImageUrl = GetUrlByAttachmentPath(Image);
+                                    string image = reader.GetString(reader.GetOrdinal("Proof"));
+                                    string imageUrl = GetUrlByAttachmentPath(image);
 
                                     DateList dateList = new DateList
                                     {
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
-                                        UploadedImage = ImageUrl
+                                        UploadedImage = imageUrl
                                     };
                                     newData.ProofUploaded.Add(dateList);
                                 }
+
                                 dataDictionary[dasId] = newData;
+                            }
+                            else
+                            {
+                                var existingData = dataDictionary[dasId];
+
+                                if (type == 1 && !reader.IsDBNull(reader.GetOrdinal("UploadedOn")))
+                                {
+                                    string image = reader.GetString(reader.GetOrdinal("Proof"));
+                                    string imageUrl = GetUrlByAttachmentPath(image);
+
+                                    DateList dateList = new DateList
+                                    {
+                                        UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
+                                        UploadedImage = imageUrl
+                                    };
+                                    existingData.ProofUploaded.Add(dateList);
+                                }
                             }
                         }
                         pendingSinglePORs.AddRange(dataDictionary.Values);
-
-
 
                         //UploadedPORData pendingData = new UploadedPORData();
 
@@ -317,12 +312,12 @@ namespace CRM_V5_API.Models.POR
                         //}
 
                         //pendingSinglePORs.Add(pendingData);
-                        }
                     }
+                }
             }
             return pendingSinglePORs;
         }
-       
+
         private string GetUrlByAttachmentPath(string ImagePath)
         {
 
@@ -347,13 +342,13 @@ namespace CRM_V5_API.Models.POR
             }
             return  baseUrl + ImageUrl;
         }
-        public List<pendingPORData> PendingPORInstallments(string roleJson, string role, int type , int EmpId)
+        public async Task<List<pendingPORData>> PendingPORInstallments(string roleJson, string role, int type , int EmpId)
         {
             List<pendingPORData> pendingSinglePORs = new List<pendingPORData>();
             var roleData = JsonSerializer.Deserialize<ProofOfReceiptPolicy>(roleJson);
             decimal policyAmount = roleData.Amount;
 
-            var pendingPORs = GetPendingPORs(type , EmpId);
+            var pendingPORs = await GetPendingPORs(type , EmpId);
             if (pendingPORs.Count > 0)
             {
                 foreach (var item in pendingPORs)
@@ -382,34 +377,38 @@ namespace CRM_V5_API.Models.POR
             List<UploadedPORData> pendingSinglePORs = new List<UploadedPORData>();
             string query = string.Empty;
             string baseUrl = _configuration["CorsSettings:BaseUrl"];
-            using (SqlConnection con = new SqlConnection(connectionString))
+
+            using (var con = new NpgsqlConnection(connectionString))
             {
                 con.Open();
-                query = "DD_SP_GetUploadPOR";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        Dictionary<int, UploadedPORData> dataDictionary = new Dictionary<int, UploadedPORData>();
+                query = "CALL DD_SP_GetUploadPOR(:ProofType)";
 
+                using (var cmd = new NpgsqlCommand(query, con))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("ProofType", type);
+
+                    Dictionary<int, UploadedPORData> dataDictionary = new Dictionary<int, UploadedPORData>();
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
                         while (reader.Read())
                         {
-                            int dasId = reader.TryGetValue<int>("DASId");
+                            int dasId = reader.GetInt32(reader.GetOrdinal("DASId"));
+
                             if (dataDictionary.ContainsKey(dasId))
                             {
                                 var existingData = dataDictionary[dasId];
 
-                                if (reader["UploadedOn"] != DBNull.Value)
+                                if (!reader.IsDBNull(reader.GetOrdinal("UploadedOn")))
                                 {
-                                    string Image = reader.TryGetValue<string>("Proof");
-
-                                    string ImageUrl = GetUrlByAttachmentPath(Image);
+                                    string image = reader.GetString(reader.GetOrdinal("Proof"));
+                                    string imageUrl = GetUrlByAttachmentPath(image);
 
                                     DateList dateList = new DateList
                                     {
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn"))),
-                                        UploadedImage = ImageUrl
+                                        UploadedImage = imageUrl
                                     };
                                     existingData.ProofUploaded.Add(dateList);
                                 }
@@ -419,32 +418,35 @@ namespace CRM_V5_API.Models.POR
                                 UploadedPORData newData = new UploadedPORData
                                 {
                                     DasId = dasId,
-                                    TeamId = reader.TryGetValue<int>("TeamId"),
-                                    TeamName = reader.TryGetValue<string>("TeamName"),
-                                    TerritoryId = reader.TryGetValue<string>("TerritoryId"),
-                                    TerritoryName = reader.TryGetValue<string>("TerritoryName"),
-                                    SPO = reader.TryGetValue<string>("SPO_Name"),
-                                    CustomerName = reader.TryGetValue<string>("CustomerName"),
-                                    City = reader.TryGetValue<string>("CustomerCity"),
-                                    Brick = reader.TryGetValue<string>("Brick"),
-                                    HonorariumAmount = reader.TryGetValue<decimal>("Honorarium"),
-                                    DASApprovedOn = reader.TryGetValue<DateTime>("DataEntryDateTime"),                                    
+                                    TeamId = reader.GetInt32(reader.GetOrdinal("TeamId")),
+                                    TeamName = reader.GetString(reader.GetOrdinal("TeamName")),
+                                    TerritoryId = reader.GetString(reader.GetOrdinal("TerritoryId")),
+                                    TerritoryName = reader.GetString(reader.GetOrdinal("TerritoryName")),
+                                    SPO = reader.GetString(reader.GetOrdinal("SPO_Name")),
+                                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName")),
+                                    City = reader.GetString(reader.GetOrdinal("CustomerCity")),
+                                    Brick = reader.GetString(reader.GetOrdinal("Brick")),
+                                    HonorariumAmount = reader.GetDecimal(reader.GetOrdinal("Honorarium")),
+                                    DASApprovedOn = reader.GetDateTime(reader.GetOrdinal("DataEntryDateTime")),
                                     Message = "Digital Signature of the doctor",
                                     ProofUploaded = new List<DateList>()
                                 };
+
                                 newData.FormattedUploaded = DateHelper.FormatDate(newData.DASApprovedOn);
 
-                                if (reader["UploadedOn"] != DBNull.Value)
+                                if (!reader.IsDBNull(reader.GetOrdinal("UploadedOn")))
                                 {
                                     DateList dateList = new DateList
-                                    {                                        
+                                    {
                                         UploadedDateFormatted = DateHelper.FormatDate(reader.GetDateTime(reader.GetOrdinal("UploadedOn")))
                                     };
                                     newData.ProofUploaded.Add(dateList);
                                 }
+
                                 dataDictionary[dasId] = newData;
                             }
                         }
+
                         pendingSinglePORs.AddRange(dataDictionary.Values);
                     }
                 }
@@ -539,23 +541,25 @@ namespace CRM_V5_API.Models.POR
             }
             return pendingSinglePORs;
         }
-        public bool SendPORInstallmentEmail() {
+        public bool SendPORInstallmentEmail()
+        {
             string connectionString = _configuration.GetConnectionString("connectionString");
-            string query = "DD_SP_RemainingPORInstallments";
+            string query = "CALL DD_SP_RemainingPORInstallments()";
 
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(query, connection);
-                cmd.CommandType = CommandType.StoredProcedure;
+                var cmd = new NpgsqlCommand(query, connection);
+                cmd.CommandType = CommandType.Text;
+
                 try
                 {
                     connection.Open();
                     cmd.ExecuteNonQuery();
                     return true;
                 }
-                catch (SqlException ex)
+                catch (PostgresException ex)
                 {
-                    Console.WriteLine($"SQL Error: {ex.Message}");
+                    Console.WriteLine($"PostgreSQL Error: {ex.Message}");
                     return false;
                 }
                 catch (Exception ex)

@@ -409,7 +409,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             }
 
 
-            
+
             if (ExpensePolicyManagement.SaveExpencePolicyData(mainDataTable, detailDataTable, _configuration.GetConnectionString("ConnectionString"), out message))
             {
                 response.IsValid = true;
@@ -461,7 +461,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                             Allocatedwef = Convert.ToDateTime(masterRow["Allocatedwef"])
                         };
                     }
-                    else 
+                    else
                     {
                         return Ok(null);
                     }
@@ -607,7 +607,7 @@ namespace CRM_V5_API.Controllers.Moduels.Master
                     LookupController obj = new LookupController(_configuration);
                     list = obj.GetSearchQuery(serializeObject.search, serializeObject.fieldName, WhereClause, "PharmaCRM_fn_GetExpensePolicyLookup(" + LoginCompanyId + ")"
                              , ColumnsToHide
-                             ,"ID", "Compcode", "DesignationName", "ProvinceName", "CityNames", "Allocatedwef"
+                             , "ID", "Compcode", "DesignationName", "ProvinceName", "CityNames", "Allocatedwef"
                             );
                 });
 
@@ -652,75 +652,75 @@ namespace CRM_V5_API.Controllers.Moduels.Master
             }
         }
 
-        [HttpGet("GetExpensePolicyLookUpData/{ID}")]
-        public IActionResult GetExpensePolicyLookUpData(int ID)
-        {
-            try
-            {
-                string connectionString = _configuration.GetConnectionString("ConnectionString");
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
-                Utilities Utilities = new Utilities(_configuration);
-                string Prefix = Utilities.GetPrefix(clientIP);
-                string LoginCompanyId = Utilities.GetCompanyId(clientIP);
+        //    [HttpGet("GetExpensePolicyLookUpData/{ID}")]
+        //    public IActionResult GetExpensePolicyLookUpData(int ID)
+        //    {
+        //        try
+        //        {
+        //            string connectionString = _configuration.GetConnectionString("ConnectionString");
+        //            var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+        //            Utilities Utilities = new Utilities(_configuration);
+        //            string Prefix = Utilities.GetPrefix(clientIP);
+        //            string LoginCompanyId = Utilities.GetCompanyId(clientIP);
 
 
-                // Get data from the database
-                DataSet ExpensePolicyData = ExpensePolicyManagement.GetExpensePolicyLookUpData(ID, LoginCompanyId, connectionString);
+        //            // Get data from the database
+        //            DataSet ExpensePolicyData = ExpensePolicyManagement.GetExpenseolicyLookUpData(ID, LoginCompanyId, connectionString);
 
 
-                SaveExpensePolicyModel objExpensePolicyMaster = new SaveExpensePolicyModel();
-                List<SaveExpensePolicyDetailModel> ObjExpensePolicyDataList = new List<SaveExpensePolicyDetailModel>();
+        //            SaveExpensePolicyModel objExpensePolicyMaster = new SaveExpensePolicyModel();
+        //            List<SaveExpensePolicyDetailModel> ObjExpensePolicyDataList = new List<SaveExpensePolicyDetailModel>();
 
-                if (ExpensePolicyData != null && ExpensePolicyData.Tables.Count > 0)
-                {
-                    DataTable ExpensePolicyMaster = ExpensePolicyData.Tables[0];
-                    DataTable ExpensePolicyDetail = ExpensePolicyData.Tables[1];
+        //            if (ExpensePolicyData != null && ExpensePolicyData.Tables.Count > 0)
+        //            {
+        //                DataTable ExpensePolicyMaster = ExpensePolicyData.Tables[0];
+        //                DataTable ExpensePolicyDetail = ExpensePolicyData.Tables[1];
 
 
-                    if (ExpensePolicyMaster.Rows.Count > 0)
-                    {
-                        DataRow masterRow = ExpensePolicyMaster.Rows[0];
-                        objExpensePolicyMaster = new SaveExpensePolicyModel
-                        {
-                            ID = Convert.ToInt32(masterRow["ID"]),
-                            designationId = Convert.ToInt32(masterRow["designationId"]),
-                            provinceId = Convert.ToInt32(masterRow["provinceId"]),
-                            Cities = Convert.ToString(masterRow["Cities"]),
-                            Allocatedwef = Convert.ToDateTime(masterRow["Allocatedwef"])
-                        };
-                    }
-                    else
-                    {
-                        return Ok(null);
-                    }
+        //                if (ExpensePolicyMaster.Rows.Count > 0)
+        //                {
+        //                    DataRow masterRow = ExpensePolicyMaster.Rows[0];
+        //                    objExpensePolicyMaster = new SaveExpensePolicyModel
+        //                    {
+        //                        ID = Convert.ToInt32(masterRow["ID"]),
+        //                        designationId = Convert.ToInt32(masterRow["designationId"]),
+        //                        provinceId = Convert.ToInt32(masterRow["provinceId"]),
+        //                        Cities = Convert.ToString(masterRow["Cities"]),
+        //                        Allocatedwef = Convert.ToDateTime(masterRow["Allocatedwef"])
+        //                    };
+        //                }
+        //                else
+        //                {
+        //                    return Ok(null);
+        //                }
 
-                    if (ExpensePolicyDetail.Rows.Count > 0)
-                    {
-                        for (int i = 0; i < ExpensePolicyDetail.Rows.Count; i++)
-                        {
-                            SaveExpensePolicyDetailModel ObjExpensePolicyData = new SaveExpensePolicyDetailModel
-                            {
-                                ID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["ID"]),
-                                DID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["DID"]),
-                                allowanceName = Convert.ToString(ExpensePolicyDetail.Rows[i]["Allowance"]),
-                                Capped = Convert.ToBoolean(ExpensePolicyDetail.Rows[i]["Capped"]),
-                                CappedAmountRs = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["Amount"]),
-                                AWBCFname = Convert.ToString(ExpensePolicyDetail.Rows[i]["Amountcarriedf"]),
-                                LSB = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedby"]),
-                                LSO = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedon"])
-                            };
-                            ObjExpensePolicyDataList.Add(ObjExpensePolicyData);
-                        }
-                    }
+        //                if (ExpensePolicyDetail.Rows.Count > 0)
+        //                {
+        //                    for (int i = 0; i < ExpensePolicyDetail.Rows.Count; i++)
+        //                    {
+        //                        SaveExpensePolicyDetailModel ObjExpensePolicyData = new SaveExpensePolicyDetailModel
+        //                        {
+        //                            ID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["ID"]),
+        //                            DID = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["DID"]),
+        //                            allowanceName = Convert.ToString(ExpensePolicyDetail.Rows[i]["Allowance"]),
+        //                            Capped = Convert.ToBoolean(ExpensePolicyDetail.Rows[i]["Capped"]),
+        //                            CappedAmountRs = Convert.ToInt32(ExpensePolicyDetail.Rows[i]["Amount"]),
+        //                            AWBCFname = Convert.ToString(ExpensePolicyDetail.Rows[i]["Amountcarriedf"]),
+        //                            LSB = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedby"]),
+        //                            LSO = Convert.ToString(ExpensePolicyDetail.Rows[i]["LastSavedon"])
+        //                        };
+        //                        ObjExpensePolicyDataList.Add(ObjExpensePolicyData);
+        //                    }
+        //                }
 
-                }
-                return Ok(new { objExpensePolicyMaster, ObjExpensePolicyDataList });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
-            }
-        }
+        //            }
+        //            return Ok(new { objExpensePolicyMaster, ObjExpensePolicyDataList });
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            return StatusCode((int)HttpStatusCode.ExpectationFailed, "Error Description : \"" + ex.Message + "\"");
+        //        }
+        //    }
 
 
 

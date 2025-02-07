@@ -5,6 +5,7 @@ using CRM_V5_API.Models.DashboardAPIs;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
+using Npgsql;
 using Org.BouncyCastle.Ocsp;
 using Pipelines.Sockets.Unofficial.Arenas;
 using SoftronicServices;
@@ -39,7 +40,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<DasSuccessfullCriteria>(dasSuccessfullCriteria);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.CriteriaForDASSuccessful).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -54,7 +55,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<List<RejectedDas>>(rejectedDas);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.RejectedDAS).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] {"PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.RejectedDAS).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -69,7 +70,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<EscalationPolicy>(escalationPolicy);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EscalationPolicy).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] {"PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EscalationPolicy).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -84,7 +85,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<ApprovalAuthority>(approvalAuthority);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ApprovalAuthority).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -98,7 +99,7 @@ namespace CRM_V5_API.Models.Policies
             {
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<Metrics>(metrics);
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.Metrics).ToString(), SettingJson, UserId }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.Metrics).ToString(), SettingJson, UserId }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -112,29 +113,29 @@ namespace CRM_V5_API.Models.Policies
             {
                 List<AnnualBudgetResponse> annualBudgetList = new List<AnnualBudgetResponse>();
 
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    string _sp = "select * from DAS_DD_AnnualBudget_Teams where FiscalYear=@FiscalYear";
+                    string _sp = "SELECT * FROM DAS_DD_AnnualBudget_Teams WHERE FiscalYear = @FiscalYear";
 
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         con.Open();
                         cmd.Parameters.AddWithValue("@FiscalYear", year);
                         cmd.ExecuteNonQuery();
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (NpgsqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
                                 AnnualBudgetResponse budget = new AnnualBudgetResponse();
-                                budget.Id = (int)reader["Id"]!;
-                                budget.FiscalYear = reader["FiscalYear"].ToString()!;
-                                budget.TeamId = reader["TeamId"].ToString()!;
-                                budget.TeamName = reader["TeamName"].ToString()!;
-                                budget.BudgetRps = (int)reader["BudgetRps"]!;
-                                budget.CanBudgetExceed = (bool)reader["CanBudgetExceed"]!;
-                                budget.LastSavedOn = (DateTime)reader["LastSavedOn"]!;
-                                budget.LastSavedBy = reader["LastSavedBy"].ToString()!;
+                                budget.Id = (int)reader["Id"];
+                                budget.FiscalYear = reader["FiscalYear"].ToString();
+                                budget.TeamId = reader["TeamId"].ToString();
+                                budget.TeamName = reader["TeamName"].ToString();
+                                budget.BudgetRps = (int)reader["BudgetRps"];
+                                budget.CanBudgetExceed = (bool)reader["CanBudgetExceed"];
+                                budget.LastSavedOn = (DateTime)reader["LastSavedOn"];
+                                budget.LastSavedBy = reader["LastSavedBy"].ToString();
                                 annualBudgetList.Add(budget);
                             }
                         }
@@ -145,19 +146,20 @@ namespace CRM_V5_API.Models.Policies
             catch (Exception ex)
             {
                 return null;
-            }           
+            }
         }
+
         public bool CreateAnnualBudget(AnnualBudgetRequest request)
         {
             try
             {
                 DateTime localDate = DateTime.Now.ToLocalTime();
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     string _sp = @"INSERT INTO DAS_DD_AnnualBudget_Teams (FiscalYear, TeamId, TeamName, BudgetRps, CanBudgetExceed, LastSavedBy, LastSavedOn) 
-                        VALUES (@FiscalYear, @TeamId, @TeamName, @BudgetRps, @CanBudgetExceed, @LastSavedBy, @LastSavedOn);";
+                            VALUES (@FiscalYear, @TeamId, @TeamName, @BudgetRps, @CanBudgetExceed, @LastSavedBy, @LastSavedOn);";
 
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         con.Open();
                         cmd.Parameters.AddWithValue("@FiscalYear", request.FiscalYear);
@@ -182,17 +184,17 @@ namespace CRM_V5_API.Models.Policies
         {
             try
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     string _sp = @"UPDATE DAS_DD_AnnualBudget_Teams 
-                 SET TeamId = @TeamId,
-                 TeamName = @TeamName,
-                 BudgetRps = @BudgetRps,
-                 CanBudgetExceed = @CanBudgetExceed,
-                 LastSavedBy = @LastSavedBy,
-                 LastSavedOn = @LastSavedOn 
-                 WHERE Id = @Id";
-                    using (SqlCommand cmd = new SqlCommand(_sp, con))
+                           SET TeamId = @TeamId,
+                               TeamName = @TeamName,
+                               BudgetRps = @BudgetRps,
+                               CanBudgetExceed = @CanBudgetExceed,
+                               LastSavedBy = @LastSavedBy,
+                               LastSavedOn = @LastSavedOn 
+                           WHERE Id = @Id";
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(_sp, con))
                     {
                         cmd.Parameters.Clear();
                         con.Open();
@@ -216,15 +218,16 @@ namespace CRM_V5_API.Models.Policies
                 return false;
             }
         }
+
         public bool DeleteAnnualBudget(int Id)
         {
             bool IsDeleted = false;
             try
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
-                    string _sp = "delete from DAS_DD_AnnualBudget_Teams where Id = @Id";
-                    SqlCommand cmd = new SqlCommand(_sp, con);
+                    string _sp = "DELETE FROM DAS_DD_AnnualBudget_Teams WHERE Id = @Id";
+                    NpgsqlCommand cmd = new NpgsqlCommand(_sp, con);
 
                     con.Open();
                     cmd.Parameters.AddWithValue("@Id", Id);
@@ -268,54 +271,65 @@ namespace CRM_V5_API.Models.Policies
         {
             string storedProcedureName = "DD_SP_GetPoliciesMasterOrDetail";
             GetPolicy policy = new GetPolicy();
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand(storedProcedureName, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@PolicyId", PolicyId);
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                string query = "SELECT Settings, Name, DataEntryEditDateTime FROM " + storedProcedureName + "(:PolicyId)";
+                using (NpgsqlCommand cmd = new NpgsqlCommand(query, con))
                 {
-
-                    policy.Settings = reader.TryGetValue<string>("Settings");
-                    policy.EditBy = reader.TryGetValue<string>("Name");
-                    policy.EditOn = reader.TryGetValue<DateTime>("DataEntryEditDateTime");
-
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.AddWithValue("PolicyId", PolicyId);
+                    con.Open();
+                    using (NpgsqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            policy.Settings = reader["Settings"] as string;
+                            policy.EditBy = reader["Name"] as string;
+                            policy.EditOn = (DateTime)(reader["DataEntryEditDateTime"] as DateTime?);
+                        }
+                    }
                 }
-                reader.Close();
             }
             return policy;
         }
+
         public string GetEmployeebyCode(string EmpCode)
         {
             string storedProcedureName = "DD_SP_GetEmployeeFromEMPCODE";
-            DataTable dt = new DataTable();            
-            using (SqlConnection con = new SqlConnection(connectionString))
+            DataTable dt = new DataTable();
+
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                con.Open();
-                SqlDataAdapter da = new SqlDataAdapter(storedProcedureName, con);
-                da.SelectCommand.CommandType = CommandType.StoredProcedure;
-                da.SelectCommand.Parameters.AddWithValue("@EmpCode", EmpCode);
-                da.Fill(dt);
+                string query = "SELECT * FROM " + storedProcedureName + "(:EmpCode)";
+                using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(query, con))
+                {
+                    da.SelectCommand.CommandType = CommandType.Text;
+                    da.SelectCommand.Parameters.AddWithValue("EmpCode", EmpCode);
+                    con.Open();
+                    da.Fill(dt);
+                }
             }
             return DataTableToJSONWithStringBuilder(dt);
         }
+
         public string GetAllFiscalYear()
         {
             string storedProcedureName = "DD_SP_GetAllFiscalYears";
             DataTable dt = new DataTable();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
             {
-                con.Open();
-                SqlDataAdapter da = new SqlDataAdapter(storedProcedureName, con);
-                da.SelectCommand.CommandType = CommandType.StoredProcedure;
-                da.Fill(dt);
+                string query = "SELECT * FROM " + storedProcedureName + "()";
+                using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(query, con))
+                {
+                    da.SelectCommand.CommandType = CommandType.Text;
+                    con.Open();
+                    da.Fill(dt);
+                }
             }
             return DataTableToJSONWithStringBuilder(dt);
         }
+
         private string GenericListCovertToJson<T>(T GenericList)
         {
             string Json = System.Text.Json.JsonSerializer.Serialize(GenericList, new JsonSerializerOptions { WriteIndented = true });
@@ -323,28 +337,34 @@ namespace CRM_V5_API.Models.Policies
         }
         private void SavePolicesInDb(string[] nParameter, string[] nValues, string nSpName)
         {
+            if (nParameter.Length != nValues.Length)
+            {
+                throw new ArgumentException("The number of parameters does not match the number of values.");
+            }
+
             try
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
+                using (NpgsqlConnection con = new NpgsqlConnection(connectionString))
                 {
                     con.Open();
-                    SqlCommand cmd = new SqlCommand(nSpName, con);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    int i = 0;
-                    foreach (var item in nParameter)
+
+                    using (NpgsqlCommand cmd = new NpgsqlCommand($"CALL {nSpName}({string.Join(",", nParameter.Select(p => $":{p}"))})", con))
                     {
-                        cmd.Parameters.AddWithValue(item, nValues[i]);
-                        i++;
+                        for (int i = 0; i < nParameter.Length; i++)
+                        {
+                            cmd.Parameters.AddWithValue($":{nParameter[i]}", nValues[i]);
+                        }
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
                     }
-                    var Id = cmd.ExecuteNonQuery();
-                    con.Close();
                 }
             }
             catch (Exception ex)
             {
-                throw;
+                throw new InvalidOperationException("An error occurred while saving policies to the database.", ex);
             }
         }
+
         public string DataTableToJSONWithStringBuilder(DataTable table)
         {
             var JSONString = new StringBuilder();
@@ -388,7 +408,9 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<ProofOfReceiptPolicy>(proofOfReceiptPolicy);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" },
+                                new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy).ToString(), SettingJson, ID },
+                                storedProcedureName);
 
                 return true;
             }
@@ -406,7 +428,10 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<ConsentFormPolicy>(consentFormPolicy);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" },
+                                new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ConsentFormPolicy).ToString(), SettingJson, ID },
+                                storedProcedureName);
+
                 return true;
             }
             catch (Exception ex)
@@ -414,7 +439,6 @@ namespace CRM_V5_API.Models.Policies
                 return false;
             }
         }
-
 
         public bool UnderperformingDAS(UnderperformingDAS underperformingDAS, string ID)
         {
@@ -424,7 +448,9 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<UnderperformingDAS>(underperformingDAS);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" },
+                                new string[] { ((int)enDAS_DD_PoliciesMasterTAB.UnderperformingDASResponsibility).ToString(), SettingJson, ID },
+                                storedProcedureName);
 
                 return true;
             }
@@ -442,7 +468,7 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<VendorQuotationPolicy>(vendorQuotation);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.VendorQuotationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -460,7 +486,7 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<ProjectCreationPolicy>(projectCreationPolicy);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] { "PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ProjectCreationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -477,7 +503,7 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<DASChemistChangeAuthority>(chemistChnagePolicy);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ChemistChangePolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] {"PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.ChemistChangePolicy).ToString(), SettingJson, ID }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)
@@ -494,7 +520,7 @@ namespace CRM_V5_API.Models.Policies
                 string storedProcedureName = "DD_SP_PoliciesMasterOrDetail";
                 string SettingJson = GenericListCovertToJson<EmailIntimationPolicy>(emailIntimationPolicy);
 
-                SavePolicesInDb(new string[] { "@PoliciesId", "@Settings", "@DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
+                SavePolicesInDb(new string[] {"PoliciesId", "Settings", "DataEntryEditUserId" }, new string[] { ((int)enDAS_DD_PoliciesMasterTAB.EmailIntimationPolicy).ToString(), SettingJson, ID }, storedProcedureName);
                 return true;
             }
             catch (Exception ex)

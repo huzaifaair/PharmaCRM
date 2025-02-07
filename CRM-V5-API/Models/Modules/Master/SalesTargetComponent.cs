@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using Softronic.ERP.DbCommon;
@@ -32,171 +33,203 @@ namespace CRM_V5_API.Models.Modules.Master
             return Regex.IsMatch(input, pattern);
         }
 
-
         public static DataTable GetTeams(string companyid, string selectedEmployee, int Type, int LoginEmpID, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure ObjStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection conn = new NpgsqlConnection(ConnectionString))
             {
-                if (ObjStoredProc.Connection == null)
-                    ObjStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet TeamsDataSet = new DataSet();
-                ObjStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeams_TargetForm";
-                ObjStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@selectedEmployee", selectedEmployee),
-                    new SqlParameter("@Type", Type),
-                    new SqlParameter("@LoginEmpID", LoginEmpID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                ObjStoredProc.Execute(TeamsDataSet, "Teams");
-                if (TeamsDataSet.Tables.Count > 0)
+                using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeams_TargetForm", conn))
                 {
-                    return TeamsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("selectedEmployee", selectedEmployee);
+                    cmd.Parameters.AddWithValue("Type", Type);
+                    cmd.Parameters.AddWithValue("LoginEmpID", LoginEmpID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+
+                    // Use NpgsqlDataAdapter to fill DataSet
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet TeamsDataSet = new DataSet();
+                        da.Fill(TeamsDataSet);
+
+                        if (TeamsDataSet.Tables.Count > 0)
+                        {
+                            return TeamsDataSet.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
 
-
+        // Migrated GetPM function for PostgreSQL
         public static DataTable GetPM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet DSGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetPM";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@LoginUserid", LoginUserid),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(DSGeneral, "GetPM");
-                if (DSGeneral.Tables.Count > 0)
+                using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_GetPM", conn))
                 {
-                    return DSGeneral.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+
+                    // Use NpgsqlDataAdapter to fill DataSet
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet DSGeneral = new DataSet();
+                        da.Fill(DSGeneral);
+
+                        if (DSGeneral.Tables.Count > 0)
+                        {
+                            return DSGeneral.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
 
-
-        public static DataTable GetSalesTarget(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string @FiscalYearFromDate,string @FiscalYearToDate, string ConnectionString)
+        // Migrated GetSalesTarget function for PostgreSQL
+        public static DataTable GetSalesTarget(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string FiscalYearFromDate, string FiscalYearToDate, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetSalesTargetData";
-
-                GeneralStoredProc.CommandTimeout = 0;
-
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee),
-                    new SqlParameter("@FiscalYearFromDate", FiscalYearFromDate),
-                    new SqlParameter("@FiscalYearToDate", FiscalYearToDate)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetSalesTargetData", conn))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    cmd.Parameters.AddWithValue("FiscalYearFromDate", FiscalYearFromDate);
+                    cmd.Parameters.AddWithValue("FiscalYearToDate", FiscalYearToDate);
+
+                    // Use NpgsqlDataAdapter to fill DataSet
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GeneralDS = new DataSet();
+                        da.Fill(GeneralDS);
+
+                        if (GeneralDS.Tables.Count > 0)
+                        {
+                            return GeneralDS.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
 
-
-        public static DataTable GetSalesTargetSample(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string @FiscalYearFromDate, string @FiscalYearToDate, string ConnectionString)
+        // Migrated GetSalesTargetSample function for PostgreSQL
+        public static DataTable GetSalesTargetSample(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string FiscalYearFromDate, string FiscalYearToDate, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetSalesTargetData_Sample";
-
-                GeneralStoredProc.CommandTimeout = 0;
-
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee),
-                    new SqlParameter("@FiscalYearFromDate", FiscalYearFromDate),
-                    new SqlParameter("@FiscalYearToDate", FiscalYearToDate)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_GetSalesTargetData_Sample", conn))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    cmd.Parameters.AddWithValue("FiscalYearFromDate", FiscalYearFromDate);
+                    cmd.Parameters.AddWithValue("FiscalYearToDate", FiscalYearToDate);
+
+                    // Use NpgsqlDataAdapter to fill DataSet
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GeneralDS = new DataSet();
+                        da.Fill(GeneralDS);
+
+                        if (GeneralDS.Tables.Count > 0)
+                        {
+                            return GeneralDS.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
 
-        public static DataTable GetCustomerSalesYtd(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string @FiscalYearFromDate, string @FiscalYearToDate, string ConnectionString)
+        // Migrated GetCustomerSalesYtd function for PostgreSQL
+        public static DataTable GetCustomerSalesYtd(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string FiscalYearFromDate, string FiscalYearToDate, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (NpgsqlConnection conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "SS_sp_CustomerSales_YTD_Excel";
-
-                GeneralStoredProc.CommandTimeout = 0;
-
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@CompCode", companyid),
-                    new SqlParameter("@FromYear", 2023),
-                    new SqlParameter("@FromMonth", 7),
-                    new SqlParameter("@ToYear", 2024),
-                    new SqlParameter("@ToMonth", 7),
-                    new SqlParameter("@DistributorType", "-1"),
-                    new SqlParameter("@DistributorId", "-1"),
-                    new SqlParameter("@CustomerId", "-1"),
-                    new SqlParameter("@BrickId", "-1"),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@ProductId", "-1")
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                using (NpgsqlCommand cmd = new NpgsqlCommand("SS_sp_CustomerSales_YTD_Excel", conn))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Add parameters to the command
+                    cmd.Parameters.AddWithValue("CompCode", companyid);
+                    cmd.Parameters.AddWithValue("FromYear", 2023);
+                    cmd.Parameters.AddWithValue("FromMonth", 7);
+                    cmd.Parameters.AddWithValue("ToYear", 2024);
+                    cmd.Parameters.AddWithValue("ToMonth", 7);
+                    cmd.Parameters.AddWithValue("DistributorType", "-1");
+                    cmd.Parameters.AddWithValue("DistributorId", "-1");
+                    cmd.Parameters.AddWithValue("CustomerId", "-1");
+                    cmd.Parameters.AddWithValue("BrickId", "-1");
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("ProductId", "-1");
+
+                    // Use NpgsqlDataAdapter to fill DataSet
+                    using (NpgsqlDataAdapter da = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GeneralDS = new DataSet();
+                        da.Fill(GeneralDS);
+
+                        if (GeneralDS.Tables.Count > 0)
+                        {
+                            return GeneralDS.Tables[0];
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
                 }
             }
         }
+
 
         public class ExcelReportServicesForST
         {

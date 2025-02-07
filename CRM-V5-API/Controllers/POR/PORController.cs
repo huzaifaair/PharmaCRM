@@ -40,7 +40,7 @@ namespace CRM_V5_API.Controllers.POR
             var user = _tokenService.GetUserData();
             var role = user.UserRole;
             var policies = new PoliciesComponent(_configuration).GetPoliciesbyId((int)enDAS_DD_PoliciesMasterTAB.ProofOfReceptPolicy);
-            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type , user.EmployeeId);
+            var pendingPORData =  porComponent.PendingPORInstallments(policies.Settings, role.ToUpper(), type , user.EmployeeId).Result;
             if (pendingPORData != null)
             {
                 int totalCount = pendingPORData.Count;
@@ -83,7 +83,7 @@ namespace CRM_V5_API.Controllers.POR
                     var porData = porComponent.InsertSinglePOR(request, type, EmpId, EmpRole, projectStatus, nType);
                     bool emailUploadPor = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORinstallments, user.EmployeeId);
 
-                    var Name = notification.getNameByEmpId(user.EmployeeId);
+                    var Name = notification.GetNameByEmpId(user.EmployeeId);
                     var teamName = ProjectComponent.getTeamName(user.TeamId);
                     var dasData = dasComponent.GetDAS(porData.Das_ID);
 
@@ -110,7 +110,7 @@ namespace CRM_V5_API.Controllers.POR
 
                         bool emailUploadPorDelegate = new EmailComponent(_configuration).SendEmail(user.EmployeeId, user.UserId, 1, porData.Das_ID, "proofofreceipt", (int)enEmail_Notifications.PORDelegate, employeeId);
                         templateKey = enNotificationLabel.ProofofReceiptDelegatedforDAS_DAS_ID;
-                        var TeamNames = notification.getNameAndTeamByEmpId(employeeId);
+                        var TeamNames = notification.GetNameAndTeamByEmpId(employeeId);
                         
                         responseValue = new { DAS_ID = porData.Das_ID, NOTIFICATION_LABEL = templateKey.ToString(), DASID = porData.Das_ID, DOCTOR = dasData.CustomerDetail.CustomerName, TERRITORY_NAME = dasData.TerritoryName ,ROLE = designation, EMP_NAME = Name, TEAM = teamName};
                         redirectionDetails = new { notificationLabel = (int)templateKey, Id = porData.Das_ID };
@@ -119,7 +119,7 @@ namespace CRM_V5_API.Controllers.POR
 
                     var responsiblePerson = porComponent.getResponsiblePerson(policies.Settings);
                     var role = PC.getRolesByCharacters(responsiblePerson);                    
-                    var tokenList = notification.getFcmTokenByDesignation(role);
+                    var tokenList = notification.GetFcmTokenByDesignation(role);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
                     
                     NotificationServiceRequest? notificationModel = null;

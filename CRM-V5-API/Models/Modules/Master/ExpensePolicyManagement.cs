@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 using CRM_V5_API.Models.Modules.Setup;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
+using NpgsqlTypes;
 using Softronic.ERP.DbCommon;
 using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
@@ -20,282 +22,182 @@ namespace CRM_V5_API.Models.Modules.Master
 
         public static DataTable GetDesignationExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOEmployeesStoredProc.Connection == null)
-                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("CALL sp_pharmacrm_getemployeedesignationexpensepolicy(:companyid)", connection))
+                {
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
-                DataSet EmployeesDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeDesignationExpensePolicy";
-                SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOEmployeesStoredProc.Execute(EmployeesDataSet, "Employees");
-                if (EmployeesDataSet.Tables.Count > 0)
-                {
-                    return EmployeesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet EmployeesDataSet = new DataSet();
+                        adapter.Fill(EmployeesDataSet, "Employees");
+                        return EmployeesDataSet.Tables.Count > 0 ? EmployeesDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetProvinceExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOProvincesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOProvincesStoredProc.Connection == null)
-                    SPOProvincesStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("CALL sp_pharmacrm_getprovice(:companyid)", connection))
+                {
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
-                DataSet ProvinceDataSet = new DataSet();
-                SPOProvincesStoredProc.ProcedureName = "Sp_PharmaCRM_GetProvice";
-                SPOProvincesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOProvincesStoredProc.Execute(ProvinceDataSet, "Provinces");
-                if (ProvinceDataSet.Tables.Count > 0)
-                {
-                    return ProvinceDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet ProvinceDataSet = new DataSet();
+                        adapter.Fill(ProvinceDataSet, "Provinces");
+                        return ProvinceDataSet.Tables.Count > 0 ? ProvinceDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetCityExpensePolicy(string companyid, int provinceId, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOCitiesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOCitiesStoredProc.Connection == null)
-                    SPOCitiesStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("CALL sp_pharmacrm_getcity(:companyid, :provinceid)", connection))
+                {
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("provinceid", provinceId);
 
-                DataSet CityDataSet = new DataSet();
-                SPOCitiesStoredProc.ProcedureName = "Sp_PharmaCRM_GetCity";
-                SPOCitiesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@ProvinceID", provinceId)
-                    });
-                SPOCitiesStoredProc.Execute(CityDataSet, "Cities");
-                if (CityDataSet.Tables.Count > 0)
-                {
-                    return CityDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet CityDataSet = new DataSet();
+                        adapter.Fill(CityDataSet, "Cities");
+                        return CityDataSet.Tables.Count > 0 ? CityDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetAllowanceExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOAllowancesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOAllowancesStoredProc.Connection == null)
-                    SPOAllowancesStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("CALL sp_pharmacrm_getallowance(:companyid)", connection))
+                {
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
-                DataSet AllowancesDataSet = new DataSet();
-                SPOAllowancesStoredProc.ProcedureName = "Sp_PharmaCRM_GetAllowance";
-                SPOAllowancesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOAllowancesStoredProc.Execute(AllowancesDataSet, "Allowances");
-                if (AllowancesDataSet.Tables.Count > 0)
-                {
-                    return AllowancesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet AllowancesDataSet = new DataSet();
+                        adapter.Fill(AllowancesDataSet, "Allowances");
+                        return AllowancesDataSet.Tables.Count > 0 ? AllowancesDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetVehicleExpensePolicy(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOVehiclesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOVehiclesStoredProc.Connection == null)
-                    SPOVehiclesStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("CALL sp_pharmacrm_getvehicle(:companyid)", connection))
+                {
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
-                DataSet VehiclesDataSet = new DataSet();
-                SPOVehiclesStoredProc.ProcedureName = "Sp_PharmaCRM_GetVehicle";
-                SPOVehiclesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    });
-                SPOVehiclesStoredProc.Execute(VehiclesDataSet, "Vehicles");
-                if (VehiclesDataSet.Tables.Count > 0)
-                {
-                    return VehiclesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet VehiclesDataSet = new DataSet();
+                        adapter.Fill(VehiclesDataSet, "Vehicles");
+                        return VehiclesDataSet.Tables.Count > 0 ? VehiclesDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
 
-
         public static bool SaveExpencePolicyData(DataTable mainDataTable, DataTable detailDataTable, string Connectionstring, out string Message)
         {
             Message = string.Empty;
-            SqlTransaction oTransaction = null;
             DataSet ds = new DataSet("ds");
             ds.Tables.Add(detailDataTable);
             ds.Tables[0].TableName = "tblExpensePolicyDetail";
             string tblExpensePolicyDetailXML = ds.GetXml();
-            
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("CALL pharmacrm_saveexpensepolicycopy(:compcode, :id, :designationid, :provinceid, :cities, :allocatedwef, :tblexpensepolicydetailxml, :entuser, :entusercode, :entuserempid, :entuserempname, :entterm, :enttermip, :upduser, :updterminal, :message)", connection))
+                    {
+                        cmd.Parameters.AddWithValue("compcode", mainDataTable.Rows[0]["Compcode"]);
+                        cmd.Parameters.AddWithValue("id", mainDataTable.Rows[0]["ID"]);
+                        cmd.Parameters.AddWithValue("designationid", mainDataTable.Rows[0]["designationId"]);
+                        cmd.Parameters.AddWithValue("provinceid", mainDataTable.Rows[0]["provinceId"]);
+                        cmd.Parameters.AddWithValue("cities", mainDataTable.Rows[0]["Cities"]);
+                        cmd.Parameters.AddWithValue("allocatedwef", Utilities.SaveDate(mainDataTable.Rows[0]["Allocatedwef"]));
+                        cmd.Parameters.AddWithValue("tblexpensepolicydetailxml", tblExpensePolicyDetailXML);
+                        cmd.Parameters.AddWithValue("entuser", mainDataTable.Rows[0]["EntUser"]);
+                        cmd.Parameters.AddWithValue("entusercode", mainDataTable.Rows[0]["EntUserCode"]);
+                        cmd.Parameters.AddWithValue("entuserempid", mainDataTable.Rows[0]["EntUserEmpID"]);
+                        cmd.Parameters.AddWithValue("entuserempname", mainDataTable.Rows[0]["EntUserEmpName"]);
+                        cmd.Parameters.AddWithValue("entterm", mainDataTable.Rows[0]["EntTerm"]);
+                        cmd.Parameters.AddWithValue("enttermip", mainDataTable.Rows[0]["EntTermIP"]);
+                        cmd.Parameters.AddWithValue("upduser", mainDataTable.Rows[0]["EntUser"]);
+                        cmd.Parameters.AddWithValue("updterminal", mainDataTable.Rows[0]["EntTerm"]);
 
-                    objStoredProc.ProcedureName = "PharmaCRM_SaveExpensePolicyCopy";
-                    oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("message", NpgsqlDbType.Varchar, 1000)
                         {
-                            new SqlParameter("@Compcode", mainDataTable.Rows[0]["Compcode"]),
-                            new SqlParameter("@ID", mainDataTable.Rows[0]["ID"]),
-                            new SqlParameter("@DesignationID", mainDataTable.Rows[0]["designationId"]),
-                            new SqlParameter("@ProvinceID", mainDataTable.Rows[0]["provinceId"]),
-                            new SqlParameter("@Cities", mainDataTable.Rows[0]["Cities"]),
-                            new SqlParameter("@Allocatedwef", Utilities.SaveDate(mainDataTable.Rows[0]["Allocatedwef"])),
-                            new SqlParameter("@tblExpensePolicyDetailXML", tblExpensePolicyDetailXML),
-                            new SqlParameter("@EntUser", mainDataTable.Rows[0]["EntUser"]),
-                            new SqlParameter("@EntUserCode", mainDataTable.Rows[0]["EntUserCode"]),
-                            new SqlParameter("@EntUserEmpID", mainDataTable.Rows[0]["EntUserEmpID"]),
-                            new SqlParameter("@EntUserEmpName", mainDataTable.Rows[0]["EntUserEmpName"]),
-                            new SqlParameter("@EntTerm", mainDataTable.Rows[0]["EntTerm"]),
-                            new SqlParameter("@EntTermIP", mainDataTable.Rows[0]["EntTermIP"]),
-                            new SqlParameter("@UpdUser", mainDataTable.Rows[0]["EntUser"]),
-                            new SqlParameter("@UpdTerminal", mainDataTable.Rows[0]["EntTerm"]),
-                            new SqlParameter("@Message", SqlDbType.NVarChar, 1000) { Direction = ParameterDirection.Output }
-                        }
-                    );
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                    objStoredProc.Parameters["@Message"].Direction = ParameterDirection.Output;
-                    int recordsAffected = objStoredProc.Execute();
-                    Message = objStoredProc.Parameters["@Message"].Value.ToString().Trim();
+                        cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
 
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                        return Message.Contains("Successful");
                     }
                 }
             }
             catch (Exception ex)
             {
-                oTransaction?.Rollback();
                 Message = "Error: " + ex.Message;
                 return false;
             }
         }
 
-
         public static DataSet GetExpensePolicyData(string compCode, int designationId, int provinceId, string Cities, DateTime Allocatedwef, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyData";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@compCode", compCode),
-                        new SqlParameter("@DesignationID", designationId),
-                        new SqlParameter("@ProvinceID", provinceId),
-                        new SqlParameter("@Cities", Cities),
-                        new SqlParameter("@Allocatedwef", Utilities.SaveDate(Allocatedwef)),
-
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "ExpensePolicy");
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("CALL sp_getexpensepolicydata(:compcode, :designationid, :provinceid, :cities, :allocatedwef)", connection))
                 {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
+                    cmd.Parameters.AddWithValue("compcode", compCode);
+                    cmd.Parameters.AddWithValue("designationid", designationId);
+                    cmd.Parameters.AddWithValue("provinceid", provinceId);
+                    cmd.Parameters.AddWithValue("cities", Cities);
+                    cmd.Parameters.AddWithValue("allocatedwef", Utilities.SaveDate(Allocatedwef));
+
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GeneralDataSet = new DataSet();
+                        adapter.Fill(GeneralDataSet, "ExpensePolicy");
+                        return GeneralDataSet.Tables.Count > 0 ? GeneralDataSet : null;
+                    }
                 }
             }
         }
 
 
-        public static DataTable GetExpensePolicyDataCopy(string compCode, string ConnectionString) 
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyDataCopy";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@compCode", compCode),
-
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "IncentiveProcessMonth");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
-
-        public static DataSet GetExpensePolicyLookUpData(int ID, string CompCode, string ConnectionString)
-        {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-            {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "SP_GetExpensePolicyLookUpData";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@CompCode", CompCode),
-                        new SqlParameter("@ID", ID)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "ExpensePolicy");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        }
 
     }
-
 
 }
 
 
-public class DesignationModelsss
+    public class DesignationModelsss
 {
     public int? dsgid { get; set; }
     public string? dsgName { get; set; }

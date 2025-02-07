@@ -15,242 +15,158 @@ using static CRM_V5_API.Controllers.Security.SecurityController;
 using static CRM_V5_API.Models.Modules.Master.DistrictManagement;
 using static CRM_V5_API.Models.Modules.Master.TerritoryManagementComponent;
 using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
+using Npgsql;
 
 namespace CRM_V5_API.Models.Modules.Master
 {
     public class CustomerSalesComponent
     {
 
-        public static DataTable GetFiscalYearReport(string companyid, string ConnectionString)
+        public static DataTable GetFiscalYearReport(string companyid, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetYear_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compcode", companyid)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL Sp_GetYear_Rpt(:compcode)", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("compcode", companyid);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }
 
-        public static DataTable GetdistributorReport(string companyid, string distributorTypeText, string ConnectionString)
+        public static DataTable GetDistributorReport(string companyid, string distributorTypeText, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributor_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@distributorType",distributorTypeText)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "FiscalYear");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL Sp_GetDistributor_Rpt(:compCode, :distributorType)", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("distributorType", distributorTypeText);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }
 
-
-        public static DataTable GetdistributorCustomerReport(string companyid, string distributorType, string distributorId, string brickId, string ConnectionString)
+        public static DataTable GetDistributorCustomerReport(string companyid, string distributorType, string distributorId, string brickId, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributorCustomer_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@distributortype",distributorType),
-                        new SqlParameter("@distributorid", distributorId),
-                        new SqlParameter("@brickId",brickId)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "CustomerData");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL Sp_GetDistributorCustomer_Rpt(:compCode, :distributortype, :distributorid, :brickId)", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("distributortype", distributorType);
+                    command.Parameters.AddWithValue("distributorid", distributorId);
+                    command.Parameters.AddWithValue("brickId", brickId);
 
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }
 
-        public static DataTable GetdistributorBrickReport(string companyid, string distributorType,string distributorId,string ConnectionString)
+        public static DataTable GetDistributorBrickReport(string companyid, string distributorType, string distributorId, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetDistributorBricks_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@distributortype",distributorType),
-                        new SqlParameter("@distributorid", distributorId),
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Brick Data");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL Sp_GetDistributorBricks_Rpt(:compCode, :distributortype, :distributorid)", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("distributortype", distributorType);
+                    command.Parameters.AddWithValue("distributorid", distributorId);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }
 
-        public static DataTable GetTeamReport(string companyid, string UserRole,string EntUserEmpID, string ConnectionString)
+        public static DataTable GetTeamReport(string companyid, string userRole, string entUserEmpID, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetTeams_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@LoginRole", UserRole),
-                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Teams");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL Sp_GetTeams_Rpt(:compCode, :LoginRole,:LoginUserEmpId)", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }
 
-        public static DataTable GetProductReport(string companyid,string teamid, string UserRole, string EntUserEmpID, string ConnectionString)
+        public static DataTable GetProductReport(string companyid, string teamid, string userRole, string entUserEmpID, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_GetTeamsProducts_Rpt";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[]
-                    {
-                        new SqlParameter("@compCode", companyid),
-                        new SqlParameter("@TeamId", teamid),
-                        new SqlParameter("@LoginRole", UserRole),
-                        new SqlParameter("@LoginUserEmpId", EntUserEmpID)
-                    }
-                    );
-
-
-                GeneralStoredProc.Execute(GeneralDataSet, "Products");
-
-                if (GeneralDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL Sp_GetTeamsProducts_Rpt(:compCode, :TeamId, :LoginRole, :LoginUserEmpId)", connection))
                 {
-                    return GeneralDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("compCode", companyid);
+                    command.Parameters.AddWithValue("TeamId", teamid);
+                    command.Parameters.AddWithValue("LoginRole", userRole);
+                    command.Parameters.AddWithValue("LoginUserEmpId", entUserEmpID);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }
 
-
-
-        public static DataTable GetCustomerSalesYtd(string companyid, string FY, string FM, string TY, string TM, string DType,string DId, string CustId,string BrickId,   string teamId, string ProductId, string UserRole, string EntUserEmpID, string ConnectionString)
+        public static DataTable GetCustomerSalesYtd(string companyid, string FY, string FM, string TY, string TM, string DType, string DId, string CustId, string BrickId, string teamId, string ProductId, string userRole, string entUserEmpID, string connectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(connectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "SS_sp_CustomerSales_YTD_Excel";
-
-                GeneralStoredProc.CommandTimeout = 0;
-
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@CompCode", companyid),
-                    new SqlParameter("@FromYear", FY),
-                    new SqlParameter("@FromMonth", FM),
-                    new SqlParameter("@ToYear", TY),
-                    new SqlParameter("@ToMonth", TM),
-                    new SqlParameter("@DistributorType", DType),
-                    new SqlParameter("@DistributorId", DId),
-                    new SqlParameter("@CustomerId", CustId),
-                    new SqlParameter("@BrickId", BrickId),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@ProductId", ProductId),
-                    new SqlParameter("@UserRole", UserRole),
-                    new SqlParameter("@EntUserEmpID", EntUserEmpID)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                connection.Open();
+                using (var command = new NpgsqlCommand("CALL SS_sp_CustomerSales_YTD_Excel(:CompCode, :FromYear, :FromMonth, :ToYear, :ToMonth, :DistributorType, :DistributorId, :CustomerId, :BrickId, :TeamId, :ProductId, :UserRole, :EntUserEmpID)", connection))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    command.Parameters.AddWithValue("CompCode", companyid);
+                    command.Parameters.AddWithValue("FromYear", FY);
+                    command.Parameters.AddWithValue("FromMonth", FM);
+                    command.Parameters.AddWithValue("ToYear", TY);
+                    command.Parameters.AddWithValue("ToMonth", TM);
+                    command.Parameters.AddWithValue("DistributorType", DType);
+                    command.Parameters.AddWithValue("DistributorId", DId);
+                    command.Parameters.AddWithValue("CustomerId", CustId);
+                    command.Parameters.AddWithValue("BrickId", BrickId);
+                    command.Parameters.AddWithValue("TeamId", teamId);
+                    command.Parameters.AddWithValue("ProductId", ProductId);
+                    command.Parameters.AddWithValue("UserRole", userRole);
+                    command.Parameters.AddWithValue("EntUserEmpID", entUserEmpID);
+
+                    var adapter = new NpgsqlDataAdapter(command);
+                    var dataSet = new DataSet();
+                    adapter.Fill(dataSet);
+
+                    return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
                 }
             }
         }

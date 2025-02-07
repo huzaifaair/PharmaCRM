@@ -109,7 +109,7 @@ public class DASController : ControllerBase
         }
         //var nextRole = PC.GetNextRole(userRole);
         var role = PC.getRolesByCharacters(roleForStatus);
-        var tokenList = notification.getFcmTokenByDesignation(role);
+        var tokenList = notification.GetFcmTokenByDesignation(role);
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
         NotificationServiceRequest? notificationModel = null;
@@ -252,7 +252,7 @@ public class DASController : ControllerBase
         NotificationServiceRequest? notificationModel = null;
         string notificationStatus = "Notification sent successfully";
         
-        var tokenList = notification.getFcmTokenByEmpId(EmpId);
+        var tokenList = notification.GetFcmTokenByEmpId(EmpId);
         var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
         //for das accept reject
         try
@@ -646,7 +646,7 @@ public class DASController : ControllerBase
                 if (responsiblePerson != null && !String.IsNullOrEmpty(responsiblePerson.Role))
                 {
                     var Role = new ProjectComponent(_configuration).getRolesByCharacters(responsiblePerson.Role);
-                    var tokenList = new NotificationsServices(_configuration).getFcmTokenByDesignation(Role);
+                    var tokenList = new NotificationsServices(_configuration).GetFcmTokenByDesignation(Role);
                     var fcmTokens = tokenList.Select(t => t.FcmToken).ToList();
 
                     try

@@ -7,6 +7,8 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using CRM_V5_API.DataAccess.CommonObjects;
 using CRM_V5_API.Models.Modules.Setup;
+using Npgsql;
+using NpgsqlTypes;
 using Softronic.ERP.DbCommon;
 
 
@@ -26,8 +28,12 @@ namespace CRM_V5_API.Models.Modules.Master
             // Use Regex.IsMatch to check if the input matches the pattern
             return Regex.IsMatch(input, pattern);
         }
+
+
+
         public static bool SaveIncentivePolicyBrandGroupDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail,
-            string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID,string BrandGroupIds,int DeductionsEmpType,decimal DeductionPercentage,int SelectedID,string Connectionstring, out string Message)
+   string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string BrandGroupIds,
+   int DeductionsEmpType, decimal DeductionPercentage, int SelectedID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -36,89 +42,87 @@ namespace CRM_V5_API.Models.Modules.Master
 
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (NpgsqlConnection conn = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    conn.Open();
+                    using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_SaveIncentivePolicyBrandGroupDSMSM", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyBrandGroupDSMSM";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        // Add parameters
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("BrandGroupIds", BrandGroupIds);
+                        cmd.Parameters.AddWithValue("DeductionsEmpType", DeductionsEmpType);
+                        cmd.Parameters.AddWithValue("DeductionPercentage", DeductionPercentage);
+                        cmd.Parameters.AddWithValue("SelectedID", SelectedID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeList[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeList[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeList[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeList[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeList[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeList[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", EmployeeList[0].CCmy3);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeList[0].Dedbg);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        // Output parameter
+                        NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
+                        cmd.Parameters.Add(messageParam);
+
+                        oTransaction = conn.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+                        cmd.ExecuteNonQuery(); // Execute the stored procedure
+
+                        Message = messageParam.Value.ToString().Trim();
+
+                        if (Message.Contains("Successful") || Message.Contains("Validation"))
                         {
-
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@ID", ID),
-                            new SqlParameter("@EmployeeRole", EmployeeList[0].EmployeeRole),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", 0),
-                            new SqlParameter("@TeamID", TeamID),
-                            new SqlParameter("@BrandGroupIds", BrandGroupIds),
-                            new SqlParameter("@DeductionsEmpType", DeductionsEmpType),
-                            new SqlParameter("@DeductionPercentage", DeductionPercentage),
-                            new SqlParameter("@SelectedID", SelectedID),
-                            new SqlParameter("@EmployeeTypeCode", ""),
-                            new SqlParameter("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate),
-                            new SqlParameter("@FiscalYearToDate", EmployeeList[0].FiscalYearToDate),
-                            new SqlParameter("@MasterID", EmployeeList[0].MasterID),
-                            new SqlParameter("@ECminimum", EmployeeList[0].ECminimum),
-                            new SqlParameter("@ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget),
-                            new SqlParameter("@ECminimumYTD", EmployeeList[0].ECminimumYTD),
-                            new SqlParameter("@ECminimumSD", EmployeeList[0].ECminimumSD),
-                            new SqlParameter("@CCRupees", EmployeeList[0].CCRupees),
-                            new SqlParameter("@CCmax", EmployeeList[0].CCmax),
-                            new SqlParameter("@CClessthan", EmployeeList[0].CClessthan),
-                            new SqlParameter("@RolePromotion", EmployeeList[0].RolePromotion),
-                            new SqlParameter("@TeamIDs", EmployeeList[0].TeamIDs),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@AchievementXML", AchievementXML),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@CCmy3",EmployeeList[0].CCmy3),
-                            new SqlParameter("@Dedbg", EmployeeList[0].Dedbg),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else if (Message.Contains("Validation"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-
                 oTransaction.Rollback();
                 return false;
             }
         }
+
+
+
+
         public static bool SaveIncentivePolicyDSM(List<EmployeeModel> EmployeeList, DataTable GeneraldataTable, DataRow AuditTrail,
-            string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
+        string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -127,72 +131,73 @@ namespace CRM_V5_API.Models.Modules.Master
 
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (NpgsqlConnection conn = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    conn.Open();
+                    using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_SaveIncentivePolicyDSMSM", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyDSMSM";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        // Add parameters
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeList[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeList[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeList[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeList[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeList[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeList[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", EmployeeList[0].CCmy3);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeList[0].Dedbg);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
+                        // Output parameter
+                        NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@ID", ID),
-                            new SqlParameter("@EmployeeRole", EmployeeList[0].EmployeeRole),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", 0),
-                            new SqlParameter("@TeamID", TeamID),
-                            new SqlParameter("@EmployeeTypeCode", ""),
-                            new SqlParameter("@FiscalYearFromDate", EmployeeList[0].FiscalYearFromDate),
-                            new SqlParameter("@FiscalYearToDate", EmployeeList[0].FiscalYearToDate),
-                            new SqlParameter("@MasterID", EmployeeList[0].MasterID),
-                            new SqlParameter("@ECminimum", EmployeeList[0].ECminimum),
-                            new SqlParameter("@ECmonthlyTarget", EmployeeList[0].ECmonthlyTarget),
-                            new SqlParameter("@ECminimumYTD", EmployeeList[0].ECminimumYTD),
-                            new SqlParameter("@ECminimumSD", EmployeeList[0].ECminimumSD),
-                            new SqlParameter("@CCRupees", EmployeeList[0].CCRupees),
-                            new SqlParameter("@CCmax", EmployeeList[0].CCmax),
-                            new SqlParameter("@CClessthan", EmployeeList[0].CClessthan),
-                            new SqlParameter("@RolePromotion", EmployeeList[0].RolePromotion),
-                            new SqlParameter("@TeamIDs", EmployeeList[0].TeamIDs),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@AchievementXML", AchievementXML),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@CCmy3",EmployeeList[0].CCmy3),
-                            new SqlParameter("@Dedbg", EmployeeList[0].Dedbg),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = conn.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+                        cmd.ExecuteNonQuery(); // Execute the stored procedure
+
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
                 oTransaction.Rollback();
                 return false;
             }
         }
-        public static bool SaveIncentivePolicyBrandGroupSM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, 
-            DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID,
-            string BrandGroupIds, int DeductionsEmpType, decimal DeductionPercentage, int SelectedID, string Connectionstring, out string Message)
+
+
+        public static bool SaveIncentivePolicyBrandGroupSM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable,
+     DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID,
+     string BrandGroupIds, int DeductionsEmpType, decimal DeductionPercentage, int SelectedID, string Connectionstring, out string Message)
         {
             DataSet dsGeneral = new DataSet("ds");
             dsGeneral.Tables.Add(GeneraldataTable);
@@ -201,88 +206,83 @@ namespace CRM_V5_API.Models.Modules.Master
 
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (NpgsqlConnection conn = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    conn.Open();
+                    using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_SaveIncentivePolicyBrandGroupDSMSM", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyBrandGroupDSMSM";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        // Add parameters
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeListSM[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("BrandGroupIds", BrandGroupIds);
+                        cmd.Parameters.AddWithValue("DeductionsEmpType", DeductionsEmpType);
+                        cmd.Parameters.AddWithValue("DeductionPercentage", DeductionPercentage);
+                        cmd.Parameters.AddWithValue("SelectedID", SelectedID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeListSM[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeListSM[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeListSM[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeListSM[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeListSM[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeListSM[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeListSM[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeListSM[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeListSM[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", EmployeeListSM[0].CCmy3);
+                        cmd.Parameters.AddWithValue("Dedbg", 0);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        // Output parameter
+                        NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
+                        cmd.Parameters.Add(messageParam);
+
+                        oTransaction = conn.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+                        cmd.ExecuteNonQuery();
+
+                        Message = messageParam.Value.ToString().Trim();
+
+                        if (Message.Contains("Successful") || Message.Contains("Validation"))
                         {
-
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@ID", ID),
-                            new SqlParameter("@EmployeeRole", EmployeeListSM[0].EmployeeRole),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", 0),
-                            new SqlParameter("@TeamID", TeamID),
-                            new SqlParameter("@BrandGroupIds", BrandGroupIds),
-                            new SqlParameter("@DeductionsEmpType", DeductionsEmpType),
-                            new SqlParameter("@DeductionPercentage", DeductionPercentage),
-                            new SqlParameter("@SelectedID", SelectedID),
-                            new SqlParameter("@EmployeeTypeCode", ""),
-                            new SqlParameter("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate),
-                            new SqlParameter("@FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate),
-                            new SqlParameter("@MasterID", EmployeeListSM[0].MasterID),
-                            new SqlParameter("@ECminimum", EmployeeListSM[0].ECminimum),
-                            new SqlParameter("@ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget),
-                            new SqlParameter("@ECminimumYTD", EmployeeListSM[0].ECminimumYTD),
-                            new SqlParameter("@ECminimumSD", EmployeeListSM[0].ECminimumSD),
-                            new SqlParameter("@CCRupees", EmployeeListSM[0].CCRupees),
-                            new SqlParameter("@CCmax", EmployeeListSM[0].CCmax),
-                            new SqlParameter("@CClessthan", EmployeeListSM[0].CClessthan),
-                            new SqlParameter("@RolePromotion", EmployeeListSM[0].RolePromotion),
-                            new SqlParameter("@TeamIDs", EmployeeListSM[0].TeamIDs),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@AchievementXML", AchievementXML),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@CCmy3", EmployeeListSM[0].CCmy3),
-                            new SqlParameter("@Dedbg", 0),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
-                    else if (Message.Contains("Validation"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
-                    }
-                    //return true;
                 }
             }
             catch (Exception ex)
             {
-
                 oTransaction.Rollback();
                 return false;
             }
         }
+
+
 
 
         public static bool SaveIncentivePolicySM(List<EmployeeModelSM> EmployeeListSM, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
@@ -294,120 +294,129 @@ namespace CRM_V5_API.Models.Modules.Master
 
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (NpgsqlConnection conn = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    conn.Open();
+                    using (NpgsqlCommand cmd = new NpgsqlCommand("Sp_PharmaCRM_SaveIncentivePolicyDSMSM", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyDSMSM";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        // Add parameters
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeListSM[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("ExceedMonth", 0);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", "");
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeListSM[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECminimum", EmployeeListSM[0].ECminimum);
+                        cmd.Parameters.AddWithValue("ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget);
+                        cmd.Parameters.AddWithValue("ECminimumYTD", EmployeeListSM[0].ECminimumYTD);
+                        cmd.Parameters.AddWithValue("ECminimumSD", EmployeeListSM[0].ECminimumSD);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeListSM[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCmax", EmployeeListSM[0].CCmax);
+                        cmd.Parameters.AddWithValue("CClessthan", EmployeeListSM[0].CClessthan);
+                        cmd.Parameters.AddWithValue("RolePromotion", EmployeeListSM[0].RolePromotion);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeListSM[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
+                        cmd.Parameters.AddWithValue("CCmy3", 0);
+                        cmd.Parameters.AddWithValue("Dedbg", 0);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
+                        // Output parameter
+                        NpgsqlParameter messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Text) { Direction = ParameterDirection.Output };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@ID", ID),
-                            new SqlParameter("@EmployeeRole", EmployeeListSM[0].EmployeeRole),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@ExceedMonth", 0),
-                            new SqlParameter("@TeamID", TeamID),
-                            new SqlParameter("@EmployeeTypeCode", ""),
-                            new SqlParameter("@FiscalYearFromDate", EmployeeListSM[0].FiscalYearFromDate),
-                            new SqlParameter("@FiscalYearToDate", EmployeeListSM[0].FiscalYearToDate),
-                            new SqlParameter("@MasterID", EmployeeListSM[0].MasterID),
-                            new SqlParameter("@ECminimum", EmployeeListSM[0].ECminimum),
-                            new SqlParameter("@ECmonthlyTarget", EmployeeListSM[0].ECmonthlyTarget),
-                            new SqlParameter("@ECminimumYTD", EmployeeListSM[0].ECminimumYTD),
-                            new SqlParameter("@ECminimumSD", EmployeeListSM[0].ECminimumSD),
-                            new SqlParameter("@CCRupees", EmployeeListSM[0].CCRupees),
-                            new SqlParameter("@CCmax", EmployeeListSM[0].CCmax),
-                            new SqlParameter("@CClessthan", EmployeeListSM[0].CClessthan),
-                            new SqlParameter("@RolePromotion", EmployeeListSM[0].RolePromotion),
-                            new SqlParameter("@TeamIDs", EmployeeListSM[0].TeamIDs),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@AchievementXML", AchievementXML),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@CCmy3", 0),
-                            new SqlParameter("@Dedbg", 0),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = conn.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+                        cmd.ExecuteNonQuery();
+
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
                 oTransaction.Rollback();
                 return false;
             }
         }
+
+
+
+
+
+
+
+
+
         public static bool CopyIncentivePolicyData(DataRow AuditTrail, string Compcode, string FiscalYearCode, string AttachmentFileName, string FromTeamID, string ToTeamID, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var objConnection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    objConnection.Open();
+                    using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_CopyIncentivePolicyData", objConnection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_CopyIncentivePolicyData";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("FromTeamID", FromTeamID);
+                        cmd.Parameters.AddWithValue("ToTeamID", ToTeamID);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
+                        messageParam.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@FromTeamID", FromTeamID),
-                            new SqlParameter("@ToTeamID", ToTeamID),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = objConnection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+
+                        oTransaction.Commit();
+
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
 
-        public static bool SaveIncentivePolicyBrandGroupSPO(List<EmployeeTypeModel> EmployeeTypeList, DataTable SPODiscountdataTable, DataTable GeneraldataTable,DataTable GeneraldataTableDesignation,DataRow AuditTrail, string Compcode, string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID,string BrandGroupIds, int DeductionsEmpType, decimal DeductionPercentage, int SelectedID, string Connectionstring, out string Message)
+        public static bool SaveIncentivePolicyBrandGroupSPO(List<EmployeeTypeModel> EmployeeTypeList, DataTable SPODiscountdataTable, DataTable GeneraldataTable, DataTable GeneraldataTableDesignation, DataRow AuditTrail, string Compcode, string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string BrandGroupIds, int DeductionsEmpType, decimal DeductionPercentage, int SelectedID, string Connectionstring, out string Message)
         {
             DataSet dsSPODiscount = new DataSet("ds");
             dsSPODiscount.Tables.Add(SPODiscountdataTable);
@@ -424,107 +433,94 @@ namespace CRM_V5_API.Models.Modules.Master
             dsGeneralDesignation.Tables[0].TableName = "tblIncentivePolicyDesignationAchievementDetailNew";
             string AchievementXMLDesignation = dsGeneralDesignation.GetXml();
 
-            
-
-
-
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var objConnection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    objConnection.Open();
+                    using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_SaveIncentivePolicyBrandGroupSPO", objConnection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicyBrandGroupSPO";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeTypeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("BrandGroupIds", BrandGroupIds);
+                        cmd.Parameters.AddWithValue("DeductionsEmpType", DeductionsEmpType);
+                        cmd.Parameters.AddWithValue("DeductionPercentage", DeductionPercentage);
+                        cmd.Parameters.AddWithValue("SelectedID", SelectedID);
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeTypeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECmpottv", EmployeeTypeList[0].ECmpottv);
+                        cmd.Parameters.AddWithValue("ECmpottb", EmployeeTypeList[0].ECmpottb);
+                        cmd.Parameters.AddWithValue("ECDays", EmployeeTypeList[0].ECDays);
+                        cmd.Parameters.AddWithValue("TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1);
+                        cmd.Parameters.AddWithValue("TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2);
+                        cmd.Parameters.AddWithValue("TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt);
+                        cmd.Parameters.AddWithValue("TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp);
+                        cmd.Parameters.AddWithValue("TCCad", EmployeeTypeList[0].TCCad);
+                        cmd.Parameters.AddWithValue("CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth);
+                        cmd.Parameters.AddWithValue("ExceedMonth", EmployeeTypeList[0].ExceedMonth);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeTypeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCMaxPer", EmployeeTypeList[0].CCMaxPer);
+                        cmd.Parameters.AddWithValue("NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths);
+                        cmd.Parameters.AddWithValue("ECmy", EmployeeTypeList[0].ECmy);
+                        cmd.Parameters.AddWithValue("CCmy1", EmployeeTypeList[0].CCmy1);
+                        cmd.Parameters.AddWithValue("CCmy2", EmployeeTypeList[0].CCmy2);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeTypeList[0].Dedbg);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeTypeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("DiscountXML", DiscountXML);
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AchievementXMLDesignation", AchievementXMLDesignation);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
+                        messageParam.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(messageParam);
+
+                        oTransaction = objConnection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+
+                        if (Message.Contains("Successful") || Message.Contains("Validation"))
                         {
-
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@ID", ID),
-                            new SqlParameter("@EmployeeRole", EmployeeTypeList[0].EmployeeRole),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@TeamID", TeamID),
-                            new SqlParameter("@BrandGroupIds", BrandGroupIds),
-                            new SqlParameter("@DeductionsEmpType", DeductionsEmpType),
-                            new SqlParameter("@DeductionPercentage", DeductionPercentage),
-                            new SqlParameter("@SelectedID", SelectedID),
-                            new SqlParameter("@FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate),
-                            new SqlParameter("@FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate),
-                            new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
-                            new SqlParameter("@MasterID", EmployeeTypeList[0].MasterID),
-                            new SqlParameter("@ECmpottv", EmployeeTypeList[0].ECmpottv),
-                            new SqlParameter("@ECmpottb", EmployeeTypeList[0].ECmpottb),
-                            new SqlParameter("@ECDays", EmployeeTypeList[0].ECDays),
-                            new SqlParameter("@TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt),
-                            new SqlParameter("@TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt),
-                            new SqlParameter("@TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1),
-                            new SqlParameter("@TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt),
-                            new SqlParameter("@TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2),
-                            new SqlParameter("@TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt),
-                            new SqlParameter("@TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp),
-                            new SqlParameter("@TCCad", EmployeeTypeList[0].TCCad),
-                            new SqlParameter("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth),
-                            new SqlParameter("@ExceedMonth", EmployeeTypeList[0].ExceedMonth),
-                            new SqlParameter("@CCRupees", EmployeeTypeList[0].CCRupees),
-                            new SqlParameter("@CCMaxPer", EmployeeTypeList[0].CCMaxPer),
-                            new SqlParameter("@NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths),
-
-                            new SqlParameter("@ECmy", EmployeeTypeList[0].ECmy),
-                            new SqlParameter("@CCmy1", EmployeeTypeList[0].CCmy1),
-                            new SqlParameter("@CCmy2", EmployeeTypeList[0].CCmy2),
-                            new SqlParameter("@Dedbg", EmployeeTypeList[0].Dedbg),
-                            new SqlParameter("@TeamIDs", EmployeeTypeList[0].TeamIDs),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@DiscountXML", DiscountXML),
-                            new SqlParameter("@AchievementXML", AchievementXML),
-                            new SqlParameter("@AchievementXMLDesignation", AchievementXMLDesignation),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else if (Message.Contains("Validation"))
-                    {
-                        oTransaction.Commit();
-                        return true;
-                    }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
-
-
 
         public static bool SaveIncentivePolicySPO(List<EmployeeTypeModel> EmployeeTypeList, DataTable SPODiscountdataTable, DataTable GeneraldataTable, DataRow AuditTrail, string Compcode, string EmployeeTypeCode, string FiscalYearCode, string AttachmentFileName, int ID, string TeamID, string Connectionstring, out string Message)
         {
@@ -538,126 +534,121 @@ namespace CRM_V5_API.Models.Modules.Master
             dsGeneral.Tables[0].TableName = "tblIncentivePolicyAchievementDetailNew";
             string AchievementXML = dsGeneral.GetXml();
 
-
-
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var objConnection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    objConnection.Open();
+                    using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_SaveIncentivePolicySPO", objConnection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_SaveIncentivePolicySPO";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("Compcode", Compcode);
+                        cmd.Parameters.AddWithValue("ID", ID);
+                        cmd.Parameters.AddWithValue("EmployeeRole", EmployeeTypeList[0].EmployeeRole);
+                        cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                        cmd.Parameters.AddWithValue("TeamID", TeamID);
+                        cmd.Parameters.AddWithValue("FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate);
+                        cmd.Parameters.AddWithValue("FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate);
+                        cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                        cmd.Parameters.AddWithValue("MasterID", EmployeeTypeList[0].MasterID);
+                        cmd.Parameters.AddWithValue("ECmpottv", EmployeeTypeList[0].ECmpottv);
+                        cmd.Parameters.AddWithValue("ECmpottb", EmployeeTypeList[0].ECmpottb);
+                        cmd.Parameters.AddWithValue("ECDays", EmployeeTypeList[0].ECDays);
+                        cmd.Parameters.AddWithValue("TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1);
+                        cmd.Parameters.AddWithValue("TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt);
+                        cmd.Parameters.AddWithValue("TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2);
+                        cmd.Parameters.AddWithValue("TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt);
+                        cmd.Parameters.AddWithValue("TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp);
+                        cmd.Parameters.AddWithValue("TCCad", EmployeeTypeList[0].TCCad);
+                        cmd.Parameters.AddWithValue("CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth);
+                        cmd.Parameters.AddWithValue("ExceedMonth", EmployeeTypeList[0].ExceedMonth);
+                        cmd.Parameters.AddWithValue("CCRupees", EmployeeTypeList[0].CCRupees);
+                        cmd.Parameters.AddWithValue("CCMaxPer", EmployeeTypeList[0].CCMaxPer);
+                        cmd.Parameters.AddWithValue("NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths);
+                        cmd.Parameters.AddWithValue("ECmy", EmployeeTypeList[0].ECmy);
+                        cmd.Parameters.AddWithValue("CCmy1", EmployeeTypeList[0].CCmy1);
+                        cmd.Parameters.AddWithValue("CCmy2", EmployeeTypeList[0].CCmy2);
+                        cmd.Parameters.AddWithValue("Dedbg", EmployeeTypeList[0].Dedbg);
+                        cmd.Parameters.AddWithValue("TeamIDs", EmployeeTypeList[0].TeamIDs);
+                        cmd.Parameters.AddWithValue("EntUser", AuditTrail["EntUser"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpID", AuditTrail["EntUserEmpID"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserEmpName", AuditTrail["EntUserEmpName"].ToString());
+                        cmd.Parameters.AddWithValue("EntTerm", AuditTrail["EntTerm"].ToString());
+                        cmd.Parameters.AddWithValue("EntTermIP", AuditTrail["EntTermIP"].ToString());
+                        cmd.Parameters.AddWithValue("EntUserCode", AuditTrail["EntUserCode"].ToString());
+                        cmd.Parameters.AddWithValue("DiscountXML", DiscountXML);
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
+                        cmd.Parameters.AddWithValue("AttachmentFileName", AttachmentFileName);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
+                        messageParam.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@Compcode", Compcode),
-                            new SqlParameter("@ID", ID),
-                            new SqlParameter("@EmployeeRole", EmployeeTypeList[0].EmployeeRole),
-                            new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                            new SqlParameter("@TeamID", TeamID),
-                            new SqlParameter("@FiscalYearFromDate", EmployeeTypeList[0].FiscalYearFromDate),
-                            new SqlParameter("@FiscalYearToDate", EmployeeTypeList[0].FiscalYearToDate),
-                            new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
-                            new SqlParameter("@MasterID", EmployeeTypeList[0].MasterID),
-                            new SqlParameter("@ECmpottv", EmployeeTypeList[0].ECmpottv),
-                            new SqlParameter("@ECmpottb", EmployeeTypeList[0].ECmpottb),
-                            new SqlParameter("@ECDays", EmployeeTypeList[0].ECDays),
-                            new SqlParameter("@TCCfirstvaluetmt", EmployeeTypeList[0].TCCfirstvaluetmt),
-                            new SqlParameter("@TCCsecondtvaluetmt", EmployeeTypeList[0].TCCsecondtvaluetmt),
-                            new SqlParameter("@TCCvofpprate1", EmployeeTypeList[0].TCCvofpprate1),
-                            new SqlParameter("@TCCmorethanpotmt", EmployeeTypeList[0].TCCmorethanpotmt),
-                            new SqlParameter("@TCCvofpprate2", EmployeeTypeList[0].TCCvofpprate2),
-                            new SqlParameter("@TCClessthanpotmt", EmployeeTypeList[0].TCClessthanpotmt),
-                            new SqlParameter("@TCCQTAmorethanp", EmployeeTypeList[0].TCCQTAmorethanp),
-                            new SqlParameter("@TCCad", EmployeeTypeList[0].TCCad),
-                            new SqlParameter("@CDBeforeMonth", EmployeeTypeList[0].CDBeforeMonth),
-                            new SqlParameter("@ExceedMonth", EmployeeTypeList[0].ExceedMonth),
-                            new SqlParameter("@CCRupees", EmployeeTypeList[0].CCRupees),
-                            new SqlParameter("@CCMaxPer", EmployeeTypeList[0].CCMaxPer),
-                            new SqlParameter("@NPPExceedsMonths", EmployeeTypeList[0].NPPExceedsMonths),
+                        oTransaction = objConnection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
 
-                            new SqlParameter("@ECmy", EmployeeTypeList[0].ECmy),
-                            new SqlParameter("@CCmy1", EmployeeTypeList[0].CCmy1),
-                            new SqlParameter("@CCmy2", EmployeeTypeList[0].CCmy2),
-                            new SqlParameter("@Dedbg", EmployeeTypeList[0].Dedbg),
-                            new SqlParameter("@TeamIDs", EmployeeTypeList[0].TeamIDs),
-                            new SqlParameter("@EntUser", AuditTrail["EntUser"].ToString()),
-                            new SqlParameter("@EntUserEmpID", AuditTrail["EntUserEmpID"].ToString()),
-                            new SqlParameter("@EntUserEmpName", AuditTrail["EntUserEmpName"].ToString()),
-                            new SqlParameter("@EntTerm", AuditTrail["EntTerm"].ToString()),
-                            new SqlParameter("@EntTermIP", AuditTrail["EntTermIP"].ToString()),
-                            new SqlParameter("@EntUserCode", AuditTrail["EntUserCode"].ToString()),
-                            new SqlParameter("@DiscountXML", DiscountXML),
-                            new SqlParameter("@AchievementXML", AchievementXML),
-                            new SqlParameter("@AttachmentFileName", AttachmentFileName),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
+
         public static bool UpdateApprovalStatusRegionSM(DataTable RegionSM, string Connectionstring, out string Message)
         {
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             DataSet dsRegionSM = new DataSet("ds");
             dsRegionSM.Tables.Add(RegionSM);
             dsRegionSM.Tables[0].TableName = "tblRegionSMmasterNew";
             string DetailXML = dsRegionSM.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var objConnection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    objConnection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_TeamRegionSMs_InsertUpdate", objConnection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamRegionSMs_InsertUpdate";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000);
+                        messageParam.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = objConnection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+
+                        cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
@@ -666,87 +657,90 @@ namespace CRM_V5_API.Models.Modules.Master
         public static bool UpdateApprovalStatusRegionDistricts(DataTable RegionDistricts, string Connectionstring, out string Message)
         {
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             DataSet dsRegionDistricts = new DataSet("ds");
             dsRegionDistricts.Tables.Add(RegionDistricts);
             dsRegionDistricts.Tables[0].TableName = "tblRegionDistrictmasterNew";
             string DetailXML = dsRegionDistricts.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_TeamRegionDistricts_InsertUpdate", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamRegionDistricts_InsertUpdate";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("Message", NpgsqlDbType.Varchar, 1000)
                         {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = connection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+
+                        cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
+
+
+
         public static bool DeleteRegionSMs(int DID, string EntUser, string EntTerm, string Connectionstring, out string Message)
         {
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_DeleteRegionSMs", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_DeleteRegionSMs";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("DID", DID);
+                        cmd.Parameters.AddWithValue("EntUser", EntUser);
+                        cmd.Parameters.AddWithValue("EntTerm", EntTerm);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000)
                         {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@DID", DID),
-                            new SqlParameter("@EntUser", EntUser),
-                            new SqlParameter("@EntTerm", EntTerm),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = connection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+
+                        cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
@@ -755,647 +749,569 @@ namespace CRM_V5_API.Models.Modules.Master
         public static bool DeleteRegionDistricts(int DID, string EntUser, string EntTerm, string Connectionstring, out string Message)
         {
             Message = "";
-            int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
-
+            NpgsqlTransaction oTransaction = null;
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_DeleteRegionDistricts", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    objStoredProc.ProcedureName = "Sp_PharmaCRM_DeleteRegionDistricts";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        cmd.Parameters.AddWithValue("DID", DID);
+                        cmd.Parameters.AddWithValue("EntUser", EntUser);
+                        cmd.Parameters.AddWithValue("EntTerm", EntTerm);
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        var messageParam = new NpgsqlParameter("@Message", NpgsqlDbType.Varchar, 1000)
                         {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(messageParam);
 
-                            new SqlParameter("@DID", DID),
-                            new SqlParameter("@EntUser", EntUser),
-                            new SqlParameter("@EntTerm", EntTerm),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    oTransaction.Commit();
-                    return true;
+                        oTransaction = connection.BeginTransaction();
+                        cmd.Transaction = oTransaction;
+
+                        cmd.ExecuteNonQuery();
+                        Message = messageParam.Value.ToString().Trim();
+                        oTransaction.Commit();
+
+                        return true;
+                    }
                 }
             }
             catch (Exception ex)
             {
-
-                oTransaction.Rollback();
+                oTransaction?.Rollback();
+                Message = ex.Message;
                 return false;
             }
         }
-        public static DataTable SaveRegionDistricts(DataTable regionDistricts, string operation, string connectionString, out string message)
-        {
-            message = "";
-            // SqlTransaction oTransaction = null;
 
+
+
+        public static DataTable SaveRegionDistricts(DataTable RegionDistricts, string Operation, string Connectionstring, out string Message)
+        {
+            Message = "";
             DataSet dsRegionDistricts = new DataSet("ds");
-            dsRegionDistricts.Tables.Add(regionDistricts);
+            dsRegionDistricts.Tables.Add(RegionDistricts);
             dsRegionDistricts.Tables[0].TableName = "tblRegionDistrictDetailNew";
-            string detailXml = dsRegionDistricts.GetXml();
+            string DetailXML = dsRegionDistricts.GetXml();
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(connectionString))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(connectionString);
-
-                    objStoredProc.ProcedureName = "SP_CRM_TeamRegionDistricts_Insert";
-                    //oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(new SqlParameter[]
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_TeamRegionDistricts_Insert", connection))
                     {
-                                new SqlParameter("@Operation", operation),
-                                new SqlParameter("@DetailXML", detailXml)
-                    });
+                        cmd.CommandType = CommandType.StoredProcedure;
 
-                    // recordsAffected = objStoredProc.Execute();
-                    //oTransaction.Commit();
+                        cmd.Parameters.AddWithValue("Operation", Operation);
+                        cmd.Parameters.AddWithValue("DetailXML", DetailXML);
 
-                    if (1 == 1)
-                    {
-                        // If rows were affected, retrieve data (if needed)
-                        DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
+                        using (var adapter = new NpgsqlDataAdapter(cmd))
+                        {
+                            DataSet result = new DataSet();
+                            adapter.Fill(result);
 
-                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
+                            if (result.Tables.Count > 0)
+                            {
+                                return result.Tables[0];
+                            }
+                            else
+                            {
+                                Message = "No data returned.";
+                                return new DataTable();
+                            }
+                        }
                     }
                 }
             }
-            catch (SqlException ex)
+            catch (Exception ex)
             {
-                // Handle specific SQL exceptions or log them
-                //oTransaction?.Rollback();
-                return new DataTable(); // or null, depending on your preference
+                Message = ex.Message;
+                return new DataTable();
             }
         }
+
+
+
+
+
 
 
         public static DataTable GetSPOEmployees(string companyid, string ConnectionString)
         {
-            using (SqlStoredProcedure SPOEmployeesStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (SPOEmployeesStoredProc.Connection == null)
-                    SPOEmployeesStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetSPOEmployees", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
 
-                DataSet SPOEmployeesDataSet = new DataSet();
-                SPOEmployeesStoredProc.ProcedureName = "Sp_PharmaCRM_GetSPOEmployees";
-                SPOEmployeesStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid)
-                    });
-                SPOEmployeesStoredProc.Execute(SPOEmployeesDataSet, "SPOEmployees");
-                if (SPOEmployeesDataSet.Tables.Count > 0)
-                {
-                    return SPOEmployeesDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet SPOEmployeesDataSet = new DataSet();
+                        adapter.Fill(SPOEmployeesDataSet);
+
+                        return SPOEmployeesDataSet.Tables.Count > 0 ? SPOEmployeesDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
-
 
 
         public static DataTable GetDistricts(string companyid, string teamId, string RegionID, string DistrictID, string ConnectionString)
         {
-            using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (objStoredProc.Connection == null)
-                    objStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorsDataSet = new DataSet();
-                objStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistricts";
-                objStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@RegionID", RegionID),
-                    new SqlParameter("@DistrictID", DistrictID)
-
-            });
-                objStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistricts", connection))
                 {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("DistrictID", DistrictID);
+
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet DistributorsDataSet = new DataSet();
+                        adapter.Fill(DistributorsDataSet);
+
+                        return DistributorsDataSet.Tables.Count > 0 ? DistributorsDataSet.Tables[0] : null;
+                    }
                 }
             }
         }
+
         public static DataTable GetDistributorBricks(string companyid, string distributorid, string ConnectionString)
         {
-            using (SqlStoredProcedure DistributorBricksStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (DistributorBricksStoredProc.Connection == null)
-                    DistributorBricksStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistributorBricks", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("distributorid", distributorid);
 
-                DataSet DistributorBricks = new DataSet();
-                DistributorBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributorBricks";
-                DistributorBricksStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@distributorid", distributorid)
-                    });
-                DistributorBricksStoredProc.Execute(DistributorBricks, "DistributorBricks");
-                if (DistributorBricks.Tables.Count > 0)
-                {
-                    return DistributorBricks.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet DistributorBricks = new DataSet();
+                        adapter.Fill(DistributorBricks);
+
+                        return DistributorBricks.Tables.Count > 0 ? DistributorBricks.Tables[0] : null;
+                    }
                 }
             }
         }
-        public static DataSet GetEmployeeTypeDataBrandGroup(string companyid, string EmployeeTypeCode, string FiscalYearCode, string TeamID,int ID, string ConnectionString)
+
+
+        public static DataSet GetEmployeeTypeDataBrandGroup(string companyid, string EmployeeTypeCode, string FiscalYearCode, string TeamID, int ID, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetEmployeeTypeDataBrandGroup", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("ID", ID);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeTypeDataBrandGroup";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
-                    new SqlParameter("@TeamID", TeamID),
-                    new SqlParameter("@ID", ID)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "GetEmployeeTypeData");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GeneralDataSet = new DataSet();
+                        adapter.Fill(GeneralDataSet);
+
+                        return GeneralDataSet.Tables.Count > 0 ? GeneralDataSet : null;
+                    }
                 }
             }
         }
+
+
         public static DataSet GetEmployeeTypeData(string companyid, string EmployeeTypeCode, string FiscalYearCode, string TeamID, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetEmployeeTypeData", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("EmployeeTypeCode", EmployeeTypeCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
 
-                DataSet GeneralDataSet = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetEmployeeTypeData";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@FiscalYearCode", FiscalYearCode),
-                    new SqlParameter("@EmployeeTypeCode", EmployeeTypeCode),
-                    new SqlParameter("@TeamID", TeamID)
-                    });
-                GeneralStoredProc.Execute(GeneralDataSet, "GetEmployeeTypeData");
-                if (GeneralDataSet.Tables.Count > 0)
-                {
-                    return GeneralDataSet;
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GeneralDataSet = new DataSet();
+                        adapter.Fill(GeneralDataSet);
+
+                        return GeneralDataSet.Tables.Count > 0 ? GeneralDataSet : null;
+                    }
                 }
             }
         }
+
+
         public static DataTable GetTeamRegionSM(string companyid, string teamId, string RegionID, string Operation, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionSM", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("RegionID", RegionID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
 
-                DataSet TeamRegionSM = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamRegionSM";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@RegionID", RegionID),
-                    new SqlParameter("@Operation", Operation)
-                    });
-                GeneralStoredProc.Execute(TeamRegionSM, "GetTeamRegionSM");
-                if (TeamRegionSM.Tables.Count > 0)
-                {
-                    return TeamRegionSM.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet TeamRegionSM = new DataSet();
+                        adapter.Fill(TeamRegionSM);
+
+                        return TeamRegionSM.Tables.Count > 0 ? TeamRegionSM.Tables[0] : null;
+                    }
                 }
             }
         }
+
+
 
         public static DataTable GetTeamRegionDistricts(string companyid, string teamId, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistrictData", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@companyid", companyid);
+                    cmd.Parameters.AddWithValue("@TeamId", teamId);
+                    cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("@UserID", UserID);
+                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
 
-                DataSet GetTeamRegionDistricts = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamRegionDistrictData";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(GetTeamRegionDistricts, "GetTeamRegionDistricts");
-                if (GetTeamRegionDistricts.Tables.Count > 0)
-                {
-                    return GetTeamRegionDistricts.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GetTeamRegionDistricts = new DataSet();
+                        adapter.Fill(GetTeamRegionDistricts);
+
+                        return GetTeamRegionDistricts.Tables.Count > 0 ? GetTeamRegionDistricts.Tables[0] : null;
+                    }
                 }
             }
         }
+
         public static int GetTeamRegionDistrictCount(string companyid, string teamId, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistrictDataCount", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
-                DataSet GetTeamRegionDistricts = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamRegionDistrictDataCount";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(GetTeamRegionDistricts, "GetTeamRegionDistricts");
-                if (GetTeamRegionDistricts.Tables.Count > 0)
-                {
-                    return Convert.ToInt32(GetTeamRegionDistricts.Tables[0].Rows[0]);
-                }
-                else
-                {
-                    return 0;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GetTeamRegionDistricts = new DataSet();
+                        adapter.Fill(GetTeamRegionDistricts);
+
+                        return GetTeamRegionDistricts.Tables.Count > 0
+                            ? Convert.ToInt32(GetTeamRegionDistricts.Tables[0].Rows[0][0])
+                            : 0;
+                    }
                 }
             }
         }
 
         public static DataTable GetTeamRegionBUH(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionBUH", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@companyid", companyid);
+                    cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("@LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
 
-                DataSet GetTeamRegionBUH = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamRegionBUH";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@LoginUserid", LoginUserid),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(GetTeamRegionBUH, "GetTeamRegionBUH");
-                if (GetTeamRegionBUH.Tables.Count > 0)
-                {
-                    return GetTeamRegionBUH.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GetTeamRegionBUH = new DataSet();
+                        adapter.Fill(GetTeamRegionBUH);
+
+                        return GetTeamRegionBUH.Tables.Count > 0 ? GetTeamRegionBUH.Tables[0] : null;
+                    }
                 }
             }
         }
-
 
         public static DataSet GetTeamRegionDistrictsSM(string companyid, string teamId, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamRegionDistricts", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
 
-                DataSet GetTeamRegionDistricts = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamRegionDistricts";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@LoginUserid", LoginUserid),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(GetTeamRegionDistricts, "GetTeamRegionDistricts");
-                if (GetTeamRegionDistricts.Tables.Count > 0)
-                {
-                    return GetTeamRegionDistricts;
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet GetTeamRegionDistricts = new DataSet();
+                        adapter.Fill(GetTeamRegionDistricts);
+
+                        return GetTeamRegionDistricts.Tables.Count > 0 ? GetTeamRegionDistricts : null;
+                    }
                 }
             }
         }
+
         public static DataTable GetEmployeeDataSMGrid(DataTable GeneraldataTable, string connectionString, out string message)
         {
-            message = "";
-            // SqlTransaction oTransaction = null;
+            message = string.Empty;
 
             DataSet dsGeneral = new DataSet("ds");
-            dsGeneral.Tables.Add(GeneraldataTable);
+            dsGeneral.Tables.Add(GeneraldataTable.Copy());
             dsGeneral.Tables[0].TableName = "tblIncentivePolicyAchievementDetailNew";
             string AchievementXML = dsGeneral.GetXml();
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(connectionString))
+                using (var connection = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(connectionString);
-
-                    objStoredProc.ProcedureName = "SP_CRM_GetEmployeeDataSMGrid";
-                    //oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(new SqlParameter[]
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeDataSMGrid", connection))
                     {
-                                new SqlParameter("@AchievementXML", AchievementXML)
-                    });
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@AchievementXML", AchievementXML);
 
-                    // recordsAffected = objStoredProc.Execute();
-                    //oTransaction.Commit();
+                        using (var adapter = new NpgsqlDataAdapter(cmd))
+                        {
+                            DataSet savedData = new DataSet();
+                            adapter.Fill(savedData);
 
-                    if (1 == 1)
-                    {
-                        // If rows were affected, retrieve data (if needed)
-                        DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
-
-                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
+                            return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                        }
                     }
                 }
             }
-            catch (SqlException ex)
+            catch (NpgsqlException ex)
             {
-                // Handle specific SQL exceptions or log them
-                //oTransaction?.Rollback();
-                return new DataTable(); // or null, depending on your preference
+                message = ex.Message;
+                return new DataTable();
             }
         }
 
+
+
+
+
+
+
+
+
         public static DataTable GetEmployeeDesignationData(DataTable GeneraldataTable, string connectionString, out string message)
         {
-            message = "";
-            // SqlTransaction oTransaction = null;
+            message = string.Empty;
 
             DataSet dsGeneral = new DataSet("ds");
-            dsGeneral.Tables.Add(GeneraldataTable);
+            dsGeneral.Tables.Add(GeneraldataTable.Copy());
             dsGeneral.Tables[0].TableName = "tblIncentivePolicyDesignationAchievementDetailNew";
             string AchievementXML = dsGeneral.GetXml();
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(connectionString))
+                using (var connection = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(connectionString);
-
-                    objStoredProc.ProcedureName = "SP_CRM_GetEmployeeDesignationData";
-                    //oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(new SqlParameter[]
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeDesignationData", connection))
                     {
-                                new SqlParameter("@AchievementXML", AchievementXML)
-                    });
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
 
-                    // recordsAffected = objStoredProc.Execute();
-                    //oTransaction.Commit();
+                        using (var adapter = new NpgsqlDataAdapter(cmd))
+                        {
+                            DataSet savedData = new DataSet();
+                            adapter.Fill(savedData);
 
-                    if (1 == 1)
-                    {
-                        // If rows were affected, retrieve data (if needed)
-                        DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
-
-                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
+                            return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                        }
                     }
                 }
             }
-            catch (SqlException ex)
+            catch (NpgsqlException ex)
             {
-                // Handle specific SQL exceptions or log them
-                //oTransaction?.Rollback();
-                return new DataTable(); // or null, depending on your preference
+                message = ex.Message;
+                return new DataTable();
             }
         }
 
-
         public static DataTable GetEmployeeDataDSMGrid(DataTable GeneraldataTable, string connectionString, out string message)
         {
-            message = "";
-            // SqlTransaction oTransaction = null;
+            message = string.Empty;
 
             DataSet dsGeneral = new DataSet("ds");
-            dsGeneral.Tables.Add(GeneraldataTable);
+            dsGeneral.Tables.Add(GeneraldataTable.Copy());
             dsGeneral.Tables[0].TableName = "tblIncentivePolicyAchievementDetailNew";
             string AchievementXML = dsGeneral.GetXml();
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(connectionString))
+                using (var connection = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(connectionString);
-
-                    objStoredProc.ProcedureName = "SP_CRM_GetEmployeeDataDSMGrid";
-                    //oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(new SqlParameter[]
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeDataDSMGrid", connection))
                     {
-                                new SqlParameter("@AchievementXML", AchievementXML)
-                    });
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("AchievementXML", AchievementXML);
 
-                    // recordsAffected = objStoredProc.Execute();
-                    //oTransaction.Commit();
+                        using (var adapter = new NpgsqlDataAdapter(cmd))
+                        {
+                            DataSet savedData = new DataSet();
+                            adapter.Fill(savedData);
 
-                    if (1 == 1)
-                    {
-                        // If rows were affected, retrieve data (if needed)
-                        DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
-
-                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
+                            return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                        }
                     }
                 }
             }
-            catch (SqlException ex)
+            catch (NpgsqlException ex)
             {
-                // Handle specific SQL exceptions or log them
-                //oTransaction?.Rollback();
-                return new DataTable(); // or null, depending on your preference
+                message = ex.Message;
+                return new DataTable();
             }
         }
 
         public static DataTable GetEmployeeTypeDataSPOGrid(DataTable SPODiscountdataTable, string connectionString, out string message)
         {
-            message = "";
-            // SqlTransaction oTransaction = null;
+            message = string.Empty;
 
             DataSet dsGeneral = new DataSet("ds");
-            dsGeneral.Tables.Add(SPODiscountdataTable);
+            dsGeneral.Tables.Add(SPODiscountdataTable.Copy());
             dsGeneral.Tables[0].TableName = "tblIncentivePolicyEmployeeTypeDiscountDetailNew";
             string DiscountXml = dsGeneral.GetXml();
 
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(connectionString))
+                using (var connection = new NpgsqlConnection(connectionString))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(connectionString);
-
-                    objStoredProc.ProcedureName = "SP_CRM_GetEmployeeTypeDataSPOGrid";
-                    //oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(new SqlParameter[]
+                    connection.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_GetEmployeeTypeDataSPOGrid", connection))
                     {
-                                new SqlParameter("@DiscountXML", DiscountXml)
-                    });
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("DiscountXML", DiscountXml);
 
-                    // recordsAffected = objStoredProc.Execute();
-                    //oTransaction.Commit();
+                        using (var adapter = new NpgsqlDataAdapter(cmd))
+                        {
+                            DataSet savedData = new DataSet();
+                            adapter.Fill(savedData);
 
-                    if (1 == 1)
-                    {
-                        // If rows were affected, retrieve data (if needed)
-                        DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
-
-                        return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
+                            return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
+                        }
                     }
                 }
             }
-            catch (SqlException ex)
+            catch (NpgsqlException ex)
             {
-                // Handle specific SQL exceptions or log them
-                //oTransaction?.Rollback();
-                return new DataTable(); // or null, depending on your preference
+                message = ex.Message;
+                return new DataTable();
             }
         }
 
-        public static DataSet GetIncentivePolicyDataBrandGroup(string companyid, string FiscalYearCode, string TeamID,int ID, string ConnectionString)
+        public static DataSet GetIncentivePolicyDataBrandGroup(string companyid, string FiscalYearCode, string TeamID, int ID, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetIncentivePolicyDataBrandGroup", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Compcode", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
+                    cmd.Parameters.AddWithValue("MasterID", ID);
 
-                DataSet DsGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentivePolicyDataBrandGroup";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", companyid),
-                    new SqlParameter("@FiscalYearCode", @FiscalYearCode),
-                    new SqlParameter("@TeamID", TeamID),
-                    new SqlParameter("@MasterID", ID)
-                    });
-                GeneralStoredProc.Execute(DsGeneral, "GetIncentivePolicyData");
-                if (DsGeneral.Tables.Count > 0)
-                {
-                    return DsGeneral;
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet DsGeneral = new DataSet();
+                        adapter.Fill(DsGeneral);
+
+                        return DsGeneral.Tables.Count > 0 ? DsGeneral : null;
+                    }
                 }
             }
         }
+
         public static DataSet GetIncentivePolicyData(string companyid, string FiscalYearCode, string TeamID, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetIncentivePolicyData", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Compcode", companyid);
+                    cmd.Parameters.AddWithValue("FiscalYearCode", FiscalYearCode);
+                    cmd.Parameters.AddWithValue("TeamID", TeamID);
 
-                DataSet DsGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetIncentivePolicyData";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", companyid),
-                    new SqlParameter("@FiscalYearCode", @FiscalYearCode),
-                    new SqlParameter("@TeamID", TeamID)
-                    });
-                GeneralStoredProc.Execute(DsGeneral, "GetIncentivePolicyData");
-                if (DsGeneral.Tables.Count > 0)
-                {
-                    return DsGeneral;
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet DsGeneral = new DataSet();
+                        adapter.Fill(DsGeneral);
+
+                        return DsGeneral.Tables.Count > 0 ? DsGeneral : null;
+                    }
                 }
             }
         }
 
         public static DataTable GetTeamTerritoriesSPO(string companyid, string teamId, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+                connection.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesSPO", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
 
-                DataSet TeamTerritories = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPO";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId)
-                    });
-                billsStoredProc.Execute(TeamTerritories, "TeamTerritories");
-                if (TeamTerritories.Tables.Count > 0)
-                {
-                    return TeamTerritories.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var adapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        DataSet TeamTerritories = new DataSet();
+                        adapter.Fill(TeamTerritories);
+
+                        return TeamTerritories.Tables.Count > 0 ? TeamTerritories.Tables[0] : null;
+                    }
                 }
             }
         }
-        
+
+
+
         public class IncetivePolicyHeaderModel
         {
             public string? Compcode { get; set; }

@@ -318,7 +318,8 @@ namespace CRM_V5_API.Controllers.Security
             try
             {
 
-                var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                // var clientIP = HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "login").Value.FirstOrDefault();
+                var clientIP = HttpContext.Connection.RemoteIpAddress?.ToString(); //Added this because the above approach in unreliable
 
                 // var clientIP = "10.10.20.30";
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
@@ -394,19 +395,114 @@ namespace CRM_V5_API.Controllers.Security
         }
 
 
+        //[HttpGet("GetERPLogin")]
+        //public async Task<string> GetERPLogin(string _CompanyId, string _CompanyName, string _UserId, string _password, string _culture, string WebERP, string _KeepMeSigin)
+        //{
+        //    ///_CompanyId = "1";
+        //    if (_CompanyId == "0")
+        //        return "";
+        //    Utilities utilities = new Utilities(_configuration);
+        //    ERPLogin erpLogin = new ERPLogin();
+        //    _UserId = _UserId.ToLower();
+
+        //    try
+        //    {
+        //        var _clientIP = 10.10.0.99;
+
+
+
+        //        var _clientIP = this.Request.Headers["login"].FirstOrDefault();
+        //        string CompetitorAllowed = "Yes";
+        //        SecurityUserData SecurityUsrDat = new SecurityUserData();
+        //        LoginComponent ERPLoginComp = new LoginComponent(_configuration);
+        //        string prefix = String.Empty;
+
+        //        if (WebERP != "No")
+        //        {
+        //            ERPLoginComp.InsertUniqueId(_UserId, _clientIP.ToString());
+        //            prefix = ERPLoginComp.GetPrefix(_clientIP.ToString());
+        //        }
+        //        else
+        //        {
+        //            prefix = ERPLoginComp.GetPrefix(_clientIP.ToString());
+        //            await utilities.SetKeyInRedisAsync("IsLogin", "true", prefix, _KeepMeSigin);
+        //        }
+
+        //        SecurityUsrDat = ERPLoginComp.GetSecurityUserData(_UserId);
+
+        //        erpLogin.CompID = SoftronicCrypto.Encrypt(_CompanyId, Constant.passPhrase, Constant.saltValue);
+        //        erpLogin.password = SoftronicCrypto.Encrypt(_password, _password, _UserId.ToLower());
+        //        erpLogin.CompName = SoftronicCrypto.Encrypt(_CompanyName, Constant.passPhrase, Constant.saltValue);
+        //        erpLogin.USERIDCODE = SoftronicCrypto.Encrypt(SecurityUsrDat.UserIdCode, Constant.passPhrase, Constant.saltValue);
+        //        erpLogin.USERID = SoftronicCrypto.Encrypt(SecurityUsrDat.DECUserId.ToLower(), Constant.passPhrase, Constant.saltValue);
+        //        erpLogin.CompetitorAllowed = CompetitorAllowed;
+        //        erpLogin.UserCulture = SoftronicCrypto.Encrypt(_culture, Constant.passPhrase, Constant.saltValue);
+        //        erpLogin.FormUri = "ERPMain.aspx";
+
+        //        erpLogin.App = SoftronicCrypto.Encrypt("true", Constant.passPhrase, Constant.saltValue);
+
+        //        DataTable dtLogin = new DataTable();
+        //        dtLogin.Columns.Add("CompanyId", typeof(string));
+        //        dtLogin.Columns.Add("CompanyName", typeof(string));
+        //        dtLogin.Columns.Add("Password", typeof(string));
+        //        dtLogin.Columns.Add("UserIdCode", typeof(string));
+        //        dtLogin.Columns.Add("UserId", typeof(string));
+        //        dtLogin.Columns.Add("CompetitorAllowed", typeof(string));
+        //        dtLogin.Columns.Add("Culture", typeof(string));
+        //        dtLogin.Columns.Add("WebErp", typeof(string));
+        //        dtLogin.Columns.Add("Application", typeof(string));
+
+        //        dtLogin.Rows.Add(erpLogin.CompID, erpLogin.CompName, erpLogin.password, erpLogin.USERIDCODE, erpLogin.USERID.Trim(), erpLogin.CompetitorAllowed, erpLogin.UserCulture, WebERP, erpLogin.App);
+
+        //        string JSONresult;
+        //        JSONresult = JsonConvert.SerializeObject(dtLogin);
+        //        await utilities.SetKeyInRedisAsync("LoginDetail", JSONresult, prefix, _KeepMeSigin);
+
+        //        dtLogin.Rows.RemoveAt(0);
+
+        //        dtLogin.Rows.Add(Convert.ToInt32(_CompanyId).ToString(), _CompanyName, _password, SecurityUsrDat.UserIdCode, _UserId.Trim(), CompetitorAllowed, _culture, WebERP, "true");
+        //        JSONresult = JsonConvert.SerializeObject(dtLogin);
+        //        await utilities.SetKeyInRedisAsync("DecryptLoginDetail", JSONresult, prefix, _KeepMeSigin);
+
+        //        if (!String.IsNullOrEmpty(_KeepMeSigin))
+        //        {
+        //            if (_KeepMeSigin.ToLower() == "true")
+        //            {
+        //                await utilities.SetKeyInRedisAsync("KeepMeSignin", "true", prefix, _KeepMeSigin);
+        //            }
+        //        }
+
+        //        utilities.SetKeyInRedis(_UserId + "ChangePassword", "N");
+        //        await utilities.SetSessionTimeOutAsync(prefix, _KeepMeSigin);
+
+        //        // Increment the counter for each request to CheckPasswordChange
+        //        //  _LoginCounter.Inc();
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        string msg = ex.Message;
+        //    }
+        //    return erpLogin.FormUri;
+        //}
         [HttpGet("GetERPLogin")]
         public async Task<string> GetERPLogin(string _CompanyId, string _CompanyName, string _UserId, string _password, string _culture, string WebERP, string _KeepMeSigin)
         {
-            ///_CompanyId = "1";
             if (_CompanyId == "0")
                 return "";
+
             Utilities utilities = new Utilities(_configuration);
             ERPLogin erpLogin = new ERPLogin();
             _UserId = _UserId.ToLower();
 
             try
             {
-                var _clientIP = this.Request.Headers["login"].FirstOrDefault();
+                // Hardcoded client IP for testing purposes
+                var _clientIP = "10.10.0.99";
+
+                // Commented out dynamic IP retrieval for testing
+                // var _clientIP = this.Request.Headers["login"].FirstOrDefault();
+
                 string CompetitorAllowed = "Yes";
                 SecurityUserData SecurityUsrDat = new SecurityUserData();
                 LoginComponent ERPLoginComp = new LoginComponent(_configuration);
@@ -414,12 +510,12 @@ namespace CRM_V5_API.Controllers.Security
 
                 if (WebERP != "No")
                 {
-                    ERPLoginComp.InsertUniqueId(_UserId, _clientIP.ToString());
-                    prefix = ERPLoginComp.GetPrefix(_clientIP.ToString());
+                    ERPLoginComp.InsertUniqueId(_UserId, _clientIP);
+                    prefix = ERPLoginComp.GetPrefix(_clientIP);
                 }
                 else
                 {
-                    prefix = ERPLoginComp.GetPrefix(_clientIP.ToString());
+                    prefix = ERPLoginComp.GetPrefix(_clientIP);
                     await utilities.SetKeyInRedisAsync("IsLogin", "true", prefix, _KeepMeSigin);
                 }
 
@@ -433,7 +529,6 @@ namespace CRM_V5_API.Controllers.Security
                 erpLogin.CompetitorAllowed = CompetitorAllowed;
                 erpLogin.UserCulture = SoftronicCrypto.Encrypt(_culture, Constant.passPhrase, Constant.saltValue);
                 erpLogin.FormUri = "ERPMain.aspx";
-
                 erpLogin.App = SoftronicCrypto.Encrypt("true", Constant.passPhrase, Constant.saltValue);
 
                 DataTable dtLogin = new DataTable();
@@ -454,25 +549,17 @@ namespace CRM_V5_API.Controllers.Security
                 await utilities.SetKeyInRedisAsync("LoginDetail", JSONresult, prefix, _KeepMeSigin);
 
                 dtLogin.Rows.RemoveAt(0);
-
                 dtLogin.Rows.Add(Convert.ToInt32(_CompanyId).ToString(), _CompanyName, _password, SecurityUsrDat.UserIdCode, _UserId.Trim(), CompetitorAllowed, _culture, WebERP, "true");
                 JSONresult = JsonConvert.SerializeObject(dtLogin);
                 await utilities.SetKeyInRedisAsync("DecryptLoginDetail", JSONresult, prefix, _KeepMeSigin);
 
-                if (!String.IsNullOrEmpty(_KeepMeSigin))
+                if (!String.IsNullOrEmpty(_KeepMeSigin) && _KeepMeSigin.ToLower() == "true")
                 {
-                    if (_KeepMeSigin.ToLower() == "true")
-                    {
-                        await utilities.SetKeyInRedisAsync("KeepMeSignin", "true", prefix, _KeepMeSigin);
-                    }
+                    await utilities.SetKeyInRedisAsync("KeepMeSignin", "true", prefix, _KeepMeSigin);
                 }
 
                 utilities.SetKeyInRedis(_UserId + "ChangePassword", "N");
                 await utilities.SetSessionTimeOutAsync(prefix, _KeepMeSigin);
-
-                // Increment the counter for each request to CheckPasswordChange
-                //  _LoginCounter.Inc();
-
             }
             catch (Exception ex)
             {
@@ -480,6 +567,7 @@ namespace CRM_V5_API.Controllers.Security
             }
             return erpLogin.FormUri;
         }
+
 
         [HttpGet("GetLogout")]
         public string GetLogout()

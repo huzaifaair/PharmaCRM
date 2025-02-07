@@ -26,6 +26,8 @@ using static CRM_V5_API.Models.Modules.Setup.TeamComponent;
 using Azure.Storage.Blobs.Models;
 using System.Runtime.CompilerServices;
 using static CRM_V5_API.Models.Modules.Master.GeneralizeExcelReportComponent;
+using Npgsql;
+using NpgsqlTypes;
 
 
 namespace CRM_V5_API.Models.Modules.Master
@@ -43,576 +45,471 @@ namespace CRM_V5_API.Models.Modules.Master
             // Use Regex.IsMatch to check if the input matches the pattern
             return Regex.IsMatch(input, pattern);
         }
+
         public static DataTable SaveTerritorySPOs(DataTable TerritorySPOs, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
-            //   int recordsAffected = 0;
-            //    SqlTransaction oTransaction = null;
-
             DataSet dsTerritorySPOs = new DataSet("ds");
             dsTerritorySPOs.Tables.Add(TerritorySPOs);
             dsTerritorySPOs.Tables[0].TableName = "tblTerritorySPODetailNew";
             string DetailXML = dsTerritorySPOs.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                    objStoredProc.CommandTimeout = 0;
-
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPOs_Insert";
-                    objStoredProc.CommandTimeout = 0;
-                    // oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
-
-                            new SqlParameter("@Approvallevel", Approvallevel),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@DetailXML", DetailXML)
-                         }
-                    );
-                    if (1 == 1)
+                    connection.Open();
+                    using (var command = new NpgsqlCommand("SP_CRM_TeamTerritorySPOs_Insert", connection))
                     {
-                        // If rows were affected, retrieve data (if needed)
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                        command.Parameters.AddWithValue("Operation", Operation);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML); // or consider using JSON
+
                         DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
+                        using (var adapter = new NpgsqlDataAdapter(command))
+                        {
+                            adapter.Fill(savedData, "SavedData");
+                        }
 
                         return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                // oTransaction.Rollback();
+                Message = ex.Message;
                 return new DataTable();
             }
         }
-        
 
         public static DataTable SaveTerritorySPOsReplica(DataTable TerritorySPOs, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
-            //   int recordsAffected = 0;
-            //    SqlTransaction oTransaction = null;
-
             DataSet dsTerritorySPOs = new DataSet("ds");
             dsTerritorySPOs.Tables.Add(TerritorySPOs);
             dsTerritorySPOs.Tables[0].TableName = "tblTerritorySPODetailNew";
             string DetailXML = dsTerritorySPOs.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
-
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPOs_InsertReplica";
-                    objStoredProc.CommandTimeout = 0;
-                    // oTransaction = objStoredProc.BeginTransaction();
-
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
-
-                            new SqlParameter("@Approvallevel", Approvallevel),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@DetailXML", DetailXML)
-                         }
-                    );
-                    if (1 == 1)
+                    connection.Open();
+                    using (var command = new NpgsqlCommand("SP_CRM_TeamTerritorySPOs_InsertReplica", connection))
                     {
-                        // If rows were affected, retrieve data (if needed)
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                        command.Parameters.AddWithValue("Operation", Operation);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML); // or consider using JSON
+
                         DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
+                        using (var adapter = new NpgsqlDataAdapter(command))
+                        {
+                            adapter.Fill(savedData, "SavedData");
+                        }
 
                         return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                // oTransaction.Rollback();
+                Message = ex.Message;
                 return new DataTable();
             }
         }
+
         public static DataTable SaveTerritoryBricks(DataTable TerritoryBricks, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
-            // int recordsAffected = 0;
-            //  SqlTransaction oTransaction = null;
-
             DataSet dsTerritoryBricks = new DataSet("ds");
             dsTerritoryBricks.Tables.Add(TerritoryBricks);
             dsTerritoryBricks.Tables[0].TableName = "tblTerritoryBricksDetailNew";
             string DetailXML = dsTerritoryBricks.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
-
-                    //objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBricks_Insert";
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritortBricks_Insert";
-                    objStoredProc.CommandTimeout = 0;
-                    //   oTransaction = objStoredProc.BeginTransaction();
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
-                            new SqlParameter("@Approvallevel", Approvallevel),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@DetailXML", DetailXML)
-                         }
-                    );
-                    if (1 == 1)
+                    connection.Open();
+                    using (var command = new NpgsqlCommand("SP_CRM_TeamTerritortBricks_Insert", connection))
                     {
-                        // If rows were affected, retrieve data (if needed)
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                        command.Parameters.AddWithValue("Operation", Operation);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML); // or consider using JSON
+
                         DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
+                        using (var adapter = new NpgsqlDataAdapter(command))
+                        {
+                            adapter.Fill(savedData, "SavedData");
+                        }
 
                         return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                //oTransaction.Rollback();
+                Message = ex.Message;
                 return new DataTable();
             }
         }
-        
+
         public static DataTable SaveTerritoryBricksReplica(DataTable TerritoryBricks, string Operation, int Approvallevel, string Connectionstring, out string Message)
         {
             Message = "";
-            // int recordsAffected = 0;
-            //  SqlTransaction oTransaction = null;
-
             DataSet dsTerritoryBricks = new DataSet("ds");
             dsTerritoryBricks.Tables.Add(TerritoryBricks);
             dsTerritoryBricks.Tables[0].TableName = "tblTerritoryBricksDetailNew";
             string DetailXML = dsTerritoryBricks.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var connection = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
-
-                    //objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBricks_Insert";
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritortBricks_InsertReplica";
-                    //   oTransaction = objStoredProc.BeginTransaction();
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
-                        {
-                            new SqlParameter("@Approvallevel", Approvallevel),
-                            new SqlParameter("@Operation", Operation),
-                            new SqlParameter("@DetailXML", DetailXML)
-                         }
-                    );
-                    if (1 == 1)
+                    connection.Open();
+                    using (var command = new NpgsqlCommand("SP_CRM_TeamTerritortBricks_InsertReplica", connection))
                     {
-                        // If rows were affected, retrieve data (if needed)
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                        command.Parameters.AddWithValue("Operation", Operation);
+                        command.Parameters.AddWithValue("DetailXML", DetailXML); // or consider using JSON
+
                         DataSet savedData = new DataSet();
-                        objStoredProc.Execute(savedData, "SavedData");
+                        using (var adapter = new NpgsqlDataAdapter(command))
+                        {
+                            adapter.Fill(savedData, "SavedData");
+                        }
 
                         return savedData.Tables.Count > 0 ? savedData.Tables[0] : new DataTable();
-                    }
-                    else
-                    {
-                        // Handle the case where no rows were affected
-                        return new DataTable();
                     }
                 }
             }
             catch (Exception ex)
             {
-
-                //oTransaction.Rollback();
+                Message = ex.Message;
                 return new DataTable();
             }
         }
+
         public static DataTable GetTerritoryManagementStatus(string CompCode, string teamId, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            try
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+                using (var connection = new NpgsqlConnection(ConnectionString))
+                {
+                    connection.Open();
+                    using (var command = new NpgsqlCommand("SP_CRM_TerritoryManagementPending", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("Compcode", CompCode);
 
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "SP_CRM_TerritoryManagementPending";
-                billsStoredProc.CommandTimeout = 0;
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@Compcode", CompCode)
-                    });
-                billsStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
-                {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                        DataTable resultTable = new DataTable();
+                        using (var adapter = new NpgsqlDataAdapter(command))
+                        {
+                            adapter.Fill(resultTable);
+                        }
+
+                        return resultTable.Rows.Count > 0 ? resultTable : null;
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
-        
 
 
-        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID,string DistributorTypeID,string ConnectionString)
+
+
+
+
+
+
+
+        public static DataTable GetDistributor(string companyid, string teamId, string TerritoryID, string DistributorID, int SelectedEmpID, string DistributorTypeID, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorsDataSet = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetDistributor";
-                billsStoredProc.CommandTimeout = 0;
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@teamId", teamId),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@DistributorID", DistributorID),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID),
-                    new SqlParameter("@DistributorTypeID", DistributorTypeID)
-                    });
-                billsStoredProc.Execute(DistributorsDataSet, "Teams");
-                if (DistributorsDataSet.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetDistributor", conn))
                 {
-                    return DistributorsDataSet.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("teamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("DistributorID", DistributorID);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
+                    cmd.Parameters.AddWithValue("DistributorTypeID", DistributorTypeID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
-        public static DataTable GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID,int SelectedEmpID,string ConnectionString)
+
+        public static DataTable GetDistributorBricks(string companyId, string TeamId, string TerritoryID, string DistributorID, string BrickID, int SelectedEmpID, string ConnectionString)
         {
-            using (SqlStoredProcedure DistributorBricksStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (DistributorBricksStoredProc.Connection == null)
-                    DistributorBricksStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DistributorBricks = new DataSet();
-                DistributorBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetBricks";
-                DistributorBricksStoredProc.CommandTimeout = 0;
-                DistributorBricksStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyId),
-                    new SqlParameter("@TeamId", TeamId),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@DistributorID", DistributorID),
-                    new SqlParameter("@BrickID", BrickID),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
-                    
-                    });
-                DistributorBricksStoredProc.Execute(DistributorBricks, "DistributorBricks");
-                if (DistributorBricks.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetBricks", conn))
                 {
-                    return DistributorBricks.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyId);
+                    cmd.Parameters.AddWithValue("TeamId", TeamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("DistributorID", DistributorID);
+                    cmd.Parameters.AddWithValue("BrickID", BrickID);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesBricksReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
+
+        public static DataTable GetTeamTerritoriesBricksReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, int SelectedEmpID, string ConnectionString)
         {
-            using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (TeamTerritoriesBricksStoredProc.Connection == null)
-                    TeamTerritoriesBricksStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamTerritoriesBricks = new DataSet();
-                //TeamTerritoriesBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricks";
-                TeamTerritoriesBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoryBrickReplica";
-                TeamTerritoriesBricksStoredProc.CommandTimeout = 0;
-                TeamTerritoriesBricksStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
-                    });
-                TeamTerritoriesBricksStoredProc.Execute(TeamTerritoriesBricks, "TeamTerritoriesBricks");
-                if (TeamTerritoriesBricks.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoryBrickReplica", conn))
                 {
-                    return TeamTerritoriesBricks.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("ApprovalLevel", ApprovalLevel);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
-        
-        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int @SelectedEmpID, string ConnectionString)
+
+        public static DataTable GetTeamTerritoriesBricks(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, int SelectedEmpID, string ConnectionString)
         {
-            using (SqlStoredProcedure TeamTerritoriesBricksStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (TeamTerritoriesBricksStoredProc.Connection == null)
-                    TeamTerritoriesBricksStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamTerritoriesBricks = new DataSet();
-                //TeamTerritoriesBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricks";
-                TeamTerritoriesBricksStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoryBrick";
-                TeamTerritoriesBricksStoredProc.CommandTimeout = 0;
-                TeamTerritoriesBricksStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
-                    });
-                TeamTerritoriesBricksStoredProc.Execute(TeamTerritoriesBricks, "TeamTerritoriesBricks");
-                if (TeamTerritoriesBricks.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoryBrick", conn))
                 {
-                    return TeamTerritoriesBricks.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("ApprovalLevel", ApprovalLevel);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
-        public static DataTable GetTeamTerritoriesSPOsReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
+
+        public static DataTable GetTeamTerritoriesSPOsReplica(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, int SelectedEmpID, string ConnectionString)
         {
-            using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (TeamTerritoriesSPOsStoredProc.Connection == null)
-                    TeamTerritoriesSPOsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamTerritoriesSPOs = new DataSet();
-                TeamTerritoriesSPOsStoredProc.CommandTimeout = 0;
-                TeamTerritoriesSPOsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritorySPOReplica";
-                TeamTerritoriesSPOsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
-                    });
-                TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
-                if (TeamTerritoriesSPOs.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritorySPOReplica", conn))
                 {
-                    return TeamTerritoriesSPOs.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("ApprovalLevel", ApprovalLevel);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
-        
-        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel,int SelectedEmpID,string ConnectionString)
+
+        public static DataTable GetTeamTerritoriesSPOs(string companyid, string teamId, string TerritoryID, string Operation, int ApprovalLevel, int SelectedEmpID, string ConnectionString)
         {
-            using (SqlStoredProcedure TeamTerritoriesSPOsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (TeamTerritoriesSPOsStoredProc.Connection == null)
-                    TeamTerritoriesSPOsStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet TeamTerritoriesSPOs = new DataSet();
-                
-                TeamTerritoriesSPOsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritorySPO";
-                TeamTerritoriesSPOsStoredProc.CommandTimeout = 0;
-                TeamTerritoriesSPOsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@TerritoryID", TerritoryID),
-                    new SqlParameter("@Operation", Operation),
-                    new SqlParameter("@ApprovalLevel", ApprovalLevel),
-                    new SqlParameter("@SelectedEmpID", SelectedEmpID)
-                    });
-                TeamTerritoriesSPOsStoredProc.Execute(TeamTerritoriesSPOs, "TeamTerritoriesSPOs");
-                if (TeamTerritoriesSPOs.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritorySPO", conn))
                 {
-                    return TeamTerritoriesSPOs.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    cmd.Parameters.AddWithValue("Operation", Operation);
+                    cmd.Parameters.AddWithValue("ApprovalLevel", ApprovalLevel);
+                    cmd.Parameters.AddWithValue("SelectedEmpID", SelectedEmpID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
+
         public static DataTable GetTeamBricksWithoutSharing(string companyid, int teamId, string TerritoryID, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DSGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetBrickWithMultipleTerritory";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@teamId", teamId),
-                    new SqlParameter("@TerritoryID", TerritoryID)
-                    });
-                GeneralStoredProc.Execute(DSGeneral, "GetTeamBricksWithoutSharing");
-                if (DSGeneral.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetBrickWithMultipleTerritory", conn))
                 {
-                    return DSGeneral.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("teamId", teamId);
+                    cmd.Parameters.AddWithValue("TerritoryID", TerritoryID);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         public static DataTable GetTeamTerritoryDSMReplica(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DSGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDSMReplica";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@LoginUserid", LoginUserid),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(DSGeneral, "GetTeamTerritoryDSM");
-                if (DSGeneral.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamDSMReplica", conn))
                 {
-                    return DSGeneral.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
 
         public static DataTable GetTeamTerritoryDSM(string companyid, int LoginEmpid, string LoginUserid, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet DSGeneral = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamDSM";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@LoginUserid", LoginUserid),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(DSGeneral, "GetTeamTerritoryDSM");
-                if (DSGeneral.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamDSM", conn))
                 {
-                    return DSGeneral.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("LoginUserid", LoginUserid);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
+
         public static DataTable GetTeamTerritoriesSPOsParentReplica(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPOsParentReplica";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
-
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesSPOsParentReplica", conn))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
-        
+
         public static DataTable GetTeamTerritoriesSPOsParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPOsParent";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
-
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesSPOsParent", conn))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    var dataTable = new DataTable();
+                    using (var dataAdapter = new NpgsqlDataAdapter(cmd))
+                    {
+                        dataAdapter.Fill(dataTable);
+                    }
+                    return dataTable.Rows.Count > 0 ? dataTable : null;
                 }
             }
         }
+
+
+
+
+
+
+
         //public static DataSet GetTeamBricksBrickWithoutTerritory(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         //{
         //    using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
@@ -645,685 +542,535 @@ namespace CRM_V5_API.Models.Modules.Master
         //}
         public static DataSet GetTeamBricksWithoutSharingOnly(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksWithoutSharingOnly";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamBricksWithoutSharingOnly", conn))
                 {
-                    return GeneralDS;
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    var dataSet = new DataSet();
+                    var dataAdapter = new NpgsqlDataAdapter(cmd);
+                    dataAdapter.Fill(dataSet, "TeamTerritories");
+                    return dataSet.Tables.Count > 0 ? dataSet : null;
                 }
             }
         }
-
 
         public static DataSet GetTeamBricksWithoutSharing(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksWithoutSharing";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamBricksWithoutSharing", conn))
                 {
-                    return GeneralDS;
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+                    var dataSet = new DataSet();
+                    var dataAdapter = new NpgsqlDataAdapter(cmd);
+                    dataAdapter.Fill(dataSet, "TeamTerritories");
+                    return dataSet.Tables.Count > 0 ? dataSet : null;
                 }
             }
         }
+
+
         public static DataTable GetTeamTerritoriesBricksParentReplica(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricksParentReplica";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesBricksParentReplica", conn)
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                    CommandType = CommandType.StoredProcedure
+                };
+                cmd.Parameters.AddWithValue("@companyid", companyid);
+                cmd.Parameters.AddWithValue("@TeamId", teamId);
+                cmd.Parameters.AddWithValue("@LoginEmpid", LoginEmpid);
+                cmd.Parameters.AddWithValue("@Approvallevel", Approvallevel);
+                cmd.Parameters.AddWithValue("@UserID", UserID);
+                cmd.Parameters.AddWithValue("@LoginUserRole", LoginUserRole);
+                cmd.Parameters.AddWithValue("@SelectedEmployee", SelectedEmployee);
+
+                var adapter = new NpgsqlDataAdapter(cmd);
+                var dataSet = new DataSet();
+                adapter.Fill(dataSet);
+
+                return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
             }
         }
-
-        
 
         public static DataTable GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricksParent";
-                GeneralStoredProc.CommandTimeout = 0;
-                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole),
-                    new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesBricksParent", conn)
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
-                }
+                    CommandType = CommandType.StoredProcedure
+                };
+                cmd.Parameters.AddWithValue("companyid", companyid);
+                cmd.Parameters.AddWithValue("TeamId", teamId);
+                cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                cmd.Parameters.AddWithValue("UserID", UserID);
+                cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+
+                var adapter = new NpgsqlDataAdapter(cmd);
+                var dataSet = new DataSet();
+                adapter.Fill(dataSet);
+
+                return dataSet.Tables.Count > 0 ? dataSet.Tables[0] : null;
             }
         }
-
-
-
-
-        //public static DataSet GetTeamTerritoriesBricksParent(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
-        //{
-        //    using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
-        //    {
-        //        if (GeneralStoredProc.Connection == null)
-        //            GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-        //        DataSet GeneralDS = new DataSet();
-        //        GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesBricksParent";
-        //        //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
-        //        GeneralStoredProc.AddParameterRange(
-        //            new SqlParameter[] {new SqlParameter("@companyid", companyid),
-        //            new SqlParameter("@TeamId", teamId),
-        //            new SqlParameter("@LoginEmpid", LoginEmpid),
-        //            new SqlParameter("@Approvallevel", Approvallevel),
-        //            new SqlParameter("@UserID", UserID),
-        //            new SqlParameter("@LoginUserRole", LoginUserRole),
-        //            new SqlParameter("@SelectedEmployee", SelectedEmployee)
-        //            });
-        //        GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-        //        if (GeneralDS.Tables.Count > 0)
-        //        {
-        //            return GeneralDS;
-        //        }
-        //        else
-        //        {
-        //            return null;
-        //        }
-        //    }
-        //}
-
-
 
         public static DataSet GetTeamTerritories(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoryBricks";
-                //billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritories";
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId),
-                    new SqlParameter("@LoginEmpid", LoginEmpid),
-                    new SqlParameter("@Approvallevel", Approvallevel),
-                    new SqlParameter("@UserID", UserID),
-                    new SqlParameter("@LoginUserRole", LoginUserRole)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
+                var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoryBricks", conn)
                 {
-                    return GeneralDS;
-                }
-                else
-                {
-                    return null;
-                }
+                    CommandType = CommandType.StoredProcedure
+                };
+                cmd.Parameters.AddWithValue("companyid", companyid);
+                cmd.Parameters.AddWithValue("TeamId", teamId);
+                cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                cmd.Parameters.AddWithValue("UserID", UserID);
+                cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+
+                var adapter = new NpgsqlDataAdapter(cmd);
+                var dataSet = new DataSet();
+                adapter.Fill(dataSet);
+
+                return dataSet.Tables.Count > 0 ? dataSet : null;
             }
         }
+
         public static bool UpdateApprovalStatusTerritorySPO(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
 
-            DataSet dsTerritoryBrick = new DataSet("ds");
-            dsTerritoryBrick.Tables.Add(TerritoryBrick);
-            dsTerritoryBrick.Tables[0].TableName = "tblTerritorySPOmasterNew";
-            string DetailXML = dsTerritoryBrick.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
-            try
+            using (var conn = new NpgsqlConnection(Connectionstring))
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                conn.Open();
+
+                using (var transaction = conn.BeginTransaction())
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
+                    var cmd = new NpgsqlCommand("SP_CRM_TeamTerritorySPO_Update", conn, transaction)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+                    cmd.Parameters.AddWithValue("Text", Text);
+                    cmd.Parameters.AddWithValue("DetailXML", ConvertDataTableToXml(TerritoryBrick));
+                    cmd.Parameters.Add("@Message", NpgsqlDbType.Text).Direction = ParameterDirection.Output;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_Update";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    try
+                    {
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = cmd.Parameters["@Message"].Value.ToString().Trim();
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        if (Message.Contains("Successful"))
                         {
-
-                            new SqlParameter("@Text", Text),
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
+                            transaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            transaction.Rollback();
+                            return false;
+                        }
                     }
-                    else
+                    catch (Exception)
                     {
-                        oTransaction.Rollback();
+                        transaction.Rollback();
                         return false;
                     }
                 }
             }
-            catch (Exception ex)
-            {
-
-                oTransaction.Rollback();
-                return false;
-            }
         }
+
         public static bool UpdateApprovalStatusTerritorySPOReplica(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
 
-            DataSet dsTerritoryBrick = new DataSet("ds");
-            dsTerritoryBrick.Tables.Add(TerritoryBrick);
-            dsTerritoryBrick.Tables[0].TableName = "tblTerritorySPOmasterNew";
-            string DetailXML = dsTerritoryBrick.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
-            try
+            using (var conn = new NpgsqlConnection(Connectionstring))
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                conn.Open();
+
+                using (var transaction = conn.BeginTransaction())
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
+                    var cmd = new NpgsqlCommand("SP_CRM_TeamTerritorySPO_UpdateReplica", conn, transaction)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+                    cmd.Parameters.AddWithValue("Text", Text);
+                    cmd.Parameters.AddWithValue("DetailXML", ConvertDataTableToXml(TerritoryBrick));
+                    cmd.Parameters.Add("@Message", NpgsqlDbType.Text).Direction = ParameterDirection.Output;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritorySPO_UpdateReplica";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    try
+                    {
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = cmd.Parameters["@Message"].Value.ToString().Trim();
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        if (Message.Contains("Successful"))
                         {
-
-                            new SqlParameter("@Text", Text),
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
+                            transaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            transaction.Rollback();
+                            return false;
+                        }
                     }
-                    else
+                    catch (Exception)
                     {
-                        oTransaction.Rollback();
+                        transaction.Rollback();
                         return false;
                     }
                 }
             }
-            catch (Exception ex)
-            {
-
-                oTransaction.Rollback();
-                return false;
-            }
         }
+
         public static bool UpdateApprovalStatusTerritoryBrick(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
 
-            DataSet dsTerritoryBrick = new DataSet("ds");
-            dsTerritoryBrick.Tables.Add(TerritoryBrick);
-            dsTerritoryBrick.Tables[0].TableName = "tblTerritoryBrickmasterNew";
-            string DetailXML = dsTerritoryBrick.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
-            try
+            using (var conn = new NpgsqlConnection(Connectionstring))
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                conn.Open();
+
+                using (var transaction = conn.BeginTransaction())
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
+                    var cmd = new NpgsqlCommand("SP_CRM_TeamTerritoryBrick_Update", conn, transaction)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+                    cmd.Parameters.AddWithValue("Text", Text);
+                    cmd.Parameters.AddWithValue("DetailXML", ConvertDataTableToXml(TerritoryBrick));
+                    cmd.Parameters.Add("@Message", NpgsqlDbType.Text).Direction = ParameterDirection.Output;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBrick_Update";
-                    oTransaction = objStoredProc.BeginTransaction();
+                    try
+                    {
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = cmd.Parameters["@Message"].Value.ToString().Trim();
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        if (Message.Contains("Successful"))
                         {
-
-                            new SqlParameter("@Text", Text),
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
+                            transaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            transaction.Rollback();
+                            return false;
+                        }
                     }
-                    else
+                    catch (Exception)
                     {
-                        oTransaction.Rollback();
+                        transaction.Rollback();
                         return false;
                     }
-                    //oTransaction.Commit();
-                    return true;
                 }
             }
-            catch (Exception ex)
+        }
+        private static string ConvertDataTableToXml(DataTable dt)
+        {
+            using (var sw = new System.IO.StringWriter())
             {
-
-                oTransaction.Rollback();
-                return false;
+                dt.WriteXml(sw);
+                return sw.ToString();
             }
         }
+
+
+
+
+
+
+
 
         public static bool UpdateApprovalStatusTerritoryBrickReplica(DataTable TerritoryBrick, string Text, string Connectionstring, out string Message)
         {
             Message = "";
             int recordsAffected = 0;
-            SqlTransaction oTransaction = null;
+            NpgsqlTransaction oTransaction = null;
 
             DataSet dsTerritoryBrick = new DataSet("ds");
             dsTerritoryBrick.Tables.Add(TerritoryBrick);
             dsTerritoryBrick.Tables[0].TableName = "tblTerritoryBrickmasterNew";
             string DetailXML = dsTerritoryBrick.GetXml();
-            //SqlConnection conn = new SqlConnection(Connectionstring);
-            //SqlStoredProcedure objStoredProc = new SqlStoredProcedure(conn);
+
             try
             {
-                using (SqlStoredProcedure objStoredProc = new SqlStoredProcedure(Connectionstring))
+                using (var conn = new NpgsqlConnection(Connectionstring))
                 {
-                    if (objStoredProc.Connection == null)
-                        objStoredProc.Connection = new SqlConnection(Connectionstring);
-                        objStoredProc.CommandTimeout = 0;
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand("SP_CRM_TeamTerritoryBrick_UpdateReplica", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@Text", Text);
+                        cmd.Parameters.AddWithValue("@DetailXML", DetailXML);
+                        cmd.Parameters.Add("@Message", NpgsqlTypes.NpgsqlDbType.Text, 1000).Direction = ParameterDirection.Output;
 
-                    objStoredProc.ProcedureName = "SP_CRM_TeamTerritoryBrick_UpdateReplica";
-                    oTransaction = objStoredProc.BeginTransaction();
+                        oTransaction = conn.BeginTransaction();
+                        cmd.Transaction = oTransaction;
 
-                    objStoredProc.AddParameterRange(
-                        new SqlParameter[]
+                        recordsAffected = cmd.ExecuteNonQuery();
+                        Message = cmd.Parameters["@Message"].Value.ToString().Trim();
+
+                        if (Message.Contains("Successful"))
                         {
-
-                            new SqlParameter("@Text", Text),
-                            new SqlParameter("@DetailXML", DetailXML),
-                            new SqlParameter("@Message", SqlDbType.NVarChar,1000)
-                         }
-                    );
-                    SqlParameter paramDepartment = objStoredProc.Parameters["@Message"];
-                    paramDepartment.Direction = ParameterDirection.Output;
-                    recordsAffected = objStoredProc.Execute();
-                    Message = paramDepartment.Value.ToString().Trim();
-
-                    if (Message.Contains("Successful"))
-                    {
-                        oTransaction.Commit();
-                        return true;
+                            oTransaction.Commit();
+                            return true;
+                        }
+                        else
+                        {
+                            oTransaction.Rollback();
+                            return false;
+                        }
                     }
-                    else
-                    {
-                        oTransaction.Rollback();
-                        return false;
-                    }
-                    //oTransaction.Commit();
-                    return true;
                 }
             }
             catch (Exception ex)
             {
-
                 oTransaction.Rollback();
                 return false;
             }
         }
 
-
         public static DataTable GetTeamTerritoriesSPO(string companyid, string teamId, string ConnectionString)
         {
-            using (SqlStoredProcedure billsStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (billsStoredProc.Connection == null)
-                    billsStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamTerritoriesSPO", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
 
-                DataSet TeamTerritories = new DataSet();
-                billsStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamTerritoriesSPO";
-                billsStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-                    new SqlParameter("@TeamId", teamId)
-                    });
-                billsStoredProc.Execute(TeamTerritories, "TeamTerritories");
-                if (TeamTerritories.Tables.Count > 0)
-                {
-                    return TeamTerritories.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        DataTable dt = new DataTable();
+                        dt.Load(reader);
+                        return dt;
+                    }
                 }
             }
         }
+
         public static DataSet GetTeamBricksBrickWithoutTerritory(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamBricksBrickWithoutTerritory", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
 
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksBrickWithoutTerritory";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {new SqlParameter("@companyid", companyid),
-             new SqlParameter("@TeamId", teamId),
-             new SqlParameter("@LoginEmpid", LoginEmpid),
-             new SqlParameter("@Approvallevel", Approvallevel),
-             new SqlParameter("@UserID", UserID),
-             new SqlParameter("@LoginUserRole", LoginUserRole),
-             new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-                if (GeneralDS.Tables.Count > 0)
-                {
-                    return GeneralDS;
-                }
-                else
-                {
-                    return null;
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        DataSet ds = new DataSet();
+                        ds.Tables.Add(reader.GetSchemaTable());
+                        ds.Tables[0].Load(reader);
+                        return ds;
+                    }
                 }
             }
         }
 
         public static DataTable GetTeamBricksBrickWithoutTerritoryCity(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksBrickWithoutTerritoryCity";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                new SqlParameter("@companyid", companyid),
-                new SqlParameter("@TeamId", teamId),
-                new SqlParameter("@LoginEmpid", LoginEmpid),
-                new SqlParameter("@Approvallevel", Approvallevel),
-                new SqlParameter("@UserID", UserID),
-                new SqlParameter("@LoginUserRole", LoginUserRole),
-                new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-
-                
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamBricksBrickWithoutTerritoryCity", conn))
                 {
-                    return GeneralDS.Tables[0]; 
-                }
-                else
-                {
-                    return null; 
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        DataTable dt = new DataTable();
+                        dt.Load(reader);
+                        return dt;
+                    }
                 }
             }
         }
 
         public static DataTable GetTeamBricksBrickWithoutShareingAllocation(string companyid, string teamId, string LoginEmpid, int Approvallevel, string UserID, string LoginUserRole, string SelectedEmployee, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetTeamBricksWithoutSharingForExcel";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                new SqlParameter("@companyid", companyid),
-                new SqlParameter("@TeamId", teamId),
-                new SqlParameter("@LoginEmpid", LoginEmpid),
-                new SqlParameter("@Approvallevel", Approvallevel),
-                new SqlParameter("@UserID", UserID),
-                new SqlParameter("@LoginUserRole", LoginUserRole),
-                new SqlParameter("@SelectedEmployee", SelectedEmployee)
-                    });
-
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-
-
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetTeamBricksWithoutSharingForExcel", conn))
                 {
-                    return GeneralDS.Tables[0];
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("companyid", companyid);
+                    cmd.Parameters.AddWithValue("TeamId", teamId);
+                    cmd.Parameters.AddWithValue("LoginEmpid", LoginEmpid);
+                    cmd.Parameters.AddWithValue("Approvallevel", Approvallevel);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("LoginUserRole", LoginUserRole);
+                    cmd.Parameters.AddWithValue("SelectedEmployee", SelectedEmployee);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        DataTable dt = new DataTable();
+                        dt.Load(reader);
+                        return dt;
+                    }
                 }
             }
         }
-       
+
         public static DataSet GetDistributorSaleReport(string Compcode, string SelectedFiscalYear, string MonthIDs, string TeamIDs, string ConnectionString)
         {
-            using (SqlStoredProcedure GeneralStoredProc = new SqlStoredProcedure(ConnectionString))
+            using (var conn = new NpgsqlConnection(ConnectionString))
             {
-                if (GeneralStoredProc.Connection == null)
-                    GeneralStoredProc.Connection = new SqlConnection(ConnectionString);
-
-                DataSet GeneralDS = new DataSet();
-                GeneralStoredProc.ProcedureName = "Sp_PharmaCRM_GetSalesData";
-                GeneralStoredProc.CommandTimeout = 0;
-                GeneralStoredProc.AddParameterRange(
-                    new SqlParameter[] {
-                        new SqlParameter("@Compcode", Compcode),
-                        new SqlParameter("@SelectedFiscalYear", SelectedFiscalYear),
-                        new SqlParameter("@MonthIDs", MonthIDs),
-                        new SqlParameter("@TeamIDs", TeamIDs),
-                    });
-
-                GeneralStoredProc.Execute(GeneralDS, "TeamTerritories");
-
-
-                if (GeneralDS.Tables.Count > 0)
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("Sp_PharmaCRM_GetSalesData", conn))
                 {
-                    return GeneralDS;
-                }
-                else
-                {
-                    return null;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Compcode", Compcode);
+                    cmd.Parameters.AddWithValue("SelectedFiscalYear", SelectedFiscalYear);
+                    cmd.Parameters.AddWithValue("MonthIDs", MonthIDs);
+                    cmd.Parameters.AddWithValue("TeamIDs", TeamIDs);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        DataSet ds = new DataSet();
+                        ds.Tables.Add(reader.GetSchemaTable());
+                        ds.Tables[0].Load(reader);
+                        return ds;
+                    }
                 }
             }
         }
 
 
-
-        public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString , string TerritoryId)
+        public List<TerritoryList> GetTerritoryByUsingEmployeeId(string EmpId, string connectionString, string TerritoryId)
         {
             List<TerritoryList> TL = new List<TerritoryList>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (var conn = new NpgsqlConnection(connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DD_SP_GetTeamAndTerritoriesByEmployeeId", con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@EmployeeId", EmpId);
-
-                con.Open();
-                SqlDataReader TeamAndTerritoryDataReader = cmd.ExecuteReader();
-
-                while (TeamAndTerritoryDataReader.Read())
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("DD_SP_GetTeamAndTerritoriesByEmployeeId", conn))
                 {
-                    TL.Add(new TerritoryList()
-                    {
-                        TerritoryID = TeamAndTerritoryDataReader.TryGetValue<string>("TerritoryID"),
-                        TerritoryName = TeamAndTerritoryDataReader.TryGetValue<string>("TerritoryName")
-                    });
-                }
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@EmployeeId", EmpId);
 
-                TeamAndTerritoryDataReader.Close();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            TL.Add(new TerritoryList()
+                            {
+                                TerritoryID = reader["TerritoryID"] != DBNull.Value ? reader["TerritoryID"].ToString() : null,
+                                TerritoryName = reader["TerritoryName"] != DBNull.Value ? reader["TerritoryName"].ToString() : null
+                            });
+                        }
+                    }
+                }
             }
 
             if (!string.IsNullOrEmpty(TerritoryId))
             {
                 MoveTerritoryToFirst(TL, TerritoryId);
             }
-            return TL.OrderBy(x =>x.TerritoryName).ToList();
+
+            return TL.OrderBy(x => x.TerritoryName).ToList();
         }
+
+
         private void MoveTerritoryToFirst(List<TerritoryList> territories, string id)
         {
-            // Find the territory with the specified ID
             var territory = territories.FirstOrDefault(t => t.TerritoryID == id);
-
-            // Check if the territory with the specified ID exists
             if (territory != null)
             {
-                // Remove the territory from its current position
                 territories.Remove(territory);
-
-                // Insert the territory at the beginning of the list
                 territories.Insert(0, territory);
             }
         }
+
         public List<GetSPOByTerritoryId> GetSPODetailsByTerritoryId(string territoryId, string connectionString)
         {
             List<GetSPOByTerritoryId> spoData = new List<GetSPOByTerritoryId>();
 
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (var conn = new NpgsqlConnection(connectionString))
             {
-                string SP_GetSPODetails = "DD_SP_GETSPODETAILS_USING_TERRITORYID";
-                SqlCommand cmd = new SqlCommand(SP_GetSPODetails, con);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@TerritoryId", territoryId);
-
-                con.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                conn.Open();
+                using (var cmd = new NpgsqlCommand("DD_SP_GETSPODETAILS_USING_TERRITORYID", conn))
                 {
-                    while (reader.Read())
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@TerritoryId", territoryId);
+
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        GetSPOByTerritoryId spo = new GetSPOByTerritoryId
+                        while (reader.Read())
                         {
-                            TerritoryId = reader.TryGetValue<string>("TerritoryID"),
-                            SPOEmpCode = reader.TryGetValue<string>("SPOEmpCode"),
-                            SPOId = reader.TryGetValue<string>("AllSPOID"),
-                            SPOName = reader.TryGetValue<string>("AllSPO"),
-                        };
-                        spoData.Add(spo);
+                            spoData.Add(new GetSPOByTerritoryId
+                            {
+                                TerritoryId = reader["TerritoryID"] != DBNull.Value ? reader["TerritoryID"].ToString() : null,
+                                SPOEmpCode = reader["SPOEmpCode"] != DBNull.Value ? reader["SPOEmpCode"].ToString() : null,
+                                SPOId = reader["AllSPOID"] != DBNull.Value ? reader["AllSPOID"].ToString() : null,
+                                SPOName = reader["AllSPO"] != DBNull.Value ? reader["AllSPO"].ToString() : null
+                            });
+                        }
                     }
                 }
             }
-            // will be removed after testing
+
+            // Temporary data for testing (to be removed after testing)
             if (spoData.Count == 0)
             {
-                spoData.Add(new GetSPOByTerritoryId
-                {
-                    TerritoryId = "301",
-                    SPOEmpCode = "DummyEmpCode1",
-                    SPOId = "DummySPOID1",
-                    SPOName = "DummySPOName1",
-                });
-                spoData.Add(new GetSPOByTerritoryId
-                {
-                    TerritoryId = "302",
-                    SPOEmpCode = "DummyEmpCode2",
-                    SPOId = "DummySPOID2",
-                    SPOName = "DummySPOName2",
-                });
-                spoData.Add(new GetSPOByTerritoryId
-                {
-                    TerritoryId = "303",
-                    SPOEmpCode = "DummyEmpCode3",
-                    SPOId = "DummySPOID3",
-                    SPOName = "DummySPOName3",
-                });
+                spoData.Add(new GetSPOByTerritoryId { TerritoryId = "301", SPOEmpCode = "DummyEmpCode1", SPOId = "DummySPOID1", SPOName = "DummySPOName1" });
+                spoData.Add(new GetSPOByTerritoryId { TerritoryId = "302", SPOEmpCode = "DummyEmpCode2", SPOId = "DummySPOID2", SPOName = "DummySPOName2" });
+                spoData.Add(new GetSPOByTerritoryId { TerritoryId = "303", SPOEmpCode = "DummyEmpCode3", SPOId = "DummySPOID3", SPOName = "DummySPOName3" });
             }
 
             return spoData;
         }
+
+
+
 
         public class ExcelReportServices
         {
@@ -1336,8 +1083,8 @@ namespace CRM_V5_API.Models.Modules.Master
                 {
                     ExcelWorksheet ws = pck.Workbook.Worksheets.Add("Report");
 
-                    
-                 GeneralizeExcelReportComponent.AddDetailDataWithHeaderWithoutSharingAllocation(ws, table, 5, companyName, EntUser, EntTerm);
+
+                    GeneralizeExcelReportComponent.AddDetailDataWithHeaderWithoutSharingAllocation(ws, table, 5, companyName, EntUser, EntTerm);
 
                     return pck.GetAsByteArray();
                 }
@@ -1446,7 +1193,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? ApprovedByBUH { get; set; }
             public int TabOrder { get; set; }
             public string? Tab { get; set; }
-            
+
 
         }
         public class DistributorModel
@@ -1775,7 +1522,7 @@ namespace CRM_V5_API.Models.Modules.Master
             public string? SelectedFiscalYear { get; set; }
             public string? MonthIDs { get; set; }
             public string? TeamIDs { get; set; }
-          
+
         }
 
         public class SaveTerritoryBricksResponse

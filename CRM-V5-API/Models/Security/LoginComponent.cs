@@ -1437,7 +1437,7 @@ namespace CRM_V5_API.Models.Security
                         }
                     }
                     ProductComponent pc = new ProductComponent(_configuration);
-                    var designationId = pc.GetDsgIdAgainstEmpId(securityUserData.EmployeeId);
+                    var designationId = pc.GetDsgIdAgainstEmpIdAsync(securityUserData.EmployeeId).Result;
                     securityUserData.DesignationId = designationId ?? string.Empty;
                 }
                 else if (string.IsNullOrEmpty(securityUserData.UserName) && string.IsNullOrEmpty(securityUserData.Password))
