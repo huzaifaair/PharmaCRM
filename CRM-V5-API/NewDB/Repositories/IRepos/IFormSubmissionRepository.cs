@@ -7,6 +7,10 @@
 
         Task<FormSubmission?> GetFormSubmissionByIdAsync(int id);
 
+        Task<FormSubmission> CreateAsync(FormSubmission formSubmission);
+        Task<FormSubmission?> UpdateAsync(FormSubmission formSubmission);
+        Task<bool> DeleteAsync(int id);
+
 
     }
 }

@@ -1,10 +1,15 @@
-﻿namespace CRM_V5_API.NewDB.Dtos
+﻿using System.Text.Json.Serialization;
+
+namespace CRM_V5_API.NewDB.Dtos
 {
     public class FormDto
     {
-        public int Id { get; set; }  // Change this from string to int
 
+        [JsonPropertyName("form_name")]
         public string? FormName { get; set; }
+
+        [JsonPropertyName("type")]
+
         public string? Type { get; set; }
     }
 }

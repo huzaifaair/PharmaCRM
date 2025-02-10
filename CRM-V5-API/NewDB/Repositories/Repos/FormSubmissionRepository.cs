@@ -44,4 +44,68 @@ public class FormSubmissionRepository : IFormSubmissionRepository
             .FirstOrDefaultAsync(fs => fs.Id == id);
     }
 
+    public async Task<FormSubmission> CreateAsync(FormSubmission formSubmission)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            _context.FormSubmissions.Add(formSubmission);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return formSubmission;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<FormSubmission?> UpdateAsync(FormSubmission formSubmission)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var existingSubmission = await _context.FormSubmissions.FindAsync(formSubmission.Id);
+            if (existingSubmission == null) return null;
+
+            // Update fields
+            existingSubmission.FormId = formSubmission.FormId;
+            existingSubmission.CreatedBy = formSubmission.CreatedBy;
+            existingSubmission.CreatedAt = formSubmission.CreatedAt;
+            existingSubmission.DeletedAt = formSubmission.DeletedAt;
+            existingSubmission.EntityId = formSubmission.EntityId;
+            existingSubmission.SubmittedBy = formSubmission.SubmittedBy;
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return existingSubmission;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var formSubmission = await _context.FormSubmissions.FindAsync(id);
+            if (formSubmission == null) return false;
+
+            _context.FormSubmissions.Remove(formSubmission);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
 }
