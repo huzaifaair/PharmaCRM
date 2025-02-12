@@ -1,4 +1,6 @@
-﻿public class FormSubmission
+﻿using CRM_V5_API.NewDB.Entities;
+
+public class FormSubmission
 {
     public int Id { get; set; }
     public int? FormId { get; set; }
@@ -11,4 +13,6 @@
     // Navigation Properties
     public Form? Form { get; set; } = null!;
     public ICollection<FormSubmissionData> FormSubmissionData { get; set; } = new List<FormSubmissionData>();
+    public ICollection<FormSubmissionSelection> FormSubmissionSelections { get; set; } = new List<FormSubmissionSelection>();
+
 }

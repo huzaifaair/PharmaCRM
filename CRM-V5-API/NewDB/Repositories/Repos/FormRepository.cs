@@ -43,17 +43,51 @@ public class FormRepository : IFormRepository
     }
 
 
+    //public async Task AddFormAsync(Form form)
+    //{
+    //    await _context.Forms.AddAsync(form);
+    //    await _context.SaveChangesAsync();
+    //}
     public async Task AddFormAsync(Form form)
     {
-        await _context.Forms.AddAsync(form);
-        await _context.SaveChangesAsync();
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            await _context.Forms.AddAsync(form);
+            await _context.SaveChangesAsync(); // Save changes to the database
+
+            await transaction.CommitAsync(); // Commit transaction if successful
+        }
+        catch (Exception)
+        {
+            await transaction.RollbackAsync(); // Rollback in case of an error
+            throw; // Rethrow the exception to be handled at a higher level
+        }
     }
 
+
+    //public async Task UpdateFormAsync(Form form)
+    //{
+    //    _context.Forms.Update(form);
+    //    await _context.SaveChangesAsync();
+    //}
     public async Task UpdateFormAsync(Form form)
     {
-        _context.Forms.Update(form);
-        await _context.SaveChangesAsync();
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            _context.Forms.Update(form);
+            await _context.SaveChangesAsync(); // Apply updates to the database
+
+            await transaction.CommitAsync(); // Commit transaction if successful
+        }
+        catch (Exception)
+        {
+            await transaction.RollbackAsync(); // Rollback in case of an error
+            throw; // Rethrow to propagate the error
+        }
     }
+
 
     public async Task DeleteFormAsync(int id)
     {

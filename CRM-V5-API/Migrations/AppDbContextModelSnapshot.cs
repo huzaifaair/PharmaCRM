@@ -109,6 +109,46 @@ namespace CRM_V5_API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FormSubmissionSelection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("FieldId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SelectedValueId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SubmissionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FieldId");
+
+                    b.HasIndex("SelectedValueId");
+
+                    b.ToTable("FormSubmissionSelection");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FieldId = 1,
+                            SubmissionId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FieldId = 2,
+                            SubmissionId = 1
+                        });
+                });
+
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -153,6 +193,9 @@ namespace CRM_V5_API.Migrations
                     b.Property<string>("FieldName")
                         .HasColumnType("text");
 
+                    b.Property<string>("FieldType")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("FieldName")
@@ -164,17 +207,98 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            FieldName = "First Name"
+                            FieldName = "Name",
+                            FieldType = "Text"
                         },
                         new
                         {
                             Id = 2,
-                            FieldName = "Last Name"
+                            FieldName = "PhoneNo",
+                            FieldType = "Text"
                         },
                         new
                         {
                             Id = 3,
-                            FieldName = "Email Address"
+                            FieldName = "CNICNo",
+                            FieldType = "Text"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FieldName = "Gender",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            FieldName = "PMDCNo",
+                            FieldType = "Text"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            FieldName = "Designation",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            FieldName = "Qualification",
+                            FieldType = "Text"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            FieldName = "Specialty",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            FieldName = "Brick",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            FieldName = "Address",
+                            FieldType = "Text"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            FieldName = "SetupLocationOnMap",
+                            FieldType = "Text"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            FieldName = "City",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            FieldName = "Class",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            FieldName = "Frequency",
+                            FieldType = "Dropdown"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            FieldName = "Attachment1",
+                            FieldType = "Attachment"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            FieldName = "Attachment2",
+                            FieldType = "Attachment"
                         });
                 });
 
@@ -200,13 +324,13 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            FormName = "Contact Us",
+                            FormName = "General",
                             Type = "Public"
                         },
                         new
                         {
                             Id = 2,
-                            FormName = "Feedback",
+                            FormName = "Medical",
                             Type = "Private"
                         });
                 });
@@ -290,7 +414,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 2, 7, 13, 11, 35, 370, DateTimeKind.Utc).AddTicks(7563),
+                            CreatedAt = new DateTime(2025, 2, 12, 12, 56, 33, 276, DateTimeKind.Utc).AddTicks(9755),
                             CreatedBy = 1,
                             EntityId = 1,
                             FormId = 1,
@@ -299,7 +423,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 2, 7, 13, 11, 35, 370, DateTimeKind.Utc).AddTicks(7567),
+                            CreatedAt = new DateTime(2025, 2, 12, 12, 56, 33, 276, DateTimeKind.Utc).AddTicks(9763),
                             CreatedBy = 2,
                             EntityId = 2,
                             FormId = 2,
@@ -391,6 +515,29 @@ namespace CRM_V5_API.Migrations
                     b.Navigation("Field");
                 });
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FormSubmissionSelection", b =>
+                {
+                    b.HasOne("Field", "Field")
+                        .WithMany()
+                        .HasForeignKey("FieldId");
+
+                    b.HasOne("FormSubmission", "FormSubmission")
+                        .WithMany("FormSubmissionSelections")
+                        .HasForeignKey("SelectedValueId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("FormSubmissionData", "SelectedValue")
+                        .WithMany("FormSubmissionSelections")
+                        .HasForeignKey("SelectedValueId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Field");
+
+                    b.Navigation("FormSubmission");
+
+                    b.Navigation("SelectedValue");
+                });
+
             modelBuilder.Entity("FormField", b =>
                 {
                     b.HasOne("Field", "Field")
@@ -468,6 +615,13 @@ namespace CRM_V5_API.Migrations
             modelBuilder.Entity("FormSubmission", b =>
                 {
                     b.Navigation("FormSubmissionData");
+
+                    b.Navigation("FormSubmissionSelections");
+                });
+
+            modelBuilder.Entity("FormSubmissionData", b =>
+                {
+                    b.Navigation("FormSubmissionSelections");
                 });
 #pragma warning restore 612, 618
         }

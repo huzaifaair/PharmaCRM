@@ -15,6 +15,8 @@ public class AppDbContext : DbContext
     public DbSet<FieldOption> FieldOptions { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<Approval> Approvals { get; set; } = null!;
+    public DbSet<FormSubmissionSelection> FormSubmissionSelection { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +31,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<FieldOption>().Property(fo => fo.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<User>().Property(u => u.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<Approval>().Property(a => a.Id).ValueGeneratedOnAdd();
+        modelBuilder.Entity<FormSubmissionSelection>().Property(a => a.Id).ValueGeneratedOnAdd();
+
 
         // Configure unique constraints and relationships
         modelBuilder.Entity<Field>()
@@ -89,29 +93,61 @@ public class AppDbContext : DbContext
             .HasForeignKey(a => a.UserIdAssignedBy)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Seed data (auto-increment IDs will be handled by the database)
+
+        modelBuilder.Entity<FormSubmissionSelection>()
+ .HasOne(fss => fss.FormSubmission)
+ .WithMany(fs => fs.FormSubmissionSelections)
+ .HasForeignKey(fss => fss.SelectedValueId)
+ .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<FormSubmissionSelection>()
+            .HasOne(fss => fss.SelectedValue)
+            .WithMany(fsd => fsd.FormSubmissionSelections)
+            .HasForeignKey(fss => fss.SelectedValueId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+
+
         modelBuilder.Entity<User>().HasData(
-            new User { Id = 1, Name = "John Doe", Email = "johndoe@example.com" },
-            new User { Id = 2, Name = "Jane Smith", Email = "janesmith@example.com" }
+           new User { Id = 1, Name = "John Doe", Email = "johndoe@example.com" },
+           new User { Id = 2, Name = "Jane Smith", Email = "janesmith@example.com" }
+       );
+
+        // Seed Forms
+        modelBuilder.Entity<Form>().HasData(
+            new Form { Id = 1, FormName = "General", Type = "Public" },
+            new Form { Id = 2, FormName = "Medical", Type = "Private" }
         );
 
         modelBuilder.Entity<Field>().HasData(
-            new Field { Id = 1, FieldName = "First Name" },
-            new Field { Id = 2, FieldName = "Last Name" },
-            new Field { Id = 3, FieldName = "Email Address" }
-        );
+    new Field { Id = 1, FieldName = "Name", FieldType = "Text" },
+    new Field { Id = 2, FieldName = "PhoneNo", FieldType = "Text" },
+    new Field { Id = 3, FieldName = "CNICNo", FieldType = "Text" },
+    new Field { Id = 4, FieldName = "Gender", FieldType = "Dropdown" },
+    new Field { Id = 5, FieldName = "PMDCNo", FieldType = "Text" },
+    new Field { Id = 6, FieldName = "Designation", FieldType = "Dropdown" },
+    new Field { Id = 7, FieldName = "Qualification", FieldType = "Text" },
+    new Field { Id = 8, FieldName = "Specialty", FieldType = "Dropdown" },
+    new Field { Id = 9, FieldName = "Brick", FieldType = "Dropdown" },
+    new Field { Id = 10, FieldName = "Address", FieldType = "Text" },
+    new Field { Id = 11, FieldName = "SetupLocationOnMap", FieldType = "Text" },
+    new Field { Id = 12, FieldName = "City", FieldType = "Dropdown" },
+    new Field { Id = 13, FieldName = "Class", FieldType = "Dropdown" },
+    new Field { Id = 14, FieldName = "Frequency", FieldType = "Dropdown" },
+    new Field { Id = 15, FieldName = "Attachment1", FieldType = "Attachment" },
+    new Field { Id = 16, FieldName = "Attachment2", FieldType = "Attachment" }
+       );
+      
+        
 
-        modelBuilder.Entity<Form>().HasData(
-            new Form { Id = 1, FormName = "Contact Us", Type = "Public" },
-            new Form { Id = 2, FormName = "Feedback", Type = "Private" }
-        );
-
+        // Seed FormFields (Form-Field Relationships)
         modelBuilder.Entity<FormField>().HasData(
             new FormField { Id = 1, FormId = 1, FieldId = 1 },
             new FormField { Id = 2, FormId = 1, FieldId = 2 },
             new FormField { Id = 3, FormId = 2, FieldId = 3 }
         );
 
+        // Seed FormSubmissions
         modelBuilder.Entity<FormSubmission>().HasData(
             new FormSubmission
             {
@@ -133,18 +169,27 @@ public class AppDbContext : DbContext
             }
         );
 
+        // Seed FormSubmissionData
         modelBuilder.Entity<FormSubmissionData>().HasData(
             new FormSubmissionData { Id = 1, SubmissionId = 1, FieldId = 1, UserId = 1, FieldValue = "John" },
             new FormSubmissionData { Id = 2, SubmissionId = 1, FieldId = 2, UserId = 1, FieldValue = "Doe" },
             new FormSubmissionData { Id = 3, SubmissionId = 2, FieldId = 3, UserId = 2, FieldValue = "janesmith@example.com" }
         );
 
+        // Seed FormSubmissionSelection
+        modelBuilder.Entity<FormSubmissionSelection>().HasData(
+            new FormSubmissionSelection { Id = 1, SubmissionId = 1, FieldId = 1 },
+            new FormSubmissionSelection { Id = 2, SubmissionId = 1, FieldId = 2 }
+        );
+
+        // Seed FieldOptions
         modelBuilder.Entity<FieldOption>().HasData(
             new FieldOption { Id = 1, Name = "Option 1", FieldId = 1 },
             new FieldOption { Id = 2, Name = "Option 2", FieldId = 1 },
             new FieldOption { Id = 3, Name = "Option 3", FieldId = 2 }
         );
 
+        // Seed Approvals
         modelBuilder.Entity<Approval>().HasData(
             new Approval
             {
@@ -163,6 +208,8 @@ public class AppDbContext : DbContext
                 IsApproved = false
             }
         );
+
+
     }
 }
 

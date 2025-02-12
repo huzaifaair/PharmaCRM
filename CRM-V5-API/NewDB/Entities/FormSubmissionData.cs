@@ -15,4 +15,6 @@ public class FormSubmissionData
 
     public FormSubmission? FormSubmission { get; set; }
     public Field? Field { get; set; }
+    // ✅ Add missing collection of FormSubmissionSelections
+    public ICollection<FormSubmissionSelection> FormSubmissionSelections { get; set; } = new List<FormSubmissionSelection>();
 }

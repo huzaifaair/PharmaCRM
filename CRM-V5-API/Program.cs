@@ -39,7 +39,7 @@ var builder = WebApplication.CreateBuilder(args);
 /// New Db Connection and Seeders
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql("Host=localhost;Port=5432;Database=CRM-Local;Username=postgres;Password=123"));
+    options.UseNpgsql("Host=localhost;Port=5432;Database=PHARAMA-LOCAL;Username=postgres;Password=123"));
 
 builder.Services.AddAutoMapper(typeof(Mapper));
 

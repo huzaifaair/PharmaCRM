@@ -3,7 +3,11 @@
     public interface IFormSubmissionRepository
     {
         //Task<PaginatedResponse<FormSubmission>> GetPaginatedFormSubmissionsAsync(int page, int pageSize);
-        Task<PaginatedResponse<FormSubmission>> GetPaginatedFormSubmissionsAsync(int page, int pageSize, int? formId = null);
+        Task<PaginatedResponse<FormSubmission>> GetPaginatedFormSubmissionsAsync(
+                    int page,
+                    int pageSize,
+                    int? formId = null,
+                    string? fieldValueFilter = null);
 
         Task<FormSubmission?> GetFormSubmissionByIdAsync(int id);
 
