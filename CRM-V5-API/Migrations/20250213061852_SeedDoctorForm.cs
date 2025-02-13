@@ -6,7 +6,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace CRM_V5_API.Migrations
 {
-    public partial class initialCreate : Migration
+    public partial class SeedDoctorForm : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -245,7 +245,8 @@ namespace CRM_V5_API.Migrations
                 values: new object[,]
                 {
                     { 1, "General", "Public" },
-                    { 2, "Medical", "Private" }
+                    { 2, "Medical", "Private" },
+                    { 3, "Doctor", "Private" }
                 });
 
             migrationBuilder.InsertData(
@@ -283,7 +284,23 @@ namespace CRM_V5_API.Migrations
                 {
                     { 1, 1, 1 },
                     { 2, 2, 1 },
-                    { 3, 3, 2 }
+                    { 3, 3, 2 },
+                    { 4, 1, 3 },
+                    { 5, 2, 3 },
+                    { 6, 3, 3 },
+                    { 7, 4, 3 },
+                    { 8, 5, 3 },
+                    { 9, 6, 3 },
+                    { 10, 7, 3 },
+                    { 11, 8, 3 },
+                    { 12, 9, 3 },
+                    { 13, 10, 3 },
+                    { 14, 11, 3 },
+                    { 15, 12, 3 },
+                    { 16, 13, 3 },
+                    { 17, 14, 3 },
+                    { 18, 15, 3 },
+                    { 19, 16, 3 }
                 });
 
             migrationBuilder.InsertData(
@@ -300,8 +317,8 @@ namespace CRM_V5_API.Migrations
                 columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "EntityId", "FormId", "SubmittedBy" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2025, 2, 12, 12, 56, 33, 276, DateTimeKind.Utc).AddTicks(9755), 1, null, 1, 1, "John Doe" },
-                    { 2, new DateTime(2025, 2, 12, 12, 56, 33, 276, DateTimeKind.Utc).AddTicks(9763), 2, null, 2, 2, "Jane Smith" }
+                    { 1, new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2162), 1, null, 1, 1, "John Doe" },
+                    { 2, new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2165), 2, null, 2, 2, "Jane Smith" }
                 });
 
             migrationBuilder.InsertData(

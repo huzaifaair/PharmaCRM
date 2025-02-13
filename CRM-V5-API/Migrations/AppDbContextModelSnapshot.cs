@@ -332,6 +332,12 @@ namespace CRM_V5_API.Migrations
                             Id = 2,
                             FormName = "Medical",
                             Type = "Private"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FormName = "Doctor",
+                            Type = "Private"
                         });
                 });
 
@@ -375,6 +381,102 @@ namespace CRM_V5_API.Migrations
                             Id = 3,
                             FieldId = 3,
                             FormId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            FieldId = 1,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 5,
+                            FieldId = 2,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            FieldId = 3,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 7,
+                            FieldId = 4,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 8,
+                            FieldId = 5,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 9,
+                            FieldId = 6,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 10,
+                            FieldId = 7,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 11,
+                            FieldId = 8,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 12,
+                            FieldId = 9,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 13,
+                            FieldId = 10,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 14,
+                            FieldId = 11,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 15,
+                            FieldId = 12,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 16,
+                            FieldId = 13,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 17,
+                            FieldId = 14,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 18,
+                            FieldId = 15,
+                            FormId = 3
+                        },
+                        new
+                        {
+                            Id = 19,
+                            FieldId = 16,
+                            FormId = 3
                         });
                 });
 
@@ -414,7 +516,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 2, 12, 12, 56, 33, 276, DateTimeKind.Utc).AddTicks(9755),
+                            CreatedAt = new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2162),
                             CreatedBy = 1,
                             EntityId = 1,
                             FormId = 1,
@@ -423,7 +525,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 2, 12, 12, 56, 33, 276, DateTimeKind.Utc).AddTicks(9763),
+                            CreatedAt = new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2165),
                             CreatedBy = 2,
                             EntityId = 2,
                             FormId = 2,

@@ -116,7 +116,10 @@ public class AppDbContext : DbContext
         // Seed Forms
         modelBuilder.Entity<Form>().HasData(
             new Form { Id = 1, FormName = "General", Type = "Public" },
-            new Form { Id = 2, FormName = "Medical", Type = "Private" }
+            new Form { Id = 2, FormName = "Medical", Type = "Private" },
+                new Form { Id = 3, FormName = "Doctor", Type = "Private" }// New Doctor Form
+
+
         );
 
         modelBuilder.Entity<Field>().HasData(
@@ -144,7 +147,25 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<FormField>().HasData(
             new FormField { Id = 1, FormId = 1, FieldId = 1 },
             new FormField { Id = 2, FormId = 1, FieldId = 2 },
-            new FormField { Id = 3, FormId = 2, FieldId = 3 }
+            new FormField { Id = 3, FormId = 2, FieldId = 3 },
+
+              //Doctor
+    new FormField { Id = 4, FormId = 3, FieldId = 1 },
+    new FormField { Id = 5, FormId = 3, FieldId = 2 },
+    new FormField { Id = 6, FormId = 3, FieldId = 3 },
+    new FormField { Id = 7, FormId = 3, FieldId = 4 },
+    new FormField { Id = 8, FormId = 3, FieldId = 5 },
+    new FormField { Id = 9, FormId = 3, FieldId = 6 },
+    new FormField { Id = 10, FormId = 3, FieldId = 7 },
+    new FormField { Id = 11, FormId = 3, FieldId = 8 },
+    new FormField { Id = 12, FormId = 3, FieldId = 9 },
+    new FormField { Id = 13, FormId = 3, FieldId = 10 },
+    new FormField { Id = 14, FormId = 3, FieldId = 11 },
+    new FormField { Id = 15, FormId = 3, FieldId = 12 },
+    new FormField { Id = 16, FormId = 3, FieldId = 13 },
+    new FormField { Id = 17, FormId = 3, FieldId = 14 },
+    new FormField { Id = 18, FormId = 3, FieldId = 15 },
+    new FormField { Id = 19, FormId = 3, FieldId = 16 }
         );
 
         // Seed FormSubmissions
