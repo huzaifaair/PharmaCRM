@@ -17,6 +17,14 @@ public class AppDbContext : DbContext
     public DbSet<Approval> Approvals { get; set; } = null!;
     public DbSet<FormSubmissionSelection> FormSubmissionSelection { get; set; } = null!;
 
+    //Doctor Fields
+    public DbSet<Doctor> Doctors { get; set; }
+    public DbSet<Designation> Designations { get; set; }
+    public DbSet<Classification> Classifications { get; set; }
+    public DbSet<DoctorLocation> DoctorLocations { get; set; }
+    public DbSet<Qualification> Qualifications { get; set; }
+    public DbSet<Speciality> Specialities { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +40,14 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<User>().Property(u => u.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<Approval>().Property(a => a.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<FormSubmissionSelection>().Property(a => a.Id).ValueGeneratedOnAdd();
+
+        //
+        modelBuilder.Entity<Doctor>().Property(a => a.DoctorId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Qualification>().Property(a => a.Qid).ValueGeneratedOnAdd();
+        modelBuilder.Entity<DoctorLocation>().Property(a => a.LocationId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Classification>().Property(a => a.Cid).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Designation>().Property(a => a.Did).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Speciality>().Property(a => a.Sid).ValueGeneratedOnAdd();
 
 
         // Configure unique constraints and relationships
@@ -104,6 +120,41 @@ public class AppDbContext : DbContext
             .HasOne(fss => fss.SelectedValue)
             .WithMany(fsd => fsd.FormSubmissionSelections)
             .HasForeignKey(fss => fss.SelectedValueId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Doctor -> Designation (One-to-Many)
+        modelBuilder.Entity<Doctor>()
+            .HasOne<Designation>()
+            .WithMany()
+            .HasForeignKey(d => d.Did)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Doctor -> Classification (One-to-Many)
+        modelBuilder.Entity<Doctor>()
+            .HasOne<Classification>()
+            .WithMany()
+            .HasForeignKey(d => d.Cid)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Doctor -> Qualification (One-to-Many)
+        modelBuilder.Entity<Doctor>()
+            .HasOne<Qualification>()
+            .WithMany()
+            .HasForeignKey(d => d.Qid)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Doctor -> Speciality (One-to-Many)
+        modelBuilder.Entity<Doctor>()
+            .HasOne<Speciality>()
+            .WithMany()
+            .HasForeignKey(d => d.Sid)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Doctor -> DoctorLocation (One-to-Many)
+        modelBuilder.Entity<DoctorLocation>()
+            .HasOne<Doctor>()
+            .WithMany()
+            .HasForeignKey(dl => dl.DoctorId)
             .OnDelete(DeleteBehavior.Cascade);
 
 

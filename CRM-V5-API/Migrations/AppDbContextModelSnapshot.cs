@@ -68,6 +68,356 @@ namespace CRM_V5_API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Classification", b =>
+                {
+                    b.Property<int>("Cid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("cid");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Cid"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("applicationid");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CompCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("compcode");
+
+                    b.Property<DateTime?>("EntDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entdate");
+
+                    b.Property<string>("EntOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("entoperation");
+
+                    b.Property<string>("EntTerminal")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminal");
+
+                    b.Property<string>("EntTerminalIp")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminalip");
+
+                    b.Property<string>("FormId")
+                        .HasColumnType("text")
+                        .HasColumnName("formid");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("UserEmpCode")
+                        .HasColumnType("text")
+                        .HasColumnName("userempcode");
+
+                    b.Property<int?>("UserEmpId")
+                        .HasColumnType("integer")
+                        .HasColumnName("userempid");
+
+                    b.Property<string>("UserEmpName")
+                        .HasColumnType("text")
+                        .HasColumnName("userempname");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("userid");
+
+                    b.HasKey("Cid");
+
+                    b.ToTable("das_classification", "public");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Designation", b =>
+                {
+                    b.Property<int>("Did")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("did");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Did"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("applicationid");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CompCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("compcode");
+
+                    b.Property<DateTime?>("EntDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entdate");
+
+                    b.Property<string>("EntOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("entoperation");
+
+                    b.Property<string>("EntTerminal")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminal");
+
+                    b.Property<string>("EntTerminalIp")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminalip");
+
+                    b.Property<string>("FormId")
+                        .HasColumnType("text")
+                        .HasColumnName("formid");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("UserEmpCode")
+                        .HasColumnType("text")
+                        .HasColumnName("userempcode");
+
+                    b.Property<int?>("UserEmpId")
+                        .HasColumnType("integer")
+                        .HasColumnName("userempid");
+
+                    b.Property<string>("UserEmpName")
+                        .HasColumnType("text")
+                        .HasColumnName("userempname");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("userid");
+
+                    b.HasKey("Did");
+
+                    b.ToTable("das_designation", "public");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Doctor", b =>
+                {
+                    b.Property<int>("DoctorId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("doctorid");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("DoctorId"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("applicationid");
+
+                    b.Property<string>("Cell1")
+                        .HasColumnType("text")
+                        .HasColumnName("cell1");
+
+                    b.Property<string>("Cell2")
+                        .HasColumnType("text")
+                        .HasColumnName("cell2");
+
+                    b.Property<string>("Cell3")
+                        .HasColumnType("text")
+                        .HasColumnName("cell3");
+
+                    b.Property<int?>("Cid")
+                        .HasColumnType("integer")
+                        .HasColumnName("cid");
+
+                    b.Property<string>("Classification")
+                        .HasColumnType("text")
+                        .HasColumnName("classification");
+
+                    b.Property<string>("Cnic")
+                        .HasColumnType("text")
+                        .HasColumnName("cnic");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CompCode")
+                        .HasColumnType("text")
+                        .HasColumnName("compcode");
+
+                    b.Property<int?>("Did")
+                        .HasColumnType("integer")
+                        .HasColumnName("did");
+
+                    b.Property<DateTime?>("EnlistedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enlisteddate");
+
+                    b.Property<DateTime?>("EntDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entdate");
+
+                    b.Property<string>("EntOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("entoperation");
+
+                    b.Property<string>("EntTerminal")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminal");
+
+                    b.Property<string>("EntTerminalIp")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminalip");
+
+                    b.Property<string>("FormId")
+                        .HasColumnType("text")
+                        .HasColumnName("formid");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PmdcNo")
+                        .HasColumnType("text")
+                        .HasColumnName("pmdcno");
+
+                    b.Property<int?>("Qid")
+                        .HasColumnType("integer")
+                        .HasColumnName("qid");
+
+                    b.Property<int?>("Sid")
+                        .HasColumnType("integer")
+                        .HasColumnName("sid");
+
+                    b.Property<string>("UserEmpCode")
+                        .HasColumnType("text")
+                        .HasColumnName("userempcode");
+
+                    b.Property<int?>("UserEmpId")
+                        .HasColumnType("integer")
+                        .HasColumnName("userempid");
+
+                    b.Property<string>("UserEmpName")
+                        .HasColumnType("text")
+                        .HasColumnName("userempname");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("userid");
+
+                    b.Property<int?>("frequency")
+                        .HasColumnType("integer")
+                        .HasColumnName("frequency");
+
+                    b.HasKey("DoctorId");
+
+                    b.HasIndex("Cid");
+
+                    b.HasIndex("Did");
+
+                    b.HasIndex("Qid");
+
+                    b.HasIndex("Sid");
+
+                    b.ToTable("das_doctor", "public");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.DoctorLocation", b =>
+                {
+                    b.Property<int>("LocationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("locationid");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("LocationId"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("address");
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("applicationid");
+
+                    b.Property<string>("BrickId")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("brickid");
+
+                    b.Property<string>("CityId")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("cityid");
+
+                    b.Property<string>("CompCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("compcode");
+
+                    b.Property<int?>("DoctorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("doctorid");
+
+                    b.Property<DateTime?>("EntDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entdate");
+
+                    b.Property<string>("EntOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("entoperation");
+
+                    b.Property<string>("EntTerminal")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminal");
+
+                    b.Property<string>("EntTerminalIp")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminalip");
+
+                    b.Property<string>("FormId")
+                        .HasColumnType("text")
+                        .HasColumnName("formid");
+
+                    b.Property<string>("Latitude")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("latitute");
+
+                    b.Property<string>("Longitude")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("UserEmpCode")
+                        .HasColumnType("text")
+                        .HasColumnName("userempcode");
+
+                    b.Property<int?>("UserEmpId")
+                        .HasColumnType("integer")
+                        .HasColumnName("userempid");
+
+                    b.Property<string>("UserEmpName")
+                        .HasColumnType("text")
+                        .HasColumnName("userempname");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("userid");
+
+                    b.HasKey("LocationId");
+
+                    b.HasIndex("DoctorId");
+
+                    b.ToTable("das_doctorlocation", "public");
+                });
+
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FieldOption", b =>
                 {
                     b.Property<int>("Id")
@@ -147,6 +497,144 @@ namespace CRM_V5_API.Migrations
                             FieldId = 2,
                             SubmissionId = 1
                         });
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Qualification", b =>
+                {
+                    b.Property<int>("Qid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("qid");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Qid"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("applicationid");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CompCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("compcode");
+
+                    b.Property<DateTime?>("EntDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entdate");
+
+                    b.Property<string>("EntOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("entoperation");
+
+                    b.Property<string>("EntTerminal")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminal");
+
+                    b.Property<string>("EntTerminalIp")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminalip");
+
+                    b.Property<string>("FormId")
+                        .HasColumnType("text")
+                        .HasColumnName("formid");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("UserEmpCode")
+                        .HasColumnType("text")
+                        .HasColumnName("userempcode");
+
+                    b.Property<int?>("UserEmpId")
+                        .HasColumnType("integer")
+                        .HasColumnName("userempid");
+
+                    b.Property<string>("UserEmpName")
+                        .HasColumnType("text")
+                        .HasColumnName("userempname");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("userid");
+
+                    b.HasKey("Qid");
+
+                    b.ToTable("das_qualification", "public");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Speciality", b =>
+                {
+                    b.Property<int>("Sid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("sid");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Sid"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("applicationid");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CompCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("compcode");
+
+                    b.Property<DateTime?>("EntDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entdate");
+
+                    b.Property<string>("EntOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("entoperation");
+
+                    b.Property<string>("EntTerminal")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminal");
+
+                    b.Property<string>("EntTerminalIp")
+                        .HasColumnType("text")
+                        .HasColumnName("entterminalip");
+
+                    b.Property<string>("FormId")
+                        .HasColumnType("text")
+                        .HasColumnName("formid");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("UserEmpCode")
+                        .HasColumnType("text")
+                        .HasColumnName("userempcode");
+
+                    b.Property<int?>("UserEmpId")
+                        .HasColumnType("integer")
+                        .HasColumnName("userempid");
+
+                    b.Property<string>("UserEmpName")
+                        .HasColumnType("text")
+                        .HasColumnName("userempname");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("userid");
+
+                    b.HasKey("Sid");
+
+                    b.ToTable("speciality", "public");
                 });
 
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.User", b =>
@@ -313,6 +801,15 @@ namespace CRM_V5_API.Migrations
                     b.Property<string>("FormName")
                         .HasColumnType("text");
 
+                    b.Property<string>("SubmitUrl")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("SyncData")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Table")
+                        .HasColumnType("text");
+
                     b.Property<string>("Type")
                         .HasColumnType("text");
 
@@ -325,18 +822,21 @@ namespace CRM_V5_API.Migrations
                         {
                             Id = 1,
                             FormName = "General",
+                            SyncData = false,
                             Type = "Public"
                         },
                         new
                         {
                             Id = 2,
                             FormName = "Medical",
+                            SyncData = false,
                             Type = "Private"
                         },
                         new
                         {
                             Id = 3,
                             FormName = "Doctor",
+                            SyncData = false,
                             Type = "Private"
                         });
                 });
@@ -516,7 +1016,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2162),
+                            CreatedAt = new DateTime(2025, 2, 14, 20, 32, 24, 650, DateTimeKind.Utc).AddTicks(4813),
                             CreatedBy = 1,
                             EntityId = 1,
                             FormId = 1,
@@ -525,7 +1025,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2165),
+                            CreatedAt = new DateTime(2025, 2, 14, 20, 32, 24, 650, DateTimeKind.Utc).AddTicks(4820),
                             CreatedBy = 2,
                             EntityId = 2,
                             FormId = 2,
@@ -605,6 +1105,37 @@ namespace CRM_V5_API.Migrations
                     b.Navigation("AssignedBy");
 
                     b.Navigation("AssignedTo");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Doctor", b =>
+                {
+                    b.HasOne("CRM_V5_API.NewDB.Entities.Classification", null)
+                        .WithMany()
+                        .HasForeignKey("Cid")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CRM_V5_API.NewDB.Entities.Designation", null)
+                        .WithMany()
+                        .HasForeignKey("Did")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CRM_V5_API.NewDB.Entities.Qualification", null)
+                        .WithMany()
+                        .HasForeignKey("Qid")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CRM_V5_API.NewDB.Entities.Speciality", null)
+                        .WithMany()
+                        .HasForeignKey("Sid")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.DoctorLocation", b =>
+                {
+                    b.HasOne("CRM_V5_API.NewDB.Entities.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.FieldOption", b =>

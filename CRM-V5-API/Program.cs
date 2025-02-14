@@ -34,6 +34,7 @@ using System.Text.Json;
 using CRM_V5_API.NewDB.Entities;
 using CRM_V5_API.NewDB.Services;
 using CRM_V5_API.NewDB.Repositories.Repos;
+using CRM_V5_API.NewDB.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -192,6 +193,8 @@ builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>();
 builder.Services.AddScoped<FormService>();
 builder.Services.AddScoped<FormSubmissionService>();
 builder.Services.AddScoped<FieldService>();
+builder.Services.AddScoped<DoctorService>();
+
 
 
 
@@ -200,8 +203,9 @@ builder.Services.AddScoped<FieldService>();
 
 builder.Services.AddScoped<IFormRepository,FormRepository>();
 builder.Services.AddScoped<IFieldRepository, FieldRepository>();
-
 builder.Services.AddScoped<IFormSubmissionRepository, FormSubmissionRepository>();
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+
 
 
 
