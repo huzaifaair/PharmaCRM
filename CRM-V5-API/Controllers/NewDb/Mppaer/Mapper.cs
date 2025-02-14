@@ -13,6 +13,8 @@ namespace CRM_V5_API.Controllers.NewDb.Mppaer
             CreateMap<Form, FormDto>().ReverseMap();
             CreateMap<FormSubmission, FormSubmissionDto>().ReverseMap();
             CreateMap<FormSubmissionData, FormSubmissionDataDto>().ReverseMap();
+            CreateMap<Field, FieldDto>().ReverseMap();
+
 
 
         }

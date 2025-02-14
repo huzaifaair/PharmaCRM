@@ -35,9 +35,6 @@ public class AppDbContext : DbContext
 
 
         // Configure unique constraints and relationships
-        modelBuilder.Entity<Field>()
-            .HasIndex(f => f.FieldName)
-            .IsUnique();
 
         modelBuilder.Entity<FieldOption>()
             .HasOne(fo => fo.Field)
@@ -45,6 +42,9 @@ public class AppDbContext : DbContext
             .HasForeignKey(fo => fo.FieldId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<Field>()
+            .HasIndex(f => f.FieldName)
+            .IsUnique();
         modelBuilder.Entity<FormField>()
             .HasOne(ff => ff.Form)
             .WithMany(f => f.FormFields)

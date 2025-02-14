@@ -10,6 +10,9 @@ namespace CRM_V5_API.NewDB.Dtos
         [JsonPropertyName("type")]
         public string? Type { get; set; }
 
-    
+        [JsonPropertyName("fields")]
+        public List<FieldDto>? Fields { get; set; } // Include Fields in DTO
+
+
     }
 }

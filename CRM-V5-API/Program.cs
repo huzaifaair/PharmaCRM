@@ -25,14 +25,15 @@ using Coravel;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 
-
-
 using Npgsql;
 using CRM_V5_API.NewDB.Seeder_Functions.ISeeder;
 using Newtonsoft.Json;
 using CRM_V5_API.Controllers.NewDb.Mppaer;
 using CRM_V5_API.NewDB.Repositories.IRepos;
 using System.Text.Json;
+using CRM_V5_API.NewDB.Entities;
+using CRM_V5_API.NewDB.Services;
+using CRM_V5_API.NewDB.Repositories.Repos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +41,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql("Host=localhost;Port=5432;Database=Softronic;Username=postgres;Password=123"));
+
+//var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
+
+//builder.Services.AddDbContext<AppDbContext>(options =>
+//    options.UseNpgsql(connectionString));
 
 builder.Services.AddAutoMapper(typeof(Mapper));
 
@@ -185,12 +191,16 @@ builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>();
 
 builder.Services.AddScoped<FormService>();
 builder.Services.AddScoped<FormSubmissionService>();
+builder.Services.AddScoped<FieldService>();
+
 
 
 
 
 
 builder.Services.AddScoped<IFormRepository,FormRepository>();
+builder.Services.AddScoped<IFieldRepository, FieldRepository>();
+
 builder.Services.AddScoped<IFormSubmissionRepository, FormSubmissionRepository>();
 
 

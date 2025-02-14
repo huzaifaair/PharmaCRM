@@ -1,4 +1,5 @@
 ﻿using CRM_V5_API.NewDB.Dtos;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
 [Route("api/[controller]")]
@@ -14,59 +15,55 @@ public class FormsController : ControllerBase
 
     // GET: api/forms
     [HttpGet]
+
+
     public async Task<IActionResult> GetForms([FromQuery] int? id = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
         if (id.HasValue)
-        {
-            // Fetch a single form by its ID
-            var form = await _formService.GetFormByIdAsync(id.Value);
-            if (form == null)
-            {
-                return NotFound(new
+         {
+                // Fetch a single form by its ID
+                var form = await _formService.GetFormByIdAsync(id.Value);
+                if (form == null)
                 {
-                    success = false,
-                    message = "Form not found."
-                });
+                return Ok(new { success = true, data = new List<FormDto>() { form } });
             }
 
-            var singleResponse = new
-            {
-                success = true,
-                data = form
-            };
+            return Ok(new { success = true, data = new List<FormDto> { form } });
+            }
 
-            return Ok(singleResponse);
-        }
-
-        if (page <= 0 || pageSize <= 0)
-        {
-            return BadRequest(new
+            if (page <= 0 || pageSize <= 0)
             {
-                success = false,
-                message = "Page and pageSize must be greater than 0."
-            });
+            return NotFound(new { success = false, data = new List<FormDto>() });
         }
 
         // Fetch paginated forms
         var result = await _formService.GetPaginatedFormsAsync(page, pageSize);
 
-        var paginatedResponse = new
-        {
-            success = true,
-            data = new
-            {
-                current_page = result.CurrentPage,
-                total_pages = result.TotalPages,
-                page_size = result.PageSize,
-                total_count = result.TotalCount,
-                data = result.Data
-            }
-        };
+            return Ok(new { success = true, data = result.Data }); // Ensures `data` is a list
+        }
 
-        return Ok(paginatedResponse);
-    }
-    // POST: api/forms
-    [HttpPost]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        // POST: api/forms
+        [HttpPost]
     public async Task<IActionResult> CreateForm([FromBody] FormDto formDto)
     {
         if (formDto == null)
