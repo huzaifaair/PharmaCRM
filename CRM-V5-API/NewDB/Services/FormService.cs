@@ -12,21 +12,35 @@ public class FormService
         _formRepository = formRepository;
         _mapper = mapper;
     }
-
-    //public async Task<IEnumerable<FormDto>> GetAllFormsAsync()
+    //public async Task<PaginatedResponse<FormDto>> GetPaginatedFormsAsync(int page, int pageSize)
     //{
-    //    var forms = await _formRepository.GetAllFormsAsync();
-    //    return _mapper.Map<IEnumerable<FormDto>>(forms);
-    //}
+    //    var result = await _formRepository.GetPaginatedFormsAsync(page, pageSize);
 
-    //public async Task<FormDto?> GetFormByIdAsync(int id)
-    //{
-    //    var form = await _formRepository.GetFormByIdAsync(id);
-    //    return _mapper.Map<FormDto?>(form);
+    //    return new PaginatedResponse<FormDto>
+    //    {
+    //        CurrentPage = result.CurrentPage,
+    //        TotalPages = result.TotalPages,
+    //        PageSize = result.PageSize,
+    //        TotalCount = result.TotalCount,
+    //        Data = _mapper.Map<IEnumerable<FormDto>>(result.Data)
+    //    };
     //}
     public async Task<PaginatedResponse<FormDto>> GetPaginatedFormsAsync(int page, int pageSize)
     {
         var result = await _formRepository.GetPaginatedFormsAsync(page, pageSize);
+
+        // Map the Form entities to FormDto, including fields
+        var formDtos = result.Data.Select(form => new FormDto
+        {
+            FormName = form.FormName,
+            Type = form.Type,
+            Fields = form.FormFields.Select(ff => new FieldDto
+            {
+                Id = ff.Id,
+                FieldName = ff.Field.FieldName,
+                FieldType = ff.Field.FieldType
+            }).ToList()
+        });
 
         return new PaginatedResponse<FormDto>
         {
@@ -34,16 +48,30 @@ public class FormService
             TotalPages = result.TotalPages,
             PageSize = result.PageSize,
             TotalCount = result.TotalCount,
-            Data = _mapper.Map<IEnumerable<FormDto>>(result.Data)
+            Data = formDtos
         };
     }
-
     // Fetch a single form by ID
     public async Task<FormDto?> GetFormByIdAsync(int id)
     {
         var form = await _formRepository.GetFormByIdAsync(id);
-        return _mapper.Map<FormDto?>(form);
+
+        if (form == null)
+            return null;
+
+        return new FormDto
+        {
+            FormName = form.FormName,
+            Type = form.Type,
+            Fields = form.FormFields.Select(ff => new FieldDto
+            {
+                Id = ff.Id,
+                FieldName = ff.Field.FieldName,
+                FieldType = ff.Field.FieldType
+            }).ToList()
+        };
     }
+
 
     public async Task AddFormAsync(FormDto formDto)
     {

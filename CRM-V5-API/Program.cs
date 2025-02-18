@@ -2,7 +2,6 @@ using CRM_V5_API.App_Start;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using StackExchange.Redis;
@@ -25,13 +24,15 @@ using Coravel;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 
-
-
 using Npgsql;
 using Newtonsoft.Json;
 using CRM_V5_API.Controllers.NewDb.Mppaer;
 using CRM_V5_API.NewDB.Repositories.IRepos;
 using System.Text.Json;
+using CRM_V5_API.NewDB.Entities;
+using CRM_V5_API.NewDB.Services;
+using CRM_V5_API.NewDB.Repositories.Repos;
+using CRM_V5_API.NewDB.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +40,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetSection("ConnectionStrings:ConnectionString").Value));
+
+//var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
+
+//builder.Services.AddDbContext<AppDbContext>(options =>
+//    options.UseNpgsql(connectionString));
 
 builder.Services.AddAutoMapper(typeof(Mapper));
 
@@ -180,16 +186,34 @@ builder.Services.AddScoped<CronJobDasVerficationSummaryTask>();
 builder.Services.AddScoped<CronJobSendPORInstallmentTask>();
 builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>();
 
-
+// Services
 builder.Services.AddScoped<FormService>();
 builder.Services.AddScoped<FormSubmissionService>();
+builder.Services.AddScoped<FieldService>();
+builder.Services.AddScoped<QualificationService>();
+builder.Services.AddScoped<ClassificationService>();
+builder.Services.AddScoped<DesignationService>();
+builder.Services.AddScoped<SpecialityService>();
+builder.Services.AddScoped<DoctorLocationService>();
+builder.Services.AddScoped<DoctorService>();
 
 
 
 
 
+// Services
+builder.Services.AddScoped<IDesignationRepository, DesignationRepository>();
 builder.Services.AddScoped<IFormRepository,FormRepository>();
+builder.Services.AddScoped<IFieldRepository, FieldRepository>();
 builder.Services.AddScoped<IFormSubmissionRepository, FormSubmissionRepository>();
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+builder.Services.AddScoped<IQualificationRepository, QualificationRepository>();
+builder.Services.AddScoped<IClassificationRepository, ClassificationRepository>();
+builder.Services.AddScoped<ISpecialityRepository, SpecialityRepository>();
+builder.Services.AddScoped<IDoctorLocationRepository, DoctorLocationRepository>();
+
+
+
 
 
 

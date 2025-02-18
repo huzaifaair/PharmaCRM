@@ -6,7 +6,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace CRM_V5_API.Migrations
 {
-    public partial class intial : Migration
+    public partial class SeedDoctorForm : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -16,7 +16,8 @@ namespace CRM_V5_API.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    FieldName = table.Column<string>(type: "text", nullable: true)
+                    FieldName = table.Column<string>(type: "text", nullable: true),
+                    FieldType = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -122,6 +123,34 @@ namespace CRM_V5_API.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Approvals",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    FormSubmissionId = table.Column<int>(type: "integer", nullable: true),
+                    UserIdAssignedTo = table.Column<int>(type: "integer", nullable: true),
+                    UserIdAssignedBy = table.Column<int>(type: "integer", nullable: true),
+                    IsApproved = table.Column<bool>(type: "boolean", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Approvals", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Approvals_Users_UserIdAssignedBy",
+                        column: x => x.UserIdAssignedBy,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Approvals_Users_UserIdAssignedTo",
+                        column: x => x.UserIdAssignedTo,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FormSubmissionData",
                 columns: table => new
                 {
@@ -155,14 +184,59 @@ namespace CRM_V5_API.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "FormSubmissionSelection",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    FieldId = table.Column<int>(type: "integer", nullable: true),
+                    SelectedValueId = table.Column<int>(type: "integer", nullable: true),
+                    SubmissionId = table.Column<int>(type: "integer", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FormSubmissionSelection", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_FormSubmissionSelection_Fields_FieldId",
+                        column: x => x.FieldId,
+                        principalTable: "Fields",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_FormSubmissionSelection_FormSubmissionData_SelectedValueId",
+                        column: x => x.SelectedValueId,
+                        principalTable: "FormSubmissionData",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_FormSubmissionSelection_FormSubmissions_SelectedValueId",
+                        column: x => x.SelectedValueId,
+                        principalTable: "FormSubmissions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.InsertData(
                 table: "Fields",
-                columns: new[] { "Id", "FieldName" },
+                columns: new[] { "Id", "FieldName", "FieldType" },
                 values: new object[,]
                 {
-                    { 1, "First Name" },
-                    { 2, "Last Name" },
-                    { 3, "Email Address" }
+                    { 1, "Name", "Text" },
+                    { 2, "PhoneNo", "Text" },
+                    { 3, "CNICNo", "Text" },
+                    { 4, "Gender", "Dropdown" },
+                    { 5, "PMDCNo", "Text" },
+                    { 6, "Designation", "Dropdown" },
+                    { 7, "Qualification", "Text" },
+                    { 8, "Specialty", "Dropdown" },
+                    { 9, "Brick", "Dropdown" },
+                    { 10, "Address", "Text" },
+                    { 11, "SetupLocationOnMap", "Text" },
+                    { 12, "City", "Dropdown" },
+                    { 13, "Class", "Dropdown" },
+                    { 14, "Frequency", "Dropdown" },
+                    { 15, "Attachment1", "Attachment" },
+                    { 16, "Attachment2", "Attachment" }
                 });
 
             migrationBuilder.InsertData(
@@ -170,8 +244,9 @@ namespace CRM_V5_API.Migrations
                 columns: new[] { "Id", "FormName", "Type" },
                 values: new object[,]
                 {
-                    { 1, "Contact Us", "Public" },
-                    { 2, "Feedback", "Private" }
+                    { 1, "General", "Public" },
+                    { 2, "Medical", "Private" },
+                    { 3, "Doctor", "Private" }
                 });
 
             migrationBuilder.InsertData(
@@ -181,6 +256,15 @@ namespace CRM_V5_API.Migrations
                 {
                     { 1, "johndoe@example.com", "John Doe" },
                     { 2, "janesmith@example.com", "Jane Smith" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Approvals",
+                columns: new[] { "Id", "FormSubmissionId", "IsApproved", "UserIdAssignedBy", "UserIdAssignedTo" },
+                values: new object[,]
+                {
+                    { 1, 1, true, 2, 1 },
+                    { 2, 2, false, 1, 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -200,7 +284,32 @@ namespace CRM_V5_API.Migrations
                 {
                     { 1, 1, 1 },
                     { 2, 2, 1 },
-                    { 3, 3, 2 }
+                    { 3, 3, 2 },
+                    { 4, 1, 3 },
+                    { 5, 2, 3 },
+                    { 6, 3, 3 },
+                    { 7, 4, 3 },
+                    { 8, 5, 3 },
+                    { 9, 6, 3 },
+                    { 10, 7, 3 },
+                    { 11, 8, 3 },
+                    { 12, 9, 3 },
+                    { 13, 10, 3 },
+                    { 14, 11, 3 },
+                    { 15, 12, 3 },
+                    { 16, 13, 3 },
+                    { 17, 14, 3 },
+                    { 18, 15, 3 },
+                    { 19, 16, 3 }
+                });
+
+            migrationBuilder.InsertData(
+                table: "FormSubmissionSelection",
+                columns: new[] { "Id", "FieldId", "SelectedValueId", "SubmissionId" },
+                values: new object[,]
+                {
+                    { 1, 1, null, 1 },
+                    { 2, 2, null, 1 }
                 });
 
             migrationBuilder.InsertData(
@@ -208,8 +317,8 @@ namespace CRM_V5_API.Migrations
                 columns: new[] { "Id", "CreatedAt", "CreatedBy", "DeletedAt", "EntityId", "FormId", "SubmittedBy" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2025, 2, 4, 9, 8, 49, 81, DateTimeKind.Utc).AddTicks(6796), 1, null, 1, 1, "John Doe" },
-                    { 2, new DateTime(2025, 2, 4, 9, 8, 49, 81, DateTimeKind.Utc).AddTicks(6801), 2, null, 2, 2, "Jane Smith" }
+                    { 1, new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2162), 1, null, 1, 1, "John Doe" },
+                    { 2, new DateTime(2025, 2, 13, 6, 18, 51, 955, DateTimeKind.Utc).AddTicks(2165), 2, null, 2, 2, "Jane Smith" }
                 });
 
             migrationBuilder.InsertData(
@@ -221,6 +330,16 @@ namespace CRM_V5_API.Migrations
                     { 2, 2, "Doe", 1, 1 },
                     { 3, 3, "janesmith@example.com", 2, 2 }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Approvals_UserIdAssignedBy",
+                table: "Approvals",
+                column: "UserIdAssignedBy");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Approvals_UserIdAssignedTo",
+                table: "Approvals",
+                column: "UserIdAssignedTo");
 
             migrationBuilder.CreateIndex(
                 name: "IX_FieldOptions_FieldId",
@@ -262,15 +381,31 @@ namespace CRM_V5_API.Migrations
                 name: "IX_FormSubmissions_FormId",
                 table: "FormSubmissions",
                 column: "FormId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FormSubmissionSelection_FieldId",
+                table: "FormSubmissionSelection",
+                column: "FieldId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FormSubmissionSelection_SelectedValueId",
+                table: "FormSubmissionSelection",
+                column: "SelectedValueId");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "Approvals");
+
+            migrationBuilder.DropTable(
                 name: "FieldOptions");
 
             migrationBuilder.DropTable(
                 name: "FormFields");
+
+            migrationBuilder.DropTable(
+                name: "FormSubmissionSelection");
 
             migrationBuilder.DropTable(
                 name: "FormSubmissionData");
