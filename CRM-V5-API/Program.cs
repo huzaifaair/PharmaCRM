@@ -28,7 +28,6 @@ using Npgsql.EntityFrameworkCore.PostgreSQL;
 
 
 using Npgsql;
-using CRM_V5_API.NewDB.Seeder_Functions.ISeeder;
 using Newtonsoft.Json;
 using CRM_V5_API.Controllers.NewDb.Mppaer;
 using CRM_V5_API.NewDB.Repositories.IRepos;
@@ -39,18 +38,17 @@ var builder = WebApplication.CreateBuilder(args);
 /// New Db Connection and Seeders
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql("Host=localhost;Port=5432;Database=CRM-Local;Username=postgres;Password=123"));
+    options.UseNpgsql(builder.Configuration.GetSection("ConnectionStrings:ConnectionString").Value));
 
 builder.Services.AddAutoMapper(typeof(Mapper));
 
 
 // Register Seeders
-builder.Services.AddTransient<ISeeder, FormSeeder>();
-builder.Services.AddTransient<ISeeder, FieldSeeder>();
+//builder.Services.AddTransient<ISeeder, FormSeeder>();
+//builder.Services.AddTransient<ISeeder, FieldSeeder>();
 //builder.Services.AddTransient<ISeeder, FormFieldSeeder>();
 //builder.Services.AddTransient<ISeeder, FormSubmissionSeeder>();
 //builder.Services.AddTransient<ISeeder, FormSubmissionDataSeeder>();
-builder.Services.AddTransient<DatabaseSeeder>();
 var logPath = Path.Combine(AppContext.BaseDirectory, builder.Configuration.GetSection("CorsSettings:LogPath").Value);
 if (string.IsNullOrEmpty(logPath))
 {
@@ -215,8 +213,6 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var databaseSeeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-    await databaseSeeder.SeedAllAsync(dbContext);
 }
 
 
