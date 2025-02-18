@@ -82,13 +82,11 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("applicationid");
 
                     b.Property<string>("Code")
-                        .HasMaxLength(6)
-                        .HasColumnType("character varying(6)")
+                        .HasColumnType("text")
                         .HasColumnName("code");
 
                     b.Property<string>("CompCode")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("text")
                         .HasColumnName("compcode");
 
                     b.Property<DateTime?>("EntDate")
@@ -112,8 +110,7 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("formid");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("UserEmpCode")
@@ -151,13 +148,11 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("applicationid");
 
                     b.Property<string>("Code")
-                        .HasMaxLength(6)
-                        .HasColumnType("character varying(6)")
+                        .HasColumnType("text")
                         .HasColumnName("code");
 
                     b.Property<string>("CompCode")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("text")
                         .HasColumnName("compcode");
 
                     b.Property<DateTime?>("EntDate")
@@ -181,8 +176,7 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("formid");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("UserEmpCode")
@@ -328,6 +322,45 @@ namespace CRM_V5_API.Migrations
                     b.ToTable("das_doctor", "public");
                 });
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.DoctorAttachment", b =>
+                {
+                    b.Property<int>("AttachmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("attachmentid");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AttachmentId"));
+
+                    b.Property<string>("AttachmentType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("attachment_type");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("doctorid");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("filename");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("filepath");
+
+                    b.Property<DateTime>("UploadedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploadeddate");
+
+                    b.HasKey("AttachmentId");
+
+                    b.HasIndex("DoctorId");
+
+                    b.ToTable("doctor_attachments", "public");
+                });
+
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.DoctorLocation", b =>
                 {
                     b.Property<int>("LocationId")
@@ -338,8 +371,7 @@ namespace CRM_V5_API.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("LocationId"));
 
                     b.Property<string>("Address")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("text")
                         .HasColumnName("address");
 
                     b.Property<string>("ApplicationId")
@@ -347,18 +379,15 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("applicationid");
 
                     b.Property<string>("BrickId")
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)")
+                        .HasColumnType("text")
                         .HasColumnName("brickid");
 
                     b.Property<string>("CityId")
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)")
+                        .HasColumnType("text")
                         .HasColumnName("cityid");
 
                     b.Property<string>("CompCode")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("text")
                         .HasColumnName("compcode");
 
                     b.Property<int?>("DoctorId")
@@ -386,13 +415,11 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("formid");
 
                     b.Property<string>("Latitude")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("text")
                         .HasColumnName("latitute");
 
                     b.Property<string>("Longitude")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("text")
                         .HasColumnName("longitude");
 
                     b.Property<string>("UserEmpCode")
@@ -513,13 +540,11 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("applicationid");
 
                     b.Property<string>("Code")
-                        .HasMaxLength(6)
-                        .HasColumnType("character varying(6)")
+                        .HasColumnType("text")
                         .HasColumnName("code");
 
                     b.Property<string>("CompCode")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("text")
                         .HasColumnName("compcode");
 
                     b.Property<DateTime?>("EntDate")
@@ -543,8 +568,7 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("formid");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("UserEmpCode")
@@ -582,13 +606,11 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("applicationid");
 
                     b.Property<string>("Code")
-                        .HasMaxLength(6)
-                        .HasColumnType("character varying(6)")
+                        .HasColumnType("text")
                         .HasColumnName("code");
 
                     b.Property<string>("CompCode")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("text")
                         .HasColumnName("compcode");
 
                     b.Property<DateTime?>("EntDate")
@@ -612,8 +634,7 @@ namespace CRM_V5_API.Migrations
                         .HasColumnName("formid");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("UserEmpCode")
@@ -1016,7 +1037,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 2, 14, 20, 32, 24, 650, DateTimeKind.Utc).AddTicks(4813),
+                            CreatedAt = new DateTime(2025, 2, 17, 19, 34, 31, 481, DateTimeKind.Utc).AddTicks(1294),
                             CreatedBy = 1,
                             EntityId = 1,
                             FormId = 1,
@@ -1025,7 +1046,7 @@ namespace CRM_V5_API.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 2, 14, 20, 32, 24, 650, DateTimeKind.Utc).AddTicks(4820),
+                            CreatedAt = new DateTime(2025, 2, 17, 19, 34, 31, 481, DateTimeKind.Utc).AddTicks(1299),
                             CreatedBy = 2,
                             EntityId = 2,
                             FormId = 2,
@@ -1130,6 +1151,17 @@ namespace CRM_V5_API.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.DoctorAttachment", b =>
+                {
+                    b.HasOne("CRM_V5_API.NewDB.Entities.Doctor", "Doctor")
+                        .WithMany("DoctorAttachments")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+                });
+
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.DoctorLocation", b =>
                 {
                     b.HasOne("CRM_V5_API.NewDB.Entities.Doctor", null)
@@ -1220,6 +1252,11 @@ namespace CRM_V5_API.Migrations
                     b.Navigation("FormSubmission");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CRM_V5_API.NewDB.Entities.Doctor", b =>
+                {
+                    b.Navigation("DoctorAttachments");
                 });
 
             modelBuilder.Entity("CRM_V5_API.NewDB.Entities.User", b =>

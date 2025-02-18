@@ -15,27 +15,21 @@ namespace CRM_V5_API.NewDB.Entities
         public int? DoctorId { get; set; } // Foreign Key
 
         [Column("compcode")]
-        [StringLength(2)]
         public string? CompCode { get; set; }
 
         [Column("cityid")]
-        [StringLength(8)]
         public string? CityId { get; set; }
 
         [Column("brickid")]
-        [StringLength(8)]
         public string? BrickId { get; set; }
 
         [Column("address")]
-        [StringLength(100)]
         public string? Address { get; set; }
 
         [Column("longitude")]
-        [StringLength(20)]
         public string? Longitude { get; set; }
 
         [Column("latitute")]
-        [StringLength(20)]
         public string? Latitude { get; set; }
 
         [Column("userid")]

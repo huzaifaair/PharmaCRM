@@ -12,15 +12,12 @@ namespace CRM_V5_API.NewDB.Entities
         public int Did { get; set; }
 
         [Column("compcode")]
-        [StringLength(2)]
         public string? CompCode { get; set; }
 
         [Column("code")]
-        [StringLength(6)]
         public string? Code { get; set; }
 
         [Column("name")]
-        [StringLength(100)]
         public string? Name { get; set; }
 
         [Column("userid")]

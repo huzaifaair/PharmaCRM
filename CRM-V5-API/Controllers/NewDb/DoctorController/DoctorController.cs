@@ -32,28 +32,19 @@ namespace CRM_V5_API.Controllers
             return Ok(doctor);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> AddDoctor([FromBody] DoctorDto doctorDto)
-        //{
-        //    await _doctorService.AddDoctorAsync(doctorDto);
-        //    return CreatedAtAction(nameof(GetDoctorById), new { id = doctorDto.DoctorId }, doctorDto);
-        //}
         [HttpPost]
         public async Task<IActionResult> AddDoctor([FromBody] DoctorDto doctorDto)
         {
             try
             {
-                 await _doctorService.AddDoctorAsync(doctorDto);
-                 return CreatedAtAction(nameof(GetDoctorById), new { id = doctorDto.DoctorId }, doctorDto);
-
+                await _doctorService.AddDoctorAsync(doctorDto);
+                return CreatedAtAction(nameof(GetDoctorById), new { id = doctorDto.DoctorId }, doctorDto);
             }
             catch (Exception ex)
             {
-                // Log the exception (ex) here as needed
                 return StatusCode(500, "An error occurred while adding the doctor.");
             }
         }
-
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDoctor(int id, [FromBody] DoctorDto doctorDto)

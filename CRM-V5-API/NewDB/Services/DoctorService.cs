@@ -19,13 +19,13 @@ namespace CRM_V5_API.NewDB.Services
         public async Task<IEnumerable<DoctorDto>> GetAllDoctorsAsync()
         {
             var doctors = await _doctorRepository.GetAllAsync();
-            return _mapper.Map<IEnumerable<DoctorDto>>(doctors);
+            return doctors.Select(MapDoctorToDto);
         }
 
         public async Task<DoctorDto?> GetDoctorByIdAsync(int id)
         {
             var doctor = await _doctorRepository.GetByIdAsync(id);
-            return doctor != null ? _mapper.Map<DoctorDto>(doctor) : null;
+            return doctor != null ? MapDoctorToDto(doctor) : null;
         }
 
         public async Task AddDoctorAsync(DoctorDto doctorDto)
@@ -48,5 +48,24 @@ namespace CRM_V5_API.NewDB.Services
         {
             await _doctorRepository.DeleteAsync(id);
         }
+
+        // Helper method to map Doctor entity to DoctorDto
+        private DoctorDto MapDoctorToDto(Doctor doctor)
+        {
+            var dto = _mapper.Map<DoctorDto>(doctor);
+
+            dto.BusinessCards = doctor.DoctorAttachments
+                .Where(a => a.AttachmentType == "BusinessCard")
+                .Select(a => _mapper.Map<DoctorAttachmentDto>(a))
+                .ToList();
+
+            dto.ClinicCards = doctor.DoctorAttachments
+                .Where(a => a.AttachmentType == "ClinicCard")
+                .Select(a => _mapper.Map<DoctorAttachmentDto>(a))
+                .ToList();
+
+            return dto;
+        }
     }
 }
+    

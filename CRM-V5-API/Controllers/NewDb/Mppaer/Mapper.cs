@@ -15,6 +15,16 @@ namespace CRM_V5_API.Controllers.NewDb.Mppaer
             CreateMap<FormSubmissionData, FormSubmissionDataDto>().ReverseMap();
             CreateMap<Field, FieldDto>().ReverseMap();
             CreateMap<Doctor, DoctorDto>().ReverseMap();
+            CreateMap<Qualification, QualificationDto>().ReverseMap();
+            CreateMap<Classification, ClassificationDto>().ReverseMap();
+            CreateMap<Designation, DesignationDto>().ReverseMap();
+            CreateMap<Speciality, SpecialityDto>().ReverseMap();
+            CreateMap<DoctorLocation, DoctorLocationDto>().ReverseMap();
+
+
+
+
+
 
 
 

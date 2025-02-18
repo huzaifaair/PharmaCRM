@@ -83,8 +83,10 @@ namespace CRM_V5_API.NewDB.Entities
 
         [Column("cid")]
         public int? Cid { get; set; }
-        [Column("frequency")]
+        [Column("frequency")] 
 
         public int? frequency { get; set; }
+        public ICollection<DoctorAttachment?> DoctorAttachments { get; set; } = new List<DoctorAttachment>();
+
     }
 }

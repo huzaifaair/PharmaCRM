@@ -24,6 +24,8 @@ public class AppDbContext : DbContext
     public DbSet<DoctorLocation> DoctorLocations { get; set; }
     public DbSet<Qualification> Qualifications { get; set; }
     public DbSet<Speciality> Specialities { get; set; }
+    public DbSet<DoctorAttachment> DoctorAttachments { get; set; }
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -40,7 +42,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<User>().Property(u => u.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<Approval>().Property(a => a.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<FormSubmissionSelection>().Property(a => a.Id).ValueGeneratedOnAdd();
-
         //
         modelBuilder.Entity<Doctor>().Property(a => a.DoctorId).ValueGeneratedOnAdd();
         modelBuilder.Entity<Qualification>().Property(a => a.Qid).ValueGeneratedOnAdd();
@@ -48,6 +49,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Classification>().Property(a => a.Cid).ValueGeneratedOnAdd();
         modelBuilder.Entity<Designation>().Property(a => a.Did).ValueGeneratedOnAdd();
         modelBuilder.Entity<Speciality>().Property(a => a.Sid).ValueGeneratedOnAdd();
+        modelBuilder.Entity<DoctorAttachment>().Property(a => a.AttachmentId).ValueGeneratedOnAdd();
+
 
 
         // Configure unique constraints and relationships
@@ -157,6 +160,19 @@ public class AppDbContext : DbContext
             .HasForeignKey(dl => dl.DoctorId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Configure Doctor Entity
+        modelBuilder.Entity<Doctor>()
+            .HasKey(d => d.DoctorId); // Primary Key
+
+        // Configure DoctorAttachment Entity
+        modelBuilder.Entity<DoctorAttachment>()
+            .HasKey(da => da.AttachmentId); // Primary Key
+
+        modelBuilder.Entity<DoctorAttachment>()
+            .HasOne(da => da.Doctor)  // Relationship with Doctor
+            .WithMany(d => d.DoctorAttachments) // One doctor can have many attachments
+            .HasForeignKey(da => da.DoctorId)  // Foreign Key
+            .OnDelete(DeleteBehavior.Cascade); // If a doctor is deleted, attachments should also be deleted
 
 
         modelBuilder.Entity<User>().HasData(

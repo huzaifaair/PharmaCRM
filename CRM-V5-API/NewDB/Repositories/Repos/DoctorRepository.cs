@@ -14,19 +14,18 @@ namespace CRM_V5_API.NewDB.Repositories
 
         public async Task<IEnumerable<Doctor>> GetAllAsync()
         {
-            return await _context.Doctors.ToListAsync();
+            return await _context.Doctors
+                .Include(d => d.DoctorAttachments)
+                .ToListAsync();
         }
 
         public async Task<Doctor?> GetByIdAsync(int id)
         {
-            return await _context.Doctors.FindAsync(id);
+            return await _context.Doctors
+                .Include(d => d.DoctorAttachments)
+                .FirstOrDefaultAsync(d => d.DoctorId == id);
         }
 
-        //public async Task AddAsync(Doctor doctor)
-        //{
-        //    await _context.Doctors.AddAsync(doctor);
-        //    await _context.SaveChangesAsync();
-        //}
         public async Task AddAsync(Doctor doctor)
         {
             using (var transaction = await _context.Database.BeginTransactionAsync())
@@ -35,17 +34,12 @@ namespace CRM_V5_API.NewDB.Repositories
                 {
                     await _context.Doctors.AddAsync(doctor);
                     await _context.SaveChangesAsync();
-
-                    // Commit the transaction if all commands succeed
                     await transaction.CommitAsync();
                 }
                 catch (Exception ex)
                 {
-                    // Rollback the transaction if any command fails
                     await transaction.RollbackAsync();
-                    // Log the exception (consider using a logging framework)
                     Console.WriteLine($"An error occurred: {ex.Message}");
-                    // Optionally, rethrow the exception or handle it as needed
                     throw;
                 }
             }

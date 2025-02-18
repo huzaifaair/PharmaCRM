@@ -81,5 +81,11 @@ namespace CRM_V5_API.NewDB.Dtos
 
         [JsonPropertyName("ent_date")]
         public DateTime? EntDate { get; set; }
+
+        // Separate lists for attachments
+        [JsonPropertyName("business_cards")]
+        public List<DoctorAttachmentDto> BusinessCards { get; set; } = new();
+        [JsonPropertyName("clinic_cards")]
+        public List<DoctorAttachmentDto> ClinicCards { get; set; } = new();
     }
 }
