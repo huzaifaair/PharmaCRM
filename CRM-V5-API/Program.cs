@@ -40,7 +40,7 @@ var builder = WebApplication.CreateBuilder(args);
 /// New Db Connection and Seeders
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetSection("ConnectionStrings:ConnectionString").Value));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("ConnectionString")));
 
 //var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
 
@@ -225,11 +225,11 @@ builder.Services.AddScheduler();
 
 builder.Services.AddSingleton<NotificationsServices>();
 
-// Initialize the Firebase Admin SDK
-FirebaseApp.Create(new AppOptions()
-{
-    Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
-});
+//// Initialize the Firebase Admin SDK
+//FirebaseApp.Create(new AppOptions()
+//{
+//    Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
+//});
 
 
 var app = builder.Build();
@@ -255,7 +255,7 @@ var apiName = builder.Configuration.GetSection("Swagger:ApiName").Value;
 
 swaggerEndpoint = swaggerEndpoint.Replace("{BaseUrl}", builder.Configuration["ApiSettings:BaseUrl"]);
 
-if (app.Environment.IsDevelopment())
+//if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c =>
