@@ -2,7 +2,6 @@ using CRM_V5_API.App_Start;
 using CRM_V5_API.Models.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using StackExchange.Redis;
@@ -25,32 +24,38 @@ using Coravel;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 
-
-
 using Npgsql;
-using CRM_V5_API.NewDB.Seeder_Functions.ISeeder;
 using Newtonsoft.Json;
 using CRM_V5_API.Controllers.NewDb.Mppaer;
 using CRM_V5_API.NewDB.Repositories.IRepos;
 using System.Text.Json;
+using CRM_V5_API.NewDB.Entities;
+using System.Collections.Immutable;
+using CRM_V5_API.NewDB.Services;
+using CRM_V5_API.NewDB.Repositories.Repos;
+using CRM_V5_API.NewDB.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 /// New Db Connection and Seeders
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql("Host=localhost;Port=5432;Database=CRM-Local;Username=postgres;Password=123"));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("ConnectionString")));
+
+//var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
+
+//builder.Services.AddDbContext<AppDbContext>(options =>
+//    options.UseNpgsql(connectionString));
 
 builder.Services.AddAutoMapper(typeof(Mapper));
 
 
 // Register Seeders
-builder.Services.AddTransient<ISeeder, FormSeeder>();
-builder.Services.AddTransient<ISeeder, FieldSeeder>();
+//builder.Services.AddTransient<ISeeder, FormSeeder>();
+//builder.Services.AddTransient<ISeeder, FieldSeeder>();
 //builder.Services.AddTransient<ISeeder, FormFieldSeeder>();
 //builder.Services.AddTransient<ISeeder, FormSubmissionSeeder>();
 //builder.Services.AddTransient<ISeeder, FormSubmissionDataSeeder>();
-builder.Services.AddTransient<DatabaseSeeder>();
 var logPath = Path.Combine(AppContext.BaseDirectory, builder.Configuration.GetSection("CorsSettings:LogPath").Value);
 if (string.IsNullOrEmpty(logPath))
 {
@@ -182,16 +187,34 @@ builder.Services.AddScoped<CronJobDasVerficationSummaryTask>();
 builder.Services.AddScoped<CronJobSendPORInstallmentTask>();
 builder.Services.AddScoped<CronJobNotifyUnderperformingDASTask>();
 
-
+// Services
 builder.Services.AddScoped<FormService>();
 builder.Services.AddScoped<FormSubmissionService>();
+builder.Services.AddScoped<FieldService>();
+builder.Services.AddScoped<QualificationService>();
+builder.Services.AddScoped<ClassificationService>();
+builder.Services.AddScoped<DesignationService>();
+builder.Services.AddScoped<SpecialityService>();
+builder.Services.AddScoped<DoctorLocationService>();
+builder.Services.AddScoped<DoctorService>();
 
 
 
 
 
+// Services
+builder.Services.AddScoped<IDesignationRepository, DesignationRepository>();
 builder.Services.AddScoped<IFormRepository,FormRepository>();
+builder.Services.AddScoped<IFieldRepository, FieldRepository>();
 builder.Services.AddScoped<IFormSubmissionRepository, FormSubmissionRepository>();
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+builder.Services.AddScoped<IQualificationRepository, QualificationRepository>();
+builder.Services.AddScoped<IClassificationRepository, ClassificationRepository>();
+builder.Services.AddScoped<ISpecialityRepository, SpecialityRepository>();
+builder.Services.AddScoped<IDoctorLocationRepository, DoctorLocationRepository>();
+
+
+
 
 
 
@@ -202,11 +225,11 @@ builder.Services.AddScheduler();
 
 builder.Services.AddSingleton<NotificationsServices>();
 
-// Initialize the Firebase Admin SDK
-FirebaseApp.Create(new AppOptions()
-{
-    Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
-});
+//// Initialize the Firebase Admin SDK
+//FirebaseApp.Create(new AppOptions()
+//{
+//    Credential = GoogleCredential.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "serviceAccountKey.json")),
+//});
 
 
 var app = builder.Build();
@@ -215,8 +238,6 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var databaseSeeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-    await databaseSeeder.SeedAllAsync(dbContext);
 }
 
 
@@ -234,7 +255,7 @@ var apiName = builder.Configuration.GetSection("Swagger:ApiName").Value;
 
 swaggerEndpoint = swaggerEndpoint.Replace("{BaseUrl}", builder.Configuration["ApiSettings:BaseUrl"]);
 
-if (app.Environment.IsDevelopment())
+//if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(c =>
